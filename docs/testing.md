@@ -1224,6 +1224,15 @@ complete file — correctly, because 300 characters of filler under a §G headin
 not a revert-proof section. **A fixture that pads with filler teaches the product
 that filler counts.** It now pads with each section's own subject.
 
+**The same shape in a step that acts (2026-12-25, TASKS R432).** A test script's `cancel`
+closed *the dialog on top* and passed, naming what it had closed: *"cancelled 'Pick a
+MusicBrainz release'"*, straight after `open drive`. Three steps closed the wrong window,
+each one green, and the run failed a section later at a step that had done nothing wrong.
+A step that says "the current one" passes on whatever is there. It now names its subject:
+the window the step before it opened, or a failure that leaves the others alone. And its
+first reproduction **passed on the broken code**, because the offscreen test display makes
+every new window the active one, which a desktop does not (§5.t): the test takes that away.
+
 #### Moved from `CLAUDE.md` (2026-09-26): Can it be satisfied by the wrong thing?
 
 *Verbatim from `CLAUDE.md` at `f5305a7` (section How to stop shipping the next one), moved here when that file was trimmed to its rules and pointers. Inside it, “here” and “this file” mean `CLAUDE.md`, and “above” / “below” mean the neighbouring entries of that section.*

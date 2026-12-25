@@ -18,6 +18,10 @@ it found rather than on the scan it was about.
   scan_request``) and keeps waiting for the current scan's own.
 * ``rip`` waits, bounded, for a scan in flight, and then decides exactly as it
   would have without one.
+* ``settle-scan`` waits for the scan the APP started, at launch or as a disc went
+  in, and closes unanswered whatever it asks (TASKS R432). The owner's run of
+  2026-12-25 was started 22 s after the app, and that scan's picker opened in the
+  middle of the steps that open and close windows.
 
 A window that does not count its scans (a test stand-in) reads as "unknown",
 and the verbs behave as they did before: nothing here invents a scan to wait for.
@@ -142,15 +146,60 @@ class ScanVerbsMixin:
             return
         done_at: list[float] = []
         self._arm_deadline(
-            step, RESCAN_WAIT_S, lambda: self._rescan_settled(device, before, done_at)
+            step,
+            RESCAN_WAIT_S,
+            lambda: self._scan_settled(f"rescanned {device}", before, done_at),
         )
         self._deadline_timeout_detail = (
             f"rescan of {device}: the disc read had not finished after "
             f"{RESCAN_WAIT_S:.0f}s, so later steps would act on a scan in flight"
         )
 
-    def _rescan_settled(self, device: str, before: int, done_at: list[float]) -> bool:
-        """One poll of ``rescan``'s wait: True once its scan has an outcome."""
+    def _do_settle_scan(self, step: Step) -> None:
+        """Wait for the scan the app started by itself, and put away its question.
+
+        For the start of a section that opens and closes windows: after it, no
+        window of the app's own is up and none is on its way, so
+        ``expect-dialog none`` is true and stays true. The question is closed
+        with Cancel, which changes nothing: the disc stays unidentified until a
+        ``rescan`` asks again, and the section that needs it does that.
+        """
+        current = scan_request(self._window)
+        if current is None:
+            self._record(
+                step, Outcome.PASS, "this window counts no disc scans: nothing to wait"
+            )
+            return
+        done_at: list[float] = []
+        what = "the app's own disc scan"
+        self._arm_deadline(
+            step,
+            RESCAN_WAIT_S,
+            # `- 1`: the current scan is the one waited for, not one after it.
+            lambda: (
+                self._scan_settled(what, current - 1, done_at)
+                and self._close_what_the_scan_asked()
+            ),
+        )
+        self._deadline_timeout_detail = (
+            f"{what} had not finished after {RESCAN_WAIT_S:.0f}s, so its question "
+            "could still open over a later step"
+        )
+
+    def _close_what_the_scan_asked(self) -> bool:
+        """Cancel the picker or the unknown-album offer the scan opened. True."""
+        from platterpus.uiscript import runner as _runner
+
+        for dialog in (_runner._release_picker(), _runner._unknown_album_dialog()):
+            if dialog is not None:
+                title = dialog.windowTitle()
+                dialog.reject()
+                self._deadline_detail += f"; closed {title!r} with Cancel, unanswered"
+        return True
+
+    def _scan_settled(self, what: str, before: int, done_at: list[float]) -> bool:
+        """One poll of a scan's wait: True once a scan after ``before`` has an
+        outcome, described in ``_deadline_detail`` as ``what``'s."""
         from platterpus.uiscript import runner as _runner
 
         current = scan_request(self._window)
@@ -160,8 +209,7 @@ class ScanVerbsMixin:
         if dialog is not None and not superseded_picker(self._window, dialog):
             count = len(getattr(dialog, "_releases", []) or [])
             self._deadline_detail = (
-                f"rescanned {device}: its release picker is open ({count} "
-                "candidate(s)) for `pick-release` to answer"
+                f"{what}: its release picker is open ({count} candidate(s))"
             )
             return True
         if scan_running(self._window):
@@ -173,19 +221,19 @@ class ScanVerbsMixin:
         loaded = self._loaded_track_count()
         if loaded and _runner._MBID_RE.match(release):
             self._deadline_detail = (
-                f"rescanned {device}: release {release}, {loaded} track(s) loaded"
+                f"{what}: release {release}, {loaded} track(s) loaded"
             )
             return True
         if _runner._unknown_album_dialog() is not None:
             self._deadline_detail = (
-                f"rescanned {device}: MusicBrainz does not know this disc "
+                f"{what}: MusicBrainz does not know this disc "
                 "('Rip as unknown album' is open)"
             )
             return True
         if time.monotonic() - done_at[0] < LOOKUP_GRACE_S:
             return False
         self._deadline_detail = (
-            f"rescanned {device}: the disc read finished, and no release was "
+            f"{what}: the disc read finished, and no release was "
             f"identified within {LOOKUP_GRACE_S:.0f}s of it ({loaded} row(s) loaded)"
         )
         return True

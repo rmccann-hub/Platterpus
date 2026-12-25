@@ -54,6 +54,10 @@ _NO_FLOOR: Final[str] = "NO FLOOR NEEDED:"
 #: genuinely cannot be floored, say why here in place of a test name — but a
 #: population that cannot state a minimum is usually one nobody has counted.
 _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
+    # TASKS R432 (2026-12-25): one test per window a script can open and close.
+    "test_uiscript_open_close_verbs.py::test_the_table_names_the_window_each_target_really_opens": (
+        "test_every_openable_window_is_in_the_table_or_named_as_the_exception"
+    ),
     # TASKS R406 (2026-12-24): one test per screen, theme and text size, so no
     # test carries the whole matrix; the floor counts the matrix.
     "test_ui_conformance.py::test_every_window_passes_every_rule_in_every_condition": (

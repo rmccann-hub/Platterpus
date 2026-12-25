@@ -58,6 +58,7 @@ from platterpus.cancel_cause import (
     BY_TIME_LIMIT,
     CancelCause,
 )
+from platterpus.ui.dialogs.open_windows import newest, newest_modal
 from platterpus.uiscript import run_sizes
 from platterpus.uiscript.accuracy_verbs import AccuracyVerbsMixin
 from platterpus.uiscript.accurate_stream_verbs import AccurateStreamVerbsMixin
@@ -90,6 +91,7 @@ from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.locked_eject_verbs import LockedEjectVerbsMixin
 from platterpus.uiscript.offset_grading import drive_in_offset_list, selected_device
 from platterpus.uiscript.offset_verbs import OffsetVerbsMixin
+from platterpus.uiscript.open_close_verbs import OpenCloseVerbsMixin
 from platterpus.uiscript.permutation_verbs import PermutationVerbsMixin
 from platterpus.uiscript.pregap_verbs import PregapVerbsMixin
 from platterpus.uiscript.probe_verbs import ProbeVerbsMixin
@@ -140,7 +142,7 @@ from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
 from platterpus.uiscript.timing_verbs import TimingVerbsMixin
 from platterpus.uiscript.unanswered_dialog_guard import UnansweredDialogGuardMixin
 from platterpus.uiscript.unknown_disc_verbs import UnknownDiscVerbsMixin
-from platterpus.uiscript.verbs import OPENABLE, VERBS
+from platterpus.uiscript.verbs import VERBS
 from platterpus.uiscript.walkthrough_verbs import WalkthroughVerbsMixin
 
 if TYPE_CHECKING:  # pragma: no cover — types only
@@ -517,6 +519,7 @@ class ScriptRunner(
     TimingVerbsMixin,
     AccuracyVerbsMixin,
     ScanVerbsMixin,
+    OpenCloseVerbsMixin,
     DeemphasisVerbsMixin,
     ControlVerbsMixin,
     RecordVerbsMixin,
@@ -737,6 +740,7 @@ class ScriptRunner(
         self._index = 0
         self._artifact_dir = None
         self._deadline = None
+        self._opened_target = ""
         self._pending_cyanrip = None
         self._cyanrip_timeout_s = CYANRIP_VERB_TIMEOUT_S
         self._cyanrip_kill_planned = False
@@ -1761,51 +1765,6 @@ class ScriptRunner(
 
     # --- Verbs: dialogs ------------------------------------------------------
 
-    def _do_open(self, step: Step) -> None:
-        target = step.args[0].lower()
-        method_name = OPENABLE.get(target)
-        if method_name is None:
-            self._record(
-                step,
-                Outcome.ERROR,
-                f"'{target}' is not openable; try one of {', '.join(sorted(OPENABLE))}",
-            )
-            return
-        method = getattr(self._window, method_name, None)
-        if method is None:
-            self._record(
-                step, Outcome.ERROR, f"the window has no {method_name}() — a code bug"
-            )
-            return
-        if target == "dependencies":
-            self._open_dependency_check(step, method)
-            return
-        # Modal dialogs exec() and do not return until dismissed. The record is
-        # written FIRST so the transcript shows the open even if the batch is
-        # stopped while the dialog is up.
-        self._record(step, Outcome.PASS, f"opening {target}")
-        QTimer.singleShot(0, method)
-
-    def _do_ok(self, step: Step) -> None:
-        self._dismiss(step, accept=True)
-
-    def _do_cancel(self, step: Step) -> None:
-        self._dismiss(step, accept=False)
-
-    def _dismiss(self, step: Step, *, accept: bool) -> None:
-        dialog = _active_dialog()
-        if dialog is None:
-            self._record(step, Outcome.FAIL, "no dialog is open")
-            return
-        title = dialog.windowTitle()
-        if accept:
-            dialog.accept()
-        else:
-            dialog.reject()
-        self._record(
-            step, Outcome.PASS, f"{'accepted' if accept else 'cancelled'} {title!r}"
-        )
-
     def _do_answer_dialog(self, step: Step) -> None:
         """Wait for a NAMED dialog, then answer it. The waiting is the point.
 
@@ -1920,6 +1879,7 @@ class ScriptRunner(
                     f"answer a dialog it was not told to expect."
                 )
                 return False
+            self._opened_target = ""  # answered here, so not by a later `cancel`
             if click_label:
                 # The dialog we were told to expect IS on screen, so this is the
                 # last chance to answer it — a refusal here ends the wait with a
@@ -5399,12 +5359,18 @@ def _active_dialog() -> QDialog | None:
     says "no dialog is open" plainly means *no dialog of the app's* — nobody
     writes an assertion about the window they are typing into.
 
+    **The newest, by the order they were shown** (TASKS R432, `ui/dialogs/
+    open_windows.py`). Until 2026-12-25 this took Qt's word for the modal one and
+    then the first dialog Qt listed. A scripted run shows its windows without
+    taking focus, Qt does not count those as modal, and Qt's list is in no order,
+    so `cancel` closed the release picker instead of the window just opened.
+
     **Only a VISIBLE dialog counts** (2026-09-26). Qt's active window can still
     name a dialog after it is hidden: in the parallel suite a closed Setup &
     Updates made `rip` refuse *"a dialog is waiting for an answer"* with nothing on
     screen. A dialog nobody can see cannot be answered, waited on or cancelled.
     """
-    modal = QApplication.activeModalWidget()
+    modal = newest_modal()
     if isinstance(modal, QDialog) and modal.isVisible() and not _is_the_harness(modal):
         return modal
     active = QApplication.activeWindow()
@@ -5414,10 +5380,16 @@ def _active_dialog() -> QDialog | None:
         and not _is_the_harness(active)
     ):
         return active
-    for widget in _visible_top_levels():
-        if isinstance(widget, QDialog) and not _is_the_harness(widget):
-            return widget
-    return None
+    return newest(_visible_dialogs())
+
+
+def _visible_dialogs() -> list[QDialog]:
+    """Every dialog of the app's on screen, the harness left out."""
+    return [
+        widget
+        for widget in _visible_top_levels()
+        if isinstance(widget, QDialog) and not _is_the_harness(widget)
+    ]
 
 
 def _panel_fields(window: QWidget) -> dict[str, str]:

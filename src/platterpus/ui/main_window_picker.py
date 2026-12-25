@@ -255,12 +255,57 @@ class ReleasePickerMixin(CtdbCoverMixin):
         outer_dialog = self._open_release_picker
         self._mb_picker_open_for = context
         self._open_release_picker = dialog
+        settled = False
+
+        def forget() -> None:
+            if self._open_release_picker is dialog:
+                still_open = outer_dialog is not None and outer_dialog.isVisible()
+                self._mb_picker_open_for = outer_picker if still_open else ""
+                self._open_release_picker = outer_dialog if still_open else None
+
+        def settle(code: int) -> None:
+            """The picker has closed: forget it, and act on its answer. Once.
+
+            WHEN IT CLOSES, NOT WHEN ``exec()`` RETURNS (TASKS R432). A window
+            opened after this one runs its own event loop inside this one's, and
+            ``exec()`` returns here only once that window has closed too. In the
+            owner's run of 2026-12-25 the picker closed at 23:53:48 and *Settings*
+            stayed up until 23:55:25: for those 97 s the disc was still "being
+            asked about", so the rescan's answer for it was declined and nothing
+            asked again.
+            """
+            nonlocal settled
+            if settled:
+                return
+            settled = True
+            forget()
+            self._act_on_picker_answer(
+                dialog,
+                context,
+                accepted=code == QDialog.DialogCode.Accepted,
+                waited=time.monotonic() - waited_from,
+            )
+
+        dialog.finished.connect(settle)
         try:
-            accepted = run_window_modal(dialog) == QDialog.DialogCode.Accepted
+            code = run_window_modal(dialog)
         finally:
-            self._mb_picker_open_for = outer_picker
-            self._open_release_picker = outer_dialog
-        waited = time.monotonic() - waited_from
+            forget()  # even if `exec()` raised, or every later answer is declined
+        settle(code)
+        # Parented to the window, so dropping the name frees nothing: each
+        # lookup left one more hidden picker alive (four by the end of the
+        # 2026-09-24 run). Its answer has been read, so hand it back to Qt.
+        dialog.deleteLater()
+
+    def _act_on_picker_answer(
+        self,
+        dialog: ReleasePickerDialog,
+        context: str,
+        *,
+        accepted: bool,
+        waited: float,
+    ) -> None:
+        """Fetch the release chosen, or log why there is none to fetch."""
         if dialog.superseded:
             log.info(
                 "release picker for disc %r closed unanswered after %.1fs: a "
@@ -293,10 +338,6 @@ class ReleasePickerMixin(CtdbCoverMixin):
                 "release picker: cancelled after %.1fs — the disc stays unidentified",
                 waited,
             )
-        # Parented to the window, so dropping the name frees nothing: each
-        # lookup left one more hidden picker alive (four by the end of the
-        # 2026-09-24 run). Its answer has been read, so hand it back to Qt.
-        dialog.deleteLater()
 
     def _close_superseded_picker(self) -> None:
         """A new disc scan was asked for: close a release picker an older scan

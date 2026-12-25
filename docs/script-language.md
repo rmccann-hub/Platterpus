@@ -68,6 +68,7 @@ text is taken verbatim as one value.
 | `expect-contains` | 2+ (rest of line) | ready | expect-contains <config-field> <text> — assert a setting contains text |
 | `expect-config-saved` | 0–1 | ready | expect-config-saved [seconds] — the settings file on disk holds every running setting, read back without repairing it; with <seconds>, it was also written within that many seconds (up to 600) |
 | `rescan` | 0 | ready | rescan — re-read the disc in the drive, and wait (up to 660 s) until the read has identified it or its own release picker is open |
+| `settle-scan` | 0 | ready | settle-scan — wait (up to 660 s) for the disc scan the app started by itself, and close what it asked with Cancel (a later `rescan` asks again) |
 | `pick-release` | 1+ (rest of line) | ready | pick-release <mbid|prefix|N|started> [or <mbid|prefix|N>]… [seconds] — answer the MusicBrainz release picker when a disc has more than one candidate, so an unattended run does not stop at a modal. Each `or` alternative is tried in turn; `started` is the release start-disc read (the disc the run started with), or else the first release this run picked. Passes without choosing only if no picker appears AND tracks are loaded (the disc was unambiguous). Never answers a picker an older, superseded scan left open |
 | `album` | 1+ (rest of line) | ready | album <title> — set the album title, so repeat rips land in separate folders |
 | `album-artist` | 1+ (rest of line) | ready | album-artist <name> — set the album artist for this rip |
@@ -611,6 +612,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "rescan \u2014 re-read the disc in the drive, and wait (up to 660 s) until the read has identified it or its own release picker is open"
+    },
+    {
+      "name": "settle-scan",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "settle-scan \u2014 wait (up to 660 s) for the disc scan the app started by itself, and close what it asked with Cancel (a later `rescan` asks again)"
     },
     {
       "name": "pick-release",

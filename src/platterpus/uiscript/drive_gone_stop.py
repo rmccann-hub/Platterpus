@@ -81,9 +81,10 @@ ASK_TIMEOUT_S: Final[float] = 30.0
 SETTLE_WAIT_S: Final[float] = RESCAN_WAIT_S + 30.0
 
 #: Steps that use the drive and may end without a FAIL when it is not there: a
-#: ``cyanrip`` step passes on any exit code, a ``rescan`` on a read that failed.
+#: ``cyanrip`` step passes on any exit code, a ``rescan`` or a ``settle-scan`` on a
+#: read that failed.
 _DRIVE_VERBS: Final[frozenset[str]] = frozenset(
-    {"cyanrip", "cyanrip-alongside", "rescan", "wait-for-rip"}
+    {"cyanrip", "cyanrip-alongside", "rescan", "settle-scan", "wait-for-rip"}
 )
 
 
