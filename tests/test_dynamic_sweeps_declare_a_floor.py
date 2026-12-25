@@ -168,10 +168,10 @@ _FLOORED_DYNAMIC_SWEEPS: Final[dict[str, str]] = {
         "test_every_fence_rule_has_a_fenced_case"
     ),
     "test_regex_rewrites_read_the_same.py::test_each_rewrite_agrees_on_the_inputs_written_out": (
-        "test_the_population_is_the_nine_patterns_rewritten"
+        "test_the_population_is_the_eleven_patterns_rewritten"
     ),
     "test_regex_rewrites_read_the_same.py::test_each_rewrite_reads_what_its_old_form_read": (
-        "test_the_population_is_the_nine_patterns_rewritten"
+        "test_the_population_is_the_eleven_patterns_rewritten"
     ),
     "test_rip_worker.py::test_an_album_pass_that_did_not_finish_is_not_secured": (
         "NO FLOOR NEEDED: the population is three tuples written out in the "

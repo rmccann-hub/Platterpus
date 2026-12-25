@@ -55,6 +55,8 @@ file's *Earlier versions* says. (Design decisions live in
 - For contributors: two lines the log repeated as warnings, 116 and 22 times in one run, are said once and as what they are: a time left borrowed from cyanrip and refused, and a goal whose settings were changed since. Three tests that failed only on a busy machine or after another test have their causes found and fixed, and the test that looks for slow patterns can no longer take a busy processor for one; no time limit was raised (TASKS R406, R187). The time a test run is said to take counts a drive cache check at the two minutes it takes. The uninstaller's own test no longer fails on a KDE machine.
 - For contributors: our handshake gate now enforces ten rules of the shared protocol it never read (TASKS R158): a lap must say who it is from and to, an override must say who and why, a withdrawn round ends without approving anything, and a round does not close when the two sides' records differ. No past lap was graded wrongly, and `--status` prints the overrides in force.
 
+- For contributors: two patterns that read cyanrip's `Encoder:` and `Read libraries:` lines take time in step with the line's length, not up to 400 times it (TASKS R435). A slow CI machine found them; no line cyanrip prints is long enough to show it.
+
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
 
 - **The record of a re-read track gives AccurateRip's confidence once**, not *"confidence 128 — confidence 128"* (TASKS R417).

@@ -790,7 +790,8 @@ def _assert_every_pattern_is_roughly_linear(
             )
 
     assert not confirmed, (
-        "these patterns grow super-linearly with input length, so a long line of "
+        "these patterns grow super-linearly with input length, or take "
+        f"{_STALL_S * 1000:.0f} ms or more on one line, so a long line of "
         "external output or user-edited text can stall whatever thread they run "
         "on:\n\n" + "\n\n".join(confirmed) + "\n\n"
         "Fix by bounding a quantifier (`\\d{1,4}` rather than `\\d+`) or by "

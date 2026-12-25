@@ -313,7 +313,8 @@ _OUTPUTS = re.compile(r"^Outputs:\s+(?P<value>\S(?:.*\S)?|[^\S\n])\s*$")
 # libraries cyanrip encoded every track with, in-process. Read from TASKS R220,
 # when it got a rendered home (the EAC-layout header's encoder line); the value is
 # kept as printed, bounded, because the versions are cyanrip's to state.
-_ENCODER = re.compile(r"^Encoder:\s+(?P<value>\S.{0,198}?)\s*$")
+# Its last character is asked for (`\S`), so a long gap is read once (TASKS R435).
+_ENCODER = re.compile(r"^Encoder:\s+(?P<value>\S(?:.{0,197}\S)?)\s*$")
 # `Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0
 # x86_64-pc-linux-gnu`, `.39`+, directly below `Encoder:`: the libraries that READ
 # the disc, as each reports itself at run time (`cyanrip@598772e6:src/cyanrip_log.c:
@@ -321,7 +322,7 @@ _ENCODER = re.compile(r"^Encoder:\s+(?P<value>\S.{0,198}?)\s*$")
 # `Encoder:` is: the versions are the libraries' to state. Its rendered home is the
 # EAC-layout header's `Used interface` row, which named the library and no version
 # (our parity table's Part B: "libcdio-paranoia's version is still not printed").
-_READ_LIBRARIES = re.compile(r"^Read libraries:\s+(?P<value>\S.{0,398}?)\s*$")
+_READ_LIBRARIES = re.compile(r"^Read libraries:\s+(?P<value>\S(?:.{0,397}\S)?)\s*$")
 _DISC_ID = re.compile(r"^DiscID:\s+(?P<value>\S+)")
 _CDDB_ID = re.compile(r"^CDDB ID:\s+(?P<value>\S+)")
 # "Release ID:     d14a7546-815b-43c6-8af6-35cff6cee1d0" — the MusicBrainz RELEASE
