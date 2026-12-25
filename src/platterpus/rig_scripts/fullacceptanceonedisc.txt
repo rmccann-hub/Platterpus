@@ -324,11 +324,24 @@ snapshot validationdone
 # one that catches a dialog that failed to close, which is how a modal comes to
 # swallow every later step.
 #
+# THE APP'S OWN DISC SCAN IS FINISHED FIRST (TASKS R432). With a disc in the
+# drive the app looks it up at launch and opens the release picker by itself. On
+# 2026-12-25 the run was started before that lookup came back, the picker opened
+# in the middle of these steps, and each `cancel` closed the window before the
+# one meant: *Settings* stayed up and the run stopped at section E, 11 minutes
+# in, with no audio read. `settle-scan` waits for the lookup and cancels its
+# question; section E's `rescan` asks it again and `pick-release` answers it.
+# Until this step existed (2026-08-25 to 2026-12-25) the picker was expected to
+# sit under this whole section, so neither `expect-dialog none` below could be
+# asserted, and the window left on screen that night passed unseen.
+#
 # Screenshots for the dense ones (maintainer: "it is a lot"). Every dialog is
 # still OPENED — that is the part that can crash.
 
 log --- D. dialogs: open, close, and prove none is left up ---
 run-size quick
+settle-scan
+expect-dialog none
 open drive
 screenshot dialogdrive
 cancel
@@ -354,20 +367,7 @@ cancel
 open setup
 cancel
 snapshot dialogsdone
-
-# NO `expect-dialog none` HERE, and the omission is the fix rather than a gap.
-#
-# **Measured, 2026-08-25 (run 3).** With a disc in the drive, the app identifies
-# it at launch and OPENS THE RELEASE PICKER BY ITSELF — before this script
-# reaches section D at all. So the picker sits underneath the whole dialog
-# section, and an `expect-dialog none` here reported it, correctly, as a
-# failure: *"a dialog is open: 'Pick a MusicBrainz release'"*. The assertion was
-# true; the expectation was wrong.
-#
-# The script cannot assert an empty screen before it has answered the picker,
-# because having a disc in the drive is a PRECONDITION of this whole run. So the
-# assertion moves to just after `pick-release`, where it says something real:
-# the picker we answered is gone and nothing else was left behind it.
+expect-dialog none
 
 # --- D2. SETTINGS OK: the dialog's OK saves the settings as they stand ------
 # Section D cancels every dialog, so until 2026-11-03 nothing pressed Settings'
@@ -390,6 +390,7 @@ wait 3
 open settings
 screenshot dialogsettingsok
 ok
+expect-dialog none
 wait 1
 expect-config-saved 2
 expect notify_on_completion on

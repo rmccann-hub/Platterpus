@@ -30,6 +30,7 @@ import logging
 from typing import Final
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from platterpus.ui.accessibility import announce
@@ -77,6 +78,8 @@ class RunNoticeWindow(QWidget):
         layout.addWidget(self._body)
         #: The notice on show, or None when hidden.
         self._shown: Notice | None = None
+        #: The notice the person closed (its ``key``): not shown again (R433).
+        self._closed_key: str | None = None
 
     @property
     def shown(self) -> Notice | None:
@@ -95,7 +98,12 @@ class RunNoticeWindow(QWidget):
                 if self._shown is not None:
                     self.hide()
                 self._shown = None
+                self._closed_key = None
                 return False
+            if notice.key == self._closed_key:
+                self._shown = notice
+                return False
+            self._closed_key = None
             new = self._shown is None or self._shown.key != notice.key
             glyph = GLYPHS.get(notice.kind, "ⓘ")
             self._title.setText(f"{glyph} {notice.title}")
@@ -114,6 +122,21 @@ class RunNoticeWindow(QWidget):
         except RuntimeError:  # the window is already gone: nothing to show
             log.debug("the run notice window is already gone")
             return False
+
+    def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 — Qt API
+        """The person closed the notice: this one stays closed (TASKS R433).
+
+        The console asks for the current notice once a second, and a hidden
+        window was shown again, so the close button did nothing that lasted. The
+        log of 2026-12-23 has it: 15 *Your turn* windows from 22:31:39 to
+        22:31:56 EST, one a second, and then the run closed at its console. The
+        next notice (another disc, another step) opens as usual, and the
+        console's own line goes on saying what the run is waiting for.
+        """
+        if self._shown is not None:
+            self._closed_key = self._shown.key
+            log.info("run notice closed by hand; the console still shows it")
+        super().closeEvent(event)
 
 
 def refresh(

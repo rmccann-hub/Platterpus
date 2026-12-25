@@ -33,6 +33,12 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A test run no longer closes the wrong window, and no longer stops because of it** (TASKS R432; your Full acceptance run of 2026-12-25). The run was started while Platterpus was still looking the disc up. The question *Pick a MusicBrainz release* opened in the middle of the test's own windows, each step then closed the window before the one it meant, and the run stopped after 11 minutes with nothing ripped. A test now waits for that lookup before it opens any window, and each step closes the window it opened or says that it could not.
+
+- **The question of which release a disc is waits its turn, and its answer is never lost** (TASKS R432). It could open over a window you were using while another program was in front. And if a window opened after the question stayed open, closing the question was not noticed until that window closed too, so scanning the disc again asked nothing.
+
+- **The *Your turn* window stays closed when you close it** (TASKS R433). It came back each second. It opens again for the next disc or step, and the test's own window still says what it is waiting for.
+
 - **Starting a rip of an unlisted disc is checked first**, as for any other (TASKS R430). With every track unticked it ripped the whole disc; now it says that nothing is ticked. A title too long for a file name, or one that is really a path, is refused before the drive reads anything. And tags go to the track the rip's own log names, so a file called `7 Years.flac` is not taken for track 7.
 
 - **The About page no longer shows your home folder's name.** Its paths read `~/…`, so the page can be pasted into a problem report (TASKS R426; found in the copy you sent on 2026-12-24).

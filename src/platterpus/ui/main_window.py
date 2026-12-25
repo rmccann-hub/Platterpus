@@ -468,7 +468,7 @@ class MainWindow(
         # A disc that may be leaving the drive, kept so its return restores it.
         self._parked_disc: ParkedDisc | None = None
         # The disc whose release picker is on screen right now, "" when none is.
-        # Lives exactly as long as the picker's `exec()`; see `_on_mb_releases`.
+        # Cleared as the picker closes (`_ask_release_picker`); see `_on_mb_releases`.
         self._mb_picker_open_for: str = ""
         # That picker itself, so a newer scan can close it (`_close_superseded_picker`).
         self._open_release_picker: ReleasePickerDialog | None = None

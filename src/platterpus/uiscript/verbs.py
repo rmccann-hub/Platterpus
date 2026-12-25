@@ -272,6 +272,13 @@ _VERB_LIST: tuple[Verb, ...] = (
         "read has identified it or its own release picker is open",
     ),
     Verb(
+        "settle-scan",
+        0,
+        0,
+        "settle-scan — wait (up to 660 s) for the disc scan the app started by "
+        "itself, and close what it asked with Cancel (a later `rescan` asks again)",
+    ),
+    Verb(
         # An MBID rather than a row number is the documented form because
         # MusicBrainz ordering is not stable: `pick-release 2` would silently
         # mean a different release next month, and a rip tagged from the wrong

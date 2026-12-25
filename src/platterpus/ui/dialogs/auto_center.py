@@ -35,6 +35,7 @@ from platterpus.ui.dialogs.centering import CenteredDialog, center_on_anchor
 from platterpus.ui.dialogs.fit_reassert import ask_back_if_shrunk
 from platterpus.ui.dialogs.fit_scroll_area import SIDE_MARGIN_PX
 from platterpus.ui.dialogs.message_box_fit import fit_message_box
+from platterpus.ui.dialogs.open_windows import note_shown
 from platterpus.ui.dialogs.quiet_presentation import (
     hold_modality,
     input_is_blocked,
@@ -266,6 +267,9 @@ class DialogCenterFilter(QObject):
         # modality that makes Qt ask for focus (`quiet_presentation`; both are
         # no-ops otherwise). A child widget has no window of its own to mark.
         if isinstance(obj, QWidget) and obj.isWindow():
+            # Newest is on top (R432); not one the desktop brings back.
+            if not event.spontaneous():
+                note_shown(obj)
             mark_show_without_activating(obj)
             hold_modality(obj)
             # Named in the log, and kept under the program in front (R346).

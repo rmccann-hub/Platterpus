@@ -14,11 +14,12 @@ kinds:
   failed rip, a question a running rip is blocked on). Those do not come here;
   they open at once, and `CenteredDialog` raises them to the front.
 
-**"In use" is read from Qt, not tracked.** Busy means: a modal dialog is open
-(`QApplication.activeModalWidget()`), or the active window is one of ours other
-than the main window. Setup & Updates is NOT modal (the 2026-10-28 run's
-screenshot list reads `modal=False`), so a modal-only test would not have held the
-picker the owner saw. The script console is exempt: during an acceptance run it is
+**"In use" is read from the windows, not tracked.** Busy means: a modal dialog is
+open (`dialogs.open_windows.newest_modal`; Qt's own answer misses one shown
+without taking focus, so on 2026-12-23 the picker opened over Set up drive, TASKS
+R432), or the active window is one of ours other than the main window. Setup &
+Updates was NOT modal (the 2026-10-28 run's screenshot list reads `modal=False`),
+so a modal-only test would not have held the picker the owner saw. The script console is exempt: during an acceptance run it is
 the active window by design, and the script answers the picker itself.
 
 **The precondition is checked where the dialog opens, not where it was queued**
@@ -35,6 +36,8 @@ from typing import Final
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QWidget
 
+from platterpus.ui.dialogs.open_windows import newest_modal
+
 log = logging.getLogger(__name__)
 
 #: How often a held dialog asks again. Half a second: short enough that the
@@ -45,7 +48,7 @@ RETRY_MS: Final[int] = 500
 
 def busy_reason(main_window: QWidget) -> str:
     """Why a dialog that can hold should not open now, or ``""`` if it may."""
-    modal = QApplication.activeModalWidget()
+    modal = newest_modal()
     if modal is not None:
         return f"a dialog is open ({modal.windowTitle()!r})"
     active = QApplication.activeWindow()

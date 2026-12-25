@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
 
 from platterpus import hard_exit
 from platterpus.ui import message_boxes, status_notes
+from platterpus.ui.dialogs.open_windows import newest_modal
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.window_modality import run_window_modal
 
@@ -390,8 +391,8 @@ class UpdateMixin(MainWindowShared):
         inside the first-run setup question's nested ``exec()`` loop, stacking a
         window-modal *"cyanrip update"* box on top of an application-modal *"Set up
         Platterpus?"* — input-blocked, and answering both runs the install pipeline
-        twice. ``activeModalWidget()`` is Qt's own answer to "does something else have
-        the floor", so we ask it rather than tracking our own dialogs.
+        twice. ``open_windows.newest_modal()`` answers "does something else have
+        the floor", for a window shown without taking focus too (TASKS R432).
 
         **Split in three since TASKS R96**, so the held automatic offer can tell a
         reason to drop (:meth:`_no_one_to_ask`) from a reason to wait
@@ -462,9 +463,7 @@ class UpdateMixin(MainWindowShared):
         here rather than restating it: a second copy of a safety check is a second
         thing to drift.
         """
-        from PySide6.QtWidgets import QApplication
-
-        modal = QApplication.activeModalWidget()
+        modal = newest_modal()
         if modal is not None:
             # **Including one of ours.** The first draft of this excluded
             # `self._ripper_offer_box`, reasoning that our own dialog should not block
@@ -603,9 +602,7 @@ class UpdateMixin(MainWindowShared):
             )
             if not self.isVisible() or self._ripper_offer_box is not None:
                 return
-            from PySide6.QtWidgets import QApplication
-
-            if QApplication.activeModalWidget() is not None:
+            if newest_modal() is not None:
                 return
             detail = (
                 f"{detail}\n\nPlatterpus will not change the ripper while {blocker}. "

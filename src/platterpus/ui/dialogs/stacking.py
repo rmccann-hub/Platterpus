@@ -43,20 +43,21 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QWindow
 from PySide6.QtWidgets import QApplication, QWidget
 
+from platterpus.ui.dialogs.open_windows import newest_modal
+
 log = logging.getLogger(__name__)
 
 
 def window_it_blocks(dialog: QWidget) -> QWidget | None:
     """The window ``dialog`` should be stacked above, or ``None`` to leave it.
 
-    The newest modal dialog other than ``dialog`` (still the top of Qt's modal
-    stack when ``dialog``'s Show event is delivered, because Qt adds ``dialog`` to
-    that stack only when it maps the window), else the active window of ours if
-    it is shown. ``None`` when neither exists or the answer is ``dialog`` itself
-    or one of its own children.
+    The newest modal dialog other than ``dialog`` (`open_windows.newest_modal`,
+    which also sees one shown without taking focus, that Qt does not count), else
+    the active window of ours if it is shown. ``None`` when neither exists or the
+    answer is ``dialog`` itself or one of its own children.
     """
-    candidate = QApplication.activeModalWidget()
-    if candidate is None or candidate is dialog:
+    candidate = newest_modal(excluding=dialog)
+    if candidate is None:
         candidate = QApplication.activeWindow()
         if candidate is not None and not candidate.isVisible():
             # Qt can go on naming a window that has just closed as the active

@@ -270,14 +270,17 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # Re-pinned the same day (TASKS R431): `set disc_template` and its `expect` went
     # with that setting, from the baseline, M and, once per disc, Z20. Were
     # 78f9245b…, 1250, 2743 expanded; the one-disc file f8547096…, 1238.
+    # Re-pinned 2026-12-25 (TASKS R432): section D waits for the app's own disc
+    # lookup (`settle-scan`) and says three times that no window is left. Were
+    # 2aa1c279…, 1247, 2716 expanded; the one-disc file e7dd3bf9…, 1235.
     "fullacceptance.txt": (
-        "2aa1c279da0d33e4884d2cdae8649e6bb6abd75415d268649850dddd8c8c1c55",
-        1247,
+        "a4542a9f8cf92e90394a20075e5c91d278a7a6d30d519b73a3f7f99360a47574",
+        1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "e7dd3bf9128aaf5bd8d5bcf7a661f3c475d4f2de57c8ef5fa4a3e70563b78922",
-        1235,
+        "e71d10d638f8b66c3db94020670b90db18fd15d9b7cebc2419351e6267a400a6",
+        1239,
     ),
     "quickcheck.txt": (
         "d039b9ed236a867d6f0dd9a77acb7821c355a15eba116200017a886d27c8cc92",
@@ -504,7 +507,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 2716),
+        ("full", "fullacceptance.txt", 2720),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 166),
