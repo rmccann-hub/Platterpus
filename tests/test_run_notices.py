@@ -116,6 +116,33 @@ def test_the_two_kinds_look_different_and_a_countdown_is_not_a_new_notice(
     assert window.shown is None and not window.isVisible()
 
 
+def test_a_notice_the_person_closed_stays_closed_until_there_is_a_new_one(
+    qapp: object,
+) -> None:
+    """TASKS R433. The console asks once a second, and each answer put the window
+    back: the log of 2026-12-23 has 15 *Your turn* windows between 22:31:39 and
+    22:31:56, one a second, and then the run stopped at its console."""
+    from PySide6.QtWidgets import QWidget
+
+    console = QWidget()  # kept: the notice is its child, and dies with it
+    window = RunNoticeWindow(console)
+    first = Notice(YOUR_TURN, "Your turn: put in X", "Time left: 5 min", "disc:1:X")
+    assert window.show_notice(first) is True and window.isVisible()
+    assert window.close(), "floor: the person can close it"
+    for minutes in (4, 3, 2):  # the console's next answers for the same disc
+        again = Notice(YOUR_TURN, first.title, f"Time left: {minutes} min", first.key)
+        assert window.show_notice(again) is False
+        assert not window.isVisible(), "the window the person closed came back"
+    # Another disc is a new notice: it opens, and closing the last one is over.
+    other = Notice(YOUR_TURN, "Your turn: put in Y", "Time left: 9 min", "disc:2:Y")
+    assert window.show_notice(other) is True and window.isVisible()
+    # As is the same one asked again after the run had nothing to say.
+    assert window.close()
+    window.show_notice(None)
+    assert window.show_notice(other) is True and window.isVisible()
+    window.hide()
+
+
 def test_one_desktop_notification_per_your_turn_and_none_for_hands_off(
     qapp: object, monkeypatch: pytest.MonkeyPatch
 ) -> None:
