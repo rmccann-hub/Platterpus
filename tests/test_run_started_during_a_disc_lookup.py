@@ -260,6 +260,8 @@ def test_settle_scan_leaves_no_window_of_the_apps_own(
     settled = runner._report.steps[0].detail
     assert "the app's own disc scan: its release picker is open (2" in settled
     assert "closed 'Pick a MusicBrainz release' with Cancel" in settled
+    # What `start-disc` reads to say that MusicBrainz did answer (TASKS R434).
+    assert window._last_mb_answer == (window._current_disc_id, len(_RELEASES))
     assert left == []
 
 
