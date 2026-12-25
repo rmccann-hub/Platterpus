@@ -2186,7 +2186,10 @@ reproduction, read against upstream `master` at `648b1dd` and the fork's fix):
 as two comments ready to paste on #167, `comment-items-24-to-32.md` and
 `comment-items-33-to-40.md` in the same folder, and its open item OW-8 lists them as
 ready for the owner. Ready is not the same as due: the rule above decides when. The owner
-was asked again on 2026-12-24 and chose to keep waiting.
+was asked again on 2026-12-24 and chose to keep waiting; later that day, by the fork's
+record of the owner's word, both comments were posted, so all forty are filed and OW-8 is
+closed (`cyanrip@89beb34b`). The two files are gone from the fork's tip and stay at
+`cyanrip@4e52cd80`.
 
 | Item | Title | Fork's fix |
 |---|---|---|
