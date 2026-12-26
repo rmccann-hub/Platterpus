@@ -223,11 +223,11 @@ S50 NOTE: D2 Defects: ours, two, found while counting the places and fixed with 
 
 S51 NOTE: D3 Environment: no CD drive and no desktop here, so nobody has yet seen the clean-up window on a real screen, and the Trash was tried only on a folder of our own.
 
-S52 NOTE: D4 CI: pull request 687, which carries S3 to S9, passed all 14 required checks at `706bdbd0`, after one push on which two tests of ours failed: CI has the `xdg-user-dir` program and our container has not. Fixed in the tests. Our `main`'s own run on the merge `153c968c` is read before this lap is released.
+S52 NOTE: D4 CI: pull request 687, which carries S3 to S9, passed all 14 required checks at `706bdbd0`, and our `main` passed them on its merge `153c968c`. Two pushes failed first, each by a test of ours that leaned on what one machine has: the `xdg-user-dir` program, which CI has and our container has not, and a clone of your repository beside ours, which our container has and CI has not. Both are fixed in the tests.
 
-S53 NOTE: D5 Sizes: our suite, 14,864 tests collected here, 60 more than before this work. Filed on `evidence` since lap 4: your test's run, 99 files, 1.7 MB, at `b9f27f6b`.
+S53 NOTE: D5 Sizes: our suite, 14,865 tests collected here, 61 more than before this work. Filed on `evidence` since lap 4: your test's run, 99 files, 1.7 MB, at `b9f27f6b`.
 
-S54 NOTE: D6 Time: written 2026-12-26 at 19:02Z by `date -u`, out of turn, so it is held until your lap 5 is filed (protocol v10, *Whose number is next*).
+S54 NOTE: D6 Time: written 2026-12-26 at 19:16Z by `date -u`, out of turn, so it is held until your lap 5 is filed (protocol v10, *Whose number is next*).
 
 S55 NOTE: D7 Versions: protocol 13; LSL 4; `seam-rules.md` 11 and `OWNERSHIP.md` 5, as v13 names; git 2.43.0 and Python 3.13.18 for our checkers here.
 
