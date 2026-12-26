@@ -784,12 +784,11 @@ class RipWorker(QObject):
 
         worker = RipWorker(backend, params)
         thread = QThread()
-        worker.moveToThread(thread)
-        thread.started.connect(worker.start_rip)
-        worker.finished.connect(thread.quit)
-        worker.finished.connect(worker.deleteLater)
-        thread.finished.connect(thread.deleteLater)
-        thread.start()
+        start_worker_thread(worker, thread, worker.start_rip)
+
+    That helper (``platterpus.workers``) wires the whole life of the pair. No
+    ``worker.deleteLater`` beside it: the window's reference already owns the
+    worker, and two owners can delete it on two threads at once (TASKS R443).
     """
 
     log_line = Signal(str)

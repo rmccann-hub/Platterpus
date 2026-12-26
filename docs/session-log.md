@@ -18,7 +18,10 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Recorded.** R255, `docs/eac-parity.md` G.2 and `docs/test-plan.md` Part F; R441, the test it makes possible, one passage in our round 47 lap 4.
 - **Not filed, on purpose.** The document itself. By its own part 18 some rows come from taking Pioneer's app apart and one table from a specification marked confidential, and this repository is public. What we use of it is what was measured on the drive.
 - **The owner's answer,** the same morning: *"yes to all three, send lap 4. can we do quick testing, or do we still need 20 hours of testing for all this?"* Lap 4 released; R441 may set the mode unsaved in one test; R442, new, moves the tests' files to `Downloads/output-platterpus`.
-- **Open.** The fork's lap 5, which closes round 47 if it is `GO`; R441's short test.
+- **Delivered.** Lap 4 is on `main` at `4ed14fa7` (#685).
+- **`main` had gone red** at `ee7d1366`, a merge of documents only: a segmentation fault as the install window's thread ended. A rare crash of the app itself, reproduced and fixed (R443); the lesson of 2026-07 in `docs/testing.md` had the cause half right and is corrected. The same delays on the other windows' ending found a possible hang, not known to be reachable in the app: R444, open.
+- **R441's short test is built:** `docs/rig-scripts/tracksbyspeed.py`, about 45 minutes, with its tests. Checking it against cyanrip's source found that exit 1 also means a track read whole with read errors, which the first draft took for a failed read.
+- **Open.** The fork's lap 5, which closes round 47 if it is `GO`; the owner's run of `tracksbyspeed.py`.
 
 ## 2026-12-26 — 0.7.142 prepared and released on the owner's word of 2026-12-24; round 47 lap 4 written, held
 

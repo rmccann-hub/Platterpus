@@ -228,9 +228,13 @@ Worker mechanics, all demonstrated in `workers/`:
   the repaired FLAC and the derived verify, checksums and FLAC integrity re-run,
   with their earlier results cleared, since they describe files that no longer
   exist.
-- **Clean up deterministically:** connect `worker.finished → thread.quit`,
-  `worker.finished → worker.deleteLater`, `thread.finished →
-  thread.deleteLater`. **Join/stop threads before the window closes**
+- **Clean up deterministically:** `workers.start_worker_thread` wires it:
+  `worker.finished → thread.quit`, `thread.finished → thread.deleteLater`, and the
+  worker owned by your reference alone. Do not add `worker.finished →
+  worker.deleteLater` to that: it is a second owner, and dropping your reference
+  while the thread ends then destroys the worker twice at once, a crash (TASKS R443;
+  the install window has both and waits for the thread first).
+  **Join/stop threads before the window closes**
   (`closeEvent`) — destroying a running `QThread` aborts the whole app.
   (This bit us: closing the drive-setup dialog mid-detection killed the
   process — fixed by cancelling + joining on `reject()`/`closeEvent`.)

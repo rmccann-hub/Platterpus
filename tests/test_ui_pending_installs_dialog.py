@@ -391,6 +391,50 @@ def test_install_runs_off_the_gui_thread(process_until) -> None:
     assert install_thread_ids[0] != gui_thread_id
 
 
+def test_the_worker_is_deleted_on_its_own_thread_when_the_thread_ends_early(
+    process_until, monkeypatch
+) -> None:
+    """`QThread.finished` comes BEFORE Qt runs the deletions left on that thread.
+
+    `main`'s CI crashed here on 2026-12-26 (TASKS R443): the window dropped its
+    reference to the worker on that signal, while the ending thread was running the
+    worker's own `deleteLater`, so two threads destroyed one object. It needs the
+    thread told to quit before its event loop begins, which a quick install on a
+    busy machine does. Two short holds force that order every time, one after the
+    worker's `finished` and one after the thread's, and the test asks which thread
+    destroyed the worker. Without the fix the answer is the GUI thread, every time.
+    """
+    import threading
+    import time
+
+    from PySide6.QtCore import Qt, QThread
+
+    direct = Qt.ConnectionType.DirectConnection
+    destroyed_on: list[int] = []
+    dialog = PendingInstallsDialog([_item("a")], install_one=_ok)
+    real_start = QThread.start
+
+    def start_with_holds(thread: QThread) -> None:
+        worker = dialog._install_worker
+        assert worker is not None
+        worker.finished.connect(lambda *_: time.sleep(0.05), direct)
+        worker.destroyed.connect(
+            lambda *_: destroyed_on.append(threading.get_ident()), direct
+        )
+        thread.finished.connect(lambda: time.sleep(0.05), direct)
+        real_start(thread)
+
+    monkeypatch.setattr(QThread, "start", start_with_holds)
+    _run_install(dialog, process_until)
+
+    assert process_until(lambda: bool(destroyed_on)), "the worker was never deleted"
+    assert destroyed_on != [threading.get_ident()], (
+        "the GUI thread destroyed the worker while its own thread was ending"
+    )
+    assert dialog._install_worker is None
+    assert dialog._install_thread is None
+
+
 def test_event_loop_stays_alive_during_a_slow_install(qapp, process_until) -> None:
     """Heartbeat guard (complements the thread-identity check): while a slow
     install runs, a main-thread QTimer must keep firing — proving the event loop
@@ -459,14 +503,28 @@ def test_install_finished_does_not_clear_worker_refs_until_thread_finished(
     Clearing ``_install_worker``/``_install_thread`` in ``_on_install_finished``
     (which runs on the GUI thread while the worker thread is still alive) dropped
     the last Python ref and destroyed the object on the wrong thread. The refs
-    must survive until the *thread's* own ``finished`` fires — only then is it
-    safe to clear them and reveal Close.
+    must survive until the *thread's* own ``finished`` fires, and then until its
+    ``wait()`` has returned: Qt runs the deletions AFTER that signal (TASKS R443).
     """
+
+    class _EndingThread:
+        """A thread that has announced its end and is still deleting its worker."""
+
+        def __init__(self) -> None:
+            self.worker_when_waited: object = "never waited for"
+
+        def isRunning(self) -> bool:
+            return False
+
+        def wait(self, _ms: int) -> bool:
+            self.worker_when_waited = dialog._install_worker
+            return True
+
     dialog = PendingInstallsDialog([_item("a")], install_one=_ok)
     # Stand in for what _run_install_loop sets up (no live thread needed — we are
     # asserting the teardown *sequencing*, which must not depend on timing).
     sentinel_worker = object()
-    sentinel_thread = object()
+    sentinel_thread = _EndingThread()
     dialog._install_worker = sentinel_worker  # type: ignore[assignment]
     dialog._install_thread = sentinel_thread  # type: ignore[assignment]
     dialog._install_active = True
@@ -479,8 +537,10 @@ def test_install_finished_does_not_clear_worker_refs_until_thread_finished(
     assert dialog._install_active is False
     assert dialog._close_button is None
 
-    # Thread's event loop fully stopped: now the refs clear and Close appears.
+    # The thread says it has ended: it is waited for with the refs still held, and
+    # then they clear and Close appears.
     dialog._on_install_thread_finished()
+    assert sentinel_thread.worker_when_waited is sentinel_worker
     assert dialog._install_worker is None
     assert dialog._install_thread is None
     assert dialog._close_button is not None

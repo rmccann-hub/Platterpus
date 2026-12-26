@@ -56,6 +56,28 @@ product's gap invisible.
 > build older than v0.6.32 has no menu item; both files are still in the source
 > tree of every release up to v0.6.61.
 
+## Tracks 3 and 5 at both read speeds: `tracksbyspeed.py`
+
+**About 45 minutes, unattended, on the reference disc and the test rig's BDR-209D**
+(TASKS R441). The drive declares a top read speed of 14x at some disc loads and 40x
+at others, and in the filed records track 5 reads right almost only at 40x and track
+3 almost only at 14x. This test chooses the speed at each of eight loads, in random
+order within pairs, and reads both tracks twice at each. With Platterpus closed:
+
+```sh
+python3 ~/Downloads/tracksbyspeed.py
+```
+
+It writes to `Downloads/output-platterpus/` and names the one file to send. Ctrl+C
+stops it after the read it is on, and what it has still counts.
+
+**It changes one drive setting, and it is the only file of ours that may:** Pioneer's
+quiet mode, in the form that is not saved, put back and checked at the end (the
+owner's word, 2026-12-26). `tests/test_tracks_by_speed_script.py` holds every command
+it can send, whole. It is a file and not a step of a test in the app because the app
+sends the drive no commands of its own; if the answer is worth keeping, the command
+belongs in cyanrip, behind a flag.
+
 ## Before a Full acceptance run: `quickcheck.txt`
 
 **About five minutes on the reference disc, one track.** Run it before a Full
