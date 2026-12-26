@@ -39,4 +39,4 @@ Hold your next lap and release nothing until I say so.
 
 ---
 
-*Last updated for Platterpus v0.7.141.*
+*Last updated for Platterpus v0.7.142.*

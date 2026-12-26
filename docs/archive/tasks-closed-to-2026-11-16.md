@@ -9033,7 +9033,7 @@ The queue as set 2026-06-09 and worked down through 2026-07 — 11 of its 15 ite
 
 ---
 
-*Last updated for Platterpus v0.7.141.*
+*Last updated for Platterpus v0.7.142.*
 
 ## Moved 2026-12-23 (the roadmap review)
 

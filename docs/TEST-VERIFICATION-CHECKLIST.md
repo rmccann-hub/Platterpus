@@ -335,4 +335,4 @@ sqlfluff lint . ; EXEC tSQLt.RunAll
 - Tier 3 items (formal methods, MC/DC, traceability matrices) are referenced here
   but not specified in full; see the full testing taxonomy for those.
 
-*Last updated for Platterpus v0.7.141.*
+*Last updated for Platterpus v0.7.142.*

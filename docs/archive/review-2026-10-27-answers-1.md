@@ -31,4 +31,4 @@ Merge each fix's pull request when it's green, as you usually do. Release nothin
 
 ---
 
-*Last updated for Platterpus v0.7.141.*
+*Last updated for Platterpus v0.7.142.*

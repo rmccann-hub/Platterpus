@@ -15,6 +15,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.142] — 2026-12-26
+
 ### Added
 
 - **The README says where to report a problem, the Platterpus fork of cyanrip included** (your answer of 2026-12-23 to the fork's OW-12): on this repository, since the fork's own takes no issues.
@@ -2769,7 +2771,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.141...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.142...HEAD
+[0.7.142]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.141...v0.7.142
 [0.7.141]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...v0.7.141
 [0.7.140]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...v0.7.140
 [0.7.139]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.138...v0.7.139
@@ -2815,4 +2818,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.141.*
+*Last updated for Platterpus v0.7.142.*
