@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (230):
+**`src/platterpus/`, the top level** (231):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -153,7 +153,8 @@ Platterpus/
 `handshake_approval.py`, `handshake_note.py`, `hard_exit.py`, `help_content.py`, `inbound_text.py`,
 `install_health.py`, `isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`,
 `kernel_log.py`, `killable.py`, `ladder_trigger.py`, `library_move.py`, `log_buffer.py`,
-`logging_setup.py`, `lyrics.py`, `medium_select.py`, `naming.py`, `notify.py`, `offset_config.py`,
+`logging_setup.py`, `lyrics.py`, `media_change.py`, `medium_select.py`, `naming.py`, `notify.py`,
+`offset_config.py`,
 `offset_search_outcome.py`, `old_files.py`, `old_places.py`, `one_frame_match.py`,
 `option_labels.py`, `other_reads.py`, `output_writable.py`, `overwrite_answers.py`,
 `paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
@@ -508,6 +509,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`record_failed_reads.py`** — the `-j` record's `/15` per-track `failed_reads` (each read the drive failed: `lsn`, `sectors`, `sense` in hex with key/ASC/ASCQ where SPC's form gives them, or `sense_reason`; no `cdb`, the fork's round 44 lap 5 S9) and the `--read-c2` keys (`c2_reads`, `c2_reads_dropped`, `c2_refused_reads`, null for a track not read with C2), read into typed dataclasses within the fork's own bounds. `/14` and older read as `not_present`. Opens nothing: `isrc_provenance.parse_isrcs` hands it each row. Pure, never raises.
 - **`failed_reads_report.py`** — turns one track's `/15` reading into its `disc.error_positions` row's v49 fields and words the `drive_failed_reads_reported` info issue.
 - **`tray_lock_report.py`** — the report's `rip.tray_lock` (v49, R223): `.37`'s `Tray lock:` row, which every app rip now asks for with `--lock-tray`, as a state with cyanrip's reason and sense, and the `tray_lock_not_held` info issue; a drive that refuses the lock is a measurement, never a failure. It also builds `rip.lock_at_exit` (v58): `.40`'s `Lock at exit:`, what the drive's own lock bit read at the end of the rip, the drive's state and not whose lock it is, with the `lock_not_held_at_exit` info issue.
+- **`media_change.py`** — what cyanrip's log says when the disc leaves the drive under a rip (TASKS R439): `Drive media changed, stopping!`, the fork's *query failed* line, `Error ripping:`, and libcdio-paranoia's `007:` and `010:` messages, counted as messages and never as reads, since a damaged disc prints them too. The parser's five rules come from its `LINES`; `report_block` gives the report's `rip.media_change` (schema v60: `changed`, `query_failed` or `not_printed`, which is never *the disc stayed*), and `findings` the warning `disc_changed_during_rip`. Pure; never raises.
 - **`record_reads.py`** — the `-j` record's `/13` per-track `reads`: every distinct `-Z` read, the kept one too, with its own `block_crcs` (via `record_block_crcs`), and, for a read not kept, the seconds it differs from the kept read in, derived from the two lists. States as `record_block_crcs`'s. Opens nothing: `isrc_provenance.parse_isrcs` hands it each row; the report carries it per `disc.error_positions` row (schema 44). Pure, never raises.
 - **`record_drive_declared.py`** — the `-j` record's `/13` top-level `drive_declared` (the fork's round 38 lap 8 S17): each SCSI reply whole in hex, its `truncated` checked against its length and bytes, and the CD Read feature's bits checked against its own bytes. Declarations, not measurements. Read by `isrc_provenance.parse_isrcs`; the report's `disc.drive_declared` (schema 44). `--doctor` reading it is TASKS R137. Pure, never raises.
 - **`record_system.py`** — the `-j` record's `/18` top-level `system` (the fork's round 47 lap 1 S8): the kernel's name, release and machine and the libcdio and libcdio-paranoia versions the ripper read with (the libraries are the container's, not ours). An older record reads as `not_present`, never as a system that did not answer. Read by `isrc_provenance.parse_isrcs`; the report's `disc.ripper_system` (schema 58). Pure, never raises.

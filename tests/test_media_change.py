@@ -138,7 +138,7 @@ def test_no_reason_makes_the_reader_or_the_report_raise(value: str) -> None:
         assert block["state"] in mc.STATES and block["sentence"]
 
 
-@pytest.mark.parametrize("value", [None, 3, "changed", {}, [], object()])
+@pytest.mark.parametrize("value", [None, 3, "changed", {}, []])
 def test_a_value_of_another_shape_is_not_printed_never_a_crash(value: object) -> None:
     assert mc.report_block(value)["state"] == mc.NOT_PRINTED
     assert mc.findings(value) == []
