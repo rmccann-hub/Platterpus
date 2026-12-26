@@ -4006,10 +4006,7 @@ _MIN_SCRIPTS_MODULES: Final[int] = 35
 #: lines is larger than every package module but two (`ui/main_window_rip.py`
 #: and `uiscript/runner.py`, measured the same day).
 _OVERSIZE_TOOLING: Final[dict[str, int]] = {
-    # 2026-12-26, TASKS R441: the owner downloads one file and runs it, so it cannot
-    # be split into modules; a fifth of it says what it does to the drive and why.
-    "docs/rig-scripts/tracksbyspeed.py": 676,
-    "scripts/evidence_names.py": 305,  # 2026-12-26: one table, what each member of a bundle is filed as, and it grows by a line or two with each kind of rip first filed. Cohesive.
+    "scripts/evidence_names.py": 335,  # 2026-12-26: one table, what each member of a bundle is filed as, and it grows by a line or two with each kind of rip first filed, +30 for the fork's two-state test (TASKS R441). Cohesive.
     # 2026-10-14, HR-2: one manifest, its branch and every check §3-§5 and §8a
     # ask of them (format, rows, branch shape, tags, laps, move). One subject;
     # the subcommands share the git and manifest plumbing. 350 since HR-2.1

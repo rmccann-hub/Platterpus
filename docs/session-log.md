@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, afternoon — the two read-speed states, chosen: each reads one of the two hard tracks
+
+- **Sent.** The owner ran the fork's `speed-state-test.py`, 16:33 to 18:05 UTC, and uploaded its file with no words. Checked against its own hashes, the drive's serial masked in 24 of its 99 files, filed at `b9f27f6b`.
+- **Found.** Track 5 right in 12 of 12 reads at 40x and 0 of 12 at 14x; track 3 in 0 of 12 and 3 of 12 (R441, done). Counted beside every filed log of the disc, it goes with the state and not with the read's speed. A wrong read is wrong in the same one to three seconds, with no read error in the record.
+- **Next.** R447: a track that will not verify, read again in the other state. It needs the owner's word first, because it sets the drive's quiet mode in a normal rip.
+- **Withdrawn.** Our own test of the same question, never run.
+- **Learned.** The first check that no serial was left found none in the raw files either, so it could not have failed: the reader it used wanted bytes. Counted again it was in 24 raw files and in none of the filed ones (`docs/testing.md` §5.t, *Can this check be satisfied by finding nothing?*).
+
 ## 2026-12-26, midday — one folder for every generated file, a clean-up window, and the music out of reach
 
 - **Asked.** *"platterpus should also have a "cleanup" option to remove all old and unused files. and by the way, how many places do you save files to? we need to make sure we are not saving in 10 different directories. pick a spot, common for cyanrip fork to also save to if needed."* Then: generated files and logs only; bundles and logs in one location; the app, its dependencies and the music where they are; the music never removed by an uninstall or a clean-up; and discuss it with the fork in the laps.

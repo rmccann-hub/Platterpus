@@ -181,6 +181,32 @@ DRIVETEST_FIXED: dict[str, str] = {
 }
 
 
+#: The fork's two-state test's upload (`cyanrip@9e00a688:tools/speed-state-test.py`),
+#: first filed 2026-12-26 (TASKS R441): its own log, its table and its hashes.
+SPEED_STATES_FIXED: dict[str, str] = {
+    "speed-state-test.txt": "testlog.txt",
+    "results.tsv": "results.tsv",
+    "SHA256SUMS": "sha256sums.txt",
+}
+
+
+def _speed_states_name(rel: str) -> str | None:
+    """A rip of the two-state test: which round, which mode, which read.
+
+    The test's "round 1 of 3" files as `set1`, since the filing's own prefix is
+    already a handshake round's number.
+    """
+    m = re.fullmatch(
+        r"rips/speed-states-\d{8}t\d{6}z-round(\d+)-([a-z-]{1,30})-(\d+)"
+        r"(\.json|\.txt|/[^/]+\.log|/[^/]+\.cue)",
+        rel,
+    )
+    if m is None:
+        return None
+    kind = {".json": "record.json", ".txt": "console.txt"}.get(m[4], m[4][-4:])
+    return f"set{m[1]}{m[2].replace('-', '')}read{m[3]}{kind}"
+
+
 def _probe_member_name(name: str) -> str | None:
     """A file of the probe's `probe/` folder, in letters, digits and dots.
 
@@ -198,6 +224,10 @@ def staged_name(rel: str) -> str | None:
     """The filed name of a bundle member (without prefix), or ``None``."""
     if rel in DRIVETEST_FIXED:
         return DRIVETEST_FIXED[rel]
+    if rel in SPEED_STATES_FIXED:
+        return SPEED_STATES_FIXED[rel]
+    if (speed_states := _speed_states_name(rel)) is not None:
+        return speed_states
     if rel.startswith("probe/") and rel.count("/") == 1:
         inner = _probe_member_name(rel.removeprefix("probe/"))
         return f"probe{inner}" if inner else None

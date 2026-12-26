@@ -179,9 +179,6 @@ TOOLING_GLOBS: tuple[tuple[str, str], ...] = (
     # The agent-side audio guard (2026-10-12): a hook script, held to the same
     # gates as any other tooling module.
     (".claude/hooks", "*.py"),
-    # A test the owner runs by itself on the rig (2026-12-26, TASKS R441): one file
-    # they download, so it cannot live in a package, and it talks to a drive.
-    ("docs/rig-scripts", "*.py"),
 )
 
 
