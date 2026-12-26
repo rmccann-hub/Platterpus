@@ -1253,7 +1253,7 @@ so its inactivity multiplier is not read.
 |---|---|---|---|
 | MODE SENSE pages, GET CONFIGURATION features and GET PERFORMANCE, before and after | A drive whose declared settings move mid-run has a state we must not blame on a disc | **Added**: `record-drive-declared` at U, R1, R2 and U2; `compare-drive-declared first end` (U2) and `cold heat` (R2) name every feature and mode page byte that changed; GET PERFORMANCE stays `record-drive-speed`'s | — |
 | The firmware revision recorded | A firmware update changes what the drive does | **Added**: INQUIRY's revision in every `record-drive-declared` line, beside every log's `Drive used:` line | — |
-| A vendor-specific behaviour (Pioneer's quiet mode and PureRead) | The fork's rows name it as a candidate for the moving cap | **Covered**, read only: `--read-vendor-settings` (READ BUFFER) in U, W1 and X | Setting it: **Rejected (unsafe)** until the owner says otherwise. The saved form is persistent; the unsaved one of quiet mode is forgotten at power-off (the owner's test, 2026-12-26), and TASKS R441 asks for that one alone |
+| A vendor-specific behaviour (Pioneer's quiet mode and PureRead) | The fork's rows name it as a candidate for the moving cap | **Covered**, read only: `--read-vendor-settings` (READ BUFFER) in U, W1 and X | Setting it: **Rejected (unsafe)** until the owner says otherwise. The saved form is persistent; the unsaved one of quiet mode is forgotten at power-off (the owner's test, 2026-12-26), and the owner allowed that one form in one test the same day (TASKS R441) |
 | The drive's power state (active, idle, standby) at open | Would say cold or warm without inferring it | **Needs the fork** | GET EVENT STATUS NOTIFICATION, power class (round 45 lap 1, S2) |
 
 ### F11. Found while taking the inventory
@@ -1273,7 +1273,8 @@ so its inactivity multiplier is not read.
   found it.
 * **A vendor command that sets PureRead or quiet mode**: persistent when saved. Quiet
   mode's unsaved form lasts until the power goes, and still outlives the test unless it
-  is put back; TASKS R441 waits on the owner's word for it.
+  is put back; the owner allowed that one form in one
+  test on 2026-12-26, which puts it back (TASKS R441).
 * **Inducing a SATA link reset** (sysfs host reset, `hdparm -w`), a bus reset, a
   power cut, a cable pull, or **ATA SLEEP** (`hdparm -Y`, which only a reset wakes):
   each can leave the drive offline (HW-24's capture shows how that ends).
