@@ -1,0 +1,98 @@
+0c1f3ac31b0d7f8578261ac3801b26d07aab8b138f709d3291c58ba375a7dd6b  results.tsv
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-performance-1/Unknown disc (PNTI).cue
+e5eaea90bb68665b8f7916a5f2b3ba83737b0167a81fd87d673544a4af7f4a35  rips/speed-states-20261226t163320z-round1-performance-1/Unknown disc (PNTI).log
+5f1c56da5e17dac8b0108d558bad2874f1ac47c0925c6a019d87ae37771f39b1  rips/speed-states-20261226t163320z-round1-performance-1.json
+d12d68898f3d5b10cd589f1b0800db3832b28a611a53d23a2f1bda185f737ceb  rips/speed-states-20261226t163320z-round1-performance-1.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-performance-2/Unknown disc (PNTI).cue
+f02d61883f71bd8b3acd0e576b5c70b594a222e6c1fb5e53f116b9167a26db35  rips/speed-states-20261226t163320z-round1-performance-2/Unknown disc (PNTI).log
+0096722bd042a06f66baf11e5a62729237544c396d33e286fddf458a2da35191  rips/speed-states-20261226t163320z-round1-performance-2.json
+4c897b3fe706522325e1bbc836c94815fdad3c0cc789ca435a3f36b1bd6c6b15  rips/speed-states-20261226t163320z-round1-performance-2.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-performance-3/Unknown disc (PNTI).cue
+fac8b9818314ccafd5ee7565ae6a5ee51fc2592fd3720478bc0099df3e6ebd43  rips/speed-states-20261226t163320z-round1-performance-3/Unknown disc (PNTI).log
+eb4072722c6b66458befd51b1001f3ecf68adb5384920f9891e56517bc47e5d6  rips/speed-states-20261226t163320z-round1-performance-3.json
+a7c4da60ee25ba486b514a7b0541980497e0a15efe9cf9a5013fdc58edec31b5  rips/speed-states-20261226t163320z-round1-performance-3.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-performance-4/Unknown disc (PNTI).cue
+aad0684ea4609be81493b52ee9f2c219521a5b4b89f9456c4a4f249c6bee8ff6  rips/speed-states-20261226t163320z-round1-performance-4/Unknown disc (PNTI).log
+0b1a47c56736ee097fc420a6fb9b3c1fab062002185b7dbad18bdb47d965fb34  rips/speed-states-20261226t163320z-round1-performance-4.json
+7fe600d955b299e91c3d695fece329b78ea78469c5f3b7dda05d852cf00a595f  rips/speed-states-20261226t163320z-round1-performance-4.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-persistent-quiet-1/Unknown disc (PNTI).cue
+e6558afc50c6ca43e14df7553d3ce99b26de6c8a678a77e14b23ce2beb39f88e  rips/speed-states-20261226t163320z-round1-persistent-quiet-1/Unknown disc (PNTI).log
+051c4c1f82e7401b086a6646aa11993ee5d30b7a1f5d954a8a02c40f62126914  rips/speed-states-20261226t163320z-round1-persistent-quiet-1.json
+3338ef24dcd4e373125d6feeb998c58ee613d523ccf8063350f652a0e0ff190a  rips/speed-states-20261226t163320z-round1-persistent-quiet-1.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-persistent-quiet-2/Unknown disc (PNTI).cue
+3ac23f0d55ef960b3ab0fdc65f7a93a62edb30968339ea42e9f7a087fec3bead  rips/speed-states-20261226t163320z-round1-persistent-quiet-2/Unknown disc (PNTI).log
+b4ab073defe818f48c44aff75a0f757e87500fac0ef0c124b6cdef94ca7c0f2c  rips/speed-states-20261226t163320z-round1-persistent-quiet-2.json
+6bb3ede446f91c09a2987540e8b5bee80bf7d3aa2a1b205c36963a7215e679f9  rips/speed-states-20261226t163320z-round1-persistent-quiet-2.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-persistent-quiet-3/Unknown disc (PNTI).cue
+99dba4387028840dde4be451916b3036272d410800ec07dfcd3487b54de3ab9d  rips/speed-states-20261226t163320z-round1-persistent-quiet-3/Unknown disc (PNTI).log
+3ca54f0ad75deae47d446a35d337654397eda88fdc46611bdd2b9f774a90310a  rips/speed-states-20261226t163320z-round1-persistent-quiet-3.json
+1f2bffeb3f2b9a3c57d1c4933cf3d40d671d5b4a6b3bb5d84c6a23888f0e5e9e  rips/speed-states-20261226t163320z-round1-persistent-quiet-3.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round1-persistent-quiet-4/Unknown disc (PNTI).cue
+8072eb4aedb076e8c6d8b90a06e494ea2b860301ef2836cfa448aa20024856ca  rips/speed-states-20261226t163320z-round1-persistent-quiet-4/Unknown disc (PNTI).log
+99be4054b3336ec02744642c5a45f6a35e4f71945fd602e0b3be040f69223965  rips/speed-states-20261226t163320z-round1-persistent-quiet-4.json
+3cab6a3accd5d3046eb7d57a7ca92ee102852eec0583aafcb7aac55d1fbf0e78  rips/speed-states-20261226t163320z-round1-persistent-quiet-4.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-performance-1/Unknown disc (PNTI).cue
+c3df2bda769fd855e436825fdd88486285e24ecd843730c170db9a069d71749d  rips/speed-states-20261226t163320z-round2-performance-1/Unknown disc (PNTI).log
+9cbda021323bc9302c108476132766cea46ad9b2da71df7bcd2607eadf61b59b  rips/speed-states-20261226t163320z-round2-performance-1.json
+df2724e886bec17a786e4904eed92e3308f0dd918e741b3531f2b925b82eb4b7  rips/speed-states-20261226t163320z-round2-performance-1.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-performance-2/Unknown disc (PNTI).cue
+5d22f4d8be328ef323d03bcd1e8a380f9b864231b74a2f334c01b2cf1897c3b2  rips/speed-states-20261226t163320z-round2-performance-2/Unknown disc (PNTI).log
+9131fac2a979f4461f20761a21de576fdd2acaf7697ae8c06d3087e06dde665f  rips/speed-states-20261226t163320z-round2-performance-2.json
+d9ad34c89da2f9940a4425a5bceab9fe2085e93f12673aa3489421d1c5b3bb88  rips/speed-states-20261226t163320z-round2-performance-2.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-performance-3/Unknown disc (PNTI).cue
+7f50c0a800b0f00b7de7bbbea6422c90d8946437f9e7da4a4feba8acdb807fcc  rips/speed-states-20261226t163320z-round2-performance-3/Unknown disc (PNTI).log
+43230985df95f0a4999bc0afdca3c22f0c362ff1681257a7741f1376197e7d43  rips/speed-states-20261226t163320z-round2-performance-3.json
+acb4621b692ea8e409947077385920d044d2e9b67d70399388c05843b2d171d7  rips/speed-states-20261226t163320z-round2-performance-3.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-performance-4/Unknown disc (PNTI).cue
+70802b88e991b12ffc11159c53ca14f7fa34ef995d4bc73cf53b0403597eddcd  rips/speed-states-20261226t163320z-round2-performance-4/Unknown disc (PNTI).log
+e703a112f842358bdae8e755abeee2d40d1b135a04e58262f39a0cac7a50f7ac  rips/speed-states-20261226t163320z-round2-performance-4.json
+fb705334f7795dccf55ae50a2a6e9d5bdf7610851175748b128738ae9bd5e5c0  rips/speed-states-20261226t163320z-round2-performance-4.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-persistent-quiet-1/Unknown disc (PNTI).cue
+5b3371b509236781f8f5acd92b2f940f7c450f6b98da2a427acd04fd146e930e  rips/speed-states-20261226t163320z-round2-persistent-quiet-1/Unknown disc (PNTI).log
+f36d74db3bb857241229d1ae6237dc2fdba4ed1b1b03aa6089bb40b7277e786e  rips/speed-states-20261226t163320z-round2-persistent-quiet-1.json
+2930904b829c0c06cc24ba7056082d5de4b8c8ed3ecf7b35d7552c6aff232b73  rips/speed-states-20261226t163320z-round2-persistent-quiet-1.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-persistent-quiet-2/Unknown disc (PNTI).cue
+cd7305dbe3539ae908a72e4c53d52eef27d4b25cecb5226d08058c6b9e7ffda5  rips/speed-states-20261226t163320z-round2-persistent-quiet-2/Unknown disc (PNTI).log
+b6107c09e36b376eef4e17617a19e8ec436a33e8be678b8e90046c241fa961c8  rips/speed-states-20261226t163320z-round2-persistent-quiet-2.json
+8034066d9484f6067e495da78c7eaab8fb310dae55f7b16a33adf5cda313d3b4  rips/speed-states-20261226t163320z-round2-persistent-quiet-2.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-persistent-quiet-3/Unknown disc (PNTI).cue
+75107ca0de78a5f26f459e616221835ff7a70a7685c66b652305df435b21e4b8  rips/speed-states-20261226t163320z-round2-persistent-quiet-3/Unknown disc (PNTI).log
+4129f85992ae93b41e06c3a301d6006936c9a4019c2ff8ea9758d56d3d59d9a8  rips/speed-states-20261226t163320z-round2-persistent-quiet-3.json
+b13825e17c55aed64d33a3ce02b27b12949780064587e51316a060770e7b0a2a  rips/speed-states-20261226t163320z-round2-persistent-quiet-3.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round2-persistent-quiet-4/Unknown disc (PNTI).cue
+0d6fa19e1c6f9a4ae1f05a4e5567f3eee9e6493ab258a533a284e6701db25bba  rips/speed-states-20261226t163320z-round2-persistent-quiet-4/Unknown disc (PNTI).log
+be952b7a96733d9bb476015462342dfdfc3e52bc3a67bebc15af61d923b1cb69  rips/speed-states-20261226t163320z-round2-persistent-quiet-4.json
+70f97d4850ad2b2fc6ba00a11dc3b05287458607e82bfda1177b272d11cfa27c  rips/speed-states-20261226t163320z-round2-persistent-quiet-4.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-performance-1/Unknown disc (PNTI).cue
+f60dfc13e7e20cf0d3da573b3b4ea5697fa112b23e0b018831f8cdb4b3c08475  rips/speed-states-20261226t163320z-round3-performance-1/Unknown disc (PNTI).log
+87241d20c9dc8344da73756e4ec7f65d08b075578b74467b510256637905eef0  rips/speed-states-20261226t163320z-round3-performance-1.json
+596814d4771f73a754d27edd2482502e9b6350533e8437532dfc04be7d08f345  rips/speed-states-20261226t163320z-round3-performance-1.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-performance-2/Unknown disc (PNTI).cue
+2b398b606a93c45e7273f36b9e95ccaa1b870667e92d2350a29204f638fbf942  rips/speed-states-20261226t163320z-round3-performance-2/Unknown disc (PNTI).log
+9ac025c1de97d15046821879f3982cd93e2b92522c0f1e99c091137a7819acf4  rips/speed-states-20261226t163320z-round3-performance-2.json
+9912f7fafa6aab3eeb45eafb02987a3bf589c0f96b8786574ae1cded8612189e  rips/speed-states-20261226t163320z-round3-performance-2.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-performance-3/Unknown disc (PNTI).cue
+3b3e2a04ab4d7c56070a48f1d84d11ee048fedb94d9142c28bcdd61d7395945d  rips/speed-states-20261226t163320z-round3-performance-3/Unknown disc (PNTI).log
+e1f93216a06077b695ef2e00c4a3b567fa8c540fe6f4d7731a77328aa0dac421  rips/speed-states-20261226t163320z-round3-performance-3.json
+360a2336140e8b25cd70998e84d8eaf1fab624e40f944f7decf82990070f0ea3  rips/speed-states-20261226t163320z-round3-performance-3.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-performance-4/Unknown disc (PNTI).cue
+c55c77bcbd9708f2de2ee27d94d1aeeedd579de75875c359af361e1c19aaa803  rips/speed-states-20261226t163320z-round3-performance-4/Unknown disc (PNTI).log
+eb3cb92e9a4b3b7cff289e8ffcb39fbe858a4bbefb4b81ce1cacc11a6ebe5646  rips/speed-states-20261226t163320z-round3-performance-4.json
+5a5303d6d4b5388caaa27fff266e882096513a9209bba9c0149087c889780379  rips/speed-states-20261226t163320z-round3-performance-4.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-persistent-quiet-1/Unknown disc (PNTI).cue
+f74b90b5010dca9006d48cad50e238acf122013a24d0c31f482771094bd5320f  rips/speed-states-20261226t163320z-round3-persistent-quiet-1/Unknown disc (PNTI).log
+8d894a31ebdcca9adfd907012c26c1cea0952b315b443c1134309565bd3d7c95  rips/speed-states-20261226t163320z-round3-persistent-quiet-1.json
+9e8dbf13ce7a0acf58f4b8562ce4544b1f99c4b6d58c6465e2e1e5857a901c1a  rips/speed-states-20261226t163320z-round3-persistent-quiet-1.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-persistent-quiet-2/Unknown disc (PNTI).cue
+94c58911894e5085c8fe99bc10e719fa9df12f4427ed2d7047fa6d97215a8afd  rips/speed-states-20261226t163320z-round3-persistent-quiet-2/Unknown disc (PNTI).log
+e710955e8690a77529056a3a3c83a09e406473937ea3b7c6b3b0fcbddf51e0b0  rips/speed-states-20261226t163320z-round3-persistent-quiet-2.json
+f0204427705c6f1076214ded54ee7f0d7a5400668b4bea2b8b29ecbe484fb8f3  rips/speed-states-20261226t163320z-round3-persistent-quiet-2.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-persistent-quiet-3/Unknown disc (PNTI).cue
+c16d835d354e145b385b77957b621d4c4bd15a340852da4142f533b7bce17ccd  rips/speed-states-20261226t163320z-round3-persistent-quiet-3/Unknown disc (PNTI).log
+92ad7ac9a055c8e51bfefbfcd572fbdb5614f0829279dd9d6c221a26e0a7a1c7  rips/speed-states-20261226t163320z-round3-persistent-quiet-3.json
+d64dd2a195d35fa87df78622811157c43730b580d54289b8ed7274cac50aa7b4  rips/speed-states-20261226t163320z-round3-persistent-quiet-3.txt
+8b1c11fbc8b1a0e7faa7274f50a4498f7104e06c565a10a29ea2100ff62f7695  rips/speed-states-20261226t163320z-round3-persistent-quiet-4/Unknown disc (PNTI).cue
+f2cb2bb6be9f4f6065a5b2ff39f1588e3346836eec10a89288f8011138da5859  rips/speed-states-20261226t163320z-round3-persistent-quiet-4/Unknown disc (PNTI).log
+1592c5b7b9eb95573692925027dc355c6de66a01cc01bb97afb91c4cb11dd60d  rips/speed-states-20261226t163320z-round3-persistent-quiet-4.json
+8fa806b701be9c77d34420d4ace220c18e0ec2b77a25de3dfa4285e27c6174ac  rips/speed-states-20261226t163320z-round3-persistent-quiet-4.txt
+1cf4eb6687f9b4f4e910e2b57edcbaddb77526e49aa4993fe071f3917cc3425d  speed-state-test.txt

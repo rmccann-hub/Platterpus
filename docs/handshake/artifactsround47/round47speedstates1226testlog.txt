@@ -1,0 +1,73 @@
+16:33:20Z  started 20261226t163320z. About 60 minutes. The tray opens and closes by itself: keep it clear.
+16:33:20Z  drive: PIONEER BD-RW   BDR-209D1.51
+16:33:20Z  mode at the start: Quiet, saved: Quiet; declares 14x
+16:33:36Z  
+16:33:36Z  round 1 of 3: loaded in Persistent Quiet, declares 40x
+16:38:05Z    read 1: track 3 2A7BFFC6, AccurateRip: one frame only, 2.0x, declared 40x to 40x
+16:38:05Z    read 1: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+16:42:27Z    read 2: track 3 47EF524E, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+16:42:27Z    read 2: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+16:46:52Z    read 3: track 3 47EF524E, AccurateRip: one frame only, 2.0x, declared 40x to 40x
+16:46:52Z    read 3: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+16:51:14Z    read 4: track 3 47EF524E, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+16:51:14Z    read 4: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+16:51:35Z  
+16:51:35Z  round 1 of 3: loaded in Performance, declares 14x
+16:54:44Z    read 1: track 3 59D352DD, AccurateRip: whole track, 3.0x, declared 14x to 14x
+16:54:44Z    read 1: track 5 E0036697, AccurateRip: one frame only, 3.1x, declared 14x to 14x
+16:57:49Z    read 2: track 3 E5D0B084, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+16:57:49Z    read 2: track 5 E0036697, AccurateRip: one frame only, 3.2x, declared 14x to 14x
+17:00:55Z    read 3: track 3 3D8FCF0C, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+17:00:55Z    read 3: track 5 6902BCF0, AccurateRip: one frame only, 3.1x, declared 14x to 14x
+17:04:00Z    read 4: track 3 59D352DD, AccurateRip: whole track, 3.0x, declared 14x to 14x
+17:04:00Z    read 4: track 5 6902BCF0, AccurateRip: one frame only, 3.2x, declared 14x to 14x
+17:04:16Z  
+17:04:16Z  round 2 of 3: loaded in Performance, declares 14x
+17:07:25Z    read 1: track 3 3D8FCF0C, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+17:07:25Z    read 1: track 5 E0036697, AccurateRip: one frame only, 3.2x, declared 14x to 14x
+17:10:31Z    read 2: track 3 E45FCE56, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+17:10:31Z    read 2: track 5 E0036697, AccurateRip: one frame only, 3.2x, declared 14x to 14x
+17:13:35Z    read 3: track 3 3004EE43, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+17:13:35Z    read 3: track 5 E0036697, AccurateRip: one frame only, 3.2x, declared 14x to 14x
+17:16:46Z    read 4: track 3 E45FCE56, AccurateRip: one frame only, 2.9x, declared 14x to 14x
+17:16:46Z    read 4: track 5 6902BCF0, AccurateRip: one frame only, 3.1x, declared 14x to 14x
+17:17:01Z  
+17:17:01Z  round 2 of 3: loaded in Persistent Quiet, declares 40x
+17:21:26Z    read 1: track 3 47EF524E, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:21:26Z    read 1: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+17:25:45Z    read 2: track 3 47EF524E, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:25:45Z    read 2: track 5 C96464AB, AccurateRip: whole track, 2.3x, declared 40x to 40x
+17:30:08Z    read 3: track 3 F01F7E2E, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:30:08Z    read 3: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+17:34:26Z    read 4: track 3 E5BEB068, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:34:26Z    read 4: track 5 C96464AB, AccurateRip: whole track, 2.3x, declared 40x to 40x
+17:34:41Z  
+17:34:41Z  round 3 of 3: loaded in Persistent Quiet, declares 40x
+17:39:02Z    read 1: track 3 47EF524E, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:39:02Z    read 1: track 5 C96464AB, AccurateRip: whole track, 2.3x, declared 40x to 40x
+17:43:20Z    read 2: track 3 EC8CAB98, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:43:20Z    read 2: track 5 C96464AB, AccurateRip: whole track, 2.3x, declared 40x to 40x
+17:47:38Z    read 3: track 3 EC8CAB98, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:47:38Z    read 3: track 5 C96464AB, AccurateRip: whole track, 2.3x, declared 40x to 40x
+17:52:02Z    read 4: track 3 EC8CAB98, AccurateRip: one frame only, 2.1x, declared 40x to 40x
+17:52:02Z    read 4: track 5 C96464AB, AccurateRip: whole track, 2.2x, declared 40x to 40x
+17:52:23Z  
+17:52:23Z  round 3 of 3: loaded in Performance, declares 14x
+17:55:32Z    read 1: track 3 3D8FCF0C, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+17:55:32Z    read 1: track 5 6902BCF0, AccurateRip: one frame only, 3.1x, declared 14x to 14x
+17:58:42Z    read 2: track 3 E45FCE56, AccurateRip: one frame only, 2.9x, declared 14x to 14x
+17:58:42Z    read 2: track 5 6902BCF0, AccurateRip: one frame only, 3.1x, declared 14x to 14x
+18:01:47Z    read 3: track 3 59D352DD, AccurateRip: whole track, 3.0x, declared 14x to 14x
+18:01:47Z    read 3: track 5 E0036697, AccurateRip: one frame only, 3.2x, declared 14x to 14x
+18:04:52Z    read 4: track 3 3D8FCF0C, AccurateRip: one frame only, 3.0x, declared 14x to 14x
+18:04:52Z    read 4: track 5 E0036697, AccurateRip: one frame only, 3.1x, declared 14x to 14x
+18:05:08Z  
+18:05:08Z  mode set back to Quiet: the drive's settings are the same as at the start
+18:05:08Z  
+18:05:08Z  track  state   reads  right by AccurateRip  different checksums
+18:05:08Z      3    14x     12                     3                    5
+18:05:08Z      3    40x     12                     0                    5
+18:05:08Z      5    14x     12                     0                    2
+18:05:08Z      5    40x     12                    12                    1
+18:05:08Z  
+18:05:08Z  finished
