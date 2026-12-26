@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, evening — every lap lists every open item, and asks for agreement on each
+
+- **Asked.** Who writes the next lap and to whom it goes, and whether a lap makes both sides update documents, landmarks and what is open, closed or pending, why and on whom. It did not. Then the rule: *"every lap should check for open items, where they are, who is responcible, and how we close them, and get an agreement from the other side, every time, for all open items."*
+- **Built.** R449: `scripts/lap_standing.py`, asked by `--check`, `--announce` and `--emit`; the rule in `docs/cyanrip-handshake.md` §7.7n. Taking two items out of the real lap makes it name both.
+- **Written.** Our round 47 lap 6, held until the fork's lap 5 is filed: where files go and the clean-up, the two-state test, every open item on both lists, and what each side's documents still need.
+- **Read before sending.** While the lap was being checked the fork filed the same two-state test and published what our lap was about to tell it (`cyanrip@a321eda5`), so the lap now carries only what our count adds, answers the five questions its US-84 leaves open, and drops the ask it had settled.
+- **CI.** Two tests failed on the first push: they had a home folder of their own and the suite's shared settings folder, and CI has the `xdg-user-dir` program this container has not. Fixed in the tests, with a stand-in for the program so that they run the same way in both places.
+
 ## 2026-12-26, late afternoon — what the owner's drive session learned, checked and taken
 
 - **Sent.** The owner's handoff from the session that studied the drive, with its data: *"this is everything, even stuff meant for the skill repo, so take what you need"*. Its context file says *never commit it* and its logs carry times and counters, so none of it is filed here; what follows was worked out again from our own filed copy of the test.

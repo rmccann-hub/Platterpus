@@ -25,6 +25,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Your music is never removed** (TASKS R445, your word of 2026-12-26). The Uninstall window's *Delete my rips* box and `uninstall.sh --remove-rips` are gone, and the uninstaller keeps any folder that holds your music, whatever else is in it.
 
+- **Every message we send the cyanrip fork now lists everything still open on both sides** (TASKS R449, your word of 2026-12-26): where it is, who it is on, what closes it, and whether the other side agrees. Our own tool refuses to send one that leaves an open item out. Nothing in the app changes.
+
 ### Fixed
 
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
