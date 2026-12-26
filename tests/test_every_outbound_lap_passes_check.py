@@ -389,9 +389,12 @@ def test_announce_releases_no_go_lap_without_the_ledger(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Lap 12's header names `.38`, not the build it approved (TASKS R412, held by
-    # tests/test_handshake_tooling.py); this test is the ledger's, so the pin agrees.
-    monkeypatch.setattr(hs, "_fork_pin", lambda: "6366c07")
+    # Which build a `GO` may name is another check (TASKS R412, held by
+    # tests/test_handshake_tooling.py), and round 46's lap 12 names the wrong one.
+    # This test is the ledger's, so the pin agrees: read from the lap it borrows,
+    # because typing lap 12's broke it the day round 47 had a `GO` lap.
+    pin = hs.wire_fields(_newest_go(hs, _OUTBOUND).read_text("utf-8"))["HANDSHAKE-PIN"]
+    monkeypatch.setattr(hs, "_fork_pin", lambda: pin.split()[0].strip("`"))
     missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
     before = missing.read_bytes()
     assert hs.announce_lap(missing, on="2026-12-19") == 2

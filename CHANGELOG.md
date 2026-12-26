@@ -69,6 +69,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - For contributors: a handshake round no longer closes when the two sides' `GO`s name different cyanrip builds (TASKS R422, the fork's round 47 lap 3 S5). Round 46 closed that way, our header carrying the build before; both laps' texts approve the same one, so its outcome stands.
 
+- For contributors: a test of sending a closing lap no longer assumes that the newest one is round 46's; it failed the day round 47 had one.
+
 - **The record of a re-read track gives AccurateRip's confidence once**, not *"confidence 128 — confidence 128"* (TASKS R417).
 
 - For contributors: the parity record's count of the four October runs is 164 of 178 tracks, not 158 of 172, and it now says that EAC's own page allows its gap lengths an error of 2 to 3 sectors.
