@@ -895,7 +895,14 @@ def painted(qapp: object) -> Iterator[list[object]]:
 def _settings_with_a_marked_field(
     windows: list[object], colours: dict[str, str], severity: str = "error"
 ) -> object:
-    """Settings, shown, with the output folder marked at ``severity``."""
+    """Settings, shown, with the output folder marked at ``severity``.
+
+    The box holds a short path of the test's own, never the default under the
+    home folder: a path longer than the box scrolls it, the text then starts at
+    the left edge, and whether the pixel :func:`_across_the_left_edge` samples is
+    background or a letter depends on how long the home folder's name is
+    (measured 2026-12-26: failed at 60, 70, 80, 90 and 100 characters, passed at
+    85 and 110)."""
     from PySide6.QtWidgets import QApplication
 
     from platterpus.config import Config
@@ -903,7 +910,7 @@ def _settings_with_a_marked_field(
     from platterpus.ui.settings_dialog import SettingsDialog
 
     QApplication.setPalette(_palette(colours))  # type: ignore[arg-type]  # a QPalette
-    dialog = SettingsDialog(Config())
+    dialog = SettingsDialog(Config(output_dir="/m"))
     windows.append(dialog)
     dialog.show()
     dialog._groups.show_group(dialog._groups.section_of(dialog._output_dir_edit))
@@ -1019,6 +1026,23 @@ class TestContrastFromPixels:
             assert ratio >= 3.0, (
                 f"{scheme}: border {_hex(border)} vs {side} {_hex(colour)}: {ratio:.3f}:1"
             )
+
+    def test_the_marked_field_shows_the_same_text_whatever_the_home_folder(
+        self, painted: list[object], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The border's test read a letter instead of the box's background on a
+        machine whose home folder had a long name (an outside audit, 2026-12-26)."""
+        from test_ui_conformance import PALETTES
+
+        import platterpus.config as config_module
+
+        long_default = Path("/home") / ("h" * 60) / "Music" / "rips"
+        monkeypatch.setattr(config_module, "_DEFAULT_OUTPUT_DIR", long_default)
+        assert config_module.Config().output_dir == str(long_default)
+        dialog = _settings_with_a_marked_field(painted, PALETTES["light"])
+        field = dialog._output_dir_edit  # type: ignore[attr-defined]  # a SettingsDialog
+        assert field.text() == "/m"
+        assert field.fontMetrics().horizontalAdvance(field.text()) < field.width() // 2
 
     @pytest.mark.parametrize(
         ("before", "after"), [("light", "dark"), ("dark", "light")]
