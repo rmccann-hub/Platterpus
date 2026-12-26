@@ -11,6 +11,13 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, late night — an outside audit's five findings, each checked at its source
+
+- **Where from.** Another Claude session of the owner's read this repository and sent what it found. Each finding was checked here before anything was changed.
+- **Fixed.** The marked-field border test failed or passed by the length of the home folder's name. The audit named 85 characters as failing; here 85 passed and 60, 70, 80, 90 and 100 failed, so the length matters letter by letter and one measured length proves nothing either way. The test now gives the box a short path of its own.
+- **Dated.** GitHub removes the Ubuntu 22.04 machines all our jobs use on 2027-04-17 and fails jobs on purpose from 2027-03-23 (R450); Qt supports 6.11 until 2027-03-17 (R101).
+- **Filed.** mypy, ShellCheck and uv each have a newer minor, for the next relock (R451). `CLAUDE.md`'s size was already recorded as over the 32 KiB standard.
+
 ## 2026-12-26, night — round 47 closes, and `.40` is the build we install
 
 - **Closed.** The fork's round 47 lap 5, `GO`, filed byte for byte (`551297ae…`); our gate reads the round CLOSED. `FORK_PIN` is `9559c6f`, the approval record names round 47 and 0.7.141, and parity row 21 (pregaps) is *Equal*: every log and cue sheet `.40` made of the disc puts track 9's gap in one place.
