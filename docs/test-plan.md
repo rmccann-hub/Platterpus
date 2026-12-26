@@ -9,7 +9,7 @@
 > [`rig-session.md`](rig-session.md), the current run sheet, and run
 > **Tools → Run tests…** in the app, which keeps everything a
 > run makes — rips, screenshots, transcript and one `.tar.gz` — in one session
-> folder under `~/platterpus-rig/` ([`rig-scripts/README.md`](rig-scripts/README.md)).
+> folder in `~/Downloads/output-platterpus/tests/` ([`rig-scripts/README.md`](rig-scripts/README.md)).
 > The **Hardware test checklist** near the end of this document holds the few checks
 > that still need a person at the drive; this document is the full reference behind
 > both.
@@ -125,7 +125,7 @@ Container backend: podman ___  / docker ___  (distrobox list)
 ```
 
 A run is only meaningful with the **log** attached:
-`~/.local/share/platterpus/log.txt` (and the rip's `.log` next to the FLACs).
+`~/Downloads/output-platterpus/logs/log.txt` (and the rip's `.log` next to the FLACs).
 For a hard-to-reproduce issue, turn on **Debug logging** (Settings → Configure Platterpus…, Advanced tab) first — it
 raises the log file to verbose DEBUG.
 
@@ -165,7 +165,7 @@ BDR-209D, on its default settings: nothing here asks for a setting to be changed
 **Three steps and a file to run:**
 
 1. **Uninstall.** **Tools → Uninstall Platterpus…**, the boxes as A1 says (the
-   three *Keep* boxes unticked, *Delete my rips* never), **Uninstall…**, **Yes**.
+   three *Keep* boxes unticked), **Uninstall…**, **Yes**.
    Read its last line (A2).
 2. **Install fresh.** Download `platterpus-x86_64.AppImage` from the project's
    Releases page in your browser, let it run as a program and open it, as
@@ -191,10 +191,12 @@ for this procedure:
 | Box | What it does | For this procedure |
 |---|---|---|
 | *Keep* → **My settings and measured drive data** | Keeps `~/.config/platterpus`: settings, the drive's offset and cache verdict, the first-run answers | **Unticked (Recommended).** A reinstall that keeps them never asks the first-run questions or shows Set up drive finding the offset, which are what this run tests |
-| *Keep* → **Logs, test runs and report bundles** | Keeps the app's log folder and `~/platterpus-rig`, the folder of files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `~/platterpus-rig/bundles/` holds a bundle you have not sent yet |
+| *Keep* → **Logs, test runs and report bundles** | Keeps `~/Downloads/output-platterpus`: the app's log, the test runs and the files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `bundles/` in it holds a bundle you have not sent yet |
 | *Keep* → **MusicBrainz Picard** | Keeps Picard (a Flatpak) and its settings | **Unticked (Recommended)**, so the first run offers Picard again; ticked saves the download |
-| *Also remove* → **Delete my rips** | Deletes your rips folder | **Never.** Left unticked, the preview lists your rips under *Will keep* |
 | *Also remove* → **Distrobox and podman** | Shown only when Platterpus installed them | Not shown on Bazzite, where they are the system's. Left unticked wherever it shows |
+
+**Your music is never removed**, and there is no box for it (TASKS R445): the window
+says so at the top.
 
 The list under the boxes is what will go; press **Uninstall…**, then **Yes**. The
 log underneath shows each step as it runs. Launched from the AppImage, the
@@ -204,8 +206,8 @@ uninstaller removes that file too.
 
 | Check | Who checks | Expected |
 |---|---|---|
-| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
-| Your rips are intact | **The uninstaller's preview**, then **the app** after A5: **File → Check an old rip…**, choose one album's folder, **Check** | The preview named your rips folder under *Will keep*; after reinstalling, every track *verified* as it was |
+| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/Downloads/output-platterpus`, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
+| Your rips are intact | **The app** after A5: **File → Check an old rip…**, choose one album's folder, **Check** | Every track *verified* as it was |
 | Distrobox and podman still work, and any other container is still there | **Setup**, in A4 | Setup does not offer to install Distrobox or podman, and asks for no password on Bazzite |
 | The menu entry is gone from the launcher | **You**: only your desktop can show this | No Platterpus in the application launcher. The uninstaller asks KDE to refresh its menu; if an entry lingers, it goes at the next log-in |
 
@@ -1253,7 +1255,7 @@ so its inactivity multiplier is not read.
 |---|---|---|---|
 | MODE SENSE pages, GET CONFIGURATION features and GET PERFORMANCE, before and after | A drive whose declared settings move mid-run has a state we must not blame on a disc | **Added**: `record-drive-declared` at U, R1, R2 and U2; `compare-drive-declared first end` (U2) and `cold heat` (R2) name every feature and mode page byte that changed; GET PERFORMANCE stays `record-drive-speed`'s | — |
 | The firmware revision recorded | A firmware update changes what the drive does | **Added**: INQUIRY's revision in every `record-drive-declared` line, beside every log's `Drive used:` line | — |
-| A vendor-specific behaviour (Pioneer's quiet mode and PureRead) | The fork's rows name it as a candidate for the moving cap | **Covered**, read only: `--read-vendor-settings` (READ BUFFER) in U, W1 and X | Setting it: **Rejected (unsafe)** until the owner says otherwise. The saved form is persistent; the unsaved one of quiet mode is forgotten at power-off (the owner's test, 2026-12-26), and the owner allowed that one form in one test the same day (TASKS R441) |
+| A vendor-specific behaviour (Pioneer's quiet mode and PureRead) | The fork's rows name it as a candidate for the moving cap | **Covered**, read only: `--read-vendor-settings` (READ BUFFER) in U, W1 and X | Setting it: **Rejected (unsafe)** until the owner says otherwise. The saved form is persistent; the unsaved one of quiet mode is forgotten at power-off (the owner's test, 2026-12-26), and the owner allowed that one form in one test the same day, run and done (TASKS R441); in a rip it waits for their word (TASKS R447) |
 | The drive's power state (active, idle, standby) at open | Would say cold or warm without inferring it | **Needs the fork** | GET EVENT STATUS NOTIFICATION, power class (round 45 lap 1, S2) |
 
 ### F11. Found while taking the inventory
@@ -1382,12 +1384,12 @@ that says *census* or *Z10* means the loop's disc and its unknown-disc part
 
 ## Hardware test checklist
 
-**Four things below still need a person at a real drive.** Everything else this list
+**Five things below still need a person, four of them at a real drive.** Everything else this list
 once held is done, or is tested another way. The table at the end says where each old
 item went.
 
 You need the drive, any audio CD and roughly half an hour, most of it the drive
-reading. Do the four in any order. They are not evidence toward a version: only a
+reading. Do the five in any order. They are not evidence toward a version: only a
 whole Full acceptance run is ([`testing.md`](testing.md) §5B holds that record).
 
 **To report a result:** say which item, and what you saw. Then choose
@@ -1493,6 +1495,25 @@ same words as the status line in the window. It lasts a few seconds.
 **It failed if:** nothing appears. Look in `log.txt` for `completion notification`:
 *posted* means the desktop did not show it, and *skipped* gives the reason.
 
+### By hand 5 — [ ] Clear old files, and see them in the Trash
+
+*New on 2026-12-26; `TASKS.md` R446.* Tests hold which files are listed and that the
+music never is, with a stand-in for the Trash. Only a real desktop shows that the files
+arrive there and can be put back. No disc is needed.
+
+1. Open **Tools → Clean up old files…** and read the list. Your music, your settings and
+   the app must not be in it.
+2. Leave one test run ticked, untick everything else, and press **Move to the Trash**.
+3. Open the desktop's Trash and use its *Restore*.
+4. Start a rip, open **Tools → Clean up old files…** again, then cancel the rip.
+
+**You should see:** after step 2 the row is gone, and the last line of the window reads
+*Cleared 1 item*, with its size. After step 3 the folder is back in `~/Downloads/output-platterpus/tests/`
+with its files. In step 4 a message says that a rip is running, and no list opens.
+
+**It failed if:** anything of yours is in the list, the folder is not in the Trash, or the
+list opens during a rip.
+
 ### Where every old item went
 
 This list was a run sheet written for versions 0.5.19 to 0.6.0. It was rewritten on
@@ -1579,7 +1600,7 @@ Ran         : A1–A11 ✓/✗ per step  |  Part C row: ____  |  Part D rows: __
 EAC parity  : cyanrip CRCs match Part B baseline? ✓/✗   (attach the .log + EAC log)
 Cases       : Test N ✓/✗ + Record-box values
 Failures    : (step/case ID + what happened, verbatim)
-Logs        : ~/.local/share/platterpus/log.txt  +  the rip .log
+Logs        : ~/Downloads/output-platterpus/logs/log.txt  +  the rip .log
 ```
 
 File issues at the repo's Issues page (Help → About Platterpus has the link). Keep one

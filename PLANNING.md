@@ -128,58 +128,60 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (226):
+**`src/platterpus/`, the top level** (230):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
-`accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`, `appimage_integration.py`,
-`atomic_write.py`, `build_info.py`, `bundle_integrity.py`, `c2_declaration.py`, `c2_positions.py`, `c2_result.py`,
-`cache_check_plan.py`, `cancel_cause.py`, `cancel_rescue.py`, `cd_text_offer.py`, `chase_budget.py`,
-`chase_log_tally.py`, `chase_record.py`, `chase_record_keep.py`, `checksums.py`,
-`classical_tags.py`, `cli_compare.py`, `colour_tokens.py`, `composition.py`, `config.py`,
-`container_gate.py`, `container_scope.py`, `cover_preview.py`, `cover_resize.py`,
-`ctdb_disagreement.py`, `ctdb_metadata_offer.py`, `ctdb_user_id.py`, `cue_emphasis.py`,
-`cue_validate.py`, `cyanrip_cli.py`, `data_tracks.py`, `derived_extras.py`,
+`accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
+`appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
+`c2_declaration.py`, `c2_positions.py`, `c2_result.py`, `cache_check_plan.py`, `cancel_cause.py`,
+`cancel_rescue.py`, `cd_text_offer.py`, `chase_budget.py`, `chase_log_tally.py`, `chase_record.py`,
+`chase_record_keep.py`, `checksums.py`, `classical_tags.py`, `cli_compare.py`, `colour_tokens.py`,
+`composition.py`, `config.py`, `container_gate.py`, `container_scope.py`, `cover_preview.py`,
+`cover_resize.py`, `ctdb_disagreement.py`, `ctdb_metadata_offer.py`, `ctdb_user_id.py`,
+`cue_emphasis.py`, `cue_validate.py`, `cyanrip_cli.py`, `data_tracks.py`, `derived_extras.py`,
 `derived_extras_blocks.py`, `derived_metadata.py`, `diagnostics.py`, `diagnostics_record.py`,
 `diagnostics_scope.py`, `disc_identity.py`, `disc_image.py`, `disc_image_cue.py`, `disc_mcn.py`,
 `disc_probe_retry.py`, `disk_space.py`, `drive_access.py`, `drive_control.py`,
 `drive_declarations.py`, `drive_declared_compare.py`, `drive_declared_pages.py`, `drive_media.py`,
-`drive_presence.py`, `drive_profile_store.py`, `drive_profiles.py`, `drive_report.py`, `drive_review.py`, `drive_serial.py`,
-`drive_setup_record.py`, `drive_setup_stamp.py`, `drive_speed_chart.py`, `drive_speed_compare.py`, `drive_speed_runs.py`,
-`drive_speed_state.py`, `drive_tray.py`, `drive_watch.py`, `eac_error_positions.py`, `eac_header_rows.py`,
+`drive_presence.py`, `drive_profile_store.py`, `drive_profiles.py`, `drive_report.py`,
+`drive_review.py`, `drive_serial.py`, `drive_setup_record.py`, `drive_setup_stamp.py`,
+`drive_speed_chart.py`, `drive_speed_compare.py`, `drive_speed_runs.py`, `drive_speed_state.py`,
+`drive_tray.py`, `drive_watch.py`, `eac_error_positions.py`, `eac_header_rows.py`,
 `eac_log_export.py`, `eac_toc_table.py`, `eac_track_verdict.py`, `error_positions.py`,
 `evidence_bundle.py`, `exit_work.py`, `export_identity.py`, `export_redaction.py`,
-`extra_formats.py`, `failed_reads_report.py`, `finish_wording.py`, `first_pass_reread.py`, `folder_watch.py`,
-`flac_metadata.py`, `fun512.py`, `getting_started.py`, `goal_presets.py`, `handshake_approval.py`,
-`handshake_note.py`, `hard_exit.py`, `help_content.py`, `inbound_text.py`, `install_health.py`,
-`isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`, `kernel_log.py`,
-`killable.py`, `ladder_trigger.py`, `library_move.py`, `log_buffer.py`, `logging_setup.py`,
-`lyrics.py`, `medium_select.py`, `naming.py`, `notify.py`, `offset_config.py`,
-`offset_search_outcome.py`, `one_frame_match.py`, `option_labels.py`, `other_reads.py`,
-`output_writable.py`, `overwrite_answers.py`, `paranoia_scope.py`, `parity.py`,
-`paste_redaction.py`, `paths.py`,
-`playlist.py`, `preflight.py`, `pregap_reread.py`, `pregap_search.py`, `read_offset_check.py`,
+`extra_formats.py`, `failed_reads_report.py`, `finish_wording.py`, `first_pass_reread.py`,
+`flac_metadata.py`, `folder_watch.py`, `fun512.py`, `getting_started.py`, `goal_presets.py`,
+`handshake_approval.py`, `handshake_note.py`, `hard_exit.py`, `help_content.py`, `inbound_text.py`,
+`install_health.py`, `isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`,
+`kernel_log.py`, `killable.py`, `ladder_trigger.py`, `library_move.py`, `log_buffer.py`,
+`logging_setup.py`, `lyrics.py`, `medium_select.py`, `naming.py`, `notify.py`, `offset_config.py`,
+`offset_search_outcome.py`, `old_files.py`, `old_places.py`, `one_frame_match.py`,
+`option_labels.py`, `other_reads.py`, `output_writable.py`, `overwrite_answers.py`,
+`paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
+`pregap_reread.py`, `pregap_search.py`, `read_offset_check.py`, `read_rate.py`,
 `read_speed_ladder.py`, `reader_release.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
-`record_drive_declared.py`, `record_embed.py`, `record_encode_failures.py`, `record_failed_reads.py`,
-`record_fate.py`, `record_reads.py`, `record_system.py`, `record_track_v11.py`, `record_track_v17.py`,
-`read_rate.py`, `record_vendor_settings.py`, `redraw_run.py`, `release_fit.py`, `release_query.py`, `release_ranking.py`,
-`replaced_read_errors.py`, `report_artifacts.py`, `report_types.py`, `report_writer.py`,
-`reread_ar_overrule.py`, `reread_limit.py`, `rig_check.py`, `rip_addendum.py`, `rip_audit.py`,
-`rip_compare.py`, `rip_estimate.py`, `rip_failure_evidence.py`, `rip_files.py`, `rip_health.py`, `rip_log_tally.py`,
-`rip_pass_exit.py`, `rip_plan.py`, `rip_report.py`, `rip_timing.py`, `ripper_ending.py`,
-`ripper_error_lines.py`, `ripper_exit.py`, `ripper_exit_class.py`, `ripper_identity.py`,
-`ripper_line_wordings.py`, `ripper_log_settle.py`, `ripper_message_inventory.py`,
-`ripper_messages.py`, `ripper_standing.py`, `ripper_track_notes.py`, `ripping_error_parts.py`,
-`run_bundle_records.py`, `safe_int.py`, `screen_inhibit.py`, `secure_rereads_footer.py`,
-`securing_exit.py`, `securing_pass.py`, `securing_time_limit.py`, `send_folder.py`,
-`session_gap.py`, `session_sources_record.py`, `settings_validation.py`, `setup_runs.py`,
-`sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`, `svg_picture.py`,
-`tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`, `time_left.py`, `tool_paths.py`,
-`track_proof.py`, `track_record.py`, `track_record_reads.py`, `track_record_repair.py`,
-`track_record_sources.py`, `tray_lock_report.py`, `unfinished_refix.py`, `ungraded_record.py`,
-`unreadable_passes.py`, `unreadable_track.py`, `unreadable_words.py`, `unrecognised_output.py`,
-`unsure_positions.py`,
-`update_attestation.py`, `update_check.py`, `update_install.py`, `update_reply.py`,
-`update_version_guard.py`, `user_settings.py`, `verdict.py`, `verification_gates.py`,
-`verified_read_chase.py`, `window_system.py`, `work_progress.py`, `written_whole.py`.
+`record_drive_declared.py`, `record_embed.py`, `record_encode_failures.py`,
+`record_failed_reads.py`, `record_fate.py`, `record_reads.py`, `record_system.py`,
+`record_track_v11.py`, `record_track_v17.py`, `record_vendor_settings.py`, `redraw_run.py`,
+`release_fit.py`, `release_query.py`, `release_ranking.py`, `replaced_read_errors.py`,
+`report_artifacts.py`, `report_types.py`, `report_writer.py`, `reread_ar_overrule.py`,
+`reread_limit.py`, `rig_check.py`, `rip_addendum.py`, `rip_audit.py`, `rip_compare.py`,
+`rip_estimate.py`, `rip_failure_evidence.py`, `rip_files.py`, `rip_health.py`, `rip_log_tally.py`,
+`rip_pass_exit.py`, `rip_plan.py`, `rip_records_folder.py`, `rip_report.py`, `rip_timing.py`,
+`ripper_ending.py`, `ripper_error_lines.py`, `ripper_exit.py`, `ripper_exit_class.py`,
+`ripper_identity.py`, `ripper_line_wordings.py`, `ripper_log_settle.py`,
+`ripper_message_inventory.py`, `ripper_messages.py`, `ripper_standing.py`, `ripper_track_notes.py`,
+`ripping_error_parts.py`, `run_bundle_records.py`, `safe_int.py`, `screen_inhibit.py`,
+`secure_rereads_footer.py`, `securing_exit.py`, `securing_pass.py`, `securing_time_limit.py`,
+`send_folder.py`, `session_gap.py`, `session_sources_record.py`, `settings_validation.py`,
+`setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
+`svg_picture.py`, `tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`,
+`time_left.py`, `tool_paths.py`, `track_proof.py`, `track_record.py`, `track_record_reads.py`,
+`track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `unfinished_refix.py`,
+`ungraded_record.py`, `unreadable_passes.py`, `unreadable_track.py`, `unreadable_words.py`,
+`unrecognised_output.py`, `unsure_positions.py`, `update_attestation.py`, `update_check.py`,
+`update_install.py`, `update_reply.py`, `update_version_guard.py`, `user_dirs.py`,
+`user_settings.py`, `verdict.py`, `verification_gates.py`, `verified_read_chase.py`,
+`window_system.py`, `work_progress.py`, `written_whole.py`.
 
 **`src/platterpus/uiscript/`** (92):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
@@ -242,26 +244,26 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (70):
-`accessibility.py`, `album_menu.py`, `cover_thumbnail.py`, `ctdb_album_offer.py`,
-`dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`, `drive_report_dialog.py`,
-`drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`, `failure_text.py`,
-`field_marks.py`, `find_release_dialog.py`, `format_ticks.py`, `getting_started_dialog.py`,
-`guide_navigation.py`, `help_dialogs.py`, `hold_for_user.py`, `host_setup_dialog.py`,
-`main_window.py`, `main_window_cache_check.py`, `main_window_cover.py`, `main_window_ctdb_cover.py`,
-`main_window_ctdb_metadata.py`, `main_window_ctdb_repair.py`, `main_window_deps.py`,
-`main_window_disc_facts.py`, `main_window_disc_return.py`, `main_window_drive.py`,
-`main_window_drive_gone.py`, `main_window_drive_report.py`, `main_window_drive_review.py`, `main_window_find_release.py`,
-`main_window_helpers.py`, `main_window_kernel_link.py`, `main_window_picker.py`,
-`main_window_provision.py`, `main_window_rip.py`, `main_window_rip_on_insert.py`,
-`main_window_run_tests.py`, `main_window_settings.py`, `main_window_shared.py`,
-`main_window_stop_track.py`, `main_window_tags.py`, `main_window_update.py`,
-`main_window_work_time.py`, `message_boxes.py`, `no_drive_notice.py`, `old_rip_dialog.py`,
-`plain_text.py`, `post_rip_record.py`, `release_picker.py`, `rip_controls.py`, `rip_progress.py`,
-`ripper_picker.py`, `scroll_guards.py`, `setting_homes.py`, `settings_dialog.py`,
-`settings_groups.py`, `setup_needed_notice.py`, `status_colours.py`, `status_notes.py`,
-`svg_render.py`, `track_results.py`, `track_table.py`, `uninstall_dialog.py`, `unknown_album.py`,
-`unsure_positions_dialog.py`, `window_modality.py`.
+**`src/platterpus/ui/`** (71):
+`accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_thumbnail.py`,
+`ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
+`drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
+`failure_text.py`, `field_marks.py`, `find_release_dialog.py`, `format_ticks.py`,
+`getting_started_dialog.py`, `guide_navigation.py`, `help_dialogs.py`, `hold_for_user.py`,
+`host_setup_dialog.py`, `main_window.py`, `main_window_cache_check.py`, `main_window_cover.py`,
+`main_window_ctdb_cover.py`, `main_window_ctdb_metadata.py`, `main_window_ctdb_repair.py`,
+`main_window_deps.py`, `main_window_disc_facts.py`, `main_window_disc_return.py`,
+`main_window_drive.py`, `main_window_drive_gone.py`, `main_window_drive_report.py`,
+`main_window_drive_review.py`, `main_window_find_release.py`, `main_window_helpers.py`,
+`main_window_kernel_link.py`, `main_window_picker.py`, `main_window_provision.py`,
+`main_window_rip.py`, `main_window_rip_on_insert.py`, `main_window_run_tests.py`,
+`main_window_settings.py`, `main_window_shared.py`, `main_window_stop_track.py`,
+`main_window_tags.py`, `main_window_update.py`, `main_window_work_time.py`, `message_boxes.py`,
+`no_drive_notice.py`, `old_rip_dialog.py`, `plain_text.py`, `post_rip_record.py`,
+`release_picker.py`, `rip_controls.py`, `rip_progress.py`, `ripper_picker.py`, `scroll_guards.py`,
+`setting_homes.py`, `settings_dialog.py`, `settings_groups.py`, `setup_needed_notice.py`,
+`status_colours.py`, `status_notes.py`, `svg_render.py`, `track_results.py`, `track_table.py`,
+`uninstall_dialog.py`, `unknown_album.py`, `unsure_positions_dialog.py`, `window_modality.py`.
 
 **`src/platterpus/ui/dialogs/`** (20):
 `auto_center.py`, `centering.py`, `current_page_tabs.py`, `diagnostics_dialog.py`, `file_viewer.py`,
@@ -270,12 +272,12 @@ Platterpus/
 `script_console.py`, `script_settings_box.py`, `stacking.py`, `tag_view_dialog.py`,
 `tick_box_columns.py`.
 
-**`src/platterpus/workers/`** (18):
+**`src/platterpus/workers/`** (19):
 `chase_passes.py`, `ctdb_repair_worker.py`, `ctdb_worker.py`, `dependency_worker.py`,
 `derived_verify_worker.py`, `disc_info_worker.py`, `drive_list_worker.py`, `drive_setup_worker.py`,
 `flac_verify_worker.py`, `host_setup_worker.py`, `mb_search_worker.py`, `mb_worker.py`,
-`old_rip_worker.py`, `rip_worker.py`, `ripper_update_worker.py`, `uninstall_worker.py`,
-`update_worker.py`, `verified_read_run.py`.
+`old_files_worker.py`, `old_rip_worker.py`, `rip_worker.py`, `ripper_update_worker.py`,
+`uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
 
 Beside the top-level modules, `src/platterpus/` holds `rig_session.sh`, whose line is in §2's *Files that are not package modules*.
 
@@ -293,9 +295,13 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`composition.py`** — the composition root: `build_backend(cfg)` (constructs the cyanrip backend + the host-exported-path fallback) and `build_musicbrainz_client()` plus the shared `CONTACT_URL`. Both `app.py` (the GUI) and `preflight.default_context()` (the `--doctor` diagnostic) build their adapters here, so the two can never wire them differently. Construction does no I/O. (KDD-21.)
 - **`config.py`** — pure-Python TOML config loader/saver. Reads `~/.config/platterpus/config.toml` via `tomllib` (stdlib in 3.11+), writes via `tomli-w`. Defines the `Config` dataclass, whose field defaults are the defaults, and a schema version (`SCHEMA_VERSION`). Atomic writes (temp file + rename) so a crash mid-save doesn't corrupt the file.
 - **`user_settings.py`** — which `Config` fields are the USER'S (everything but `APP_STATE_FIELDS`), a snapshot of them, and `apply_user_edits` (Settings' OK writes back only what the user changed, so a value saved while the dialog was open is not reverted). Pure; shared by the Settings dialog, the acceptance run's restore, and the rip report's settings record.
-- **`logging_setup.py`** — configures Python's `logging` module once at startup. Rotating file handler at `~/.local/share/platterpus/log.txt`, plus a console handler at INFO. A record may carry a shorter terminal line (`console_summary(...)` passed as `extra=`); the console formatter prints that while the file and the in-memory session buffer keep the full message — how `--install-ripper` shows one short line per container command while the log keeps every script whole. Project modules use `logging.getLogger(__name__)` everywhere; no module configures handlers itself.
+- **`logging_setup.py`** — configures Python's `logging` module once at startup. Rotating file handler at `~/Downloads/output-platterpus/logs/log.txt` (`paths.LOG_PATH`); a file that cannot be opened is reported and the app starts all the same, plus a console handler at INFO. A record may carry a shorter terminal line (`console_summary(...)` passed as `extra=`); the console formatter prints that while the file and the in-memory session buffer keep the full message — how `--install-ripper` shows one short line per container command while the log keeps every script whole. Project modules use `logging.getLogger(__name__)` everywhere; no module configures handlers itself.
 - **`diagnostics.py`** — the single process-wide collector that answers *"did anything go wrong on this rip, and what?"*. Every subsystem records a `Diagnostic` (severity, namespaced `subsystem.what` code, message, detail, tool, argv, tri-state exit code, where) and **one call writes to two sinks**: the text log *and* the report's `diagnostics` block (schema v16) — so the two artifacts can never describe the same event differently, which is how a fact captured in one and absent from the other used to read as "nothing happened". Four rules are encoded rather than remembered: *recording also logs* (a diagnostic only in the JSON is invisible to a user reading `log.txt`); *never raises* (a collector that can throw turns a diagnosable failure into a crash); *truncation is stated* (bounded head **and** tail with a counted elision, because a silent truncation reads as completeness); and *tri-state* (`None` for an exit code we never collected is a real answer and is never written as `0`). Thread-safe, because workers record from their own threads.
-- **`paths.py`** — module-level constants for the user config dir, log dir, and any other path computed from `XDG_*` env vars or hard-coded fallbacks. Single source of truth so paths aren't recomputed at call sites.
+- **`paths.py`** — module-level constants for the user config dir, log dir, and any other path computed from `XDG_*` env vars or hard-coded fallbacks. Single source of truth so paths aren't recomputed at call sites. `OUTPUT_DIR` and its three folders are where everything the app generates goes (KDD-54).
+- **`user_dirs.py`** — the desktop's own answer for a named folder (Downloads, Desktop), read from `user-dirs.dirs`, so a localised or moved one is found without running `xdg-user-dir`. Pure apart from that read; never raises.
+- **`old_places.py`** — moves an older version's log and histories from `~/.local/share/platterpus` into the one output folder, before the log opens (TASKS R442). Never overwrites, never raises, and leaves subfolders for the clean-up; the install note goes with the settings, because losing it would lose what the uninstaller may offer.
+- **`rip_records_folder.py`** — files cyanrip's `-j` record of a finished rip under `logs/riprecords/`, once the rip's report bundle has its copy. cyanrip writes it in its working folder, the top of the music folder, where it was left loose until R442.
+- **`old_files.py`** — the engine of *Tools → Clean up old files…* (TASKS R446): finds what Platterpus or cyanrip generated and no longer needs, by the names we write and nothing else, and clears what the person picked, each item checked again just before and just after. Never the app, its dependencies, the settings or the music. Qt-free: the desktop's Trash is handed in as a function.
 - **`offset_config.py`** — tells whether a read offset is configured (`is_offset_configured` — the GUI's `--offset` override **only**, because that is the one value that reaches cyanrip's `-s`) and how to describe the offset that will be applied (`describe_applied_offset`); backs the drive-setup wizard's first-run auto-offer. Pure, no I/O. **No other file is consulted:** until 2026-09-24 it also read a leftover per-drive offset from the config file of the ripper older versions used (`~/.config/whipper/whipper.conf`), as a reference line in the drive wizard and `--doctor` and as a drive-ledger seed. That read was removed; only the uninstaller still touches the file, to delete it (listed in `deps/install_footprint.py`).
 - **`preflight.py`** — the `--doctor`/`scripts/preflight.py` checks: a no-disc, never-raise first-pass test of the rip environment (backend routing, drives, dependencies, network reachability). `default_context()` mirrors `app.py`'s composition via the shared `composition` root.
 - **`parity.py`** — compares a rip's per-track Copy CRCs against an EAC baseline log (`output_reference/`, `docs/test-plan.md`); the bit-perfect-equivalence check. `decode_log_bytes()` sniffs the log encoding (EAC writes **UTF-16**; cyanrip and legacy-format logs UTF-8) so real EAC logs read correctly; format-agnostic across FLAC/WAV/MP3 (the Copy CRC is on the extracted PCM). `identify_baseline()` says who wrote a baseline (tri-state, by `eac_log_producer`), and `ParityReport.ok` refuses a baseline that is one of our own EAC-layout exports, which every rip matches by construction (2026-10-05).
@@ -548,7 +554,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`checksums.py`** — per-file SHA256 digests, the "has anything changed since the rip?" integrity record; embedded in the JSON report (not a separate `.sha256` sidecar, per the one-debug-file rule).
 - **`cue_validate.py`** — parses the `.cue` cyanrip writes and judges it against what we know *independently* of it: the ISRCs and titles from the argv we sent, the pre-gap frame counts from the ripper's own log. Pure and never-raises, so it is testable against real committed cues and can never stall a GUI slot. Exists because the cue was **external input nobody read** — the 2026-08-05 rig rip shipped a cue missing 9 of 14 ISRCs and carrying a U+2236 escaping artefact in its album title, and both were derivable from facts already in the report. Also owns `restore_metadata_colons`, which repairs the title in `TITLE`/`PERFORMER`/`REM` lines only — never in `FILE` lines, which name real paths on disk.
 - **`cue_emphasis.py`** — the cue's `FLAGS PRE`, judged from two facts that are not the cue (TASKS R122, 2026-11-04): what the argv told cyanrip (`-W` keeps a pre-emphasised track's own samples; `-E`, which wins over `-W`, or no `-W` de-emphasises, cyanrip's `crip_deemphasis_active`) and which tracks cyanrip's `Preemphasis:` row flagged. The cue must carry `FLAGS PRE` exactly on a pre-emphasised track whose emphasis was kept. Tri-state: an argv not recorded, passes that disagree, or a track with no reading is not determined. Pure; `rip_audit`'s `cue_integrity` calls it after `cue_validate`.
-- **`evidence_bundle.py`** — builds the **single file a user sends**: one `.tar.gz` in the folder of files to send, `~/platterpus-rig/bundles/` (`paths.SEND_DIR`; under `~/.local/share/platterpus/bundles/` until R270, 2026-12-05), holding the app log and its rotations, the rip's `.log` / `.cue` / `.platterpus.json` / EAC export, the session diagnostics, and (for a `--run-script` run) the transcript and screenshots. Written automatically on **every** rip outcome — success, partial, cancelled, failed — because the outcomes worth sending are exactly the ones a "write it when we finish nicely" hook skips. Three properties are load-bearing rather than tidy: **no audio can enter**, enforced by an *allowlist* of text extensions (a denylist fails open, and silently, the first time an unlisted format appears — Critical rule #8), with the widened image rule scoped to directories the caller names explicitly so an album folder's record-label artwork is never swept in; **every omission is named** in the archive's `MANIFEST.txt` with its reason, because a bundle quietly missing three artifacts looks exactly like a complete one; and it **never raises**, since a convenience wrapped around a finished rip must not surface as a crash after a successful one. Qt-free and pure enough to unit-test — the caller supplies the in-memory text and owns the daemon thread it runs on (gzipping a 4 MB log is not GUI-thread work). **Bounded in three directions** (0.6.18), because the per-file cap alone bounded nothing useful — the app log rotates, so six files were each permitted 16 MiB and the first version held them all in memory at once: files are streamed one at a time, the whole payload is capped at 64 MiB with every over-budget file named in the manifest, and `prune_bundles` keeps the newest 20 of each kind (R270: every bundle shares one folder, so a day's report bundles must not prune a test bundle). Pruning matches only the exact filename `bundle_filename` generates rather than a `*.tar.gz` glob, so a user's own archives — or their renamed keepsake copy of a bundle — in that folder are never candidates.
+- **`evidence_bundle.py`** — builds the **single file a user sends**: one `.tar.gz` in the folder of files to send, `~/Downloads/output-platterpus/bundles/` (`paths.SEND_DIR`; R442), holding the app log and its rotations, the rip's `.log` / `.cue` / `.platterpus.json` / EAC export, the session diagnostics, and (for a `--run-script` run) the transcript and screenshots. Written automatically on **every** rip outcome — success, partial, cancelled, failed — because the outcomes worth sending are exactly the ones a "write it when we finish nicely" hook skips. Three properties are load-bearing rather than tidy: **no audio can enter**, enforced by an *allowlist* of text extensions (a denylist fails open, and silently, the first time an unlisted format appears — Critical rule #8), with the widened image rule scoped to directories the caller names explicitly so an album folder's record-label artwork is never swept in; **every omission is named** in the archive's `MANIFEST.txt` with its reason, because a bundle quietly missing three artifacts looks exactly like a complete one; and it **never raises**, since a convenience wrapped around a finished rip must not surface as a crash after a successful one. Qt-free and pure enough to unit-test — the caller supplies the in-memory text and owns the daemon thread it runs on (gzipping a 4 MB log is not GUI-thread work). **Bounded in three directions** (0.6.18), because the per-file cap alone bounded nothing useful — the app log rotates, so six files were each permitted 16 MiB and the first version held them all in memory at once: files are streamed one at a time, the whole payload is capped at 64 MiB with every over-budget file named in the manifest, and `prune_bundles` keeps the newest 20 of each kind (R270: every bundle shares one folder, so a day's report bundles must not prune a test bundle). Pruning matches only the exact filename `bundle_filename` generates rather than a `*.tar.gz` glob, so a user's own archives — or their renamed keepsake copy of a bundle — in that folder are never candidates.
 - **`disc_identity.py`** — answers whether the disc that was ripped is the disc whose tags were looked up (TASKS P1 #1, the top archival risk; that list is now in `docs/archive/tasks-closed-to-2026-11-16.md`): the MusicBrainz disc ID the pre-rip scan read and the MusicBrainz lookup used, snapshotted at Start (`RipParameters.lookup_disc_id`), against the disc ID the rip's own log reports. Both are cyanrip's `DiscID:` line from one binary, so like is compared with like. **Tri-state**: `match`, `mismatch`, or `not_determined` when either side is absent or not shaped like a disc ID — never a pass and never a mismatch. A mismatch is archival (one album's audio filed under another's tags, which AccurateRip cannot catch because it checks the disc actually read), so the report's verdict and the window's banner are downgraded through `verdict.apply_downgrades`, the report raises `disc_identity_mismatch` (error) and the audit a `warn`. Nothing is deleted or moved. Pure, Qt-free, never raises.
 - **`verification_gates.py`** — reads `verification.gates` from what happened, not from the settings (the owner's known-fixes list of 2026-10-21, item 5; TASKS P2 #4/#5, now in `docs/archive/tasks-closed-to-2026-11-16.md`). `rip_report.build_gates` builds each gate from the request; `gates_from_results` corrects a `"ran"` from the result block beside it, to `"ran — passed"`, `"ran — failed"` or `"not run — <the checker's reason>"` (a missing `flac`, a CTDB lookup that failed). `verification_completeness` writes `completeness.verification` (tri-state `complete`, which checks did not run, which left no result, which steps the unattended quit cut short), and `CUT_SHORT_GATE` / `verification_cut_short` mark a check still running when that quit gave up. `gate_claims_ran` is the one predicate for "did this check run". Pure, Qt-free, never raises.
 - **`send_folder.py`** — the words for the ONE folder of files to send (the owner, 2026-12-05: *"i dont want to need to look around"*; TASKS R270): the word each bundle's file name carries (`bundle_kind`: the test's name, letters only, so `platterpusDisccensus20261205t161014z.tar.gz`; `Reportbundle` for a rip's report bundle), the label of Help → *Open the folder of files to send* and of every closing dialog's button, and the lines that name the one file and its folder (`send_folder_lines`). The folder's path is `paths.send_dir`, with the program's other paths. Split from `evidence_bundle.py`, which a ratchet holds at its size and which needs none of this to walk, filter or budget an archive. Pure and Qt-free.
@@ -720,13 +726,13 @@ Implements brief P0 #11. **All** dependency checks live here. CLAUDE.md Critical
 - **`step_engine.py`** — the shared vocabulary both host step-engines speak: `StepStatus`/`StepResult` (per-step outcome), the injectable `CommandRunner` Protocol + its real `SubprocessRunner`, and the `StepEngine` Protocol one worker drives both arms through. Lives here (not in `host_setup`) so the teardown engine doesn't depend on the setup engine for its core types (KDD-21).
 - **`setup_failure_text.py`** — `explain_setup_failure`: maps a failed host-setup step (its id and its raw detail — the last line a command printed, or the step engine's own `command not found` / `timed out` / `exit N`) to a known cause (`pkexec` missing, the password prompt refused, Distrobox or Podman missing, no network, a timeout, a failed build, or unknown) with a plain headline and an action naming the window's retry button. The raw detail is carried unchanged for the setup window's details line. Pure and never raises, because it reads external output (a hypothesis property in `tests/test_setup_failure_text.py`). Added for the UX review of 0.7.127, finding F3: the window led with `command not found: pkexec ([Errno 2] …)`.
 - **`host_teardown.py`** — the **teardown arm**, shared by the in-app Uninstaller and `uninstall.sh` (TASKS R190, "include everything in the uninstaller"): **scan** each item of `install_footprint.footprint` (a probe that cannot answer is `unchecked`, never "absent") → **plan** (`uninstall_plan`) → **remove** each item independently (one failure never stops the rest; the logs are kept when anything failed; the image's users are re-checked where the removal happens) → rebuild the menu cache on every path → **re-scan**, so the report names what is still present. Removes everything Platterpus created by default: the `ripping` container (exact NAME match), its image when no other container uses it, only the `~/.local/bin` files Distrobox wrote, shortcuts, AppImages, partial downloads, `~/.cache/platterpus` (the fork's source), Picard with its data, runtime and the flathub user remote when unused, rig folders, older versions' folders, settings, logs and a checkout's `.venv`. Rips go only when asked, from the folder the settings name (`user_locations.safe_rips_folder` refuses `/`, home and anything above it); Distrobox/podman only when the install note (`system_packages_marker`) says we installed them and the user ticks the box. Commands run through `uninstall_runner.UninstallRunner` (a `KillableJob`), so cancel kills the one in flight.
-- **`install_footprint.py`** — the ONE list of everything Platterpus creates, in removal order, grouped by the choice that governs it (always / settings / logs / Picard / rips / system packages). `tests/test_install_footprint.py` holds it to the writers: it runs AppImage integration and `install-appimage.sh` into a fake home and requires the scan to find every file, compares the other writers' constants, and sweeps every module that names `$HOME`.
+- **`install_footprint.py`** — the ONE list of everything Platterpus creates, in removal order, grouped by the choice that governs it (always / settings / logs / Picard / system packages; never the music, TASKS R445). `tests/test_install_footprint.py` holds it to the writers: it runs AppImage integration and `install-appimage.sh` into a fake home and requires the scan to find every file, compares the other writers' constants, and sweeps every module that names `$HOME`.
 - **`container_identity.py`** — the ripping container's identity (its ID, creation time and image) read from rootless podman's own `containers.json`, with no process and no new dependency; the parser never raises (a hypothesis property), and a container it cannot see is *not determined*, never *changed*. The dependency check reads it on its worker thread and carries it on `DependencyReport.ripping_container`, where a drive's setup stamp reads it (TASKS R310).
-- **`user_locations.py`** — `Locations` (home, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and the Desktop folder read from `user-dirs.dirs`, so a localized one is found without running `xdg-user-dir`), `rips_setting` (the settings' `output_dir`, read with `tomllib` alone) and `safe_rips_folder`, which refuses an empty or relative path, `/`, the home folder and anything containing it. Pure apart from those two small reads.
+- **`user_locations.py`** — `Locations` (home, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and the Desktop folder read from `user-dirs.dirs`, so a localized one is found without running `xdg-user-dir`), `rips_setting` (the settings' `output_dir`, read with `tomllib` alone), and `would_take_music`, which the uninstaller and the clean-up ask of every path: true for the music folder, anything in it and anything that holds it (TASKS R445). Pure apart from those two small reads.
 - **`uninstall_plan.py`** — pure: `Observation` (what one scan found, `unchecked` and `held` kept apart from "absent"), `Choices`, `build_plan`, `preview_lines`, `leftovers` (what the re-scan still finds) and `summary`, the one sentence both routes end on; also `UninstallReport`.
 - **`flatpak_footprint.py`** — Picard's part of the uninstall: the app with `--delete-data`, its runtime only when no other user app runs on it, the flathub user remote only when nothing installed still comes from it; each re-checked just before removal. Only the user installation's Picard is removed, and Picard's settings folder is kept when a Picard installed for the whole system uses it too (`held_by_system_picard`, TASKS R385), or when flatpak cannot list the system's apps. Reads `--columns=` listings, never raises.
 - **`uninstall_runner.py`** — `UninstallRunner`: every uninstall command through one `killable.KillableJob`, with a bounded wait per command and the argv, exit code and output (head and tail) logged; `cancel()` SIGKILLs the command in flight and refuses later ones.
-- **`uninstall_cli.py`** — the command-line uninstaller `uninstall.sh` launches: the same scan, plan and engine as the dialog, `--dry-run`, `--yes`, `--keep-*`, `--remove-rips`, `--remove-system-packages`; prints the plan, the steps, the leftovers and "Not touched: the clone". Standard library plus Platterpus only.
+- **`uninstall_cli.py`** — the command-line uninstaller `uninstall.sh` launches: the same scan, plan and engine as the dialog, `--dry-run`, `--yes`, `--keep-*`, `--remove-system-packages`; prints the plan, the steps, the leftovers and "Not touched: the clone". Standard library plus Platterpus only.
 - **`system_packages_marker.py`** — the install note: `host_setup` and `setup-host.sh` record Distrobox/podman when THEY installed it, and the uninstaller offers to remove only what the note names. Reading never raises and errs towards "we installed nothing".
 - **`host_setup.py`** — the **bootstrap arm** of this subsystem (KDD-17c): an idempotent step engine (Distrobox → container backend → `ripping` container → flac/metaflac → cyanrip-from-COPR install → host export → the pinned fork built over it and re-exported (`cyanrip_fork`, via `fork_source`) → the optional cd-paranoia cache probe, last) behind an injectable `CommandRunner` (from `step_engine`), so the orchestration is fully unit-testable and supports dry-run. Host-root installs use `pkexec` (graphical polkit — a GUI has no TTY for sudo); in-container installs stay `sudo`. Also home to `cyanrip_on_host()` so presence checks don't scatter (Critical Rule #6).
 - **`fork_source.py`** — where the Platterpus fork of cyanrip comes from and how to build it: the pinned commit (`FORK_PIN`), the version and build-tag banner the finished binary must report, and the build recipe the wizard and `--install-ripper` both drive. Also carries `PIN_UNDER_REVIEW` — the pin an *open* handshake round proposes, recorded without being installed, because the deviation policy forbids switching pins while a round is open and the live pin is not a scratchpad — with `PIN_UNDER_REVIEW_IS_PUBLISHED`, whether the fork has published that build yet, flipped with its row in `FORK_RELEASE_SEQ_BY_PIN` (`True` for `.39` since TASKS R389, 2026-12-19). A test asserts `FORK_PIN` is the commit the newest **closed** round verified.
@@ -807,7 +813,8 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`drive_setup_dialog.py`** — `DriveSetupDialog`, the drive-setup wizard (KDD-15). The read offset comes from the bundled AccurateRip drive-model list (pre-filled when the drive is recognised), from a disc, or by hand, and is saved for that drive in `drive_profiles.json` (applied to cyanrip as `-s`). The disc search is cyanrip's own finder (`-f`; overread is `-O`), used since 2026-11-25 (TASKS R150, KDD-50) through `CyanripImpl.find_offset` and `DriveSetupWorker`: by itself for a drive with no offset from anywhere, else on **Check the offset with this disc**, and saved only when two or more tracks agree. (The first integration was removed for overriding the list value with a default 0.) The window also runs the cache check, **Analyze cache** (`analyze_drive`, `cd-paranoia -A`, KDD-29), by itself once per drive when an audio CD is in (TASKS R53).
 - **`ripper_picker.py`** — `RipperPickerDialog`, the GUI half of `--install-ripper` (Settings → Change cyanrip build…). Lists `fork_source.ripper_choices()` — the same function the CLI prints, asserted as a relation — and pre-selects `fork_source.pin_the_rig_should_install()`, so an acceptance run needs no build chosen by hand. **Installs nothing itself:** it returns a commit to `main_window_update._begin_ripper_install`, which runs the build on `HostSetupWorker`'s thread, keeping one install subsystem (Critical rule #6). Exists because the in-app update check reads the fork's *release manifest* and so cannot offer a build the fork never released — the case a handshake round routinely creates, and the abort that ended an overnight run three times.
 - **`host_setup_dialog.py`** — `HostSetupDialog`, the no-terminal host-setup wizard (KDD-17c). Drives `deps/host_setup.py` off-thread via `HostSetupWorker` with live per-step progress; offered on first launch when the ripper is absent and from Settings → Run setup again… (Setup & Updates' *Run setup…* button until R348; the old Tools → *Set up Platterpus…* item was folded into that window 2026-09-21). Installs the cyanrip backend into the container.
-- **`uninstall_dialog.py`** — `UninstallDialog`, the in-app Uninstaller (Tools → Uninstall Platterpus…, also launched directly by `platterpus --uninstall` from the menu entry). A worker scan on open fills a preview of what will go and what stays; boxes keep settings and drive data, logs and test runs, or Picard; two more are off unless ticked (delete the rips folder the settings name; remove Distrobox/podman, shown only when the install note names them). One confirmation, live progress through `workers/uninstall_worker.py`, then the re-scan's result; on success the main window offers to close itself.
+- **`uninstall_dialog.py`** — `UninstallDialog`, the in-app Uninstaller (Tools → Uninstall Platterpus…, also launched directly by `platterpus --uninstall` from the menu entry). A worker scan on open fills a preview of what will go and what stays; boxes keep settings and drive data, logs and test runs, or Picard; one more is off unless ticked (remove Distrobox/podman, shown only when the install note names them). It says at the top that the music is never removed, and has no box for it (TASKS R445). One confirmation, live progress through `workers/uninstall_worker.py`, then the re-scan's result; on success the main window offers to close itself.
+- **`clean_up_dialog.py`** — `CleanUpDialog` (Tools → Clean up old files…, TASKS R446): the list `old_files` finds, by kind, with sizes and dates, narrowed by age, a tick box on each row and heading, and one button that moves the ticked ones to the Trash. No *are you sure* box, because the Trash is the undo. Looking and clearing run on `workers/old_files_worker.py`.
 - **`help_dialogs.py`** — `AboutDialog` (version + Python/Qt/PySide6 versions + config/log/cyanrip-binary paths) and `HelpDialog` (renders `help_content.user_guide()`, with the contents list and find box of `guide_navigation.py`).
 - **`guide_navigation.py`** (2026-12-14, TASKS R291) — the User Guide's contents list and find box: `with_contents` puts an in-page link to each `##` heading in front of the first one, `add_heading_anchors` names each level-2 heading block after loading (Qt's Markdown reader gives headings no anchors), paired by position because the shown heading loses its Markdown; `GuideFindBar` finds next (Enter) and previous (Shift+Enter), goes round the end once and says so, and says a miss with its `⚠`; `find_key` is Ctrl+F, checked like every standard key.
 - **`cover_thumbnail.py`** (2026-12-14, TASKS R350) — `CoverThumbnail`, the disc panel's 96 px cover button (disabled with *No cover* in words when there is none; pressing it shows the cover larger), and `CoverViewer`, the non-modal, delete-on-close window with the cover fitted to the screen and its caption as selectable plain text. Shows only: the image arrives decoded and scaled from a worker. While any script runs, both paint a placeholder in the cover's place (KDD-42 W5).
@@ -873,6 +880,7 @@ module's `QThread` keep working) and connects its own result slots first.
 - **`drive_setup_worker.py`** — `DriveSetupWorker(QObject)` moved to a `QThread`. Runs any backend drive-calibration commands via cancellable `Popen` so closing the dialog mid-run can't orphan a running process or strand the drive. For cyanrip `analyze_drive` is the `cd-paranoia -A` cache probe (KDD-29) and `find_offset` is unimplemented (see `drive_setup_dialog.py`), so the worker reports "can't auto-detect" for the offset and it comes from the AccurateRip list / manual entry; the seam stays for a vetted finder.
 - **`host_setup_worker.py`** — `HostSetupWorker(QObject)` moved to a `QThread`. Runs a `StepEngine` (a Protocol in `deps/step_engine.py`; `HostSetup` satisfies it) off the GUI thread, relaying per-step `StepResult`s as signals; supports cancel at step boundaries.
 - **`uninstall_worker.py`** — `UninstallWorker(QObject)`: the uninstall scan (`scan`) and removal (`remove`) off the GUI thread; its `cancel()` calls the engine runner's `cancel()`, which SIGKILLs the command in flight (rule #9).
+- **`old_files_worker.py`** — `OldFilesWorker(QObject)`: the clean-up's scan and clear off the GUI thread; `cancel()` is checked between files, so closing the window stops it. `to_trash` is the one call to the desktop's Trash.
 - **`drive_list_worker.py` / `disc_info_worker.py`** — run `list_drives()` / `disc_info()` off-thread (both shell out to the backend, slow on a cold container); emit `finished`/`failed`.
 - **`dependency_worker.py`** — runs `DependencyManager.check_all()` (the launch-time probe) off-thread; emits `finished(report)`.
 - **`ripper_update_worker.py`** — `RipperUpdateWorker`: fetches the cyanrip fork's release manifest off-thread and emits a `RipperOffer`. Always emits an offer, never `None` — "couldn't determine" is a verdict this subsystem carries explicitly rather than something every caller has to re-derive from a null. Its `cancel()` is real, not a flag: it closes the socket via `ripper_manifest.CancellableFetcher`, which is the only thing that can break a thread blocked in `read()`.
@@ -1298,6 +1306,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-51 | CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09) | in force | — |
 | KDD-52 | Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12) | in force | — |
 | KDD-53 | We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21) | in force | — |
+| KDD-54 | Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26) | in force | — |
 
 ### KDD-01 — PySide6, not PyQt6
 
@@ -2906,6 +2915,46 @@ about who has tried it (`docs/testing.md` §5.az).
 
 **How to change it later.** The owner's to change. It does not amend the 0.8.1 gate (KDD-35),
 which still asks for two machines and two distros.
+
+### KDD-54 — Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26)
+
+**Context.** The owner, looking at a home folder with both projects' test files loose in it,
+on 2026-12-26: *"we need to make sure we are not saving in 10 different directories. pick a
+spot, common for cyanrip fork to also save to if needed"*, then *"bundles, logs, etc, should
+all be in 1 location"*. Counted that day, the app wrote to about ten places, three of them in
+plain sight in the home folder, and the fork's tools to six more over their history.
+
+**Decision.** One folder for everything generated, in the desktop's Downloads folder:
+`output-platterpus/`, holding `bundles/` (files to send), `logs/` (the app's log and its
+histories) and `tests/` (one folder per test run). Downloads, because it is where a person
+looks for a file they were told to upload and it is not hidden; asked of the desktop
+(`user_dirs.py`), because its name depends on the language.
+
+**What stays where it is,** on the owner's word the same day: *"application, dependencies, and
+music files should be either in default, or user chosen locations and those are fine. and music
+files should not be removed by an uninstall or cleanup"*. So the settings, each drive's profile
+and the note of what an install added stay in `~/.config/platterpus`: people empty Downloads,
+and losing those would cost a drive setup. The histories in `logs/` are the price of one place:
+emptying the folder loses the time estimates' history, which builds again.
+
+**Homes considered and not taken.** `~/.local/share/platterpus` is the standard's place for a
+log, and nobody finds it without help. `~/platterpus-rig` is loose in the home folder, which is
+the complaint. A folder per test (`output-<test>`, the owner's rule to the fork that morning)
+is one more folder for every test.
+
+**The music.** No code of ours removes it. The uninstaller's *Delete my rips* and
+`--remove-rips` are gone, and the uninstaller and the clean-up both refuse any path that is the
+music folder, is in it, or holds it (`user_locations.would_take_music`; TASKS R445). A rip a
+TEST made is in that test's own folder and goes with the test.
+
+**With the fork.** The folder is proposed to it as one shared place, with what each side may
+clear, in a lap (the owner, 2026-12-26: *"make sure to discuss this with fork in the laps to
+make sure both are on the same page with where files go and cleanup"*). Until it agrees, the
+decision binds our side only.
+
+**How to change it later.** The owner's to change. The folder is one constant
+(`paths.OUTPUT_DIR`); a move also needs `old_places.py` to bring the log along and a line in
+`old_files.py` for what is left behind.
 
 ## 9. Working with the maintainer, and the deviation policy — moved from `CLAUDE.md` (2026-11-16)
 

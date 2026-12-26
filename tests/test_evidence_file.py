@@ -532,6 +532,22 @@ def test_the_drive_tests_probe_upload_has_filed_names() -> None:
     assert staged_name("records/RECORDS.txt") == "records.txt"
 
 
+def test_the_two_state_tests_upload_has_filed_names() -> None:
+    """The fork's `speed-state-test.py`, first filed 2026-12-26 (TASKS R441): each
+    rip's name keeps which round of the test, which mode and which read it was."""
+    from evidence_names import staged_name
+
+    rip = "rips/speed-states-20261226t163320z-round2-persistent-quiet-3"
+    assert staged_name(f"{rip}.json") == "set2persistentquietread3record.json"
+    assert staged_name(f"{rip}.txt") == "set2persistentquietread3console.txt"
+    assert staged_name(f"{rip}/An Album.log") == "set2persistentquietread3.log"
+    assert staged_name(f"{rip}/An Album.cue") == "set2persistentquietread3.cue"
+    assert staged_name("speed-state-test.txt") == "testlog.txt"
+    assert staged_name("results.tsv") == "results.tsv"
+    assert staged_name("SHA256SUMS") == "sha256sums.txt"
+    assert staged_name(f"{rip}/An Album.flac") is None, "never audio"
+
+
 def test_a_sets_discs_and_a_home_written_disc_have_filed_names() -> None:
     """0.7.141's Full acceptance run was the first given both (filed 2026-12-26)."""
     from evidence_names import staged_name

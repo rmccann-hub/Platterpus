@@ -86,11 +86,17 @@ def _shims(tmp_path: Path, mode: str = "ok") -> Path:
     return folder
 
 
+#: What an uninstall leaves in :func:`_home`: the person's own files.
+_THEIRS = ["Downloads/another-program.txt", "Music/rips/Album/01.txt"]
+
+
 def _home(tmp_path: Path, output_dir: str | None = None) -> Path:
     home = tmp_path / "home"
     files = [
         ".config/platterpus/config.toml",
         ".local/share/platterpus/log.txt",
+        "Downloads/output-platterpus/logs/log.txt",
+        "Downloads/another-program.txt",
         ".cache/platterpus/cyanrip-fork/meson.build",
         "platterpus-rig/rigsession1/log.txt",
         "Applications/platterpus-x86_64.AppImage",
@@ -119,7 +125,6 @@ def test_help_exits_zero_and_shows_usage() -> None:
         "Uninstall Platterpus",
         "--full",
         "--dry-run",
-        "--remove-rips",
         "--keep-settings",
     ):
         assert flag in result.stdout, flag
@@ -143,7 +148,8 @@ def test_the_launcher_dry_run_lists_and_touches_nothing(tmp_path: Path) -> None:
         assert expected in out, expected
     assert sorted(home.rglob("*")) == before
     assert f"the clone at {REPO_ROOT}" in out
-    assert "Music/rips" not in out.split("Will keep:")[0], "rips planned unasked"
+    assert "Music/rips" not in out.split("Not touched:")[0], "music planned"
+    assert f"your music in {home}/Music/rips" in out.split("Not touched:")[1]
 
 
 def test_the_cli_removes_everything_but_rips_and_the_clone(tmp_path: Path) -> None:
@@ -151,7 +157,7 @@ def test_the_cli_removes_everything_but_rips_and_the_clone(tmp_path: Path) -> No
     result = _cli(["--yes"], _env(home, _shims(tmp_path)))
     assert result.returncode == 0, result.stdout + result.stderr
     left = sorted(str(p.relative_to(home)) for p in home.rglob("*") if p.is_file())
-    assert left == ["Music/rips/Album/01.txt"], left
+    assert left == _THEIRS, left
     assert "✓ Uninstalled, and a check afterwards found nothing" in result.stdout
 
 
@@ -163,25 +169,27 @@ def test_a_container_that_only_contains_the_name_is_not_removed(tmp_path: Path) 
     assert "distrobox rm" not in calls, "ripping-old is not the 'ripping' container"
 
 
-def test_remove_rips_uses_the_configured_folder(tmp_path: Path) -> None:
-    library = tmp_path / "library"
-    (library / "Album").mkdir(parents=True)
-    (library / "Album" / "01.txt").write_text("x")
-    home = _home(tmp_path, output_dir=str(library))
+def test_there_is_no_way_to_ask_for_the_music_to_go(tmp_path: Path) -> None:
+    """``--remove-rips`` deleted the music folder until 2026-12-26 (TASKS R445).
+    A script that still passes it is refused, and nothing at all is removed."""
+    home = _home(tmp_path)
+    before = sorted(home.rglob("*"))
     result = _cli(["--yes", "--remove-rips"], _env(home, _shims(tmp_path)))
+    assert result.returncode != 0
+    assert "unrecognized arguments: --remove-rips" in result.stderr
+    assert sorted(home.rglob("*")) == before
+
+
+def test_music_kept_inside_our_folder_keeps_that_folder(tmp_path: Path) -> None:
+    ours = tmp_path / "home" / "Downloads" / "output-platterpus"
+    home = _home(tmp_path, output_dir=str(ours / "rips"))
+    (ours / "rips/Album").mkdir(parents=True)
+    (ours / "rips/Album/01.txt").write_text("x")
+    result = _cli(["--yes"], _env(home, _shims(tmp_path)))
     assert result.returncode == 0, result.stdout + result.stderr
-    assert not library.exists()
-    assert (home / "Music/rips/Album/01.txt").exists(), (
-        "the default folder was not named"
-    )
-
-
-@pytest.mark.parametrize("unsafe", ["/", "HOME", "Music/rips"])
-def test_remove_rips_refuses_an_unsafe_folder(tmp_path: Path, unsafe: str) -> None:
-    home = _home(tmp_path, output_dir=unsafe.replace("HOME", str(tmp_path / "home")))
-    result = _cli(["--yes", "--remove-rips"], _env(home, _shims(tmp_path)))
-    assert "--remove-rips refused" in result.stdout
-    assert (home / "Music/rips/Album/01.txt").exists()
+    assert (ours / "rips/Album/01.txt").exists()
+    assert "your music is in" in result.stdout
+    assert not (home / ".config/platterpus").exists()
 
 
 def test_keep_flags_keep_their_groups(tmp_path: Path) -> None:
@@ -190,6 +198,7 @@ def test_keep_flags_keep_their_groups(tmp_path: Path) -> None:
     assert (home / ".config/platterpus/config.toml").exists()
     assert (home / ".local/share/platterpus/log.txt").exists()
     assert (home / "platterpus-rig/rigsession1/log.txt").exists()
+    assert (home / "Downloads/output-platterpus/logs/log.txt").exists()
     assert not (home / ".cache/platterpus").exists()
 
 
@@ -240,8 +249,13 @@ def cli_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(
         uninstall_cli, "CONFIG_PATH", home / ".config/platterpus/config.toml"
     )
+    # Patched where the work is, not at `host_teardown._default_refresh_menu`: the
+    # engine took that function as a field default when its class was made, so
+    # replacing the name reached nothing. The real `kbuildsycoca5` ran, unwaited
+    # for, and now and then its lock file was in this home when it was counted.
+    refreshed: list[int] = []
     monkeypatch.setattr(
-        "platterpus.deps.host_teardown._default_refresh_menu", lambda: None
+        "platterpus.appimage_integration._default_refresh", lambda: refreshed.append(1)
     )
     return home
 
@@ -252,12 +266,12 @@ def test_cli_dry_run_in_process_changes_nothing(
     from platterpus.deps import uninstall_cli
 
     before = sorted(cli_home.rglob("*"))
-    assert uninstall_cli.main(["--dry-run", "--remove-rips"]) == 0
+    assert uninstall_cli.main(["--dry-run"]) == 0
     out = capsys.readouterr().out
     assert "DRY RUN" in out and "Will remove:" in out
-    assert (
-        f"{cli_home}/Music/rips" in out.split("Will remove:")[1].split("Will keep:")[0]
-    )
+    planned = out.split("Will remove:")[1].split("Not touched:")[0]
+    assert f"{cli_home}/Downloads/output-platterpus" in planned
+    assert "Music/rips" not in planned
     assert sorted(cli_home.rglob("*")) == before
 
 
@@ -272,18 +286,6 @@ def test_cli_declined_question_removes_nothing(
     assert (cli_home / ".cache/platterpus").exists()
 
 
-def test_cli_rips_need_the_word_delete(
-    cli_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from platterpus.deps import uninstall_cli
-
-    answers = iter(["y", "delete please"])
-    monkeypatch.setattr("builtins.input", lambda _prompt: next(answers))
-    assert uninstall_cli.main(["--remove-rips"]) == 0
-    assert (cli_home / "Music/rips/Album/01.txt").exists()
-    assert "Nothing was removed." in capsys.readouterr().out
-
-
 def test_cli_yes_removes_and_reports_from_the_rescan(
     cli_home: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -292,8 +294,8 @@ def test_cli_yes_removes_and_reports_from_the_rescan(
     assert uninstall_cli.main(["--yes", "--keep-picard", "--full"]) == 0
     out = capsys.readouterr().out
     assert "✓ Uninstalled, and a check afterwards found nothing" in out
-    assert "your rips in" in out.split("Not touched:")[1]
+    assert f"your music in {cli_home}/Music/rips" in out.split("Not touched:")[1]
     left = sorted(
         str(p.relative_to(cli_home)) for p in (cli_home).rglob("*") if p.is_file()
     )
-    assert left == ["Music/rips/Album/01.txt"], left
+    assert left == _THEIRS, left

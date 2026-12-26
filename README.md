@@ -538,7 +538,7 @@ See "EAC bit-perfect parity gaps" in [the TASKS archive](docs/archive/tasks-clos
 ## Checking your setup: the pre-built tests
 
 **Tools → Run tests…** runs a test with the real window on screen, holds off sleep while
-it runs, and packs everything into one file to send, in `~/platterpus-rig/bundles/`.
+it runs, and packs everything into one file to send, in `~/Downloads/output-platterpus/bundles/`.
 These are the tests most people need; the screen lists every one, and the User Guide's
 *What each test is for* gives each one's purpose and when to run it (both read from
 `uiscript/prebuilt.py`). *Full acceptance* is the one selected when the screen opens.
@@ -1270,7 +1270,7 @@ Most modern Linux distros have FUSE installed, and AppImages run with no extra s
 
 ### The GUI launches but freezes
 
-If a rip stops making progress, the window shows a stall notice. Press **Cancel**, and **Force stop** if it does not stop; then eject and try a clean disc. If the window itself stops responding, check the log at `~/.local/share/platterpus/log.txt` and [open an issue](https://github.com/rmccann-hub/Platterpus/issues).
+If a rip stops making progress, the window shows a stall notice. Press **Cancel**, and **Force stop** if it does not stop; then eject and try a clean disc. If the window itself stops responding, check the log at `~/Downloads/output-platterpus/logs/log.txt` and [open an issue](https://github.com/rmccann-hub/Platterpus/issues).
 
 ### The drive-setup wizard says my drive isn't in AccurateRip
 
@@ -1315,7 +1315,9 @@ sudo dnf system-upgrade reboot   # inside the container only
 
 ## Uninstalling
 
-**Easiest — no terminal:** open the app and use **Tools → Uninstall Platterpus…**, or click the **Uninstall Platterpus** entry the AppImage adds to your application menu (under System). By default it removes **everything Platterpus created**, so a reinstall starts fresh: the `ripping` container and its Fedora toolbox image (the image only when no other container uses it), the cyanrip/metaflac/flac/cd-paranoia commands in `~/.local/bin` (only the ones Distrobox wrote), menu and desktop shortcuts, the AppImages in `~/Applications` and any interrupted download, the cyanrip source and build cache in `~/.cache/platterpus`, the MusicBrainz Picard Platterpus installed, with its data (its runtime and the flathub remote too, when nothing else uses them; a Picard from your app store is never removed, and its settings are kept), test-run folders under `~/platterpus-rig`, leftovers from older versions, and the app's own settings and logs. Tick boxes keep **settings and measured drive data**, **logs, test runs and bundles**, or **Picard**. Before anything is removed it shows a preview of exactly what will go, and afterwards it checks again and names anything still on disk. **Kept unless you ask:** your rips (a box deletes the folder your settings name, never anything else), and Distrobox/podman (offered only when Platterpus installed them). The same uninstaller can be launched from a terminal with `./platterpus-x86_64.AppImage --uninstall` (or `platterpus --uninstall` on a pipx install).
+**Easiest — no terminal:** open the app and use **Tools → Uninstall Platterpus…**, or click the **Uninstall Platterpus** entry the AppImage adds to your application menu (under System). By default it removes **everything Platterpus created**, so a reinstall starts fresh: the `ripping` container and its Fedora toolbox image (the image only when no other container uses it), the cyanrip/metaflac/flac/cd-paranoia commands in `~/.local/bin` (only the ones Distrobox wrote), menu and desktop shortcuts, the AppImages in `~/Applications` and any interrupted download, the cyanrip source and build cache in `~/.cache/platterpus`, the MusicBrainz Picard Platterpus installed, with its data (its runtime and the flathub remote too, when nothing else uses them; a Picard from your app store is never removed, and its settings are kept), the logs, test runs and files to send in `~/Downloads/output-platterpus`, leftovers from older versions, and the app's own settings. Tick boxes keep **settings and measured drive data**, **logs, test runs and bundles**, or **Picard**. Before anything is removed it shows a preview of exactly what will go, and afterwards it checks again and names anything still on disk. **Your music is never removed**, nor any folder that holds it. **Kept unless you ask:** Distrobox/podman (offered only when Platterpus installed them). The same uninstaller can be launched from a terminal with `./platterpus-x86_64.AppImage --uninstall` (or `platterpus --uninstall` on a pipx install).
+
+**Only want the space back?** **Tools → Clean up old files…** lists old test runs, files to send and logs, with sizes, and moves the ones you leave ticked to the Trash. It never lists your music, your settings or the app.
 
 **Script alternative** (source checkouts, or if you prefer the terminal): [`uninstall.sh`](uninstall.sh) runs the same uninstaller as the app, reading the same list, and also removes the checkout's `.venv/`. It shows the plan, asks once, then removes. The cloned repo itself is never touched.
 
@@ -1324,7 +1326,6 @@ bash uninstall.sh                 # show the plan, ask, then remove everything
 bash uninstall.sh --dry-run       # preview only — change nothing
 bash uninstall.sh --yes           # no question
 bash uninstall.sh --keep-settings --keep-logs --keep-picard   # keep those
-bash uninstall.sh --remove-rips   # ALSO delete the rips folder your settings name
 bash uninstall.sh --help          # full option list
 ```
 
@@ -1335,7 +1336,8 @@ distrobox rm ripping            # remove the container
 rm -f ~/.local/bin/cyanrip ~/.local/bin/metaflac \
       ~/.local/bin/flac ~/.local/bin/cd-paranoia   # host exports (all four)
 rm -f ~/.local/bin/whipper      # leftover from older versions, if present
-rm -rf ~/.config/platterpus ~/.local/share/platterpus
+rm -rf ~/.config/platterpus ~/Downloads/output-platterpus
+rm -rf ~/.local/share/platterpus ~/platterpus-rig   # leftovers from older versions, if present
 rm -rf ~/.config/whipper        # leftover from older versions, if present
 ```
 
@@ -1351,7 +1353,8 @@ Your music at `~/Music/rips/` (or wherever Settings points) is never touched by 
 | `~/Applications/platterpus-x86_64.AppImage` | The app itself, after menu integration moves it out of Downloads. |
 | `~/.config/platterpus/config.toml` | The GUI's own settings (output dir, templates, toggles). The real settings file. Each drive's read offset is in `drive_profiles.json`, below. |
 | `~/.config/whipper/whipper.conf` | Leftover from older versions, if present — Platterpus no longer reads it (the offset lives in `drive_profiles.json`, below); the uninstaller removes it. |
-| `~/.local/share/platterpus/log.txt` | GUI log file. Check here when something goes sideways. |
+| `~/Downloads/output-platterpus/` | **Everything Platterpus makes that is not music or a setting, in this one folder:** `logs/` (the app's log, `log.txt`, and its small histories: check here when something goes sideways), `bundles/` (the files to send when you report a problem) and `tests/` (one folder per test run). *Tools → Clean up old files…* clears the old ones. |
+| `~/.local/share/platterpus/`, `~/platterpus-rig/` | Leftovers from older versions, if present: the log and the tests were there until 0.7.142. The log moves by itself; *Clean up old files…* clears the rest. |
 | `~/Music/rips/` *(default)* | Where rips land, under `Artist/Album/`. Configurable in Settings. |
 | `…/Artist/Album/` | The rip itself: the FLAC tracks **plus** the sidecars — cyanrip's own `.log` and `.cue`, Platterpus's `<Album>.platterpus.json` report, the optional `<Album> (EAC-compatible).log`, `<Album>.platterpus-securing-pass.txt` and `<log stem>.platterpus-addendum.txt` when a re-read ran, and any saved `cover.<ext>` / `back.<ext>` / `booklet-NN.<ext>` artwork. |
 | `~/.config/platterpus/drive_profiles.json` | The per-drive trust ledger (KDD-23): your drive's fingerprint, its read offset and where that value came from, and the measured cache-defeat verdict. |
@@ -1370,7 +1373,7 @@ Platterpus installs one approved build of its own fork of cyanrip, and a new bui
 Core project documents (in this directory):
 
 - [`CLAUDE.md`](CLAUDE.md) — project rules and conventions (read before contributing); Project operations section has current build/run/test/uninstall commands
-- [`PLANNING.md`](PLANNING.md) — architecture, directory tree, per-module responsibilities, keyed design decisions (KDD-01 through KDD-53)
+- [`PLANNING.md`](PLANNING.md) — architecture, directory tree, per-module responsibilities, keyed design decisions (KDD-01 through KDD-54)
 - [`TASKS.md`](TASKS.md) — active task checklist, live work only: the ranked open rows and the R-table first, then every section that still holds an open row, P2 and Out of scope. Closed sections (the original P0, T01-T32, the closed rounds and dated runs) are in [`docs/archive/tasks-closed-to-2026-11-16.md`](docs/archive/tasks-closed-to-2026-11-16.md).
 - [`DEPENDENCIES.md`](DEPENDENCIES.md) — pinned versions, last upstream release dates, replacement plans, retirement-review log
 

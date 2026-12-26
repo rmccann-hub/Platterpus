@@ -653,6 +653,23 @@ repair damaged samples, **Repair into a new folder…** tries it on copies. The
 original files are never changed. The findings are saved as a small text file
 in the folder of files to send (Help → Report a problem → Open the folder of files to send).
 
+## Cleaning up old files (Tools → Clean up old files…)
+
+Everything Platterpus makes that is not music or a setting is in one folder,
+`~/Downloads/output-platterpus/`: the files to send (`bundles`), the app's log and
+its histories (`logs`), and one folder per test run (`tests`). This window lists
+the old ones, by kind, with their size and when they last changed. Pick how old
+with **List**, untick anything you want to keep, and press **Move to the Trash**.
+You can restore a file from the Trash until you empty it, and emptying it is what
+frees the space.
+
+- A test run that never made its file to send starts **unticked**, because its
+  folder is the only copy. A test's own rips are in its folder and go with it.
+- What older versions left elsewhere is listed too, such as `~/platterpus-rig`.
+- **Never listed:** your music, your settings, the app and what it needs, the log
+  in use, and anything that changed in the last hour. The window does not open
+  while a rip or a test runs.
+
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the
@@ -660,10 +677,9 @@ cyanrip/metaflac/flac/cd-paranoia commands, the ripping container, and the app's
 **Keep**, tick what to leave in place: *My settings and measured drive data*,
 *Logs, test runs and report bundles*, and *MusicBrainz Picard* (only a Picard
 Platterpus installed is ever removed; one from your app store stays, with its
-settings). Under **Also remove**, nothing goes unless you tick it: **Your rips
-are kept** unless you tick *Delete my rips*, and *Distrobox and podman* is
-offered only when Platterpus installed them (left alone, other containers keep
-working). The list below the boxes shows exactly what will go, and you confirm
+settings). **Your music is never removed**, and neither is any folder that holds
+it. If Platterpus installed *Distrobox and podman*, a box under **Also remove**
+offers to take them out too (left alone, other containers keep working). The list below the boxes shows exactly what will go, and you confirm
 before anything is removed.
 
 **Uninstalling to test a clean reinstall?** The project's test plan has the whole
@@ -770,7 +786,7 @@ older setup.
   code and everything it printed — in one block you can copy straight into an
   issue or a message. Nothing to find on disk.
 - **If you would rather attach a file** → **Help → Report a problem → Open the
-  folder of files to send** opens `~/platterpus-rig/bundles/`, the one folder where every file
+  folder of files to send** opens `~/Downloads/output-platterpus/bundles/`, the one folder where every file
   Platterpus makes for you to send goes: each rip's **report bundle** and each
   test run's **test bundle**, every one named for what it is and when
   (`platterpusReportbundle…`, `platterpusDisccensus…`). Each already carries
@@ -810,10 +826,10 @@ Three steps, in this order:
 and press **Run**: Platterpus makes a session folder, holds off sleep, idle and
 lid-suspend for the duration, runs the test, drops the sleep lock again, and
 packs everything into **one** `.tar.gz`, the **test bundle**. It goes to the one
-folder of files to send, `~/platterpus-rig/bundles/`, named for the test and
+folder of files to send, `~/Downloads/output-platterpus/bundles/`, named for the test and
 the time (`platterpusDisccensus20261205t161014z.tar.gz`): every test, and every
 rip's report bundle, puts its file in that same folder. The run's working files
-stay in its own session folder beside it, under `~/platterpus-rig/`: the test
+stay in its own session folder in `~/Downloads/output-platterpus/tests/`: the test
 rips (not your music library, and your folder settings come back afterwards),
 the transcript and the screenshots. When it finishes it names the file and
 offers to open the folder of files to send, and **Help → Report a problem →

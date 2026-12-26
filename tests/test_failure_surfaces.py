@@ -29,22 +29,14 @@ from platterpus.ui import failure_text
 
 _SRC = Path(__file__).resolve().parents[1] / "src" / "platterpus"
 
-#: The literal that is wrong whenever ``XDG_DATA_HOME`` is set. Written in pieces so
-#: this file's own text cannot match the pattern it searches for — a detector that
-#: flags itself is a detector nobody keeps.
-_HARDCODED_LOG = "~/.local/" + "share/platterpus/log.txt"
-
-#: Files where the literal is legitimate: prose *about* the default location rather
-#: than an instruction to open a specific file. Deliberately tiny and justified —
-#: an allowlist is where a sweep goes to die, so each entry states why.
-_LITERAL_ALLOWED: dict[str, str] = {
-    # A module docstring explaining what the greppable prefix is for; the runtime
-    # value is built from `paths.LOG_PATH` two screens below it.
-    "diagnostics.py": "docstring example of the grep command, not a user-facing string",
-    # A comment naming where the app's log lives, not a message shown to anyone.
-    "app.py": "code comment",
-    "ui/main_window_rip.py": "code comment contrasting the album log with the app log",
-}
+#: The log's path typed out: the one until TASKS R442, and the one since. Either is
+#: wrong for somebody, under a set ``XDG_DATA_HOME`` or a Downloads folder with
+#: another name. Written in pieces so this file's own text cannot match the pattern it
+#: searches for — a detector that flags itself is a detector nobody keeps.
+_HARDCODED_LOGS: tuple[str, ...] = (
+    "~/.local/" + "share/platterpus/log.txt",
+    "output-platterpus/" + "logs/log.txt",
+)
 
 
 def _python_files() -> list[Path]:
@@ -84,7 +76,8 @@ def test_no_module_hardcodes_the_log_path_literal() -> None:
     """The path must come from ``paths.LOG_PATH``, never from a typed-out literal.
 
     Two dialogs did type it out, and both were wrong under a custom
-    ``XDG_DATA_HOME``. This is the check that would have caught them.
+    ``XDG_DATA_HOME``. This is the check that would have caught them. It had three
+    exceptions, for comments that named the old path, until TASKS R442 moved the log.
     """
     files = _python_files()
     # FLOOR: if the tree walk breaks, this test must fail rather than pass vacuously.
@@ -96,34 +89,15 @@ def test_no_module_hardcodes_the_log_path_literal() -> None:
     offenders: list[str] = []
     for path in files:
         rel = _rel(path)
-        if rel in _LITERAL_ALLOWED:
-            continue
-        if _HARDCODED_LOG in path.read_text(encoding="utf-8"):
+        text = path.read_text(encoding="utf-8")
+        if any(literal in text for literal in _HARDCODED_LOGS):
             offenders.append(rel)
 
     assert not offenders, (
         f"{len(offenders)} module(s) hardcode the log path instead of using "
-        f"platterpus.paths.LOG_PATH (wrong under a custom XDG_DATA_HOME): "
+        f"platterpus.paths.LOG_PATH (wrong where Downloads has another name): "
         + ", ".join(offenders)
         + ". Use platterpus.ui.failure_text.LOG_POINTER in a user-facing message."
-    )
-
-
-def test_the_allowlist_entries_still_contain_what_they_excuse() -> None:
-    """An allowlist that outlives its reason is a hole with documentation.
-
-    *"Can it be satisfied by the wrong thing?"* — an entry for a file that no longer
-    contains the literal silently permits a future one. Requires each entry to still
-    be *needed*.
-    """
-    stale = [
-        rel
-        for rel in _LITERAL_ALLOWED
-        if _HARDCODED_LOG not in (_SRC / rel).read_text(encoding="utf-8")
-    ]
-    assert not stale, (
-        "these _LITERAL_ALLOWED entries no longer contain the literal they excuse — "
-        "remove them so they cannot silently permit a new one: " + ", ".join(stale)
     )
 
 

@@ -213,7 +213,7 @@ def test_the_session_bundle_carries_the_count(tmp_path: Path) -> None:
     """End to end through finish_session: the fact and RIPLOGS.txt."""
     for index in range(3):
         _rip(tmp_path / "out", f"Album {index}", mtime=3_000.0 + index)
-    layout = plan_session(home=tmp_path / "home", stamp="20261214T000000Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20261214T000000Z")
     prepare_session(layout)
     result = finish_session(
         layout,
@@ -359,7 +359,7 @@ def test_a_folder_without_a_log_and_a_rip_with_no_title_are_said() -> None:
 def test_the_session_bundle_names_the_rips_without_a_log(tmp_path: Path) -> None:
     """End to end through finish_session: RIPLOGS.txt names the step by line."""
     _rip(tmp_path / "out", "Kept", mtime=3_000.0)
-    layout = plan_session(home=tmp_path / "home", stamp="20261214T000000Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20261214T000000Z")
     prepare_session(layout)
     steps = [
         _album(10, "Kept"),
@@ -484,7 +484,7 @@ def _riplogs_of_run(
         run_dir=None,
         device="",
     )
-    layout = plan_session(home=tmp_path / "home", stamp="20261219T130318Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20261219T130318Z")
     prepare_session(layout)
     result = finish_session(
         layout,
@@ -760,7 +760,7 @@ def test_the_session_bundle_counts_the_chase_and_carries_its_log(
     RIPLOGS.txt and UNGRADED.txt both name the rip whose chase fell short."""
     _chased_rip(tmp_path / "out", "Whole", recorded=2, logged=2)
     _chased_rip(tmp_path / "out", "Short", recorded=3, logged=1)
-    layout = plan_session(home=tmp_path / "home", stamp="20261216T000000Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20261216T000000Z")
     prepare_session(layout)
     result = finish_session(
         layout,

@@ -273,22 +273,25 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # Re-pinned 2026-12-25 (TASKS R432): section D waits for the app's own disc
     # lookup (`settle-scan`) and says three times that no window is left. Were
     # 2aa1c279…, 1247, 2716 expanded; the one-disc file e7dd3bf9…, 1235.
+    # Re-pinned 2026-12-26 (TASKS R442): the closing lines of all five name the one
+    # folder, `~/Downloads/output-platterpus/bundles/`; no step changed. Were
+    # a4542a9f…, e71d10d6…, d039b9ed…, 43d38b7d… and 31dcb7a4….
     "fullacceptance.txt": (
-        "a4542a9f8cf92e90394a20075e5c91d278a7a6d30d519b73a3f7f99360a47574",
+        "752e9a101200944136d72d12ab530e021f64f8f170be608938689933169bc163",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "e71d10d638f8b66c3db94020670b90db18fd15d9b7cebc2419351e6267a400a6",
+        "57144b7220083010d6103a1354d2b3be0328a225678c87b4e6b0aebfab9fbe74",
         1239,
     ),
     "quickcheck.txt": (
-        "d039b9ed236a867d6f0dd9a77acb7821c355a15eba116200017a886d27c8cc92",
+        "2c9d61e4ee67dfb1d2a022d53c49935720f55d413504b50a87980863fdd9a528",
         81,
     ),
     # TASKS R362: the Full run's old last step, Z9, on its own.
     "closeconsole.txt": (
-        "43d38b7d6ba78c9260c6ce0cfd99d12c06419e135e586282596e5eb4d7da578d",
+        "a02994cad6f5bad5652eeab359d005867818b31c38498cd7e2b8fc663fb7221e",
         49,
     ),
     # TASKS R137, part 2 (2026-12-16): the Any drive test, for any drive and any
@@ -298,7 +301,7 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # Re-pinned the same day: its track-1 rips send no `(read-c2)`, which goes
     # only where a handshake round named it (test_round44_drive_scripts.py).
     "anydrive.txt": (
-        "31dcb7a4c3217451906c4dddfcc415ed6679ea06c867e8b70bd01ecdea2b00fc",
+        "601fd6b108512a5ea2e84bf2906842a746b3c4d3b278d128946572beca2f4493",
         107,
     ),
 }

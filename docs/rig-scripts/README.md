@@ -9,10 +9,9 @@ product's gap invisible.
 > **Tools → Run tests…** inside the app (directly under
 > **Tools** on v0.6.61 and earlier), and that is the route to use. It makes the
 > session folder, holds off sleep, runs the batch, releases the lock and packs
-> one `.tar.gz` into the one folder of files to send, `~/platterpus-rig/bundles/`
-> (`paths.SEND_DIR`, since TASKS R270 on 2026-12-05; before that the session's own
-> folder under `~/platterpus-rig/`, and `~/Downloads` until the one-folder rule of
-> 2026-09-24) — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
+> one `.tar.gz` into the one folder of files to send,
+> `~/Downloads/output-platterpus/bundles/` (`paths.SEND_DIR`; it was
+> `~/platterpus-rig/bundles/` until TASKS R442, 2026-12-26) — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
 > Every pre-built test, with what it is for and when to run it, is listed in the
 > app's User Guide under *What each test is for*, generated from
 > `uiscript/prebuilt.py`; this page covers the scripts that need more than a line.
@@ -55,28 +54,6 @@ product's gap invisible.
 > answers to *"which file do I upload"*, so the app's route is the only one. A
 > build older than v0.6.32 has no menu item; both files are still in the source
 > tree of every release up to v0.6.61.
-
-## Tracks 3 and 5 at both read speeds: `tracksbyspeed.py`
-
-**About 45 minutes, unattended, on the reference disc and the test rig's BDR-209D**
-(TASKS R441). The drive declares a top read speed of 14x at some disc loads and 40x
-at others, and in the filed records track 5 reads right almost only at 40x and track
-3 almost only at 14x. This test chooses the speed at each of eight loads, in random
-order within pairs, and reads both tracks twice at each. With Platterpus closed:
-
-```sh
-python3 ~/Downloads/tracksbyspeed.py
-```
-
-It writes to `Downloads/output-platterpus/` and names the one file to send. Ctrl+C
-stops it after the read it is on, and what it has still counts.
-
-**It changes one drive setting, and it is the only file of ours that may:** Pioneer's
-quiet mode, in the form that is not saved, put back and checked at the end (the
-owner's word, 2026-12-26). `tests/test_tracks_by_speed_script.py` holds every command
-it can send, whole. It is a file and not a step of a test in the app because the app
-sends the drive no commands of its own; if the answer is worth keeping, the command
-belongs in cyanrip, behind a flag.
 
 ## Before a Full acceptance run: `quickcheck.txt`
 
@@ -246,7 +223,7 @@ says for each step what it measured and what it could not verify.
 2026-11-05, asking for *"a couple things instead of 15 steps where i am copy and
 pasting"*): `bash drivetest.sh` for phases 1 and 2, `bash drivetest.sh perfect` after
 Windows sets PureRead to Perfect, `bash drivetest.sh restored` after it is put back,
-`bash drivetest.sh probe` (round 39's G4, with Platterpus closed: one disc read timed, two reads 2.4 s apart, and the C2 probe, ported from the fork's runner: a control at LBA 5000 and, since 2026-11-12, every whole second the wrong samples sit in, track 3's seconds 244, 251 and 252 and track 5's second 144, since 2026-11-16 track 3's second 245, where round 40's rip placed a misread too (the fork's round 41 lap 1 S19), and since 2026-11-23 track 3's second 240 and track 1's second 162 (the fork's round 42 lap 1 S32, G2), each read as three 26-frame windows from its first frame so the read offset's 1.13 frames stay inside, three reads a window after a cache flush; the summary gives one line a window with each flagged frame's disc LBA, and how long the 67 reads took), `bash drivetest.sh records` (every ripper `--diagnostics` record in the rips folder since 2026-11-09, in one upload, with no drive access: the fork's round 39 lap 1 S10; every other upload now carries the records written since its test began too), `bash drivetest.sh status` to see what is done. Raw reads keep only the bytes asked for (the sub-channel, the C2 pointers); each frame's audio is dropped before anything is uploaded (Critical rule #8). It keeps everything in `~/platterpus-rig/drivetest<round>/` (`drivetest42` from 2026-11-23, when its defaults moved to round 42 and `.35`) (and itself at `~/platterpus-rig/drivetest.sh`), the one folder the app keeps rig evidence in, and moves anything the earlier pastes left loose in the home folder into it, deleting nothing. It stops once (the disc wipe), resumes
+`bash drivetest.sh probe` (round 39's G4, with Platterpus closed: one disc read timed, two reads 2.4 s apart, and the C2 probe, ported from the fork's runner: a control at LBA 5000 and, since 2026-11-12, every whole second the wrong samples sit in, track 3's seconds 244, 251 and 252 and track 5's second 144, since 2026-11-16 track 3's second 245, where round 40's rip placed a misread too (the fork's round 41 lap 1 S19), and since 2026-11-23 track 3's second 240 and track 1's second 162 (the fork's round 42 lap 1 S32, G2), each read as three 26-frame windows from its first frame so the read offset's 1.13 frames stay inside, three reads a window after a cache flush; the summary gives one line a window with each flagged frame's disc LBA, and how long the 67 reads took), `bash drivetest.sh records` (every ripper `--diagnostics` record in the rips folder since 2026-11-09, in one upload, with no drive access: the fork's round 39 lap 1 S10; every other upload now carries the records written since its test began too), `bash drivetest.sh status` to see what is done. Raw reads keep only the bytes asked for (the sub-channel, the C2 pointers); each frame's audio is dropped before anything is uploaded (Critical rule #8). It keeps everything in `~/Downloads/output-platterpus/tests/drivetest<round>/` (`drivetest42` from 2026-11-23, when its defaults moved to round 42 and `.35`; under `~/platterpus-rig/` until 2026-12-26, TASKS R442) (and itself beside it, as `drivetest.sh`), the one folder the app keeps test runs in, and moves anything the earlier pastes left loose in the home folder into it, deleting nothing. It stops once (the disc wipe), resumes
 from where it stopped, keeps the machine awake, retries a run only when it stopped
 before its first rip, packs logs and never audio (the same `AUDIO_EXTS` list as
 `platterpuscollect.sh`, and it lists the upload to prove it), and names one file to
@@ -259,8 +236,8 @@ between app launches.
 
 Four things can pack a session into a file, and **only the first two gather every
 rip**. Worth stating because the others look as if they do. Those two write
-their file to the one folder of files to send, `~/platterpus-rig/bundles/`, from
-TASKS R270 (2026-12-05).
+their file to the one folder of files to send,
+`~/Downloads/output-platterpus/bundles/`.
 
 | collector | app log | script transcript + screenshots | the run's rip folders |
 |---|---|---|---|
@@ -452,7 +429,7 @@ The transcript is the evidence, not the screen. Every step records `PASS`,
 the complete output for anything that ran the ripper. A failing step does **not**
 stop the batch — only `abort` does — so read to the end rather than watching.
 
-Artifacts land under `~/.local/share/platterpus/uiscript/<timestamp>/`.
+Artifacts land under `~/Downloads/output-platterpus/logs/uiscript/<timestamp>/`.
 
 ## What the script surface can and cannot reach
 

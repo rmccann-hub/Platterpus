@@ -594,6 +594,10 @@ class _PendingBundle:
     facts: dict[str, str]
     #: The rip's `-j` records, in the rips root, by archive name.
     diagnostics_files: dict[str, Path] = field(default_factory=dict)
+    #: Those records again, to leave the music folder once the bundle is written
+    #: (`rip_records_folder`); empty for a rip a test or a script started, whose
+    #: own bundle still has to find them there.
+    records_to_file: tuple[Path, ...] = ()
 
 
 #: How many finished albums' records to keep addressable at once.
@@ -3649,7 +3653,14 @@ class RipMixin(MainWindowShared):
             log.exception("could not render diagnostics for the bundle")
             diagnostics = f"(diagnostics could not be rendered: {exc!r})"
 
+        records = tuple(getattr(self._rip_worker, "diagnostics_records", ()))
+        console = getattr(self, "_script_console", None)
+        runner = console.runner if console is not None else None
+        scripted = getattr(self, "_acceptance_layout", None) is not None or (
+            runner is not None and runner.running
+        )
         self._pending_evidence_bundle = _PendingBundle(
+            records_to_file=() if scripted else records,
             stamp=stamp,
             app_version=app_version,
             outcome=outcome,
@@ -3660,9 +3671,7 @@ class RipMixin(MainWindowShared):
             # Read from the worker here, before `finally` drops it. The records are
             # in the rips root, which the bundle does not walk, so they go by name;
             # and so does the report of a rip that wrote no log (TASKS R403).
-            diagnostics_files=diagnostics_record.bundle_members(
-                getattr(self._rip_worker, "diagnostics_records", ())
-            )
+            diagnostics_files=diagnostics_record.bundle_members(records)
             | rip_failure_evidence.failure_report_member(
                 getattr(self, "_rip_failure_report", None)
             ),
@@ -3903,7 +3912,7 @@ class RipMixin(MainWindowShared):
         fast". A plain daemon rather than a ``QThread``: it owns no Qt object and
         guards its own emit, so it adds no ``closeEvent`` teardown obligation.
         """
-        from platterpus import evidence_bundle
+        from platterpus import evidence_bundle, rip_records_folder
         from platterpus.paths import LOG_DIR, SEND_DIR
 
         album_dir = pending.album_dir
@@ -3934,6 +3943,8 @@ class RipMixin(MainWindowShared):
                 extra_text={"diagnostics.txt": diagnostics},
                 files=diagnostics_files,
             )
+            if not result.error:  # the bundle has them: out of the music folder
+                rip_records_folder.file_away(pending.records_to_file)
             try:
                 self.evidence_bundle_done.emit(result)
             except RuntimeError:  # window destroyed while we worked
@@ -5123,7 +5134,7 @@ class RipMixin(MainWindowShared):
         maintainer's call, 2026-07-01): it EMBEDS this rip's session log under
         ``debug.lines`` (scoped to this album, other rips filtered out), so there
         is no separate ``.platterpus.log`` sidecar. Humans read cyanrip's own
-        ``.log``/``.cue``; the global ``~/.local/share/platterpus/log.txt`` stays
+        ``.log``/``.cue``; the app's own log (``paths.LOG_PATH``) stays
         the cross-session catch-all for program-level failures.
         """
         from datetime import datetime

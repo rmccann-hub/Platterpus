@@ -1,12 +1,13 @@
 """Filesystem paths used across the GUI.
 
-Single source of truth for user config, user log, and the paths the
-Distrobox container shares with the GUI. Honors `XDG_CONFIG_HOME` and
-`XDG_DATA_HOME` when set, falling back to `~/.config` and
+Single source of truth for user config, the one folder of files Platterpus
+makes, and the paths the Distrobox container shares with the GUI. Honors
+`XDG_CONFIG_HOME` and `XDG_DATA_HOME` when set, falling back to `~/.config` and
 `~/.local/share` per the freedesktop.org Base Directory spec.
 
-No I/O happens here — every constant is just a `pathlib.Path`, and `send_dir`
-only builds one. The modules that consume these constants (`config.py`,
+One small file is read here, once: the desktop's ``user-dirs.dirs``, which says
+where Downloads is (`user_dirs`). Nothing is ever written; every constant is just
+a `pathlib.Path`. The modules that consume them (`config.py`,
 `logging_setup.py`, `evidence_bundle.py`) are responsible for creating parent
 directories on first write.
 """
@@ -16,6 +17,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from typing import Final
+
+from platterpus import user_dirs
 
 # XDG base dirs with conventional fallbacks. We resolve once at import
 # time; if the user's HOME or XDG_* changes mid-process, restart.
@@ -72,9 +75,39 @@ CTDB_USER_ID_PATH: Path = CONFIG_DIR / "ctdb_user_id"
 # it without the TOML writer `config` imports.
 DEFAULT_OUTPUT_DIR: Path = Path.home() / "Music" / "rips"
 
-# Where our log file lives (rotated by logging_setup.py).
-LOG_DIR: Path = _XDG_DATA_HOME / APP_NAME
+# THE ONE FOLDER OF FILES PLATTERPUS MAKES (the owner, 2026-12-26: *"bundles, logs,
+# etc, should all be in 1 location"*; TASKS R442, PLANNING.md KDD-54). The app's log,
+# the files to send and every test run are in here and nowhere else, so there is one
+# place to look, one place to clean (Tools → Clean up old files…) and one place the
+# cyanrip fork's own tools write to as well.
+#
+# Until then there were two: a hidden folder for the log (`~/.local/share/platterpus`)
+# and `~/platterpus-rig/` for the tests, loose in the home folder.
+#
+# Why Downloads: it is visible in every file manager and in every "attach a file"
+# window, and it is where people expect files that come and go. ASCII letters, digits
+# and one hyphen, so the path can be typed.
+#
+# **What is NOT here, on purpose** (the owner, the same day): the settings, the app,
+# its dependencies and the music, each in its usual place or the one the person chose.
+DOWNLOADS_DIR: Path = user_dirs.downloads_folder(_XDG_CONFIG_HOME, Path.home())
+OUTPUT_DIR_NAME: Final[str] = "output-platterpus"
+OUTPUT_DIR: Path = DOWNLOADS_DIR / OUTPUT_DIR_NAME
+
+#: How the folder is written in help and other prose, where no real path is at hand.
+#: A window that names it shows the real path instead.
+OUTPUT_DIR_DISPLAY: Final[str] = f"~/Downloads/{OUTPUT_DIR_NAME}"
+
+# Where our log file lives (rotated by logging_setup.py), with the small histories
+# the app keeps beside it (drive speeds, setup runs, a run's section times).
+LOG_DIR: Path = OUTPUT_DIR / "logs"
 LOG_PATH: Path = LOG_DIR / "log.txt"
+
+# Where older versions kept what is now in the one folder. `old_places` moves the log
+# folder's files at the first start; the clean-up window and the uninstaller remove
+# what is left of either.
+OLD_LOG_DIR: Path = _XDG_DATA_HOME / APP_NAME
+OLD_RIG_DIR_NAME: Final[str] = "platterpus-rig"
 
 # LEFTOVERS FROM OLDER VERSIONS, named for what they are rather than for the
 # program that made them. Before cyanrip became the only ripper (KDD-18,
@@ -111,32 +144,28 @@ CDPARANOIA_BINARY_DEFAULT: Path = Path.home() / ".local" / "bin" / "cd-paranoia"
 # everything, all logs and files are all in the same locatoin to get here, i dont
 # want to need to look around"*; TASKS R270). Every test bundle and every report
 # bundle is written HERE and nowhere else, so "where is the file to send?" has one
-# answer whichever test, rip or route made it.
-#
-# Why this folder:
-# * It is inside `~/platterpus-rig/`, the one folder of ours in the home folder
-#   (the owner, 2026-09-11: "stop polluting my home directory"), beside the test
-#   sessions' working folders, so everything a test leaves is under one parent.
-# * No part of it is hidden: a file manager shows it without "show hidden files",
-#   which `~/.local/share/...` (where report bundles used to go) is not.
-# * ASCII letters only, no spaces, so it can be typed and pasted safely (CLAUDE.md,
-#   "Artifact filenames that cross machines"); "bundles" is the glossary's own word
-#   for what is in it (test bundle, report bundle).
-#
-# `RIG_PARENT_NAME` lives here too, because the folder is defined against it;
-# `test_session.RIG_PARENT_NAME` is this constant.
-RIG_PARENT_NAME: Final[str] = "platterpus-rig"
+# answer whichever test, rip or route made it. "bundles" is the glossary's own word
+# for what is in it (test bundle, report bundle).
 SEND_DIR_NAME: Final[str] = "bundles"
 
+# Beside it, one folder per test run: the run's rips, transcript and screenshots.
+TESTS_DIR_NAME: Final[str] = "tests"
 
-def send_dir(home: Path) -> Path:
-    """The folder of files to send, under ``home``. PURE: no disk access.
 
-    A function of ``home`` so a test can point it at a temporary folder; the app
-    uses :data:`SEND_DIR`, which is this for the real home folder.
+def send_dir(output: Path) -> Path:
+    """The folder of files to send, in the one folder ``output``. PURE.
+
+    A function of ``output`` so a test can point it at a temporary folder; the app
+    uses :data:`SEND_DIR`, which is this for the real one.
     """
-    return home / RIG_PARENT_NAME / SEND_DIR_NAME
+    return output / SEND_DIR_NAME
 
 
-# The folder itself, for this user. Read once at import, like every path here.
-SEND_DIR: Path = send_dir(Path.home())
+def tests_dir(output: Path) -> Path:
+    """The folder of test runs, in the one folder ``output``. PURE."""
+    return output / TESTS_DIR_NAME
+
+
+# The folders themselves, for this user. Read once at import, like every path here.
+SEND_DIR: Path = send_dir(OUTPUT_DIR)
+TESTS_DIR: Path = tests_dir(OUTPUT_DIR)

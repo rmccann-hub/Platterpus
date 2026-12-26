@@ -60,6 +60,11 @@ def _sha(name: str) -> str:
 #: Then G2's by-hand step, the drive's own button (`press-eject-button`).
 #: Was 8a803d6d….
 SINGLE_TESTS: Final[dict[str, str]] = {
+    # 2026-12-26 (TASKS R442): the closing lines name the one folder,
+    # `~/Downloads/output-platterpus/bundles/`; no step changed. Were drivecap.txt
+    # 4d928838…, drivespeed.txt c02a9278…, drivemode.txt a7b01def…,
+    # rigcancelandoverread.txt b4dffd31…, securereread.txt 2834d980…, disccensus.txt
+    # 558ec3b7…, drivecapdamaged.txt 3de33366… and unknowndiscacceptance.txt 2520b82a….
     # The documentation pass of 2026-12-23: the lengths the headers gave had gone stale,
     # so they name Run tests' own figure; comments and `log` lines only, no step changed.
     # Were: drivespeed.txt b90e16ac…, drivemode.txt 38f78e60…,
@@ -81,22 +86,22 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # Before R347, 3546368e…. R313 (2026-12-09): F's kill is `planned`. R312 (2026-12-08): G2 waits for
     # its rip before `record-accuracy`. Before R313, 3fbe369b…. Was
     # c5c7b0c7…; before R267's comments, a619549b….
-    "drivecap.txt": "4d928838d46c4b7538b1da057a0eec1a38b6f50bed3d857999931c98fded6a5b",
-    "drivespeed.txt": "c02a9278616b372663669bbcbb855b6d4f81b3785c55a6c0b752360069a3f2d6",
-    "drivemode.txt": "a7b01defe08ef3223bbe8624368d165316fcf6798cef4384135074aabf5b305d",
+    "drivecap.txt": "30ac8e3d1b940afada7638d7bf91794977a930b5d211ff1f669e5cbc8a744979",
+    "drivespeed.txt": "2f087e7bcfdfc2dab2e9845719abfd2e093620b2a471df4bd443f4a3251579c5",
+    "drivemode.txt": "3e51d3dc392488705c8f2da44963a44bc5d8c9bbbf2855f4d80c4baee5eeeeb4",
     "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",
     "overreadprobe.txt": "4068ead4cbf583dcc7c3bb34a94cbccfb279b6aa06526730f8b527ee0f34de36",
     "rigcancelandoverread.txt": (
-        "b4dffd31ca19e57d398a647be6fc19b519e7e7091ce4e3f9cfcadd19851d7efe"
+        "a2a794a57837358205ac48073f407e9323b43a3195807ce3f25792a4ba8a7683"
     ),
     # TASKS R49 (2026-12-16): E2, Stop this track on track 18 (Z18 in Full).
     # Was 75ef706a….
-    "securereread.txt": "2834d980378ff5773e1bcc4b3e0f7ba61199b5687dae1b8ab0624d3176122431",
-    "disccensus.txt": "558ec3b7be688d6c2837add9a4ace22e368ff224dfc988f842b63f7078bdc5ab",
+    "securereread.txt": "48cd9acf6318a5bb813de1a76ec6684b381689df7aec10ecc88c1257497f5807",
+    "disccensus.txt": "34f05c79cb447bf9268cd7a0c7b55105ed3b019d519b91ea1a3684c96f52f2e8",
     # The fork's K1, K2 and W (round 45, 2026-12-14): D's rip gains `(read-c2)`
     # and `compare-c2-positions`; D2 and D3 are new (Z15, Z16). Was 7ddc5f44….
     "drivecapdamaged.txt": (
-        "3de3336609c9bc23f99aa83731509d295128c2747fed5e6d0d744472050e953e"
+        "7c63675494990118bd223a0bded400faa967ee577347e53c22f346d34e4fd71c"
     ),
     # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
     # never changed by the cut. R270 changed its closing DONE lines (the one
@@ -117,7 +122,7 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # The same day, TASKS R431: the baseline's `set disc_template` went with the
     # setting, one step. Was 640c4857….
     "unknowndiscacceptance.txt": (
-        "2520b82a6fba11be033972d861ca54a7a91003cb7911105bd3550351a74d5c1c"
+        "82937f972d59c19a365c71aa7a43803a16458e511783dc4151ef84b076747d48"
     ),
 }
 

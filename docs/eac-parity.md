@@ -627,7 +627,7 @@ Platterpus never *rewrites* cyanrip's `.log`/`.cue` — those stay the EAC-parit
 
 - **`<Album>.platterpus.json`** — the single machine-readable / LLM-oriented rip report: the parsed verdict, per-track AccurateRip, the full post-rip verification suite (AccurateRip + CTDB + FLAC-integrity, plus derived-file verification for MP3/WavPack/WAV), per-file SHA256 digests, timing + realtime multiplier, album loudness, the read-speed-ladder history, the verbatim text of the artifacts it read (`artifacts`), the `cyanrip --verify-log` result (`ripper_log_verification`), **and this rip's embedded session log** (`debug.lines`, scoped to this album).
 
-The album folder therefore holds: the audio, the front cover, cyanrip's EAC-style `<Album>.log`/`<Album>.cue` (for humans), the `<Album>.platterpus.json` (for machines/LLMs/debugging), and — only when the toggle above is on — the optional `<Album> (EAC-compatible).log`. The *rationale* for this split — two audiences, two artifacts; why there is deliberately **no** plain-text `.platterpus.log` sidecar; how the global `~/.local/share/platterpus/log.txt` divides the work with the JSON's embedded log — is owned by [`architecture.md` §3.7](architecture.md) ("Two audiences, two artifacts"); this doc records only *what* sits beside the rip.
+The album folder therefore holds: the audio, the front cover, cyanrip's EAC-style `<Album>.log`/`<Album>.cue` (for humans), the `<Album>.platterpus.json` (for machines/LLMs/debugging), and — only when the toggle above is on — the optional `<Album> (EAC-compatible).log`. The *rationale* for this split — two audiences, two artifacts; why there is deliberately **no** plain-text `.platterpus.log` sidecar; how the app's own `log.txt` divides the work with the JSON's embedded log — is owned by [`architecture.md` §3.7](architecture.md) ("Two audiences, two artifacts"); this doc records only *what* sits beside the rip.
 
 ### Verdict on EAC-equivalence
 
@@ -1804,7 +1804,7 @@ and Part F's per-run scores stay the dated record.
    `-S`). `rig_scripts/drivespeed.txt` asks it: track 3 three times each at the drive's
    own speed, at `-S 4` and at `-S 24`, track 5 twice unset, three times at `-S 4` and once at `-S 24`, track 3 once at `-S 48` (above the
    drive's declared 40x, followed by a probe: does it refuse, clamp or ignore a speed it cannot do, the fork's HW-9; round 44), and track 3 once more unset to
-   see whether a set speed stays set. **Measured 2026-12-01, without it (TASKS R255):** the drive's own declared cap (page 2Ah, GET PERFORMANCE) was 14x in every filed record to 2026-11-24 and on 2026-12-01 and 40x from 2026-11-25 to 2026-11-30, never changing within a run and with no speed command sent; the reference disc read at about 3.5x and 7x to match. **Tested 2026-12-26, by the owner:** the mode in force when the disc loads sets the state, 40x in 8 of 8 loads in the two quiet modes and 14x in 6 of 6 in the other two (one disc, one afternoon); it is one factor and not the only one (TASKS R255). Track 3 reads right at 14x and not at 40x, track 5 the reverse, so choosing the state per track is the next thing to try, which the owner allowed the same day (TASKS R441). Sections U and U2 of the Full acceptance run now record where it changes. The app's own rips keep the speed lock (any
+   see whether a set speed stays set. **Measured 2026-12-01, without it (TASKS R255):** the drive's own declared cap (page 2Ah, GET PERFORMANCE) was 14x in every filed record to 2026-11-24 and on 2026-12-01 and 40x from 2026-11-25 to 2026-11-30, never changing within a run and with no speed command sent; the reference disc read at about 3.5x and 7x to match. **Tested 2026-12-26, by the owner:** the mode in force when the disc loads sets the state, 40x in 8 of 8 loads in the two quiet modes and 14x in 6 of 6 in the other two (one disc, one afternoon); it is one factor and not the only one (TASKS R255). Track 3 reads right at 14x and not at 40x, track 5 the reverse, and with the state chosen on purpose that held the same day: track 5 right in 12 of 12 reads at 40x and 0 of 12 at 14x, track 3 in 0 of 12 and 3 of 12 (TASKS R441, evidence `b9f27f6b`). That 40x was Persistent Quiet, which rips at 2x; the 40x rips before it, in Quiet where they say, ran at 6x to 8x and read track 5 right in 6 of 12, so one declared speed covers two behaviours. A rip that could choose the state would verify both tracks, which EAC did not (TASKS R447, a win, not built). Sections U and U2 of the Full acceptance run now record where it changes. The app's own rips keep the speed lock (any
    answer but *changeable* locks, TASKS R95), so nothing a user rips changes until a
    result says it should.
 
@@ -1872,6 +1872,9 @@ first only because it is nearly done (the localiser exists) and it also fixes tr
    differ by block CRC, build candidates from per-sample majority and each observed
    variant, every sample one the drive returned, accept only when AccurateRip v1 and v2
    both match (and the CTDB track CRC where present), cap and record the number tried.
+   **Shown to work on filed data, 2026-12-26** (TASKS R448, which reopens it): 12 reads of
+   track 3, all wrong, make 16 mixes of their seconds, and exactly one has the confirmed
+   CRC, while a majority vote picks a wrong one. Not built.
 3. **The drive's PureRead mode** (the owner, on Windows 11 on the same machine; TASKS
    R135), measured with `rig_scripts/drivemode.txt`: twelve rips of tracks 5 and 3,
    early and late in a session, run once per condition. **Not determined, and kept
@@ -2233,11 +2236,11 @@ A gap one record names and another does not, or a closed row still called open, 
 
 **None pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (9 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
 
-**The fork's file:** read from the fork at `84870c59` (`origin/platterpus-fork`, committed 2026-12-26) on 2026-12-26: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+**The fork's file:** read from the fork at `9e00a688` (`origin/platterpus-fork`, committed 2026-12-26) on 2026-12-26: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
 
 ```json
 {"schema": 1, "fork_read": {
-  "ref": "origin/platterpus-fork", "commit": "84870c5952f265fe8f6daa8c4ac20b5ef3d42854",
+  "ref": "origin/platterpus-fork", "commit": "9e00a688789c13fa83f450fca49adaf1ff15850c",
   "committed": "2026-12-26", "read_on": "2026-12-26",
   "rows": [
     {"label": "5", "regard": "A damaged disc", "rows": ["R49"], "says_closed": true},

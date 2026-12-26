@@ -63,7 +63,7 @@ def test_the_procedure_is_three_steps_and_names_every_check_the_row_asks_for() -
         "My settings and measured drive data",
         "Logs, test runs and report bundles",
         "MusicBrainz Picard",
-        "Delete my rips",
+        "Your music is never removed",
         "found nothing of Platterpus's left behind",
         "~/.local/bin/cyanrip",
         "`ripping` container",

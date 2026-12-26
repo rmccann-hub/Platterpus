@@ -3,7 +3,8 @@
 **Why this module exists** (the owner, 2026-12-05: *"make it so everything, all
 logs and files are all in the same locatoin to get here, i dont want to need to
 look around"*; TASKS R270). Every test bundle and every report bundle is written
-to ONE folder, `paths.SEND_DIR` (``~/platterpus-rig/bundles/``). For that to help,
+to ONE folder, `paths.SEND_DIR` (``output-platterpus/bundles/`` in
+Downloads). For that to help,
 three things have to be said the same way everywhere: what each file in the
 folder is called (:func:`bundle_kind`), what the folder is called on the menu and
 on every closing dialog's button (:data:`OPEN_SEND_FOLDER_LABEL`), and the lines

@@ -28,11 +28,11 @@ from pathlib import Path
 
 import pytest
 
+from platterpus import paths as app_paths
 from platterpus import test_session
 from platterpus.evidence_bundle import bundle_filename
 from platterpus.paths import send_dir
 from platterpus.test_session import (
-    RIG_PARENT_NAME,
     SESSION_DIR_PREFIX,
     SOURCES_RECORD_NAME,
     STAMP_FORMAT,
@@ -40,11 +40,9 @@ from platterpus.test_session import (
     _stage,
     builtin_acceptance_script,
     builtin_acceptance_script_path,
-    downloads_dir,
     finish_session,
     plan_session,
     prepare_session,
-    rig_parent,
     session_album_dirs,
     session_sources,
     session_stamp,
@@ -157,13 +155,13 @@ def test_plan_session_is_pure(tmp_path: Path) -> None:
     below be asserted without a filesystem, and what stops a "decide where it
     goes" function from quietly creating the place it decided on.
     """
-    first = plan_session(home=tmp_path, stamp=STAMP)
-    second = plan_session(home=tmp_path, stamp=STAMP)
+    first = plan_session(output=tmp_path, stamp=STAMP)
+    second = plan_session(output=tmp_path, stamp=STAMP)
     assert first == second
 
     # Floor: the call really did produce paths under `tmp_path`, so "nothing was
     # created" is a statement about a call that did something.
-    assert first.root.parent == rig_parent(tmp_path)
+    assert first.root.parent == app_paths.tests_dir(tmp_path)
     assert first.transcript.parent == first.evidence
     assert first.artifacts.parent == first.evidence
 
@@ -182,7 +180,7 @@ def test_plan_session_names_the_folder_in_the_cross_machine_alphabet(
     one stamp and a "send me this file" instruction has to name a file that
     exists.
     """
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     slug = layout.root.name[len(SESSION_DIR_PREFIX) :]
     assert slug == STAMP.lower().replace(":", "")
     assert slug.isalnum() and slug.islower()
@@ -212,8 +210,8 @@ def test_every_path_is_inside_the_one_session_folder(tmp_path: Path) -> None:
     to send beside the sessions (the owner, 2026-12-05, TASKS R270).
     """
     (tmp_path / "Downloads").mkdir()  # present, and still not used
-    layout = plan_session(home=tmp_path, stamp=STAMP)
-    assert layout.root.parent == rig_parent(tmp_path)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
+    assert layout.root.parent == app_paths.tests_dir(tmp_path)
     # SWEPT, not listed: this named six fields, so the seventh — the per-rip
     # bundle folder, added 2026-09-24 — would have been outside its population.
     import dataclasses
@@ -228,7 +226,7 @@ def test_every_path_is_inside_the_one_session_folder(tmp_path: Path) -> None:
     for name, path in paths.items():
         assert path.is_relative_to(layout.root), f"{name} is outside: {path}"
     assert layout.bundle == send_dir(tmp_path) / bundle_filename(STAMP, layout.kind)
-    assert layout.bundle.parent.parent == rig_parent(tmp_path)
+    assert layout.bundle.parent.parent == tmp_path
     assert not layout.rip_bundles.is_relative_to(layout.evidence)
 
 
@@ -250,21 +248,13 @@ def test_the_rips_are_never_inside_the_image_admitting_evidence_folder(
     assert staged.extra_dirs == {"session": layout.evidence}
 
 
-def test_a_downloads_file_rather_than_a_directory_is_not_downloads(
-    tmp_path: Path,
-) -> None:
-    """A *file* called `Downloads` is not a folder to put anything in."""
-    (tmp_path / "Downloads").write_text("not a directory", encoding="utf-8")
-    assert downloads_dir(tmp_path) is None
-
-
 # ---------------------------------------------------------------------------
 # prepare_session
 # ---------------------------------------------------------------------------
 
 
 def test_prepare_session_is_idempotent(tmp_path: Path) -> None:
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     prepare_session(layout)
     prepare_session(layout)  # again: must not raise
     assert layout.root.is_dir()
@@ -284,7 +274,7 @@ def test_session_sources_keeps_a_path_that_does_not_exist(tmp_path: Path) -> Non
     Filtering by existence here is what makes "the EAC log was never written" and
     "we failed to collect the EAC log" look identical in the finished bundle.
     """
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     missing = tmp_path / "nowhere" / "eaclog.log"
     assert not missing.exists()
 
@@ -303,7 +293,7 @@ def test_session_sources_keeps_a_path_that_does_not_exist(tmp_path: Path) -> Non
 
 def test_session_sources_deduplicates_and_keeps_order(tmp_path: Path) -> None:
     """A path named twice is collected once — and the first position wins."""
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     log_path = tmp_path / "logs" / "log.txt"
     duplicate = tmp_path / "extra.txt"
 
@@ -326,7 +316,7 @@ def test_session_sources_deduplicates_and_keeps_order(tmp_path: Path) -> None:
 
 def test_session_sources_finds_log_rotations(tmp_path: Path) -> None:
     """`log.txt.1` and friends are collected; `log.txt.old` is not a rotation."""
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     log_path = log_dir / "log.txt"
@@ -351,7 +341,7 @@ def _prepared(tmp_path: Path) -> tuple[Path, SessionLayout]:
     """A home with a prepared session in it. Returns (home, layout)."""
     home = tmp_path / "home"
     home.mkdir()
-    layout = plan_session(home=home, stamp=STAMP)
+    layout = plan_session(output=home, stamp=STAMP)
     prepare_session(layout)
     return home, layout
 
@@ -573,7 +563,7 @@ def test_finish_session_returns_an_error_instead_of_raising(tmp_path: Path) -> N
     # The bundle's folder is always the session root now, so the failure is
     # forced by pointing the plan's bundle into the blocked path.
     layout = dataclasses.replace(
-        plan_session(home=home, stamp=STAMP), bundle=blocked / bundle_filename(STAMP)
+        plan_session(output=home, stamp=STAMP), bundle=blocked / bundle_filename(STAMP)
     )
     prepare_session(layout)
     layout.transcript.write_text("ran\n", encoding="utf-8")
@@ -751,7 +741,7 @@ def test_album_dirs_reach_the_bundle_under_the_strict_allowlist(
     (rip / "disc.log").write_text("RIPPER LOG", encoding="utf-8")
     (rip / "cover.png").write_bytes(b"")
 
-    layout = plan_session(home=tmp_path / "home", stamp="20260828T000000Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20260828T000000Z")
     prepare_session(layout)
 
     result = finish_session(
@@ -872,7 +862,7 @@ def test_the_transcript_is_charged_before_any_log_rotation(tmp_path: Path) -> No
     for n in range(1, 4):
         (share / f"log.txt.{n}").write_text("R" * 10, encoding="utf-8")
 
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     prepare_session(layout)
     layout.transcript.write_text("THE TRANSCRIPT", encoding="utf-8")
 
@@ -911,7 +901,7 @@ def test_the_current_log_is_still_staged_ahead_of_the_transcript(
     log.write_text("current", encoding="utf-8")
     (share / "log.txt.1").write_text("R", encoding="utf-8")
 
-    layout = plan_session(home=tmp_path, stamp=STAMP)
+    layout = plan_session(output=tmp_path, stamp=STAMP)
     prepare_session(layout)
     layout.transcript.write_text("T", encoding="utf-8")
 
@@ -927,7 +917,7 @@ def test_the_current_log_is_still_staged_ahead_of_the_transcript(
     )
 
 
-def test_many_sessions_add_exactly_ONE_entry_to_home(tmp_path: Path) -> None:
+def test_many_sessions_add_exactly_ONE_entry_to_the_folder(tmp_path: Path) -> None:
     """**The maintainer's requirement, stated as an assertion: stop littering $HOME.**
 
     Instruction, 2026-09-11: *"stop polluting my home directory. /Music/ ,
@@ -935,13 +925,13 @@ def test_many_sessions_add_exactly_ONE_entry_to_home(tmp_path: Path) -> None:
     user i can then delete"*.
 
     Every acceptance run used to create its own ``~/platterpustestsession<stamp>/``
-    directly in ``$HOME``, and ``--rig-session`` added a ``~/platterpus-rig-<stamp>/``
-    beside it, so the litter grew once per run and the operator had to garden it.
+    directly in ``$HOME``, and ``--rig-session`` added a second kind beside it, so
+    the litter grew once per run and the operator had to garden it.
 
     **The timestamping was never the problem and is not being removed** — two runs
     must not overwrite each other's evidence. What changed is that the stamped
-    folder goes inside one stable parent, so cleanup is a single
-    ``rm -rf ~/platterpus-rig``.
+    folder goes inside one stable parent, and since R442 that parent is in the one
+    folder in Downloads, which *Clean up old files* clears.
 
     Counting entries is the assertion rather than checking a path, because a path
     check passes while a *second* writer quietly adds a different one — which is
@@ -949,17 +939,16 @@ def test_many_sessions_add_exactly_ONE_entry_to_home(tmp_path: Path) -> None:
     """
     stamps = ("20260101T000000Z", "20260102T000000Z", "20260103T000000Z")
     for stamp in stamps:
-        prepare_session(plan_session(home=tmp_path, stamp=stamp))
+        prepare_session(plan_session(output=tmp_path, stamp=stamp))
 
     entries = sorted(p.name for p in tmp_path.iterdir())
-    assert entries == [RIG_PARENT_NAME], (
-        f"three sessions put {len(entries)} entries in $HOME: {entries}. Every "
-        f"directory this project creates on the rig belongs under "
-        f"{RIG_PARENT_NAME!r} so the operator can delete one thing."
+    assert entries == ["tests"], (
+        f"three sessions put {len(entries)} entries in the one folder: {entries}. "
+        "Every test run belongs in its tests/ folder."
     )
 
     # ...and the per-run isolation the stamping exists for is still intact.
-    runs = sorted(p.name for p in (tmp_path / RIG_PARENT_NAME).iterdir())
+    runs = sorted(p.name for p in app_paths.tests_dir(tmp_path).iterdir())
     assert len(runs) == len(stamps), (
         f"containing the sessions collapsed them into each other: {runs}. Two "
         "runs overwriting one another is the failure the stamp prevents, and it "

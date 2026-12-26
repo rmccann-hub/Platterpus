@@ -180,6 +180,7 @@ TARGET_FLOOR_PX: int = 24
 MEASURED: frozenset[str] = frozenset(
     {
         "AboutDialog",
+        "CleanUpDialog",
         "CoverViewer",
         "DiagnosticsDialog",
         "DriveReportDialog",
@@ -224,6 +225,7 @@ def _factories() -> dict[str, object]:
     from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
     from platterpus.adapters.ctdb_client import CtdbHttpImpl
     from platterpus.config import Config
+    from platterpus.ui.clean_up_dialog import CleanUpDialog
     from platterpus.ui.cover_thumbnail import CoverViewer
     from platterpus.ui.dialogs.diagnostics_dialog import DiagnosticsDialog
     from platterpus.ui.dialogs.file_viewer import FileViewerDialog
@@ -265,6 +267,28 @@ def _factories() -> dict[str, object]:
         )
         return viewer
 
+    def clean_up() -> CleanUpDialog:
+        """The clean-up window with one row of each kind, the notes at full length."""
+        from platterpus.old_files import _MAYBE_YOURS, Group, OldFile
+
+        dialog = CleanUpDialog(scan_on_open=False)
+        dialog._on_scanned(
+            tuple(
+                OldFile(
+                    Path.home()
+                    / f"Downloads/output-platterpus/tests/platterpustestsession{n}",
+                    group,
+                    3_400_000_000,
+                    0.0,
+                    suggested=group is not Group.CYANRIP_TESTS,
+                    note=_MAYBE_YOURS if group is Group.CYANRIP_TESTS else "",
+                )
+                for n, group in enumerate(Group)
+            )
+        )
+        dialog._on_look_finished(None)
+        return dialog
+
     def drive_report() -> DriveReportDialog:
         """The report window with a made-here history: a change across a restart."""
         from platterpus import drive_speed_chart
@@ -287,6 +311,7 @@ def _factories() -> dict[str, object]:
     return {
         "AboutDialog": lambda: AboutDialog(),
         "DriveReportDialog": drive_report,
+        "CleanUpDialog": clean_up,
         "CoverViewer": cover_viewer,
         "DiagnosticsDialog": lambda: DiagnosticsDialog(),
         "DriveSetupDialog": lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),
@@ -329,8 +354,7 @@ def _factories() -> dict[str, object]:
             lambda _path: (),
         ),
         "UninstallDialog": lambda: UninstallDialog(
-            build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan
-            rips=(Path("/home/user/Music/rips"), ""),
+            build_engine=lambda: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan
             scan_on_open=False,
         ),
         "UnknownAlbumDialog": lambda: UnknownAlbumDialog(),

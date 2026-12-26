@@ -57,6 +57,7 @@ def _locations(tmp_path: Path) -> Locations:
         config_home=home / ".config",
         data_home=home / ".local" / "share",
         desktop_folder=home / "Desktop",
+        downloads_folder=home / "Downloads",
     )
 
 
@@ -65,7 +66,7 @@ def _engine(tmp_path: Path, runner: _FakeRunner, **kwargs: object) -> HostTeardo
     defaults: dict[str, object] = {
         "runner": runner,
         "locations": loc,
-        "install_note": loc.data_home
+        "install_note": loc.config_home
         / "platterpus"
         / system_packages_marker.MARKER_NAME,
         "refresh_menu": lambda: None,
@@ -97,6 +98,8 @@ def _populate(tmp_path: Path) -> Path:
     _touch(home / "platterpus-rig/rigsession1/log.txt")
     _touch(home / ".config/platterpus/config.toml")
     _touch(home / ".local/share/platterpus/log.txt")
+    _touch(home / "Downloads/output-platterpus/logs/log.txt")
+    _touch(home / "Downloads/output-platterpus/bundles/platterpusFull1.tar.gz")
     return home
 
 
@@ -160,6 +163,7 @@ def test_choices_keep_settings_logs_and_picard(tmp_path: Path) -> None:
     assert (home / ".config/platterpus/config.toml").exists()
     assert (home / ".local/share/platterpus/log.txt").exists()
     assert (home / "platterpus-rig/rigsession1/log.txt").exists()  # a test run: (b)
+    assert (home / "Downloads/output-platterpus/logs/log.txt").exists()
     assert not any(c[:2] == ["flatpak", "uninstall"] for c in runner.calls)
     kept = {obs.item.group for obs, _why in report.plan.kept}
     assert {Group.SETTINGS, Group.LOGS, Group.PICARD} <= kept
@@ -257,13 +261,29 @@ def test_the_cli_link_goes_only_when_it_points_into_a_venv(tmp_path: Path) -> No
     assert not link.is_symlink()
 
 
-def test_rips_go_only_when_asked_and_only_the_given_folder(tmp_path: Path) -> None:
-    rips = _touch(tmp_path / "library" / "Album" / "01.txt").parent.parent
-    engine = _engine(tmp_path, _FakeRunner(), rips=rips)
-    engine.run(Choices())
-    assert rips.exists(), "rips removed without being asked"
-    engine.run(Choices(remove_rips=True))
-    assert not rips.exists()
+def test_a_folder_that_holds_the_music_is_left_whole(tmp_path: Path) -> None:
+    """REGRESSION guard for the owner's rule (2026-12-26, TASKS R445): an uninstall
+    never removes music. Someone may point the music at a folder inside one of
+    ours; then that folder stays, all of it, and the preview says why."""
+    home = _populate(tmp_path)
+    music = home / "Downloads/output-platterpus/rips"
+    song = _touch(music / "Album" / "01.txt")
+
+    report = _engine(tmp_path, _FakeRunner(), music=music).run(Choices())
+
+    assert song.exists(), "the uninstall removed music"
+    assert (home / "Downloads/output-platterpus/logs/log.txt").exists()
+    held = {obs.item.item_id: why for obs, why in report.plan.kept}
+    assert held["output"] == f"your music is in {music}"
+    assert not (home / ".config/platterpus").exists(), "the rest still goes"
+
+
+def test_music_elsewhere_holds_nothing_back(tmp_path: Path) -> None:
+    home = _populate(tmp_path)
+    song = _touch(tmp_path / "library" / "Album" / "01.txt")
+    _engine(tmp_path, _FakeRunner(), music=tmp_path / "library").run(Choices())
+    assert song.exists()
+    assert not (home / "Downloads/output-platterpus").exists()
 
 
 # --- Independence, the logs, and the re-scan -------------------------------------
@@ -282,8 +302,9 @@ def test_one_failure_does_not_stop_the_rest_and_the_logs_are_kept(
     assert [r.step_id for r in report.failed] == ["container"]
     assert "container is in use" in report.failed[0].detail
     assert not (home / ".config/platterpus").exists(), "later steps still ran"
-    assert (home / ".local/share/platterpus/log.txt").exists(), "log kept to debug"
-    logs = next(r for r in report.results if r.step_id == "logs")
+    kept_log = home / "Downloads/output-platterpus/logs/log.txt"
+    assert kept_log.exists(), "log kept to debug"
+    logs = next(r for r in report.results if r.step_id == "output")
     assert logs.status is StepStatus.DONE and "kept" in logs.detail
     assert not report.complete
 

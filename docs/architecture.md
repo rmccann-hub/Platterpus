@@ -652,7 +652,7 @@ comments accurate too — they document *which* mixin owns each concern).
   `tests/test_critical_rules_are_enforced.py::test_asserts_in_src_only_narrow_types`
   refuses anything else.
 - **Use the `logging` module, never `print`.** The user's log lives at
-  `~/.local/share/platterpus/log.txt` — the first thing to ask for in a bug
+  `~/Downloads/output-platterpus/logs/log.txt` — the first thing to ask for in a bug
   report (the Settings *debug logging* toggle raises it to verbose DEBUG). Log
   at the right level: `debug` for probe detail, `info` for lifecycle,
   `warning` for recoverable failures, `exception` for unexpected ones.
@@ -676,7 +676,7 @@ comments accurate too — they document *which* mixin owns each concern).
 - **Two audiences, two artifacts (maintainer's call, 2026-07-01).** Platterpus's
   app log lands in exactly two places — *not* redundant — and there is **no**
   standalone `.platterpus.log` sidecar:
-  1. **Global** `~/.local/share/platterpus/log.txt` — a `RotatingFileHandler`
+  1. **Global** `~/Downloads/output-platterpus/logs/log.txt` — a `RotatingFileHandler`
      installed once at startup by `logging_setup.configure_logging`, capturing
      every line since launch across *all* rips and *before any rip starts*. It's
      the cross-session catch-all for **program-level failures** — the only record
@@ -773,7 +773,7 @@ badly they read:
 
 **A fourth shape, and the one worth naming loudest:** the two dialogs that tried
 hardest to be helpful — by actually naming the log file — were the two that named
-it *wrong*, hardcoding `~/.local/share/platterpus/log.txt` against an XDG-aware
+it *wrong*, hardcoding the log's path of the time against an XDG-aware
 `paths.py`. Twenty others said *"see the log"* and named nothing. The failure was
 not twenty forgetful authors; **it was that there was nothing to call.**
 
@@ -1344,9 +1344,29 @@ reference that promised the command would work.
    `output_dir` when the step runs (`runner._ripper_workdir`), the same field the
    app's own rip passes as `cwd`, and refuses when it has none.
 
-**Everything a run makes lives in ONE folder, and nothing is written outside it.**
-Maintainer, 2026-09-11: *"stop polluting my home directory"*. That gave the rig
-one parent, `~/platterpus-rig/`. Then, 2026-09-24: *"keep this all contained to 1
+**Everything Platterpus makes is in ONE folder, `~/Downloads/output-platterpus/`**
+(`paths.OUTPUT_DIR`; the owner, 2026-12-26: *"bundles, logs, etc, should all be in 1
+location"*; TASKS R442, `PLANNING.md` KDD-54):
+
+| Folder | What is in it | Constant |
+|---|---|---|
+| `bundles/` | the files to send, each one named for what it is and when | `paths.SEND_DIR` |
+| `logs/` | the app's log, its histories, and cyanrip's record of each rip | `paths.LOG_DIR` |
+| `tests/` | one folder per test run | `paths.TESTS_DIR` |
+
+Downloads is where the desktop says it is (`user_dirs.py`), not a name we assume.
+`old_places.py` moves an older version's log there at the first start.
+**Extending it:** a new kind of generated file goes in one of the three, and gets a
+line in `old_files.py` so *Tools → Clean up old files…* can clear it; a file the app
+must not lose goes with the settings, because people empty Downloads. **Not in it,
+on the owner's word the same day:** the app, its dependencies, the settings and the
+music, each in its usual place or the one the person chose. Nothing may remove the
+music: the uninstaller and the clean-up both ask `user_locations.would_take_music`
+of every path before it goes (TASKS R445).
+
+**Everything a test run makes lives in ONE folder inside it, and nothing is written
+outside that.** Maintainer, 2026-09-11: *"stop polluting my home directory"*. That
+gave the rig one parent, `~/platterpus-rig/`, until R442. Then, 2026-09-24: *"keep this all contained to 1
 folder, build a bundle and screenshots from there. i want to track down this
 stuff"*. At that point one acceptance run still wrote to five places: its
 session folder, the runner's own folder in the app's data directory, a second
@@ -1373,8 +1393,8 @@ locatoin to get here, i dont want to need to look around"*; TASKS R270). The
 session's bundle had sat inside its session folder while a `--run-script` run's
 and every report bundle went to the hidden `~/.local/share/platterpus/bundles/`,
 and the Disc census script's closing lines named that one. Every bundle of every
-kind now goes to `paths.SEND_DIR` (`~/platterpus-rig/bundles/`, beside the
-session folders), named for what it is and when by `send_folder.bundle_kind`
+kind now goes to `paths.SEND_DIR` (`bundles/`, beside the session folders'
+`tests/`), named for what it is and when by `send_folder.bundle_kind`
 (`platterpusDisccensus20261205t161014z.tar.gz`, `platterpusReportbundle…`); the
 closing dialog opens that folder, Help → *Open the folder of files to send*
 opens it at any time, and every rig script's DONE lines name it in the same

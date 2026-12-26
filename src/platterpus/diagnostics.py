@@ -496,7 +496,7 @@ class DiagnosticLog:
 
         The prefix is a fixed, greppable token. *"Make finding errors easy"* is a
         literal instruction: a user can run
-        ``grep 'platterpus-diagnostic' ~/.local/share/platterpus/log.txt``
+        ``grep 'platterpus-diagnostic' log.txt``
         and see every problem the program noticed, in order, without knowing any
         of the subsystem names.
         """

@@ -656,6 +656,11 @@ So, the obligations:
   stopping. If reverting the fix leaves the suite green, the test is decoration.
 * **Ask what the stand-in does that the real thing does not** — for every fixture,
   fake, stub and helper you add. Then either delete the difference or pin it.
+* **Check that the stand-in is the thing the code calls** (added 2026-12-26). A
+  dataclass field's default (`refresh_menu = _default_refresh_menu`) is bound when the
+  class is made, so patching that name in the module reaches nothing: the uninstall
+  test had been refreshing the real menu, seen only as a lock file left in the fake
+  home. Patch what the default calls, or pass the stand-in in.
 * **A thing the harness has finished with must be as finished as production makes
   it** (added 2026-09-27). In production, closing the window ends the process, so
   nothing the window scheduled ever runs. In the suite the window lingers

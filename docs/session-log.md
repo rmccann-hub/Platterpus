@@ -11,6 +11,31 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, late afternoon — what the owner's drive session learned, checked and taken
+
+- **Sent.** The owner's handoff from the session that studied the drive, with its data: *"this is everything, even stuff meant for the skill repo, so take what you need"*. Its context file says *never commit it* and its logs carry times and counters, so none of it is filed here; what follows was worked out again from our own filed copy of the test.
+- **Corrected.** We had written that which track reads right goes with the drive's state and not with the read's speed. Quiet and Persistent Quiet both declare 40x and do not read alike: 6x to 8x against 2x, and track 5 right in 6 of 12 against 12 of 12 (R441, R255, R447).
+- **New.** R448: 12 wrong reads of track 3 hold one right copy between them, which AccurateRip can pick out of 16 mixes. It changes nothing on the drive, so it comes before R447.
+- **Not taken as given.** Its *"`-Z 2` would have kept a wrong read in 8 of 12"* is the count for two reads that agree; `-Z 2` needs three, and the count for three is 3 of 12.
+- **For the fork.** Its two-state test packs its file with the name of the person who ran it in the archive's headers; ours blanks them (our lap 6).
+
+## 2026-12-26, afternoon — the two read-speed states, chosen: each reads one of the two hard tracks
+
+- **Sent.** The owner ran the fork's `speed-state-test.py`, 16:33 to 18:05 UTC, and uploaded its file with no words. Checked against its own hashes, the drive's serial masked in 24 of its 99 files, filed at `b9f27f6b`.
+- **Found.** Track 5 right in 12 of 12 reads at 40x and 0 of 12 at 14x; track 3 in 0 of 12 and 3 of 12 (R441, done). Counted beside every filed log of the disc, it goes with the state and not with the read's speed. A wrong read is wrong in the same one to three seconds, with no read error in the record.
+- **Next.** R447: a track that will not verify, read again in the other state. It needs the owner's word first, because it sets the drive's quiet mode in a normal rip.
+- **Withdrawn.** Our own test of the same question, never run.
+- **Learned.** The first check that no serial was left found none in the raw files either, so it could not have failed: the reader it used wanted bytes. Counted again it was in 24 raw files and in none of the filed ones (`docs/testing.md` §5.t, *Can this check be satisfied by finding nothing?*).
+
+## 2026-12-26, midday — one folder for every generated file, a clean-up window, and the music out of reach
+
+- **Asked.** *"platterpus should also have a "cleanup" option to remove all old and unused files. and by the way, how many places do you save files to? we need to make sure we are not saving in 10 different directories. pick a spot, common for cyanrip fork to also save to if needed."* Then: generated files and logs only; bundles and logs in one location; the app, its dependencies and the music where they are; the music never removed by an uninstall or a clean-up; and discuss it with the fork in the laps.
+- **Counted.** About ten places for the app, three of them in plain sight in the home folder.
+- **Built.** `~/Downloads/output-platterpus/` with `bundles/`, `logs/` and `tests/` (R442, KDD-54); *Tools → Clean up old files…* (R446); *Delete my rips* and `--remove-rips` removed, with every removal checked against the music folder (R445).
+- **Found on the way.** cyanrip's `-j` record of every rip was left loose at the top of the music folder. A log file that could not be opened stopped the app from starting. The note of what an install added was among the logs, where a clean-up would have taken it: it is with the settings now.
+- **Learned.** A dataclass field's default is bound when the class is made, so patching the module's name in a test reaches nothing: the uninstall test had been refreshing the real menu (`docs/testing.md` §5.t).
+- **With the fork.** It keeps its own test files in Downloads since the same morning, a folder per test, and holds the move as its US-86. The one shared folder and the clean-up's rules are put to it in our round 47 lap 6, held until its lap 5 is in, because the next lap is its own.
+
 ## 2026-12-26, late morning — the owner's reference on the BDR-209D read; the read-speed cap can be chosen
 
 - **Asked.** A reference on the owner's drive, written up from tests they ran that day outside this project, sent without a word. Read whole and checked against its own raw replies and against our filed records.
@@ -21,7 +46,9 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Delivered.** Lap 4 is on `main` at `4ed14fa7` (#685).
 - **`main` had gone red** at `ee7d1366`, a merge of documents only: a segmentation fault as the install window's thread ended. A rare crash of the app itself, reproduced and fixed (R443); the lesson of 2026-07 in `docs/testing.md` had the cause half right and is corrected. The same delays on the other windows' ending found a possible hang, not known to be reachable in the app: R444, open.
 - **R441's short test is built:** `docs/rig-scripts/tracksbyspeed.py`, about 45 minutes, with its tests. Checking it against cyanrip's source found that exit 1 also means a track read whole with read errors, which the first draft took for a failed read.
-- **Open.** The fork's lap 5, which closes round 47 if it is `GO`; the owner's run of `tracksbyspeed.py`.
+- **The home folder.** The owner asked to clean it. Of what their screenshot showed, `platterpus-rig`, `drivecheck` (the fork's check of 2026-11-26, filed there at `cyanrip@1d7f47ed`) and `cdparanoia.log` (R97, fixed in 0.7.116) are ours; `focuswatch.txt`, `collect-bazzite.sh` and `guide.html` are in no record of either project, and the owner was told so.
+- **Two tests of one question.** The fork merged its own read-speed test while ours was being checked. The owner is asked to run one, and to send its file to both sessions.
+- **Open.** The fork's lap 5, which closes round 47 if it is `GO`; the owner's run of `tracksbyspeed.py`, or of the fork's test.
 
 ## 2026-12-26 — 0.7.142 prepared and released on the owner's word of 2026-12-24; round 47 lap 4 written, held
 

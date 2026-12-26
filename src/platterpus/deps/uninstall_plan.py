@@ -40,12 +40,14 @@ class Observation:
 
 @dataclass(frozen=True)
 class Choices:
-    """The user's choices. The defaults remove everything except rips and packages."""
+    """The user's choices. The defaults remove everything except the packages.
+
+    There is no choice about the music: it is never removed (TASKS R445).
+    """
 
     keep_settings: bool = False
     keep_logs: bool = False
     keep_picard: bool = False
-    remove_rips: bool = False
     remove_system_packages: bool = False
 
     def keeps(self, group: Group) -> bool:
@@ -56,8 +58,6 @@ class Choices:
             return self.keep_logs
         if group is Group.PICARD:
             return self.keep_picard
-        if group is Group.RIPS:
-            return not self.remove_rips
         if group is Group.SYSTEM_PACKAGES:
             return not self.remove_system_packages
         return False

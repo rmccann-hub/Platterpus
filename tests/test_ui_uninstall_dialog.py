@@ -11,7 +11,7 @@ import logging
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QCheckBox, QLabel, QMessageBox
 
 from platterpus.deps.install_footprint import FootprintItem, Group, Kind
 from platterpus.deps.step_engine import StepResult, StepStatus
@@ -45,18 +45,20 @@ def _observations() -> tuple[Observation, ...]:
             _item("picard", Group.PICARD, Kind.FLATPAK_APP),
             present=("org.musicbrainz.Picard",),
         ),
-        Observation(_item("rips", Group.RIPS), present=("/home/u/Music/rips",)),
+        Observation(
+            _item("rig", Group.LOGS),
+            present=("/home/u/platterpus-rig",),
+            held="your music is in /home/u/platterpus-rig/rips",
+        ),
     )
 
 
 def _dialog(
     qapp: QApplication,
     build=None,
-    rips: tuple[Path | None, str] = (Path("/home/u/Music/rips"), ""),
 ) -> UninstallDialog:
     return UninstallDialog(
-        build_engine=build or (lambda _rips: (None, None)),
-        rips=rips,
+        build_engine=build or (lambda: (None, None)),
         scan_on_open=False,
     )
 
@@ -67,10 +69,9 @@ def _report(**kwargs: object) -> UninstallReport:
     return UninstallReport(**defaults)  # type: ignore[arg-type]  # test kwargs
 
 
-def test_defaults_remove_everything_but_rips_and_packages(qapp: QApplication) -> None:
+def test_defaults_remove_everything_but_the_packages(qapp: QApplication) -> None:
     dialog = _dialog(qapp)
     assert dialog.choices() == Choices()
-    assert not dialog._remove_rips.isChecked()
     assert dialog._remove_packages.isVisibleTo(dialog) is False
 
 
@@ -80,7 +81,7 @@ def test_the_preview_lists_what_goes_and_what_stays(qapp: QApplication) -> None:
     text = dialog._details.toPlainText()
     assert text.startswith("Will remove:")
     assert "/home/u/.config/platterpus" in text.split("Will keep:")[0]
-    assert "Music/rips (you chose to keep your rips)" in text
+    assert "platterpus-rig (your music is in /home/u/platterpus-rig/rips)" in text
     assert dialog._uninstall_button.isEnabled()
 
     dialog._keep_settings.setChecked(True)  # the preview follows the boxes
@@ -88,18 +89,17 @@ def test_the_preview_lists_what_goes_and_what_stays(qapp: QApplication) -> None:
     assert "/home/u/.config/platterpus" in kept
 
 
-def test_the_rips_box_names_the_configured_folder_or_why_not(
+def test_the_window_says_the_music_stays_and_offers_no_way_to_remove_it(
     qapp: QApplication,
 ) -> None:
-    named = _dialog(qapp, rips=(Path("/srv/flac"), ""))
-    assert "/srv/flac" in named._remove_rips.text() and named._remove_rips.isEnabled()
-    refused = _dialog(
-        qapp, rips=(None, "the rips folder is the root of the filesystem")
-    )
-    assert "root of the filesystem" in refused._remove_rips.text()
-    assert not refused._remove_rips.isEnabled()
-    refused._remove_rips.setChecked(True)
-    assert refused.choices().remove_rips is False
+    """The owner, 2026-12-26 (TASKS R445): *"music files should not be removed by
+    an uninstall or cleanup"*. A *Delete my rips* box offered to until then."""
+    dialog = _dialog(qapp)
+    said = " ".join(label.text() for label in dialog.findChildren(QLabel))
+    assert "Your music is never removed" in said
+    boxes = [box.text().lower() for box in dialog.findChildren(QCheckBox)]
+    assert len(boxes) == 4, boxes
+    assert not any("rips" in t or "my music" in t for t in boxes), boxes
 
 
 def test_the_packages_box_appears_only_when_the_note_names_them(
@@ -120,7 +120,7 @@ def test_the_packages_box_appears_only_when_the_note_names_them(
 
 def test_confirm_cancel_runs_nothing(qapp: QApplication, monkeypatch) -> None:
     built: list[object] = []
-    dialog = _dialog(qapp, build=lambda rips: built.append(rips))
+    dialog = _dialog(qapp, build=lambda: built.append(1))
     dialog._on_scanned(_observations())
     monkeypatch.setattr(
         message_boxes, "warning", lambda *a, **k: QMessageBox.StandardButton.Cancel
@@ -145,10 +145,9 @@ def test_confirm_yes_runs_the_engine_with_the_boxes(
         def cancel(self) -> None:
             pass
 
-    dialog = _dialog(qapp, build=lambda _rips: (_Engine(), _Runner()))
+    dialog = _dialog(qapp, build=lambda: (_Engine(), _Runner()))
     dialog._on_scanned(_observations())
     dialog._keep_logs.setChecked(True)
-    dialog._remove_rips.setChecked(True)
     monkeypatch.setattr(
         message_boxes,
         "warning",
@@ -159,8 +158,8 @@ def test_confirm_yes_runs_the_engine_with_the_boxes(
     dialog._on_uninstall_clicked()
     dialog._stop()  # joins the worker without pumping global events
 
-    assert seen == [Choices(keep_logs=True, remove_rips=True)]
-    assert "/home/u/Music/rips will be DELETED" in asked[0]
+    assert seen == [Choices(keep_logs=True)]
+    assert len(asked) == 1
 
 
 def test_success_says_what_the_rescan_found_and_signals(qapp: QApplication) -> None:
@@ -220,7 +219,7 @@ def test_steps_go_to_the_status_line_and_the_details(qapp: QApplication) -> None
 
 def test_a_click_while_running_is_ignored(qapp: QApplication, monkeypatch) -> None:
     built: list[object] = []
-    dialog = _dialog(qapp, build=lambda rips: built.append(rips))
+    dialog = _dialog(qapp, build=lambda: built.append(1))
     dialog._worker = object()  # type: ignore[assignment]  # a job is running
     monkeypatch.setattr(
         message_boxes, "warning", lambda *a, **k: QMessageBox.StandardButton.Yes
@@ -280,8 +279,7 @@ def test_the_scan_runs_on_a_worker_thread(qapp: QApplication, process_until) -> 
             pass
 
     dialog = UninstallDialog(
-        build_engine=lambda _rips: (_Engine(), _Runner()),
-        rips=(None, "not configured"),
+        build_engine=lambda: (_Engine(), _Runner()),
         scan_on_open=True,
     )
     assert dialog._thread is not None
@@ -309,8 +307,7 @@ def test_a_finished_scan_keeps_its_thread_until_the_dialog_stops_it(
             pass
 
     dialog = UninstallDialog(
-        build_engine=lambda _rips: (_Engine(), _Runner()),
-        rips=(None, "not configured"),
+        build_engine=lambda: (_Engine(), _Runner()),
         scan_on_open=True,
     )
     scan_thread = dialog._thread

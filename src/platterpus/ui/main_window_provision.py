@@ -811,8 +811,8 @@ class ProvisioningMixin(MainWindowShared):
         and its title (``test_title``) for every message about the run.
         """
         from datetime import UTC, datetime
-        from pathlib import Path
 
+        from platterpus.paths import OUTPUT_DIR
         from platterpus.test_session import (
             builtin_acceptance_script,
             plan_session,
@@ -874,7 +874,7 @@ class ProvisioningMixin(MainWindowShared):
         #    files to send, named for the test (the owner, 2026-12-05, TASKS
         #    R270). `plan_session` is pure.
         layout = plan_session(
-            home=Path.home(),
+            output=OUTPUT_DIR,
             stamp=session_stamp(datetime.now(UTC)),
             test_name=test_name or (script.name if script is not None else ""),
         )
@@ -2134,6 +2134,36 @@ class ProvisioningMixin(MainWindowShared):
                 else "session folder"
             )
             open_path_externally(open_path, parent=self, what=what)
+
+    def _clean_up_blocked_reason(self) -> str:
+        """Why old files must not be cleared now, or "" when they may (R446).
+
+        A rip and a test run write files, and look for ones written earlier, for
+        hours at a time, so no age can say one of theirs is not in use.
+        """
+        if getattr(self, "_rip_thread", None) is not None:
+            return "a rip is running"
+        console = self._script_console
+        runner = console.runner if console is not None else None
+        if runner is not None and runner.running:
+            return "a test run is going"
+        if self._acceptance_layout is not None:
+            return "a test session is running"
+        return ""
+
+    def open_clean_up_dialog(self) -> None:
+        """Open the clean-up window (Tools → Clean up old files…)."""
+        if why := self._clean_up_blocked_reason():
+            message_boxes.information(
+                self,
+                "Clean up old files",
+                f"Not now: {why}, and it is using some of these files. "
+                "Open this again when it has finished.",
+            )
+            return
+        from platterpus.ui.clean_up_dialog import CleanUpDialog
+
+        run_window_modal(CleanUpDialog(self))
 
     def open_uninstall_dialog(self) -> None:
         """Open the in-app Uninstaller (Tools → Uninstall Platterpus…)."""

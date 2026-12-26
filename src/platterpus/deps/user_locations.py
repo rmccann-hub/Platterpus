@@ -1,21 +1,21 @@
-"""Where this user's folders are, and which rips folder is safe to delete.
+"""Where this user's folders are, and which one holds the music.
 
 Split out of ``deps/install_footprint.py`` so the list of what Platterpus
 creates stays one readable list. Everything here is pure except two small
-reads the caller asks for: ``user-dirs.dirs`` (the localized Desktop folder)
-and ``config.toml``'s ``output_dir`` (the rips folder).
+reads the caller asks for: ``user-dirs.dirs`` (what the desktop calls its Desktop
+and Downloads folders, `user_dirs`) and ``config.toml``'s ``output_dir`` (the
+music folder, which nothing may remove).
 """
 
 from __future__ import annotations
 
 import os
-import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
 
+from platterpus import user_dirs
 from platterpus.paths import APP_NAME, DEFAULT_OUTPUT_DIR
 
 
@@ -27,47 +27,34 @@ class Locations:
     config_home: Path
     data_home: Path
     desktop_folder: Path
+    downloads_folder: Path
 
     @classmethod
     def from_environment(
         cls, env: Mapping[str, str] | None = None, home: Path | None = None
     ) -> Locations:
-        """The real locations, honouring ``XDG_*`` and a localized Desktop folder."""
+        """The real locations, honouring ``XDG_*`` and the desktop's folder names."""
         env = os.environ if env is None else env
         home = Path.home() if home is None else home
         config_home = Path(env.get("XDG_CONFIG_HOME") or home / ".config")
         data_home = Path(env.get("XDG_DATA_HOME") or home / ".local" / "share")
-        try:
-            user_dirs = (config_home / "user-dirs.dirs").read_text(
-                encoding="utf-8", errors="replace"
-            )
-        except OSError:
-            user_dirs = ""
-        desktop = desktop_folder_from_user_dirs(user_dirs, home)
-        return cls(home, config_home, data_home, desktop)
-
-
-_DESKTOP_LINE: Final[re.Pattern[str]] = re.compile(
-    r'^\s*XDG_DESKTOP_DIR\s*=\s*"(?P<value>[^"]*)"\s*$', re.MULTILINE
-)
+        names = user_dirs.read_user_dirs(config_home)
+        return cls(
+            home,
+            config_home,
+            data_home,
+            desktop_folder_from_user_dirs(names, home),
+            user_dirs.downloads_folder(config_home, home),
+        )
 
 
 def desktop_folder_from_user_dirs(text: str, home: Path) -> Path:
     """The Desktop folder named in ``user-dirs.dirs``, or ``home/Desktop``.
 
-    The same file ``xdg-user-dir DESKTOP`` reads, parsed here so no program has
-    to be run: a German desktop's ``"$HOME/Schreibtisch"`` is where the
-    shortcut was put, and plain ``~/Desktop`` would miss it. A value that is
-    not under ``$HOME`` or ``/`` is ignored, as ``xdg-user-dir`` ignores it.
+    A German desktop's ``"$HOME/Schreibtisch"`` is where the shortcut was put,
+    and plain ``~/Desktop`` would miss it.
     """
-    match = _DESKTOP_LINE.search(text)
-    if match is not None:
-        value = match.group("value")
-        if value.startswith("$HOME/") and len(value) > len("$HOME/"):
-            return home / value[len("$HOME/") :]
-        if value.startswith("/") and value != "/":
-            return Path(value)
-    return home / "Desktop"
+    return user_dirs.folder_from_user_dirs(text, "DESKTOP", home, "Desktop")
 
 
 def rips_setting(config_path: Path) -> str:
@@ -85,36 +72,33 @@ def rips_setting(config_path: Path) -> str:
     return value if isinstance(value, str) else str(DEFAULT_OUTPUT_DIR)
 
 
-def safe_rips_folder(raw: str, home: Path) -> tuple[Path | None, str]:
-    """The rips folder to delete, or ``None`` and the reason it is refused.
+def music_folder(raw: str) -> Path | None:
+    """The folder the settings keep the music in, or ``None`` when they name none.
 
-    ``uninstall.sh --remove-rips`` used to delete ``~/Music/rips`` whatever the
-    settings named. Now the folder comes from the settings, and anything whose
-    deletion would take more than rips with it is refused: an empty or relative
-    path, ``/``, the home folder, any folder that contains the home folder,
-    and a hidden folder in it (``~/.config``, ``~/.local``…), where settings
-    and programs live and rips never do.
+    **Read so that it is never removed** (the owner, 2026-12-26: *"music files
+    should not be removed by an uninstall or cleanup"*, TASKS R445). Until then the
+    uninstaller offered to delete it. Now nothing does, and a folder that is this
+    one, or holds it, is left in place whole (:func:`would_take_music`).
     """
     text = raw.strip()
     if not text:
-        return None, "the settings name no rips folder"
+        return None
     path = Path(text).expanduser()
-    if not path.is_absolute():
-        return None, f"the rips folder {text!r} is not an absolute path"
-    resolved = Path(os.path.normpath(path))
-    if resolved == Path(resolved.anchor):
-        return None, "the rips folder is the root of the filesystem"
-    home_resolved = Path(os.path.normpath(home))
-    if resolved == home_resolved or home_resolved.is_relative_to(resolved):
-        return None, f"the rips folder {resolved} is, or contains, your home folder"
-    if resolved.is_relative_to(home_resolved):
-        first = resolved.relative_to(home_resolved).parts[0]
-        if first.startswith("."):
-            return (
-                None,
-                f"the rips folder {resolved} is inside the hidden folder ~/{first}",
-            )
-    return resolved, ""
+    return Path(os.path.normpath(path)) if path.is_absolute() else None
+
+
+def would_take_music(path: Path, music: Path | None) -> bool:
+    """Whether removing ``path`` would remove the music folder, or part of it.
+
+    True for the folder itself, for any folder that contains it, and for a folder
+    inside it. Links are followed on both sides, so a folder reached by two names
+    is one folder.
+    """
+    if music is None:
+        return False
+    ours = Path(os.path.realpath(path))
+    theirs = Path(os.path.realpath(music))
+    return theirs.is_relative_to(ours) or ours.is_relative_to(theirs)
 
 
 def dev_checkout_venv(prefix: Path) -> Path | None:

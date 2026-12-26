@@ -42,22 +42,25 @@ import pytest
 from PySide6.QtCore import QThread, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
 
-from platterpus import hard_exit
-from platterpus.ui import message_boxes
+# **The one folder of files Platterpus makes is in Downloads, not in an XDG folder**
+# (TASKS R442), so the variables above do not move it. The desktop's own way of
+# saying where Downloads is does: this file, in the config folder just set, which
+# `paths` reads as it is imported, here and in any process a test starts. Without
+# it the first run of R270's change wrote three test bundles into the real folder.
+# `tests/test_send_folder.py::test_no_test_writes_to_the_real_send_folder` holds it.
+os.makedirs(os.environ["XDG_CONFIG_HOME"], exist_ok=True)
+with open(
+    os.path.join(os.environ["XDG_CONFIG_HOME"], "user-dirs.dirs"), "w", encoding="utf-8"
+) as _user_dirs:
+    _user_dirs.write(
+        f'XDG_DOWNLOAD_DIR="{os.environ["PLATTERPUS_TEST_HOME"]}/Downloads"\n'
+    )
+
+from platterpus import hard_exit  # noqa: E402 — after the file `paths` reads
+from platterpus.ui import message_boxes  # noqa: E402 — the same
 
 #: The per-process folder standing in for the user's config and data homes.
 TEST_HOME: Path = Path(os.environ["PLATTERPUS_TEST_HOME"])
-
-# **The folder of files to send is in the HOME folder, not an XDG one** (TASKS
-# R270: `~/platterpus-rig/bundles/`, so a file manager shows it), so the
-# variables above do not move it, and the first run of R270's change wrote three
-# test bundles into the real one. Pointed into the per-process folder here, for
-# every test; the app reads `paths.SEND_DIR` when it writes, never a copy taken
-# at import, so this one assignment reaches every writer.
-# `tests/test_send_folder.py::test_no_test_writes_to_the_real_send_folder` holds it.
-from platterpus import paths as _paths  # noqa: E402 — after TEST_HOME, on purpose
-
-_paths.SEND_DIR = _paths.send_dir(TEST_HOME / "home")
 
 #: ``QTimer.singleShot`` as Qt supplies it, taken before any test can replace it.
 #: Several tests monkeypatch ``QTimer.singleShot`` to capture what a window
@@ -176,9 +179,6 @@ TOOLING_GLOBS: tuple[tuple[str, str], ...] = (
     # The agent-side audio guard (2026-10-12): a hook script, held to the same
     # gates as any other tooling module.
     (".claude/hooks", "*.py"),
-    # A test the owner runs by itself on the rig (2026-12-26, TASKS R441): one file
-    # they download, so it cannot live in a package, and it talks to a drive.
-    ("docs/rig-scripts", "*.py"),
 )
 
 

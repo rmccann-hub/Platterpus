@@ -31,17 +31,24 @@ echo; echo "== preflight =="
 optional ~/Applications/platterpus-x86_64.AppImage --doctor > "$OUT/doctor.txt" 2>&1
 optional tail -3 "$OUT/doctor.txt"
 
+# Where the app keeps its log and a script run's folder: the one folder in
+# Downloads since TASKS R442, the hidden one before it.
+APPLOGS="$(xdg-user-dir DOWNLOAD 2>/dev/null || true)"
+if [ -z "$APPLOGS" ] || [ "${APPLOGS%/}" = "$HOME" ]; then APPLOGS="$HOME/Downloads"; fi
+APPLOGS="$APPLOGS/output-platterpus/logs"
+[ -d "$APPLOGS" ] || APPLOGS="$HOME/.local/share/platterpus"
+
 echo; echo "== script transcripts =="
-if [ -d ~/.local/share/platterpus/uiscript ]; then
-  cp -r ~/.local/share/platterpus/uiscript "$OUT/uiscript"   # required: it is the point
+if [ -d "$APPLOGS/uiscript" ]; then
+  cp -r "$APPLOGS/uiscript" "$OUT/uiscript"   # required: it is the point
   find "$OUT/uiscript" -type f | sed "s|$OUT/|  |"
 else
   echo "  none found — was a script run on this machine?"
 fi
 
 echo; echo "== app log =="
-if [ -f ~/.local/share/platterpus/log.txt ]; then
-  for f in ~/.local/share/platterpus/log.txt*; do cp "$f" "$OUT"/; done
+if [ -f "$APPLOGS/log.txt" ]; then
+  for f in "$APPLOGS"/log.txt*; do cp "$f" "$OUT"/; done
   echo "  copied"
 else
   echo "  none"

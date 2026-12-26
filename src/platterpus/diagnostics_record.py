@@ -9,12 +9,13 @@ contract, P4). It never reached the evidence bundle, because cyanrip runs with
 bundle reads only the album folder cyanrip creates below it from ``-D``
 (0 records in the 2026-09-07 bundle, "all 8 paths relative").
 
-**The record stays where cyanrip writes it.** Moving it into the album folder
+**The record never goes into the album folder.** Moving it into the album folder
 was built and then withdrawn on 2026-09-27, on the maintainer's ruling that a rip
 leaves only the ``.log``, the ``.cue`` and the ``.platterpus.json`` in the album.
 Since report schema 49 (TASKS R160) the ``.platterpus.json`` also embeds the album
-and securing passes' records whole (:mod:`platterpus.record_embed`); the files stay
-here, and each rip's report bundle still collects them by name from the rips root.
+and securing passes' records whole (:mod:`platterpus.record_embed`), and each rip's
+report bundle collects the files by name from the rips root. Once that bundle is
+written they leave the music folder (:mod:`platterpus.rip_records_folder`, R442).
 
 **Nothing here predicts a path.** The record's location is read off the argv the
 ripper was actually spawned with and the directory it ran in: the same two facts

@@ -1369,6 +1369,10 @@ class MainWindow(
         # every menu this has lived in, and the destructive item should need the
         # less obvious key.
         tools_menu.addSeparator()
+        # Beside the Uninstaller, which it is often the answer instead of: the two
+        # items here that take something off the disk (TASKS R446).
+        clean_up_action = tools_menu.addAction("&Clean up old files…")
+        clean_up_action.triggered.connect(self.open_clean_up_dialog)
         uninstall_action = tools_menu.addAction("U&ninstall Platterpus…")
         uninstall_action.triggered.connect(self.open_uninstall_dialog)
 

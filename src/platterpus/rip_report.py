@@ -4406,8 +4406,8 @@ def report_path_for(log_file: Path) -> Path:
 # session log for a rip is EMBEDDED in the JSON report under ``debug.lines``
 # (see build_debug_log), making the ``.platterpus.json`` the single, complete,
 # self-contained per-album debug artifact (maintainer's call, 2026-07-01). Humans
-# read cyanrip's own ``.log``/``.cue``; the global ``~/.local/share/platterpus/
-# log.txt`` remains the cross-session catch-all for program-level failures.
+# read cyanrip's own ``.log``/``.cue``; the app's own log
+# (`paths.LOG_PATH`) remains the cross-session catch-all for program-level failures.
 
 
 def write_report(

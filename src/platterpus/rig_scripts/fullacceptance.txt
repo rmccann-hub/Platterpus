@@ -3351,7 +3351,7 @@ log acceptance run asked for every other disc at its start (TASKS R362).
 log Only Full acceptance, one disc, goes on, to one last step that is
 log yours (Z9: close this console while a rip reads). Either way:
 log Send the ONE file this run made: its test bundle, in the
-log folder of files to send, ~/platterpus-rig/bundles/, named for
+log folder of files to send, ~/Downloads/output-platterpus/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
 log Help → Report a problem → Open the folder of files to send

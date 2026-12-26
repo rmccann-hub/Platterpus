@@ -6,8 +6,9 @@ a thin launcher for this module, and this module reads the same footprint, the
 same plan and the same engine as the dialog: one list, two front doors.
 
 Defaults match the dialog: everything Platterpus created is removed; ``--keep-*``
-keeps a group; rips and the system packages Platterpus installed go only when
-asked (``--remove-rips``, ``--remove-system-packages``). ``--dry-run`` prints the
+keeps a group; the system packages Platterpus installed go only when asked
+(``--remove-system-packages``). Music is never removed, and there is no option to
+(TASKS R445; ``--remove-rips`` did until 2026-12-26). ``--dry-run`` prints the
 plan and changes nothing. ``--full`` is accepted for old scripts: removing
 everything is the default now.
 
@@ -28,7 +29,7 @@ from platterpus.deps.host_teardown import HostTeardown
 from platterpus.deps.step_engine import StepResult, StepStatus
 from platterpus.deps.uninstall_plan import Choices, build_plan, preview_lines, summary
 from platterpus.deps.uninstall_runner import UninstallRunner
-from platterpus.deps.user_locations import Locations, rips_setting, safe_rips_folder
+from platterpus.deps.user_locations import Locations, music_folder, rips_setting
 from platterpus.paths import CONFIG_PATH
 
 log = logging.getLogger(__name__)
@@ -46,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="uninstall.sh",
         description=(
             "Uninstall Platterpus: remove everything it created on this computer, "
-            "so a reinstall starts fresh. Your rips are kept unless you ask."
+            "so a reinstall starts fresh. Your music is never removed."
         ),
     )
     parser.add_argument(
@@ -74,11 +75,6 @@ def build_parser() -> argparse.ArgumentParser:
         "--keep-picard", action="store_true", help="keep MusicBrainz Picard"
     )
     parser.add_argument(
-        "--remove-rips",
-        action="store_true",
-        help="ALSO delete your rips, from the folder your settings name",
-    )
-    parser.add_argument(
         "--remove-system-packages",
         action="store_true",
         help="ALSO remove Distrobox/podman, only if Platterpus installed them",
@@ -92,13 +88,13 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _confirm(question: str, answer: str = "y") -> bool:
-    """Ask on the terminal; anything but ``answer`` (case-insensitive) is no."""
+def _confirm(question: str) -> bool:
+    """Ask on the terminal; anything but ``y`` (either case) is no."""
     try:
         reply = input(f"{question} ")
     except EOFError:
         return False
-    return reply.strip().lower() == answer.lower()
+    return reply.strip().lower() == "y"
 
 
 def _print_step(result: StepResult) -> None:
@@ -113,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     loc = Locations.from_environment()
-    rips, refusal = safe_rips_folder(rips_setting(CONFIG_PATH), loc.home)
+    music = music_folder(rips_setting(CONFIG_PATH))
     repo = args.repo_root.resolve() if args.repo_root is not None else None
     venv = repo / ".venv" if repo is not None and (repo / ".venv").is_dir() else None
     runner = UninstallRunner()
@@ -122,21 +118,18 @@ def main(argv: list[str] | None = None) -> int:
         locations=loc,
         appimage=appimage_integration.appimage_path(),
         venv=venv,
-        rips=rips,
+        music=music,
         elevate="sudo",
     )
     choices = Choices(
         keep_settings=args.keep_settings,
         keep_logs=args.keep_logs,
         keep_picard=args.keep_picard,
-        remove_rips=args.remove_rips and rips is not None,
         remove_system_packages=args.remove_system_packages,
     )
     print("Platterpus uninstall")
     if args.dry_run:
         print("  Mode: DRY RUN (nothing will be touched)")
-    if args.remove_rips and rips is None:
-        print(f"  ⚠ --remove-rips refused: {refusal}. Your rips are kept.")
     print("  Checking what is on this computer…")
     plan = build_plan(engine.scan(), choices)
     print()
@@ -144,16 +137,11 @@ def main(argv: list[str] | None = None) -> int:
         print(line)
     print()
     if args.dry_run or plan.nothing_to_do:
-        _print_not_touched(repo, rips, choices)
+        _print_not_touched(repo, music, choices)
         return 0
     if not args.yes and not _confirm("Remove everything under “Will remove”? [y/N]"):
         print("Nothing was removed.")
         return 0
-    if choices.remove_rips and not args.yes:
-        print(f"⚠ This DELETES your rips in {rips}. Make sure you have a backup.")
-        if not _confirm("Type DELETE to confirm:", "DELETE"):
-            print("Nothing was removed.")
-            return 0
     print("Removing:")
     try:
         report = engine.run(choices, progress=_print_step)
@@ -165,18 +153,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  ⚠ still present: {line}")
     print()
     print(summary(report))
-    _print_not_touched(repo, rips, choices)
+    _print_not_touched(repo, music, choices)
     return 0 if report.complete else 1
 
 
-def _print_not_touched(repo: Path | None, rips: Path | None, choices: Choices) -> None:
+def _print_not_touched(repo: Path | None, music: Path | None, choices: Choices) -> None:
     print("Not touched:")
     if repo is not None and (repo / "pyproject.toml").is_file():
         print(f"  - the clone at {repo}")
         print(f'    To remove it: cd .. && rm -rf "{repo.name}"')
-    if not choices.remove_rips:
-        where = rips if rips is not None else "your rips folder"
-        print(f"  - your rips in {where} (--remove-rips deletes them)")
+    print(f"  - your music in {music}" if music else "  - your music")
     if not choices.remove_system_packages:
         print("  - Distrobox and podman themselves")
 

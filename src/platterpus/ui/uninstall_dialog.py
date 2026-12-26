@@ -3,9 +3,11 @@
 The owner's requirement (2026-11-18, TASKS R190): a full removal by default,
 so a reinstall is truly fresh, with boxes to keep (a) settings and measured
 drive data, (b) logs, test runs and support bundles, and (c) MusicBrainz
-Picard. Two more boxes are OFF unless ticked: (d) delete the rips in the folder
-the settings name, and (e) remove Distrobox and podman, shown ONLY when the
-install note says Platterpus installed them.
+Picard. One more box is OFF unless ticked: (d) remove Distrobox and podman, shown
+ONLY when the install note says Platterpus installed them.
+
+**The music is never removed** (the owner, 2026-12-26, TASKS R445). A fifth box
+offered to until then; now the window says the music stays and where it is.
 
 The flow: on open, a worker scans the computer (``deps/host_teardown``) and
 the dialog shows a preview of exactly what will go and what will stay, updated
@@ -69,7 +71,7 @@ _STATUS_GLYPH: dict[StepStatus, str] = {
 
 
 #: Builds one engine and the runner that can kill its commands. One per run.
-EngineFactory = Callable[[Path | None], tuple[HostTeardown, CommandKiller]]
+EngineFactory = Callable[[], tuple[HostTeardown, CommandKiller]]
 
 
 class UninstallDialog(CenteredDialog):
@@ -83,16 +85,12 @@ class UninstallDialog(CenteredDialog):
         self,
         parent: QWidget | None = None,
         build_engine: EngineFactory | None = None,
-        rips: tuple[Path | None, str] | None = None,
         scan_on_open: bool = True,
     ) -> None:
-        """``build_engine`` and ``rips`` (folder, refusal reason) are injectable
-        for tests; ``scan_on_open=False`` leaves the scan to the test."""
+        """``build_engine`` is injectable for tests; ``scan_on_open=False`` leaves
+        the scan to the test."""
         super().__init__(parent)
         self._build_engine: EngineFactory = build_engine or _default_build_engine
-        self._rips_folder, rips_refusal = (
-            rips if rips is not None else _rips_from_settings()
-        )
         self._observations: tuple[Observation, ...] = ()
         self._thread: QThread | None = None
         self._worker: UninstallWorker | None = None
@@ -107,7 +105,7 @@ class UninstallDialog(CenteredDialog):
             "This removes everything Platterpus put on this computer, so a "
             "reinstall starts fresh: the app, its shortcuts, the 'ripping' "
             "container and its image, the cyanrip build cache, Picard, settings "
-            "and logs. Tick what you want to keep.",
+            "and logs. Your music is never removed. Tick what else you want to keep.",
             self,
         )
         intro.setTextFormat(Qt.TextFormat.PlainText)
@@ -129,19 +127,14 @@ class UninstallDialog(CenteredDialog):
 
         also_box = QGroupBox("Also remove (only if ticked)", self)
         also_layout = QVBoxLayout(also_box)
-        if self._rips_folder is not None:
-            rips_text = f"Delete my rips in {self._rips_folder}"
-        else:
-            rips_text = f"Delete my rips (not offered: {rips_refusal})"
-        self._remove_rips: QCheckBox = QCheckBox(rips_text, also_box)
-        self._remove_rips.setEnabled(self._rips_folder is not None)
         self._remove_packages: QCheckBox = QCheckBox(
             "Distrobox and podman (Platterpus installed them)", also_box
         )
-        # Shown only when the scan finds packages the install note names.
-        self._remove_packages.setVisible(False)
-        also_layout.addWidget(self._remove_rips)
         also_layout.addWidget(self._remove_packages)
+        # Shown only when the scan finds packages the install note names: the box's
+        # one choice, so without them there is no box.
+        self._also_box: QGroupBox = also_box
+        also_box.setVisible(False)
         root.addWidget(also_box)
         for box in self._choice_boxes():
             box.toggled.connect(self._refresh_preview)
@@ -190,7 +183,6 @@ class UninstallDialog(CenteredDialog):
             self._keep_settings,
             self._keep_logs,
             self._keep_picard,
-            self._remove_rips,
             self._remove_packages,
         )
 
@@ -200,10 +192,8 @@ class UninstallDialog(CenteredDialog):
             keep_settings=self._keep_settings.isChecked(),
             keep_logs=self._keep_logs.isChecked(),
             keep_picard=self._keep_picard.isChecked(),
-            remove_rips=self._remove_rips.isChecked() and self._rips_folder is not None,
             remove_system_packages=(
-                self._remove_packages.isChecked()
-                and self._remove_packages.isVisibleTo(self)
+                self._remove_packages.isChecked() and self._also_box.isVisibleTo(self)
             ),
         )
 
@@ -216,7 +206,7 @@ class UninstallDialog(CenteredDialog):
             for o in observations
             if o.item.group is Group.SYSTEM_PACKAGES and o.present
         ]
-        self._remove_packages.setVisible(bool(packages))
+        self._also_box.setVisible(bool(packages))
         self._uninstall_button.setEnabled(bool(observations))
         if not observations:
             self._status_label.setText(
@@ -241,8 +231,6 @@ class UninstallDialog(CenteredDialog):
             "Remove everything listed under “Will remove”?\n\n"
             "This can't be undone (you can always reinstall)."
         )
-        if choices.remove_rips:
-            text += f"\n\nYour rips in {self._rips_folder} will be DELETED."
         choice = message_boxes.warning(
             self,
             "Uninstall Platterpus?",
@@ -260,7 +248,7 @@ class UninstallDialog(CenteredDialog):
         self._start(scan=False, choices=choices)
 
     def _start(self, scan: bool, choices: Choices | None = None) -> None:
-        engine, runner = self._build_engine(self._rips_folder)
+        engine, runner = self._build_engine()
         worker = UninstallWorker(engine, runner, choices)
         self._worker = worker
         stop_thread(self._thread)  # the last job's, ended: see `_stop`
@@ -315,9 +303,7 @@ class UninstallDialog(CenteredDialog):
             self._report_problems(report)
         if not complete:
             for box in self._choice_boxes():
-                box.setEnabled(
-                    box is not self._remove_rips or self._rips_folder is not None
-                )
+                box.setEnabled(True)
             self._uninstall_button.setEnabled(True)
         announce(self._status_label, self._status_label.text())
         self.uninstall_finished.emit(complete)
@@ -352,21 +338,19 @@ class UninstallDialog(CenteredDialog):
         super().closeEvent(event)  # type: ignore[arg-type]
 
 
-def _rips_from_settings() -> tuple[Path | None, str]:
-    """The rips folder the settings name, if deleting it is safe; else the reason."""
-    from platterpus.deps.user_locations import rips_setting, safe_rips_folder
-    from platterpus.paths import CONFIG_PATH
-
-    return safe_rips_folder(rips_setting(CONFIG_PATH), Path.home())
-
-
-def _default_build_engine(rips: Path | None) -> tuple[HostTeardown, CommandKiller]:
+def _default_build_engine() -> tuple[HostTeardown, CommandKiller]:
     """Production engine: the killable runner, the real folders, this process's AppImage."""
     import sys
 
     from platterpus.appimage_integration import appimage_path
     from platterpus.deps.uninstall_runner import UninstallRunner
-    from platterpus.deps.user_locations import Locations, dev_checkout_venv
+    from platterpus.deps.user_locations import (
+        Locations,
+        dev_checkout_venv,
+        music_folder,
+        rips_setting,
+    )
+    from platterpus.paths import CONFIG_PATH
 
     runner = UninstallRunner()
     engine = HostTeardown(
@@ -374,6 +358,6 @@ def _default_build_engine(rips: Path | None) -> tuple[HostTeardown, CommandKille
         locations=Locations.from_environment(),
         appimage=appimage_path(),
         venv=dev_checkout_venv(Path(sys.prefix)),
-        rips=rips,
+        music=music_folder(rips_setting(CONFIG_PATH)),
     )
     return engine, runner

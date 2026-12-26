@@ -1533,8 +1533,7 @@ def test_the_uninstall_intro_shows_its_bold_words_not_their_tags(
     from platterpus.ui.uninstall_dialog import UninstallDialog
 
     dialog = UninstallDialog(
-        build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # no scan
-        rips=(None, "not configured"),
+        build_engine=lambda: (None, None),  # type: ignore[arg-type,return-value]  # no scan
         scan_on_open=False,
     )
     intro = _labels_showing(dialog, "This removes everything Platterpus put")
@@ -1542,7 +1541,7 @@ def test_the_uninstall_intro_shows_its_bold_words_not_their_tags(
     # The user's symptom first, then the cause.
     shown = _shown(intro[0])
     assert "<b>" not in shown and "</b>" not in shown, shown
-    assert "Tick what you want to keep." in shown, shown
+    assert "Tick what else you want to keep." in shown, shown
     assert intro[0].textFormat() == Qt.TextFormat.PlainText, (
         "the intro still leaves its format to Qt's guess"
     )

@@ -9,8 +9,8 @@ only the summary the tool printed. `killable.KillableCommand.run` already says a
 child that writes to a relative path must be given a folder; this module is that
 folder for the cache check.
 
-**Where the folder lives.** Under Platterpus's own data folder
-(`paths.LOG_DIR`, ``~/.local/share/platterpus``), not under ``/tmp``. The tool
+**Where the folder lives.** In Platterpus's own log folder
+(`paths.LOG_DIR`), not under ``/tmp``. The tool
 runs inside the Distrobox container through the host-exported wrapper, and the
 container shares the home folder but is not promised to share ``/tmp``; a folder
 the container cannot enter would send the log back to wherever it falls back to.
