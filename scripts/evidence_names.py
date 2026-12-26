@@ -49,6 +49,10 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     ("second reader", "secondreader"),
     ("securing cancel", "securingcancel"),
     ("unknown disc", "unknowndisc"),
+    # 0.7.141's Full acceptance run (filed 2026-12-26), the first to be given a
+    # home-written disc and two discs of one set: a set's disc keeps the name of
+    # its own folder, `Disc 3`, inside the album's (TASKS R330, R431).
+    ("burned disc", "burneddisc"),
     # 0.7.138's one-disc run (filed 2026-12-19): AAC, the derived format
     # added in 0.7.137 (rule 4), whose rip folder no earlier bundle carried.
     ("derived aac", "derivedaac"),
@@ -288,6 +292,8 @@ def album_key(folder: str) -> str | None:
         return f"repeatrip{m[1]}"
     if m := re.match(r"round \d+ burn rip (\d+)(?: |$)", folder):  # 0.7.122's name
         return f"burnrip{m[1]}"
+    if m := re.fullmatch(r"Disc (\d{1,3})", folder):
+        return f"setdisc{m[1]}"
     for start, key in ALBUMS:
         if folder.startswith(start):
             return key

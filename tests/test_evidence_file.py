@@ -532,6 +532,20 @@ def test_the_drive_tests_probe_upload_has_filed_names() -> None:
     assert staged_name("records/RECORDS.txt") == "records.txt"
 
 
+def test_a_sets_discs_and_a_home_written_disc_have_filed_names() -> None:
+    """0.7.141's Full acceptance run was the first given both (filed 2026-12-26)."""
+    from evidence_names import staged_name
+
+    stamp = "20261225t153622 platterpus-fork-g9559c6f"
+    assert staged_name("album/Disc 3/An Album CD3.cue") == "setdisc3.cue"
+    assert staged_name("album/Disc 12/An Album CD12.log") == "setdisc12.log"
+    assert (
+        staged_name(f"album/burned disc {stamp}/burned disc {stamp}.log")
+        == "burneddisc.log"
+    )
+    assert staged_name("album/Disc x/An Album.log") is None, "a guess, not a name"
+
+
 def test_the_overwrite_steps_second_folder_is_named_either_way() -> None:
     """The rips folder names the overwrite step's second album ` (2)`; an older
     bundle wrote it `_2_`. Both file as `overwrite`, never over `wholedisc`."""
