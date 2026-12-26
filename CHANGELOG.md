@@ -15,6 +15,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **A 45-minute test of the test rig's drive, run on its own and not in the app** (TASKS R441): `docs/rig-scripts/tracksbyspeed.py` reads the reference disc's tracks 3 and 5 at each of the drive's two read speeds, which it chooses, to see whether a track that will not read right at one does at the other. Nothing in the app changes.
+
 ### Fixed
 
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
