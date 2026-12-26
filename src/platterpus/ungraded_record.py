@@ -42,6 +42,7 @@ from typing import Final
 
 from platterpus.kernel_link import LINK_ERROR
 from platterpus.kernel_log import KernelLine
+from platterpus.uiscript.step_label import without_label
 
 log = logging.getLogger(__name__)
 
@@ -211,7 +212,7 @@ def message_shape(message: str) -> str:
 
 def _section_title(source: str) -> str | None:
     """The title of a ``log --- … ---`` heading step, or None for any other step."""
-    heading = _SECTION.match(source.strip())
+    heading = _SECTION.match(without_label(source))
     if heading is None:
         return None
     title = heading.group("rest").strip()

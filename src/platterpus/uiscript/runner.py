@@ -86,6 +86,7 @@ from platterpus.uiscript.estimate_verbs import (
     estimate_and_figure_for_window,
 )
 from platterpus.uiscript.folder_files_verbs import FolderFilesVerbsMixin
+from platterpus.uiscript.folder_moves import EVIDENCE, moved_places
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.locked_eject_verbs import LockedEjectVerbsMixin
@@ -105,6 +106,7 @@ from platterpus.uiscript.report import (
     render,
 )
 from platterpus.uiscript.ripper_build_verbs import RipperBuildVerbsMixin
+from platterpus.uiscript.run_folder_watch import RunFolderWatchMixin
 from platterpus.uiscript.run_notice import RunNoticeMixin
 from platterpus.uiscript.scan_verbs import ScanVerbsMixin, superseded_picker
 from platterpus.uiscript.script import (
@@ -137,6 +139,7 @@ from platterpus.uiscript.scripted_rip_dirs import (
     run_albums_and_records,
     started_posix,
 )
+from platterpus.uiscript.step_label import verb_of
 from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
 from platterpus.uiscript.timing_verbs import TimingVerbsMixin
@@ -531,6 +534,7 @@ class ScriptRunner(
     DiscPartVerbsMixin,
     StopTrackVerbsMixin,
     DriveGoneStopMixin,
+    RunFolderWatchMixin,
     RunNoticeMixin,
     QObject,
 ):
@@ -770,6 +774,7 @@ class ScriptRunner(
         self._accuracies = {}
         self._reset_swap_state()
         self._reset_drive_gone()
+        self._reset_run_folders()
         # TASKS R388: every need open, no disc read, no set disc's rip kept.
         self._reset_disc_needs()
         self._reset_disc_parts()
@@ -992,6 +997,7 @@ class ScriptRunner(
         aborts. Any failure becomes an ERROR record instead.
         """
         try:
+            self._look_at_run_folders()  # every tick, whatever step waits (R436)
             # Before anything else, every tick: a dialog nobody answers must not
             # hold the run, whatever step is waiting (`unanswered_dialog_guard`).
             self._close_dialog_nobody_answered()
@@ -1229,7 +1235,7 @@ class ScriptRunner(
 
     def _execute(self, step: Step) -> None:
         if step.error:
-            if step.source.split(maxsplit=1)[:1] == ["cyanrip"]:
+            if verb_of(step.source) == "cyanrip":
                 # A `cyanrip` line that did not parse ran nothing either (D7). A
                 # parse error carries no verb, so the line's first word is read.
                 self._forget_last_cyanrip_result()
@@ -4619,6 +4625,7 @@ class ScriptRunner(
         """
         # Real section times for the next estimate (R355), whatever the folder.
         self._record_section_times()
+        self._settle_run_folders()  # before the render, which says where they are
         directory = self._ensure_artifact_dir()
         if directory is None:
             return  # `_ensure_artifact_dir` already logged why
@@ -4737,6 +4744,8 @@ class ScriptRunner(
         steps = str(len(self._report.steps))
         # Read on the GUI thread, before the closure: the list is this runner's.
         extra_dirs, left_out = bundle_extra_dirs(directory, self._scripted_rip_dirs)
+        for n, place in enumerate(moved_places(self._report, EVIDENCE), start=1):
+            extra_dirs[f"scriptrunmoved{n}"] = place  # it left mid-run (TASKS R436)
         if left_out:
             log.warning(
                 "bundle: %d scripted rip folder(s) past the %d carried are not in "
@@ -4828,7 +4837,7 @@ class ScriptRunner(
         """
         self._script_file_name = name
 
-    def contain_in(self, directory: Path) -> None:
+    def contain_in(self, directory: Path, *, rips: Path | None = None) -> None:
         """Write this runner's transcript, report and screenshots into ``directory``,
         and build NO bundle of its own — the caller owns the one bundle.
 
@@ -4837,17 +4846,28 @@ class ScriptRunner(
         build a bundle and screenshots from there"*). Without it the run wrote to
         the app's data directory and packed a second bundle there, and both it
         and the session logged *"SEND THIS ONE FILE"* about different files.
+        ``rips`` is where the session's rips go, watched with it (TASKS R436).
         """
         self._contained_dir = directory
+        self._contained_rips = rips
         self._builds_own_bundle = False
 
     def _ensure_artifact_dir(self) -> Path | None:
         if self._artifact_dir is not None:
+            # Made once, but not there for good (TASKS R436): a folder that left
+            # is made again here, so no step writes into nothing.
+            self._look_at_run_folders(now=True)
+            try:
+                self._artifact_dir.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                log.error("cannot make %s again: %r", self._artifact_dir, exc)
+                return None
             return self._artifact_dir
         from platterpus.paths import LOG_PATH
 
         stamp = self._report.started_at.replace(":", "").replace("-", "")
         directory = self._contained_dir or LOG_PATH.parent / "uiscript" / stamp
+        self._look_at_run_folders(now=True)  # before a new one takes its name
         try:
             directory.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
@@ -4855,6 +4875,7 @@ class ScriptRunner(
             return None
         self._artifact_dir = directory
         self._report.artifact_dir = str(directory)
+        self._watch_run_folder(EVIDENCE, directory)
         return directory
 
 

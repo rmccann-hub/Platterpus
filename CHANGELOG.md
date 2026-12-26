@@ -33,6 +33,14 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A long test keeps its record if its folder is moved or deleted while it runs** (TASKS R436; your Full acceptance run of 2026-12-25). Its folder left during the night, in the fourth of the five whole-disc rips: ten steps failed looking for it, and after 18 hours there was no transcript and no report. Platterpus now notices within seconds, makes the folder again, says where the old one went, goes on, and packs both into the bundle.
+
+- **A rip whose output folder is moved while the disc is read is found where it went**, and gets its checks (TASKS R436). If the folder is gone, the window says so, instead of saying that your audio is in it.
+
+- **The record of a rip still running no longer says cyanrip did its own MusicBrainz lookup** (TASKS R437).
+
+- **A long test's table of times names each repeated part**, and leaves out the time it waited for you to change a disc (TASKS R438).
+
 - **A test run no longer closes the wrong window, and no longer stops because of it** (TASKS R432; your Full acceptance run of 2026-12-25). The run was started while Platterpus was still looking the disc up. The question *Pick a MusicBrainz release* opened in the middle of the test's own windows, each step then closed the window before the one it meant, and the run stopped after 11 minutes with nothing ripped. A test now waits for that lookup before it opens any window, and each step closes the window it opened or says that it could not.
 
 - **The question of which release a disc is waits its turn, and its answer is never lost** (TASKS R432). It could open over a window you were using while another program was in front. And if a window opened after the question stayed open, closing the question was not noticed until that window closed too, so scanning the disc again asked nothing.

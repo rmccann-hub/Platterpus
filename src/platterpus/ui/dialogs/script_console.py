@@ -309,6 +309,7 @@ class ScriptConsoleDialog(CenteredDialog):
         #: session so everything it makes stays in its one folder. Cleared when
         #: that run starts, so a later hand-started run is not redirected.
         self._contain_next_run_in: Path | None = None
+        self._contain_next_rips: Path | None = None
         #: The run size for the next run only (`size_next_run`); ``None`` runs the
         #: whole script, which is every hand-driven run.
         self._size_next_run: str | None = None
@@ -346,13 +347,14 @@ class ScriptConsoleDialog(CenteredDialog):
         """
         return self._on_run()
 
-    def contain_next_run_in(self, folder: Path) -> None:
+    def contain_next_run_in(self, folder: Path, *, rips: Path | None = None) -> None:
         """Make the next run write into ``folder`` and build no bundle of its own.
 
         See :meth:`ScriptRunner.contain_in`. One-shot on purpose: the session that
         asked owns the one bundle, and only for its own run.
         """
         self._contain_next_run_in = folder
+        self._contain_next_rips = rips
 
     def size_next_run(self, size: str) -> None:
         """Run the next batch at ``size`` (Quick, Standard or Full). One-shot.
@@ -533,7 +535,7 @@ class ScriptConsoleDialog(CenteredDialog):
         self._append(f"{len(steps)} step(s) parsed; {len(bad)} will report an error.")
         runner = ScriptRunner(self._target, parent=self)
         if self._contain_next_run_in is not None:
-            runner.contain_in(self._contain_next_run_in)
+            runner.contain_in(self._contain_next_run_in, rips=self._contain_next_rips)
             self._contain_next_run_in = None
         if self._size_next_run is not None:
             runner.set_run_size(self._size_next_run)

@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (225):
+**`src/platterpus/`, the top level** (226):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`, `appimage_integration.py`,
 `atomic_write.py`, `build_info.py`, `bundle_integrity.py`, `c2_declaration.py`, `c2_positions.py`, `c2_result.py`,
@@ -147,7 +147,7 @@ Platterpus/
 `drive_speed_state.py`, `drive_tray.py`, `drive_watch.py`, `eac_error_positions.py`, `eac_header_rows.py`,
 `eac_log_export.py`, `eac_toc_table.py`, `eac_track_verdict.py`, `error_positions.py`,
 `evidence_bundle.py`, `exit_work.py`, `export_identity.py`, `export_redaction.py`,
-`extra_formats.py`, `failed_reads_report.py`, `finish_wording.py`, `first_pass_reread.py`,
+`extra_formats.py`, `failed_reads_report.py`, `finish_wording.py`, `first_pass_reread.py`, `folder_watch.py`,
 `flac_metadata.py`, `fun512.py`, `getting_started.py`, `goal_presets.py`, `handshake_approval.py`,
 `handshake_note.py`, `hard_exit.py`, `help_content.py`, `inbound_text.py`, `install_health.py`,
 `isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`, `kernel_log.py`,
@@ -181,7 +181,7 @@ Platterpus/
 `update_version_guard.py`, `user_settings.py`, `verdict.py`, `verification_gates.py`,
 `verified_read_chase.py`, `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (89):
+**`src/platterpus/uiscript/`** (92):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -191,15 +191,15 @@ Platterpus/
 `disc_part_verbs.py`, `disc_put_back.py`, `disc_roles.py`, `disc_swap.py`, `disc_swap_verbs.py`,
 `drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_gone_stop.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
 `estimate_verbs.py`, `expected_warnings.py`, `find_script.py`, `folder_files_verbs.py`,
-`folder_logs.py`, `gated_flags.py`, `health_verbs.py`, `install_verbs.py`, `locked_eject.py`,
+`folder_logs.py`, `folder_moves.py`, `gated_flags.py`, `health_verbs.py`, `install_verbs.py`, `locked_eject.py`,
 `locked_eject_record.py`, `locked_eject_verbs.py`, `offset_grading.py`, `offset_verbs.py`,
 `open_close_verbs.py`,
 `permutation_grading.py`, `permutation_verbs.py`, `prebuilt.py`, `pregap_grading.py`, `pregap_verbs.py`, `probe_grading.py`,
 `probe_verbs.py`, `record_grading.py`, `record_verbs.py`, `repair_accuraterip_grading.py`,
 `report.py`, `ripper_build_verbs.py`, `run_block.py`, `run_estimate.py`, `run_lengths.py`,
-`run_notice.py`, `run_progress.py`, `run_sizes.py`, `run_timing.py`, `runner.py`, `scan_verbs.py`,
+`run_folder_watch.py`, `run_notice.py`, `run_progress.py`, `run_sizes.py`, `run_timing.py`, `runner.py`, `scan_verbs.py`,
 `script.py`, `script_files.py`, `script_values.py`, `scripted_rip_dirs.py`, `section_history.py`,
-`sigterm_world.py`, `step_costs.py`, `step_holds.py`, `stop_track_verbs.py`, `tag_grading.py`,
+`sigterm_world.py`, `step_costs.py`, `step_holds.py`, `step_label.py`, `stop_track_verbs.py`, `tag_grading.py`,
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
 `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
@@ -399,6 +399,9 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/ctdb_submission_grading.py`** (2026-12-16, TASKS R43) — the handlers' pure and thread-safe half: `grade_dry_run` (what a record earns against `eligible`, `refused` or `compare`), `dry_run_path`, and `compare_dry_run` (the read-only lookup and parity fetch, then `ctdb/submission_check.py`); a lookup that fails is BLOCKED, never a pass.
 - **`uiscript/damaged_read_verbs.py`** — a **mixin** on `ScriptRunner` for the damaged disc's Z3, Z15 and Z16 (the fork's K1, K2 and W): `compare-c2-positions` and `record-read-stalls <label>` read the `-j` record the `cyanrip` step before wrote, on a daemon thread through `_off_thread`. INFO measurements; `compare-c2-positions` FAILs only when `--read-c2` was sent and the record, read, has no track carrying C2 pointers.
 - **`uiscript/drive_gone_stop.py`** — a **mixin** on `ScriptRunner` (TASKS R419): after a step that failed, or one that used the drive, asks on a daemon thread whether the drive is still listed (`drive_presence.read_presence`), before the next step starts. Gone: the run holds, says *Your turn: check the drive's power and cable*, and goes on once the drive is back and the window has read its disc; after ten minutes it stops through `ScriptRunner.stop` in one sentence naming the drive, and its bundle is packed. The safe direction avoids the false stop: slow, busy, tray open, never seen, or no answer never stops a run.
+- **`uiscript/run_folder_watch.py`** (2026-12-26, TASKS R436) — a **mixin** on `ScriptRunner`: the run's evidence folder and its session's rips folder are held open (`folder_watch.py`) and looked at every five seconds, before each write and at the end. One that left is made again at once, said once (`announced`, a transcript row: INFO when it was moved, ERROR when its files are gone), and the run goes on. A script's own rips folder is the user's and may be on a network share, so it is not asked about on this thread.
+- **`uiscript/folder_moves.py`** (2026-12-26, TASKS R436) — `FolderMove`, one folder that left: which, where to, and its sentence, in the report (`folder_moves`) and the transcript's tail; `moved_places` gives the bundle the folders to pack from as well.
+- **`uiscript/step_label.py`** (2026-12-26, TASKS R438) — a recorded step's own words and verb without its run's label (`[disc3] …`, `run_block.py`). Every reader of a step's source goes through it. Standard library only.
 - **`uiscript/run_notice.py`** — the two notices a test run shows (TASKS R353): `RunNoticeMixin.current_notice` says, from the step in hand, whether the drive is moving by itself (`cycle-tray`, `eject-while-ripping`: don't touch the tray) or it is the person's turn (a disc to put in, a button to press, with the time left), or neither. Pure; the console shows it through `dialogs/run_notice_window.py`.
 - **`uiscript/section_history.py`** — the Run tests estimate learns from real section times (TASKS R355): after every run, `record_run` appends each counted section's actual time against the model's figure to `run-section-times.jsonl` (sections a person waits on, and the last section of a run that ended early, left out); `factors_for` reads the last five runs and gives each section a factor, clamped to 0.5 to 5, that `run_estimate` applies (`learned_s`), with stand-ins (`SEEDS`, the medians of the rig's five runs of 2026-12-16 to 23) for the four long sections that re-read hard tracks, F, N, R and Z9, until this machine has its own, and for a single test's section that does the same work (`SAME_WORK`). Pure but for the one append and read, both bounded; never raises.
 - **`uiscript/accurate_stream_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R342, the fork's HW-30): `record-accurate-stream <label>` reads the `Accurate stream measured:` line the `cyanrip` step before printed, the U3 drive step that sends `.38`'s `--measure-accurate-stream` through the `(measure-accurate-stream)` placeholder (`gated_flags.py`, a build in `fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM`). INFO for every answer, the wording kept when unknown; FAIL only when the flag was sent and no line came back. Pure reads on the GUI thread.
@@ -601,6 +604,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`cli_compare.py`** — terminal glue for `--compare` / `--assemble-best-of`; printing + exit codes only, all logic (and tests) in `rip_compare`.
 - **`drive_media.py`** — optical-media presence polling (disc inserted/removed) so a freshly-inserted disc is picked up automatically after an eject/cancel; decision logic split from the probe so it's testable without a drive. An "unavailable" reading is bridged, never remembered as a state (2026-09-28: it had swallowed an insertion on the rig).
 - **`drive_presence.py`** — is the drive still there? One question to the kernel (`read_presence`: the device node, `/sys/block/<name>`, and its `device/state`), answered present, gone or not determined, never by opening the drive, so a busy drive is never read as a gone one; `identify` gives a listed drive its drive-profile key, and `take_look` does both for one moment, on the caller's thread. Used by the window (TASKS R418) and a script run (R419). Qt-free, never raises.
+- **`folder_watch.py`** (2026-12-26, TASKS R436) — what became of a folder while something was written into it. `FolderWatch` holds it open and asks the kernel: PRESENT, MOVED (and to where: the name is believed only if it leads back to the same folder), DELETED, GONE, or NOT_DETERMINED, which is never read as a departure. A rip holds its output folder for as long as cyanrip runs in it (`workers/rip_worker.py`), a test run its own folders. `left_sentence` is what a person is told.
 - **`drive_watch.py`** — the state machine over those looks: a drive seen here and then gone for ten seconds is LOST (the kernel's own spin-up allowance), and it comes BACK, MOVED to another device name (same drive-profile key, never a lookalike that was there all along) or REPLACED by another drive. Pure; the clock is injected. The visible half is `ui/main_window_drive_gone.py`.
 - **`disc_probe_retry.py`** — when a disc read (`cyanrip -I`) fails: the bounded automatic retry (`DiscReadRetries`, two retries per request, four seconds apart, waiting for a drive-freeing kill to finish), the named precondition check asked both when a retry is scheduled and when it fires (`retry_blocker` says *which* condition refused), and the panel's texts, so a failure always ends with a retry under way or an action to take. Pure and Qt-free; the window side is `DriveMixin`.
 - **`notify.py`** — builds the (title, body) text for the rip-completion desktop notification as a pure function; the sending is one `QSystemTrayIcon.showMessage` call on the GUI side.

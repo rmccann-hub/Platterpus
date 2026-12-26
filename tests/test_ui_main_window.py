@@ -11244,6 +11244,35 @@ def test_finish_refuses_to_run_post_rip_steps_when_the_log_is_missing(
     assert "post-rip checks were skipped" in status
 
 
+def test_a_missing_log_names_the_folder_that_left(
+    teardown_threads, tmp_path: Path, monkeypatch
+) -> None:
+    """TASKS R436: *"Your audio is in the output folder"* was false of a folder
+    deleted or moved while the disc was read; the sentence names what happened."""
+    from types import SimpleNamespace
+
+    from platterpus.folder_watch import DELETED, PRESENT, FolderFate
+
+    window = teardown_threads(
+        config=Config(host_setup_prompted=True, drive_setup_prompted=True)
+    )
+    said: list[str] = []
+    monkeypatch.setattr(window._rip_progress, "set_status", said.append)
+    for fate, wanted in (
+        (FolderFate(DELETED), "was deleted while the disc was being read"),
+        (FolderFate(PRESENT), "Your audio is in the output folder."),
+        (None, "Your audio is in the output folder."),
+    ):
+        said.clear()
+        window._active_rip_params = _params(tmp_path, unknown=True)
+        window._rip_worker = SimpleNamespace(
+            output_fate=fate, failure_hint="", needs_unknown_retry=False
+        )
+        window._on_rip_finished(True, "")
+        lost = [text for text in said if "could not find the rip log" in text]
+        assert len(lost) == 1 and wanted in lost[0], (fate, said)
+
+
 def test_finish_survives_a_log_path_that_cannot_be_read(
     teardown_threads, tmp_path: Path
 ) -> None:

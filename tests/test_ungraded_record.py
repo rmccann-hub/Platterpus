@@ -251,6 +251,20 @@ def test_each_app_log_group_names_the_section_its_first_line_fell_in() -> None:
     assert "first during L2595" in bare and "in section" not in bare, bare
 
 
+def test_a_repeated_blocks_heading_is_a_section_too() -> None:
+    """TASKS R438: a step of a repeated block carries its run's label, and its
+    heading was read as no heading, so a problem in the disc loop was placed in
+    the section before it."""
+    steps = [
+        *_STEPS,
+        _Step(860, "[disc2] log --- N6. A rescue ---", "2026-12-15T08:58:05+00:00"),
+        _Step(860, "[disc2] rip", "2026-12-15T08:58:36+00:00"),
+    ]
+    late = "2026-12-15 03:58:30,000-0500 WARNING platterpus.x: in the loop"
+    part = _render(steps=steps, app_log=[late]).split("3. THE APP LOG")[1]
+    assert "in section 'N6. A rescue'" in part.split("4. WINDOWS")[0], part
+
+
 def test_the_windows_that_came_forward_are_counted_by_window_and_kind() -> None:
     part = _render(app_log=_APP_LOG).split("4. WINDOWS")[1]
     assert "2 event(s): 2 activated" in part, part

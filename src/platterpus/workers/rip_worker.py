@@ -67,6 +67,7 @@ from platterpus.adapters.ripper_log_verify import LogVerification
 from platterpus.chase_record import CHASE_AFTER_ALBUM_PASS, CHASE_AFTER_SECURING_PASS
 from platterpus.chase_record_keep import keep_chase_record
 from platterpus.config import DEFAULT_RERIP_OFFSET_VARIANT
+from platterpus.folder_watch import FolderFate, FolderWatch, left_sentence
 from platterpus.isrc_provenance import IsrcReading, read_isrcs
 from platterpus.ladder_trigger import judge_step_down
 from platterpus.parsers import cyanrip_log
@@ -1155,6 +1156,10 @@ class RipWorker(QObject):
         # could not be made; and the tracks a stop on request ended, which no
         # later pass re-reads (the person gave up on them, EAC's way).
         self._stop_file: Path | None = None
+        # The output folder, held while cyanrip runs in it, and what became of it
+        # when no log was found there (TASKS R436).
+        self._output_watch: FolderWatch | None = None
+        self._output_fate: FolderFate | None = None
         self._stop_file_problem: str = ""
         self._stopped_on_request: set[int] = set()
         # The PARSED per-track record of every re-rip we actually swapped into the
@@ -1859,6 +1864,12 @@ class RipWorker(QObject):
         return self._failure_hint
 
     @property
+    def output_fate(self) -> FolderFate | None:
+        """What became of the output folder, once a log was looked for in it and
+        not found; None otherwise. The GUI reads this at finish (TASKS R436)."""
+        return self._output_fate
+
+    @property
     def speed_attempts(self) -> list[SpeedAttempt]:
         """The adaptive read-speed ladder's per-pass history (empty on a normal
         single-pass rip). The GUI reads this at finish for the report."""
@@ -1958,6 +1969,8 @@ class RipWorker(QObject):
             # left in it would name nothing of the next rip, which has its own.
             stop_track.remove_stop_file(self._stop_file)
             self._stop_file = None
+            if self._output_watch is not None:
+                self._output_watch.close()
 
     def _run_rip(self) -> None:
         """The rip's main body: run the adaptive read-speed ladder — rip once,
@@ -2018,6 +2031,9 @@ class RipWorker(QObject):
             self.error.emit(refusal)
             self.finished.emit(False, "")
             return
+        # Held until the rip ends: cyanrip runs IN this folder, so it goes on
+        # writing there wherever somebody moves it to (TASKS R436).
+        self._output_watch = FolderWatch(self._params.output_dir)
         # *Stop this track*'s file, in the system's temporary folder, never the
         # rips folder (its path lands in cyanrip's signed log, R392). A rip goes
         # on without it; the live log says why and the control greys out.
@@ -4765,6 +4781,28 @@ class RipWorker(QObject):
         log is filtered out. Without `since`, behaviour is unchanged.
         """
         output_dir = output_dir or self._params.output_dir
+        found = self._newest_log(output_dir, since)
+        watch = self._output_watch
+        if found is None and watch is not None and output_dir == watch.path:
+            # Not there. If the folder was moved while cyanrip read, the album is
+            # where the folder is now (TASKS R436; the rip of 2026-12-26 01:16).
+            fate = watch.fate()
+            if fate.left and fate != self._output_fate:
+                said = left_sentence(output_dir, fate)
+                log.warning("%s", said)
+                self.log_line.emit(f"[folder] {said}")
+            self._output_fate = fate
+            if fate.where is not None:
+                found = self._newest_log(fate.where, since)
+                record = self._album_record
+                if record is not None and record.is_relative_to(output_dir):
+                    # cyanrip's own record went with it, by the same handle.
+                    self._album_record = fate.where / record.relative_to(output_dir)
+        return found
+
+    @staticmethod
+    def _newest_log(output_dir: Path, since: float | None) -> Path | None:
+        """The newest ``.log`` under ``output_dir`` not older than ``since``."""
         if not output_dir.exists():
             return None
 

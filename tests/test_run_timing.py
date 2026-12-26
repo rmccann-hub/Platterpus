@@ -235,3 +235,63 @@ def test_the_learning_script_re_derives_todays_table_from_its_filed_run(
     assert differs.returncode == 1, differs.stdout + differs.stderr
     assert "section 'ZZ': only in the runs (42 s)" in differs.stdout
     assert len(MEASURED_OTHER_S) >= 20, "floor: the table is the filed run's"
+
+
+# --- A repeated block's steps carry their run's label (TASKS R438) ------------
+
+
+def test_a_repeated_blocks_sections_are_timed_as_their_own() -> None:
+    """The Full acceptance run of 2026-12-25: the disc loop's steps are recorded as
+    `[disc1] log --- Z8. … ---`, and its table said that 25 sections did not run,
+    gave their hours to Z7, and counted waiting for a disc as the test's time."""
+    steps = [
+        _step("log --- Z7. every other disc ---", 0.0, "2026-12-25T16:00:00+00:00"),
+        _step(
+            "run-block discloop ×6 as disc: run 1 of 6, disc1",
+            0.0,
+            "2026-12-25T16:00:00+00:00",
+        ),
+        _step("[disc1] log --- Z8. census ---", 0.0, "2026-12-25T16:00:00+00:00"),
+        _step("[disc1] next-disc 720", 3600.0, "2026-12-25T17:00:00+00:00"),
+        _step("[disc1] cyanrip -N -I", 30.0, "2026-12-25T17:00:30+00:00"),
+        _step("[disc1] log --- N6. a rescue ---", 0.0, "2026-12-25T17:00:30+00:00"),
+        _step("[disc1] rip", 900.0, "2026-12-25T17:15:30+00:00"),
+        _step("[disc2] log --- Z8. census ---", 0.0, "2026-12-25T17:15:30+00:00"),
+        _step("[disc2] next-disc 720", 60.0, "2026-12-25T17:16:30+00:00"),
+        _step("[disc2] cyanrip -N -I", 25.0, "2026-12-25T17:16:55+00:00"),
+    ]
+    rows = {row.name: row for row in run_timing.section_actuals(steps)}
+    assert list(rows) == ["Z7", "Z8", "N6"]
+    assert rows["Z8"].ran and rows["Z8"].run_s == 55.0, "both runs, the work only"
+    assert rows["Z8"].person_s == 3660.0, "waiting for a disc is a person's time"
+    assert rows["N6"].ran and rows["N6"].run_s == 900.0
+    assert rows["Z7"].run_s == 0.0 and rows["Z7"].person_s == 0.0
+
+
+def test_the_full_runs_estimate_and_its_record_name_the_same_sections() -> None:
+    """The shipped script, its loop written out, as the run records it: every
+    section the estimate prices is one the record can find, and the other way."""
+    from platterpus.uiscript.find_script import packaged_scripts_dir
+    from platterpus.uiscript.run_block import expand_run_blocks
+
+    text = (packaged_scripts_dir() / "fullacceptance.txt").read_text(encoding="utf-8")
+    steps = expand_run_blocks(parse(text)).steps
+    assert any(step.source.startswith("[disc6] ") for step in steps), "no loop"
+    figure = run_estimate.estimate_run(
+        steps,
+        run_size="full",
+        config=Config(),
+        track_lengths={},
+        rate=None,
+        tick_s=0.05,
+        wait_cap_s=60.0,
+    )
+    priced = {section.name for section in figure.sections if section.name}
+    recorded = {
+        row.name
+        for row in run_timing.section_actuals(
+            [_step(s.source, 1.0, "2026-12-25T16:00:00+00:00") for s in steps]
+        )
+        if row.name
+    }
+    assert priced == recorded and {"Z8", "N6", "Z18", "F", "R"} <= priced

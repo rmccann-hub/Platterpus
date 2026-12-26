@@ -3881,7 +3881,11 @@ def _issues(
 
     theirs = (rip or {}).get("ripper_release_id")
     ours = (disc or {}).get("musicbrainz_release_id")
-    if theirs and not ours:
+    # "Sent none" is a claim, made only by a caller that says what it sent. The
+    # record written while a rip runs has no `disc` block, and accused cyanrip of
+    # its own lookup in every rip that had a release (TASKS R437).
+    sent_is_known = "musicbrainz_release_id" in (disc or {})
+    if theirs and not ours and sent_is_known:
         add(
             "warning",
             "ripper_release_id_unexpected",

@@ -2875,6 +2875,74 @@ def test_find_log_path_ignores_a_previous_albums_log(
     assert found == fresh
 
 
+def _moved_mid_rip(tmp_path: Path) -> tuple[RipWorker, Path, Path]:
+    """A worker whose output folder is moved while the ripper reads, and where to.
+
+    cyanrip runs IN that folder, so the album it writes is wherever the folder is
+    when it ends: written, then moved, is the same end state.
+    """
+    output = tmp_path / "rips"
+    output.mkdir()
+    moved = tmp_path / "Trash" / "rips"
+    moved.parent.mkdir()
+    backend = _FakeBackend(handle=_FakeHandle(lines=["ripping"], exit_code=0))
+
+    def write_then_move(call: dict[str, object]) -> None:
+        album = output / "Artist" / "Album"
+        album.mkdir(parents=True)
+        (album / "Album.log").write_text(
+            "cyanrip 0.9.3\nRipping errors: 0\n", encoding="utf-8"
+        )
+        output.rename(moved)
+        # The next rip, or a test run that noticed, makes the folder again.
+        output.mkdir()
+
+    backend.rip_side_effect = write_then_move
+    return RipWorker(backend, _params(output, read_speed_mode="fixed")), output, moved
+
+
+def test_a_rip_whose_folder_was_moved_is_found_where_it_went(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """TASKS R436 (the owner's run of 2026-12-26 01:16): the rip ended well, its
+    folder had been moved, and the app said it could not find the log and skipped
+    every check. The album is where the folder is now."""
+    worker, output, moved = _moved_mid_rip(tmp_path)
+    ended: list[tuple[bool, str]] = []
+    said: list[str] = []
+    worker.finished.connect(lambda ok, log_path: ended.append((ok, log_path)))
+    worker.log_line.connect(said.append)
+
+    worker.start_rip()
+
+    assert ended == [(True, str(moved / "Artist" / "Album" / "Album.log"))]
+    folder_lines = [line for line in said if line.startswith("[folder]")]
+    assert len(folder_lines) == 1, folder_lines
+    assert f"{output} was moved to {moved}" in folder_lines[0]
+    assert worker._output_watch is not None and not worker._output_watch.holding, (
+        "the folder's handle outlived the rip"
+    )
+
+
+def test_a_rip_whose_folder_was_deleted_says_so(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    import shutil
+
+    from platterpus.folder_watch import DELETED
+
+    output = tmp_path / "rips"
+    output.mkdir()
+    backend = _FakeBackend(handle=_FakeHandle(lines=["ripping"], exit_code=0))
+    backend.rip_side_effect = lambda _call: shutil.rmtree(output)
+    worker = RipWorker(backend, _params(output, read_speed_mode="fixed"))
+    ended: list[tuple[bool, str]] = []
+    worker.finished.connect(lambda ok, log_path: ended.append((ok, log_path)))
+    worker.start_rip()
+    assert ended == [(True, "")]
+    assert worker.output_fate is not None and worker.output_fate.state == DELETED
+
+
 def test_fixed_mode_never_auto_fixes(qapp: QApplication, tmp_path: Path) -> None:
     """Fixed-speed mode is a single pass with no auto-fix, even if a track was
     unstable — the ladder (and its auto-fix) only run in auto_ladder mode."""

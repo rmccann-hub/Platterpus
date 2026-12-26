@@ -54,6 +54,7 @@ from platterpus.chase_log_tally import ChaseCount
 from platterpus.naming import SUBSTITUTION_SOURCES
 from platterpus.overwrite_answers import CANCELLED, REPLACED
 from platterpus.sibling_names import SECURING_PASS_LOG_SUFFIX
+from platterpus.uiscript.step_label import without_label
 
 log = logging.getLogger(__name__)
 
@@ -62,9 +63,6 @@ RECORD_NAME: Final[str] = "RIPLOGS.txt"
 
 #: The fact the manifest carries, before the bundle is packed.
 FACT_KEY: Final[str] = "rips made by this run (its own record)"
-
-#: A step's source may start with its run-block label: ``[census3] cyanrip …``.
-_LABEL: Final[re.Pattern[str]] = re.compile(r"^\[[^\]]{1,64}\]\s+")
 
 #: What a `cyanrip` step's detail holds once it RAN (`runner._job_invocation`):
 #: a refused step ran nothing and has no argv line.
@@ -168,7 +166,7 @@ class RipCount:
 
 def _verb_and_words(source: str) -> tuple[str, list[str]]:
     """A step's verb and its words, its run-block label taken off."""
-    words = _LABEL.sub("", source.strip(), count=1).split()
+    words = without_label(source).split()
     return (words[0].lower(), words[1:]) if words else ("", [])
 
 

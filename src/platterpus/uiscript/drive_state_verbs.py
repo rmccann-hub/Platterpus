@@ -148,29 +148,42 @@ class DriveStateVerbsMixin:
         device = selected_device(self._window) or ""
         port = drive_speed_state.link_state(device).port
         since = utc(self._report.started_at).timestamp()
-        folder = self._ensure_artifact_dir()
 
         def work() -> kernel_log.JournalRead:
             return kernel_log.read_journal(since, port, device)
 
         def land(read: kernel_log.JournalRead) -> tuple[Outcome, str]:
+            # The folder is asked for HERE, when the text is in hand: one taken
+            # when the step started may have left since (TASKS R436).
+            folder = self._ensure_artifact_dir()
+            text = "".join(f"{line.at} {line.message}\n" for line in read.lines)
+            unsaved = "" if folder is not None else "its folder could not be made"
             if folder is not None:
-                text = "".join(f"{line.at} {line.message}\n" for line in read.lines)
-                (folder / f"kernel{label}.txt").write_text(
-                    f"# {' '.join(read.argv)}\n# exit: {read.exit_code}\n"
-                    f"# problem: {read.problem or 'none'}\n{text}",
-                    encoding="utf-8",
-                )
+                try:
+                    (folder / f"kernel{label}.txt").write_text(
+                        f"# {' '.join(read.argv)}\n# exit: {read.exit_code}\n"
+                        f"# problem: {read.problem or 'none'}\n{text}",
+                        encoding="utf-8",
+                    )
+                except OSError as exc:
+                    unsaved = repr(exc)
+            if unsaved:
+                # The capture is the evidence, so what no file holds the
+                # transcript does. It used to end the step on a bare fault.
+                log.error("cannot write kernel%s.txt: %s", label, unsaved)
+                unsaved = f"\nkernel{label}.txt could not be saved ({unsaved}):\n{text}"
             about = f"about {port or 'the drive'} and {device or 'no device'}"
             if read.problem and not read.lines:
                 return (
                     Outcome.INFO,
-                    f"{label}: kernel log not read ({read.problem}); this is not a pass",
+                    f"{label}: kernel log not read ({read.problem}); this is not a "
+                    f"pass{unsaved}",
                 )
             return Outcome.INFO, (
                 f"{label}: {len(read.lines)} kernel line(s) {about} since the run "
                 f"began: {kernel_log.describe(list(read.lines))}"
                 + (f" ({read.problem})" if read.problem else "")
+                + unsaved
             )
 
         self._off_thread(
