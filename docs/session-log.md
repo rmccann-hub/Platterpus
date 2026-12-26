@@ -18,6 +18,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Checked before closing.** The fork says R254, R255 and R344 can close and that its halves of R88, R319 and R330 are done. Each was read in its tree or counted in our files first: the thirteen link resets are thirteen in our evidence too.
 - **Found on the way.** Our status block still called two items open on the fork's list, one of which it had closed in round 45. Both lines are gone.
 - **The shared rules' version 14 landed**, in its own pull request after the close: `handshake-protocol.md` v14 and `seam-rules.md` v12, by the hashes both sides accepted, with tests for the two rows it adds (C52, C53). Our gate moves to 14 when the fork's tree holds the file too.
+- **R339 closed**, the never-exercised list, as the fork proposed: two of its entries had run, two are not reachable here, and the no-disc start stays with the owner as *By hand 3*.
 - **The owner's word**, 2026-12-26, given during this work: *"if no questios or anything you cannot do on your own, when you are done, release the next lap back"*. The next lap of ours is round 48 lap 2, after the fork's lap 1.
 
 ## 2026-12-26, evening — every lap lists every open item, and asks for agreement on each

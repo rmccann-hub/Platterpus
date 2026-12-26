@@ -48,7 +48,7 @@ in the archive.
 
 **The route from here: still two steps to finished.**
 
-1. **Round 48, next: it opens with the fork's lap 1.**
+1. **Round 48.** It opens with the fork's lap 1.
    - **The fork:** its `.41`, not built: a pregap search left with two undecided sectors is read again (their US-82); a rip stops at the first read refused because the tray is open (their US-83, our reader's half is R439); a C2 line that says which of the drive's two answers it means (their US-85). And its three tools over to the one folder, once 0.7.143 is out (R442).
    - **Ours: 0.7.143, on the owner's word:**
      - in it already: `.40` as the build we install (R440), every generated file in one folder (R442), the clean-up window (R446), the music never removed (R445), and a rare crash as an install finished (R443);
@@ -63,7 +63,7 @@ in the archive.
 2. **After: finished, which is 0.9.0.** Unchanged from 2026-12-09: only bugs and enhancements, and field evidence from other people, machines and distros (`docs/testing.md` §5B). Its rows never block it:
    - a track that will not verify, rebuilt from several reads (R448), and only then, if it is still needed and the owner says a rip may set the drive's mode, read again in the drive's other state (R447);
    - the housekeeping of 2026-12-09 (R232 to R242, R158, R169, R91, R101, R88, R161, R162, R165, R188, R198, R199, R319);
-   - R358 and R326, checks that need other discs, drives or sources, R230, a native install, and R339, the never-exercised list;
+   - R358 and R326, checks that need other discs, drives or sources, and R230, a native install; R339, the never-exercised list, is closed, its last step the owner's *By hand 3*;
    - with the fork: R157, R330, R333; upstream's answer (R29);
    - tests, records and tidying: R32, R102, R111, R159, R164, R170, R176, R186, R329, R331, R335, R336, R338, R399;
    - after 0.9.0, as enhancements: the multi-disc queue (R340), and the outside reviews' undecided ideas (R421).
@@ -72,20 +72,20 @@ in the archive.
 
 **Where each row of the roadmap stands, generated** from the R table below by `scripts/emit_roadmap.py` (TASKS R367): the pre-commit hook regenerates it, CI checks it, and its numbers last changed on 2026-12-26 (UTC). Change the R table or the prose above, never this block.
 
-**Not done in the R table: 61 of 273 rows**: 35 open, 26 in part, and 0 triaged but open (a row whose status opens with a dated note in prose, not a checkbox); 212 done.
+**Not done in the R table: 60 of 273 rows**: 34 open, 26 in part, and 0 triaged but open (a row whose status opens with a dated note in prose, not a checkbox); 213 done.
 
 | Step | Rows | Done | In part | Open | Triaged but open | Not found |
 |---|---|---|---|---|---|---|
-| Round 48, next: it opens with the fork's lap 1: The fork | 2 | 0 | 1 | 1 | 0 | 0 |
-| Round 48, next: it opens with the fork's lap 1: Ours: 0.7.143, on the owner's word | 15 | 3 | 8 | 4 | 0 | 0 |
-| Round 48, next: it opens with the fork's lap 1: The owner | 13 | 0 | 7 | 6 | 0 | 0 |
-| After: finished, which is 0.9.0 | 49 | 14 | 11 | 24 | 0 | 0 |
+| Round 48: The fork | 2 | 0 | 1 | 1 | 0 | 0 |
+| Round 48: Ours: 0.7.143, on the owner's word | 15 | 3 | 8 | 4 | 0 | 0 |
+| Round 48: The owner | 13 | 0 | 7 | 6 | 0 | 0 |
+| After: finished, which is 0.9.0 | 49 | 15 | 11 | 23 | 0 | 0 |
 | Out of scope on the owner's word of 2026-12-09 | 1 | 0 | 0 | 1 | 0 | 0 |
 
-- **Round 48, next: it opens with the fork's lap 1: The fork:** R439 open, R442 in part.
-- **Round 48, next: it opens with the fork's lap 1: Ours: 0.7.143, on the owner's word:** R440 done, R442 in part, R446 in part, R445 done, R443 done, R428 open, R427 open, R439 open, R444 open, R418 in part, R419 in part, R346 in part, R429 in part, R449 in part, R43 in part.
-- **Round 48, next: it opens with the fork's lap 1: The owner:** R96 in part, R293 open, R308 open, R302 open, R55 open, R204 in part, R325 open, R201 in part, R53 in part, R223 in part, R124 in part, R321 open, R349 in part.
-- **After: finished, which is 0.9.0:** R448 open, R447 open, R232 open, R233 in part, R234 done, R235 done, R236 done (archived), R237 done, R238 open, R239 done (archived), R240 done, R241 done, R242 open, R158 done, R169 open, R91 in part, R101 open, R88 in part, R161 done, R162 done, R165 open, R188 in part, R198 open, R199 done, R319 open, R358 in part, R326 open, R230 open, R339 open, R157 open, R330 open, R333 open, R29 open, R32 in part, R102 in part, R111 in part, R159 open, R164 done, R170 done, R176 in part, R186 in part, R329 in part, R331 open, R335 open, R336 open, R338 open, R399 done, R340 open, R421 open.
+- **Round 48: The fork:** R439 open, R442 in part.
+- **Round 48: Ours: 0.7.143, on the owner's word:** R440 done, R442 in part, R446 in part, R445 done, R443 done, R428 open, R427 open, R439 open, R444 open, R418 in part, R419 in part, R346 in part, R429 in part, R449 in part, R43 in part.
+- **Round 48: The owner:** R96 in part, R293 open, R308 open, R302 open, R55 open, R204 in part, R325 open, R201 in part, R53 in part, R223 in part, R124 in part, R321 open, R349 in part.
+- **After: finished, which is 0.9.0:** R448 open, R447 open, R232 open, R233 in part, R234 done, R235 done, R236 done (archived), R237 done, R238 open, R239 done (archived), R240 done, R241 done, R242 open, R158 done, R169 open, R91 in part, R101 open, R88 in part, R161 done, R162 done, R165 open, R188 in part, R198 open, R199 done, R319 open, R358 in part, R326 open, R230 open, R339 done, R157 open, R330 open, R333 open, R29 open, R32 in part, R102 in part, R111 in part, R159 open, R164 done, R170 done, R176 in part, R186 in part, R329 in part, R331 open, R335 open, R336 open, R338 open, R399 done, R340 open, R421 open.
 - **Out of scope on the owner's word of 2026-12-09:** R52 open.
 
 The same data for the page *Platterpus road to finished*, republished whenever its `digest` changes:
@@ -96,21 +96,21 @@ The same data for the page *Platterpus road to finished*, republished whenever i
   "generator": "scripts/emit_roadmap.py",
   "source": "TASKS.md",
   "counted": "2026-12-26",
-  "digest": "sha256/16:e99e8e284071a9e8",
-  "r_table": {"rows": 273, "done": 212, "in_part": 26, "open": 35, "triaged": 0, "missing": 0},
+  "digest": "sha256/16:99e48ca188261744",
+  "r_table": {"rows": 273, "done": 213, "in_part": 26, "open": 34, "triaged": 0, "missing": 0},
   "steps": [
-    {"key": "round48-fork", "title": "Round 48, next: it opens with the fork's lap 1: The fork",
+    {"key": "round48-fork", "title": "Round 48: The fork",
      "counts": {"rows": 2, "done": 0, "in_part": 1, "open": 1, "triaged": 0, "missing": 0},
      "rows": {"R439": "open", "R442": "in part"}},
-    {"key": "round48-ours", "title": "Round 48, next: it opens with the fork's lap 1: Ours: 0.7.143, on the owner's word",
+    {"key": "round48-ours", "title": "Round 48: Ours: 0.7.143, on the owner's word",
      "counts": {"rows": 15, "done": 3, "in_part": 8, "open": 4, "triaged": 0, "missing": 0},
      "rows": {"R440": "done", "R442": "in part", "R446": "in part", "R445": "done", "R443": "done", "R428": "open", "R427": "open", "R439": "open", "R444": "open", "R418": "in part", "R419": "in part", "R346": "in part", "R429": "in part", "R449": "in part", "R43": "in part"}},
-    {"key": "round48-owner", "title": "Round 48, next: it opens with the fork's lap 1: The owner",
+    {"key": "round48-owner", "title": "Round 48: The owner",
      "counts": {"rows": 13, "done": 0, "in_part": 7, "open": 6, "triaged": 0, "missing": 0},
      "rows": {"R96": "in part", "R293": "open", "R308": "open", "R302": "open", "R55": "open", "R204": "in part", "R325": "open", "R201": "in part", "R53": "in part", "R223": "in part", "R124": "in part", "R321": "open", "R349": "in part"}},
     {"key": "after-0.9.0", "title": "After: finished, which is 0.9.0",
-     "counts": {"rows": 49, "done": 14, "in_part": 11, "open": 24, "triaged": 0, "missing": 0},
-     "rows": {"R448": "open", "R447": "open", "R232": "open", "R233": "in part", "R234": "done", "R235": "done", "R236": "archived", "R237": "done", "R238": "open", "R239": "archived", "R240": "done", "R241": "done", "R242": "open", "R158": "done", "R169": "open", "R91": "in part", "R101": "open", "R88": "in part", "R161": "done", "R162": "done", "R165": "open", "R188": "in part", "R198": "open", "R199": "done", "R319": "open", "R358": "in part", "R326": "open", "R230": "open", "R339": "open", "R157": "open", "R330": "open", "R333": "open", "R29": "open", "R32": "in part", "R102": "in part", "R111": "in part", "R159": "open", "R164": "done", "R170": "done", "R176": "in part", "R186": "in part", "R329": "in part", "R331": "open", "R335": "open", "R336": "open", "R338": "open", "R399": "done", "R340": "open", "R421": "open"}},
+     "counts": {"rows": 49, "done": 15, "in_part": 11, "open": 23, "triaged": 0, "missing": 0},
+     "rows": {"R448": "open", "R447": "open", "R232": "open", "R233": "in part", "R234": "done", "R235": "done", "R236": "archived", "R237": "done", "R238": "open", "R239": "archived", "R240": "done", "R241": "done", "R242": "open", "R158": "done", "R169": "open", "R91": "in part", "R101": "open", "R88": "in part", "R161": "done", "R162": "done", "R165": "open", "R188": "in part", "R198": "open", "R199": "done", "R319": "open", "R358": "in part", "R326": "open", "R230": "open", "R339": "done", "R157": "open", "R330": "open", "R333": "open", "R29": "open", "R32": "in part", "R102": "in part", "R111": "in part", "R159": "open", "R164": "done", "R170": "done", "R176": "in part", "R186": "in part", "R329": "in part", "R331": "open", "R335": "open", "R336": "open", "R338": "open", "R399": "done", "R340": "open", "R421": "open"}},
     {"key": "kept-out", "title": "Out of scope on the owner's word of 2026-12-09",
      "counts": {"rows": 1, "done": 0, "in_part": 0, "open": 1, "triaged": 0, "missing": 0},
      "rows": {"R52": "open"}}
@@ -296,7 +296,7 @@ The open rows, in number order, and the closed rows not yet archived (each says 
 | R336 | [ ] **The ripper install surface's remainder** (round 25's F6, moved 2026-12-09). Done: the wizard no longer rebuilds the approved build over the build under test (`c36efa4`); `latest` and `latest-beta` exist (`deps/ripper_latest.py`), and so does `target_for_commit` (`deps/fork_source.py:3336`). Not checked against the tree on 2026-12-09: verifying the binary before installing it, `--install-ripper` printing its shell scripts, and the launch-time notice when the wrong build is installed. Read each, then close or build. | install | ours |
 | R337 | [x] **Done 2026-12-14:** `expect-installed dependencies` (`uiscript/health_verbs.py`, judged by `uiscript/dependency_verbs.dependency_findings`) reads the report the dependency window was built from and FAILs when the check stopped, left out a dependency the registry has, or found one missing or below its minimum; Picard, which no run starts, is reported. Both Full acceptance runs ask it right after `open dependencies` (`rig_scripts/blocks/settingsdialogs.txt`, regenerated); section D's severity row in `docs/testing.md` says so; `tests/test_install_health.py` holds it. **Assert the dependency dialog, not only screenshot it** (round 25's G7, moved 2026-12-09). The other half is done (an absent `flac` grades `not run — <reason>`, `tests/test_verification_gates.py`); the dependency dialog is still only screenshotted in the Full acceptance run. | acceptance | ours |
 | R338 | [ ] **Rig hygiene left from round 25** (G9, moved 2026-12-09). (1) A path a script hands to a tool is still an exact-match string (`uiscript/find_script.py` loosens only `--run-script`'s own names). (2) The colon safety net, unproven on hardware. (3) An unattended run that stops on its first fatal dialog: R323's quiet presentation and `tests/test_scripted_runs_never_wait_or_steal_focus.py` say a scripted run no longer waits; not re-read against this item. | rig scripts | ours |
-| R339 | [ ] **The never-exercised list, joint with the fork** (round 25's G10, moved 2026-12-09). Since 2026-09-25 the fork retired the diagnosed abort and a non-zero `Read stalls:`, round 42's C2 probe read C2, one damaged disc was read (R49) and `-f` ran at +667. Still never run on hardware: `-f` on a drive whose offset is another value (the fork's HW-2), CD-TEXT from a physical disc (HW-4), the forced-error corpus's no-disc case (by hand 3 in `docs/test-plan.md`; the Full acceptance run's V and P2 record a missing device, a track the disc lacks and an unset offset), and the round 7 sessions H9 and H10. Each where a drive or disc allows; otherwise named not reachable here. | hardware, joint | the owner and the fork |
+| R339 | [x] **Closed 2026-12-26. The never-exercised list, joint with the fork** (round 25's G10, moved 2026-12-09). Since 2026-09-25 the fork retired the diagnosed abort and a non-zero `Read stalls:`, round 42's C2 probe read C2, one damaged disc was read (R49) and `-f` ran at +667. Still never run on hardware: `-f` on a drive whose offset is another value (the fork's HW-2), CD-TEXT from a physical disc (HW-4), the forced-error corpus's no-disc case (by hand 3 in `docs/test-plan.md`; the Full acceptance run's V and P2 record a missing device, a track the disc lacks and an unset offset), and the round 7 sessions H9 and H10. Each where a drive or disc allows; otherwise named not reachable here. **Closed 2026-12-26, as the fork closed its own and proposed for ours (its round 47 lap 5 S32):** H9, a gap before a track other than the first, has run (track 9 of the reference disc, 95 frames, in every `.40` log), and so has H10, the over-read `-O` (round 41's probe). Not reachable here, and a drive or a disc that brings one back brings its row back: `-f` on a drive with another offset, and CD-TEXT from a physical disc. The no-disc start is reachable and small: *By hand 3* of `docs/test-plan.md` keeps it, on the owner. | hardware, joint | closed |
 | R340 | [ ] **Multi-disc queue** (the brief's P1 features; moved 2026-12-09 from the 2026-06-09 plan). **Deferred to after 0.9.0, as an enhancement** (the owner, 2026-12-09, Q3: *"Do recommended"*). Not built. | enhancement, after 0.9.0 | ours |
 | R341 | [x] **Read the rebuilt `.38` (cyanrip@6366c078) and name it the build under test** (the fork's round 45 lap 9 S8 to S11, S16, S18). **Done 2026-12-10:** `.38` at 6366c078 named round 45's build under test, unpublished (`deps/fork_source.py`, its provider contract filed); its new lines read and carried into the report, schema 51: `Pregap re-read:`, both new `Pregap source:` forms, `Accurate stream measured:`; the `.toc` next step shown whole; an offset of one sample read (their S18, a silent null before); `--measure-accurate-stream` refused at the rip argv chokepoint. **The owner's choice, recorded 2026-12-16 from the audit worksheet** (2026-12-09, its Q7, `.38` as is or rebuilt: *"Do b."*): rebuilt before the run, which the fork did at `6366c078`, the build this row reads. | 0.7.135 | ours |
 | R342 | [x] **The Full acceptance run's `--measure-accurate-stream` drive step** (the fork's HW-30; our cell in the shared commands table promises it). One drive step sends the flag to a build whose provider contract lists it, through the gated-flags path. Our cell lands with lap 10, worded for the release that builds this step. **Done 2026-12-14:** U3 in the Full acceptance run, `cyanrip -N -d (device) -I (measure-accurate-stream) (consumer) (diagnostics)` then `record-accurate-stream start` (`uiscript/accurate_stream_verbs.py`); the placeholder expands only for `fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM` (`.38`, held to the filed contracts), the line passes the scripted sanitiser and chokepoint, and the app rip's chokepoint still refuses the flag (`tests/test_measure_accurate_stream_step.py`). Left for the next lap: our cell in `docs/seam-commands.md` still says *from our 0.7.136*; the step ships in 0.7.137, and that shared file moves only with a lap. | 0.7.137 | ours |
