@@ -14,8 +14,9 @@ Chronological record of what each Claude Code session built, decided, and learne
 ## 2026-12-26 — 0.7.142 prepared and released on the owner's word of 2026-12-24; round 47 lap 4 written, held
 
 - **Asked.** Nothing new: *"Do all as recommended"* (2026-12-24) took the choice to release 0.7.142 once the Full acceptance run had been read. The entry below read it.
-- **Built.** The release: R417 to R438, the version, its records and the generators. The parity and roadmap checks R364 asks for, with the fork's file read at `45cecf92`: no grade moves until round 47 closes on `.40`.
+- **Built.** The release: R417 to R438, the version, its records and the generators. The parity and roadmap checks R364 asks for, with the fork's file read at `45cecf92`, and again at `9b5dea2a` before the merge: no grade moves until round 47 closes on `.40`.
 - **Our round 47 lap 4,** a `GO` naming `9559c6f`: our reading of the run, the fork's lap 3 S5 answered (R422), its PP-28 and PP-29 fixed, its v14 texts accepted by hash (R429), and the ten shared rules our gate had never read (R158). Held until the owner's word to send it.
+- **Read.** The fork filed the same run on its own (`9b5dea2a`) and reads it the same way: nothing in `.40`, all ten steps from the one folder, which it says went to the Trash. Our filed copies are the same bytes. Two things of the lap were corrected from its page: we had written *the 91 signed logs* where 91 are the rips' alone, of 243; and the wrong read of track 1 is one place on that disc, on file from three earlier runs. Its new PP-30 is what R436 fixed.
 - **Open.** The owner's word on lap 4; then the fork's lap 5, which closes the round if it is `GO`. The press of the drive's own button (R415), one short test.
 - **Learned.** Checking a draft against its source caught four statements that said more than the record did, one of them that the fork's gate might have our gap, when our own status page already said it did not (`docs/testing.md` §5.u).
 
