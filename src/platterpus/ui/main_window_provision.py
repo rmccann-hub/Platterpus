@@ -2135,6 +2135,36 @@ class ProvisioningMixin(MainWindowShared):
             )
             open_path_externally(open_path, parent=self, what=what)
 
+    def _clean_up_blocked_reason(self) -> str:
+        """Why old files must not be cleared now, or "" when they may (R446).
+
+        A rip and a test run write files, and look for ones written earlier, for
+        hours at a time, so no age can say one of theirs is not in use.
+        """
+        if getattr(self, "_rip_thread", None) is not None:
+            return "a rip is running"
+        console = self._script_console
+        runner = console.runner if console is not None else None
+        if runner is not None and runner.running:
+            return "a test run is going"
+        if self._acceptance_layout is not None:
+            return "a test session is running"
+        return ""
+
+    def open_clean_up_dialog(self) -> None:
+        """Open the clean-up window (Tools → Clean up old files…)."""
+        if why := self._clean_up_blocked_reason():
+            message_boxes.information(
+                self,
+                "Clean up old files",
+                f"Not now: {why}, and it is using some of these files. "
+                "Open this again when it has finished.",
+            )
+            return
+        from platterpus.ui.clean_up_dialog import CleanUpDialog
+
+        run_window_modal(CleanUpDialog(self))
+
     def open_uninstall_dialog(self) -> None:
         """Open the in-app Uninstaller (Tools → Uninstall Platterpus…)."""
         from platterpus.ui.uninstall_dialog import UninstallDialog

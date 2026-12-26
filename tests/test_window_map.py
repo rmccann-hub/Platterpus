@@ -72,6 +72,7 @@ EXPECTED_MENUS: Final[tuple[tuple[str, tuple[object, ...]], ...]] = (
             "Dia&gnose drive access…",
             "&Run tests…",
             SEP,
+            "&Clean up old files…",
             "U&ninstall Platterpus…",
         ),
     ),
@@ -148,6 +149,7 @@ WINDOWS: Final[dict[str, tuple[str, str]]] = {
     "HostSetupDialog": (QUESTION, "Settings → Run setup again…; the first-run Yes"),
     "RipperPickerDialog": (QUESTION, "Settings → Change cyanrip build…"),
     "UninstallDialog": (QUESTION, "Tools → Uninstall Platterpus…"),
+    "CleanUpDialog": (QUESTION, "Tools → Clean up old files…"),
     "FindReleaseDialog": (QUESTION, "Rip → Find the release by hand…"),
     "UnknownAlbumDialog": (QUESTION, "Rip → Rip as unknown album…"),
     "ReleasePickerDialog": (

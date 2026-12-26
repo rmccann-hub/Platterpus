@@ -351,6 +351,16 @@ _INTERRUPTING_CALLS: frozenset[str] = frozenset(
 # `DriveSetupWorker`, whose flag-only cancel wore a killer's docstring for as long as
 # it existed (audit, 2026-07-29).
 _FLAG_ONLY_CANCELS: dict[str, str] = {
+    "OldFilesWorker": (
+        "Tools → Clean up old files… (TASKS R446). Looking tests the flag at every "
+        "file it measures (old_files.measure), and clearing before each item and at "
+        "every file of the look it takes just before. What the flag cannot reach is "
+        "one item's own move to the Trash, a rename within the same disk, or its "
+        "delete from the temporary folder; there is no child process to kill, and "
+        "stopping half-way through one folder would leave half of it. A disk that "
+        "stalls there makes the shutdown abandon the thread (stop_thread), and exit "
+        "takes the hard_exit path."
+    ),
     "HostSetupWorker": (
         "Honoured BETWEEN steps, and that is the right call rather than a gap: a "
         "step is a package install, and killing a half-done `dnf install` leaves the "

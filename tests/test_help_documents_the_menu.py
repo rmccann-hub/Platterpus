@@ -593,7 +593,7 @@ def test_the_menu_path_sweep_resolves_real_paths_and_rejects_dead_ones() -> None
     # Setup & Updates (7 buttons) and Advanced ▸ (Run tests…), and Settings was
     # a Tools item.
     sizes = {menu: len(model[menu]) for menu in _MENUS}
-    assert sizes == {"file": 3, "rip": 4, "tools": 4, "settings": 5, "help": 5}, sizes
+    assert sizes == {"file": 3, "rip": 4, "tools": 5, "settings": 5, "help": 5}, sizes
     assert len(model["help"]["report a problem"]) == 4, model["help"]
     rows = model["settings"]["configure platterpus"]
     assert len(rows) >= 20, "the Settings rows were not read"

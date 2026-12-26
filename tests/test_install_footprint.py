@@ -234,6 +234,8 @@ _HOME_REFERENCES: dict[str, str] = {
     "deps/user_locations.py": "reads: the uninstaller's own locations",
     "deps/ripper_wrapper_probe.py": "reads: times the exported cyanrip wrapper",
     "export_redaction.py": "reads: replaces the home path with ~ in shared text",
+    "old_files.py": "reads: looks for what older versions and the fork's tools left there, and moves what the person ticks to the Trash",
+    "ui/clean_up_dialog.py": "reads: shows a path in the home folder as ~",
 }
 
 

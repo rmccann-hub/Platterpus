@@ -1,0 +1,270 @@
+"""The Clean up old files window, and the worker behind it (TASKS R446)."""
+
+from __future__ import annotations
+
+import threading
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QLabel
+
+from platterpus.old_files import DAY_S, ClearResult, Group, OldFile, Places
+from platterpus.ui import clean_up_dialog, main_window_provision
+from platterpus.ui.clean_up_dialog import AGES, CleanUpDialog
+from platterpus.ui.main_window_provision import ProvisioningMixin
+from platterpus.workers import old_files_worker
+from platterpus.workers.old_files_worker import OldFilesWorker
+
+NOW = 1_800_000_000.0
+
+
+def _old(name: str, group: Group, days: float, suggested: bool = True) -> OldFile:
+    return OldFile(
+        Path("/data") / name,
+        group,
+        1_000_000,
+        NOW - days * DAY_S,
+        suggested,
+        "" if suggested else "the only copy",
+    )
+
+
+FILES = (
+    _old("run1", Group.TEST_RUNS, 40),
+    _old("run2", Group.TEST_RUNS, 10),
+    _old("run3", Group.TEST_RUNS, 2),
+    _old("unsent", Group.UNSENT_RUNS, 40, suggested=False),
+    _old("log.txt.1", Group.LOGS, 40),
+)
+
+
+@pytest.fixture()
+def places(tmp_path: Path) -> Places:
+    return Places(tmp_path, tmp_path, tmp_path, tmp_path, tmp_path, None)
+
+
+def _dialog(qapp: QApplication, files: tuple[OldFile, ...] = FILES) -> CleanUpDialog:
+    dialog = CleanUpDialog(scan_on_open=False, now=lambda: NOW)
+    dialog._on_scanned(files)
+    dialog._on_look_finished(None)
+    return dialog
+
+
+def _names(dialog: CleanUpDialog) -> list[str]:
+    return [f.path.name for f in dialog.ticked()]
+
+
+def test_it_opens_on_a_week_with_the_suggested_ones_ticked(qapp: QApplication) -> None:
+    dialog = _dialog(qapp)
+    assert _names(dialog) == ["run1", "run2", "log.txt.1"]
+    assert "3 ticked, 3 MB." in dialog._status_label.text()
+    assert "1 newer one is not listed" in dialog._status_label.text()
+    assert dialog._clear_button.isEnabled()
+
+
+def test_the_age_narrows_and_widens_and_keeps_the_persons_own_ticks(
+    qapp: QApplication,
+) -> None:
+    dialog = _dialog(qapp)
+    row = next(r for r, f in dialog._rows() if f.path.name == "run2")
+    row.setCheckState(0, Qt.CheckState.Unchecked)
+    dialog._age.setCurrentIndex(1)  # a month
+    assert _names(dialog) == ["run1", "log.txt.1"]
+    dialog._age.setCurrentIndex(2)  # everything not in use
+    assert [w for w, _d in AGES][2] == "Everything not in use"
+    assert _names(dialog) == ["run1", "run3", "log.txt.1"], "the untick was forgotten"
+
+
+def test_a_heading_ticks_its_rows(qapp: QApplication) -> None:
+    dialog = _dialog(qapp)
+    head = dialog._tree.topLevelItem(0)
+    assert head is not None and head.text(0) == f"{Group.TEST_RUNS.value} (2)"
+    head.setCheckState(0, Qt.CheckState.Unchecked)
+    assert _names(dialog) == ["log.txt.1"]
+    dialog._fill()  # and it is remembered like any other tick
+    assert _names(dialog) == ["log.txt.1"]
+
+
+def test_nothing_ticked_leaves_nothing_to_press(qapp: QApplication) -> None:
+    dialog = _dialog(qapp, (FILES[3],))
+    assert dialog.ticked() == () and not dialog._clear_button.isEnabled()
+    assert "the only copy" in dialog._rows()[0][0].text(0)
+
+
+def test_with_nothing_old_it_says_so(qapp: QApplication) -> None:
+    empty = _dialog(qapp, ())
+    assert empty._status_label.text() == "✓ There is nothing old to clean up."
+    young = _dialog(qapp, (FILES[2],))
+    assert young._status_label.text() == (
+        "✓ Nothing that old to clean up. 1 newer one is not listed."
+    )
+
+
+def test_it_says_music_is_never_listed(qapp: QApplication) -> None:
+    dialog = _dialog(qapp)
+    said = " ".join(label.text() for label in dialog.findChildren(QLabel))
+    assert "Your music, your settings and the app itself are never listed" in said
+
+
+def test_no_button_clears_on_a_bare_enter(qapp: QApplication) -> None:
+    dialog = _dialog(qapp)
+    assert not dialog._clear_button.isDefault()
+
+
+def test_the_result_is_on_the_rows_and_in_the_last_line(qapp: QApplication) -> None:
+    dialog = _dialog(qapp)
+    dialog._on_cleared(ClearResult((FILES[0],), ((FILES[1], "it is still there"),)))
+    shown = [r.text(0) for r, _f in dialog._rows()]
+    assert not any("run1" in text for text in shown)
+    assert "⚠ /data/run2: it is still there" in shown
+    assert "1 item is still there; the list says why." in dialog._status_label.text()
+
+
+def test_a_crash_is_said_and_the_list_stays(qapp: QApplication) -> None:
+    dialog = _dialog(qapp)
+    dialog._on_cleared(None)
+    assert dialog._status_label.text().startswith("⚠ The clean-up stopped.")
+    assert len(dialog._rows()) == 4
+
+
+def test_look_then_clear_through_real_threads(
+    qapp: QApplication, process_until, places: Places, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The whole window: it looks on a worker thread, then clears the ticked ones."""
+    threads: list[str] = []
+    cleared: list[tuple[OldFile, ...]] = []
+
+    def scan(_places: Places, stopped: object = None) -> tuple[OldFile, ...]:
+        threads.append(threading.current_thread().name)
+        return FILES
+
+    def clear(files, _places, _trash, progress, stopped):  # type: ignore[no-untyped-def]  # a stand-in
+        threads.append(threading.current_thread().name)
+        for file in files:
+            progress(file)
+        cleared.append(files)
+        return ClearResult(files)
+
+    monkeypatch.setattr(old_files_worker.old_files, "scan", scan)
+    monkeypatch.setattr(old_files_worker.old_files, "clear", clear)
+    dialog = CleanUpDialog(
+        build_worker=lambda files: OldFilesWorker(places, files), now=lambda: NOW
+    )
+    assert not dialog._clear_button.isEnabled(), "nothing to press while it looks"
+    assert process_until(lambda: dialog._worker is None)
+    dialog._clear_button.click()
+    dialog._clear_button.click()  # a second click while it runs does nothing
+    assert process_until(lambda: dialog._worker is None)
+    assert [[f.path.name for f in files] for files in cleared] == [
+        ["run1", "run2", "log.txt.1"]
+    ]
+    assert "Cleared 3 items" in dialog._status_label.text()
+    assert len(threads) == 2
+    assert threading.main_thread().name not in threads
+    dialog.reject()
+
+
+def test_closing_stops_the_look(
+    qapp: QApplication, process_until, places: Places, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Closing sets the flag the engine reads before every file."""
+    looking = threading.Event()
+    ended = threading.Event()
+
+    def scan(_places: Places, stopped) -> tuple[OldFile, ...]:  # type: ignore[no-untyped-def]  # a stand-in
+        looking.set()
+        while not stopped():
+            threading.Event().wait(0.005)
+        ended.set()
+        return ()
+
+    monkeypatch.setattr(old_files_worker.old_files, "scan", scan)
+    dialog = CleanUpDialog(build_worker=lambda files: OldFilesWorker(places, files))
+    assert looking.wait(5)
+    dialog.reject()
+    assert ended.is_set(), "the look went on after the window closed"
+
+
+def test_a_crash_in_either_job_still_finishes(
+    places: Places, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_args: object, **_kwargs: object) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(old_files_worker.old_files, "scan", broken)
+    monkeypatch.setattr(old_files_worker.old_files, "clear", broken)
+    worker = OldFilesWorker(places)
+    scanned: list[object] = []
+    finished: list[object] = []
+    worker.scanned.connect(scanned.append)
+    worker.finished.connect(finished.append)
+    worker.scan()
+    worker.clear()
+    assert scanned == [()] and finished == [None, None]
+
+
+def test_the_trash_is_the_desktops_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Qt's own Trash, so the file can be restored from the file manager."""
+    from PySide6.QtCore import QFile
+
+    asked: list[str] = []
+    monkeypatch.setattr(QFile, "moveToTrash", lambda path: asked.append(path) or True)
+    assert old_files_worker.to_trash(tmp_path / "x") is True
+    assert asked == [str(tmp_path / "x")]
+
+
+# --- When the menu item refuses ---------------------------------------------
+
+
+class _Runner:
+    running = True
+
+
+class _Console:
+    runner = _Runner()
+
+
+class _Window(ProvisioningMixin):
+    """The mixin's own state and nothing else: no window is built."""
+
+    def __init__(self, **state: object) -> None:
+        self._rip_thread = None
+        self._script_console = None
+        self._acceptance_layout = None
+        self.__dict__.update(state)
+
+
+@pytest.mark.parametrize(
+    ("busy", "why"),
+    [
+        ("_rip_thread", "a rip is running"),
+        ("_script_console", "a test run is going"),
+        ("_acceptance_layout", "a test session is running"),
+    ],
+)
+def test_it_will_not_open_while_something_uses_the_files(
+    monkeypatch: pytest.MonkeyPatch, busy: str, why: str
+) -> None:
+    said: list[str] = []
+    opened: list[object] = []
+    monkeypatch.setattr(
+        main_window_provision.message_boxes,
+        "information",
+        lambda _parent, _title, text: said.append(text),
+    )
+    monkeypatch.setattr(main_window_provision, "run_window_modal", opened.append)
+    _Window(**{busy: _Console()}).open_clean_up_dialog()
+    assert opened == [] and why in said[0]
+
+
+def test_it_opens_when_nothing_is_running(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened: list[object] = []
+    monkeypatch.setattr(main_window_provision, "run_window_modal", opened.append)
+    monkeypatch.setattr(clean_up_dialog, "CleanUpDialog", lambda parent: "the window")
+    _Window().open_clean_up_dialog()
+    assert opened == ["the window"]

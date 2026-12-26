@@ -1356,7 +1356,8 @@ location"*; TASKS R442, `PLANNING.md` KDD-54):
 
 Downloads is where the desktop says it is (`user_dirs.py`), not a name we assume.
 `old_places.py` moves an older version's log there at the first start.
-**Extending it:** a new kind of generated file goes in one of the three; a file the app
+**Extending it:** a new kind of generated file goes in one of the three, and gets a
+line in `old_files.py` so *Tools → Clean up old files…* can clear it; a file the app
 must not lose goes with the settings, because people empty Downloads. **Not in it,
 on the owner's word the same day:** the app, its dependencies, the settings and the
 music, each in its usual place or the one the person chose. Nothing may remove the

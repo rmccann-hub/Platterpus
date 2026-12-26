@@ -83,11 +83,12 @@ def _is_plain_tooltip_call(node: ast.expr) -> bool:
 
 def test_every_tooltip_built_from_a_value_goes_through_plain_tooltip() -> None:
     sites = _calls("setToolTip")
-    valued = [(p, c) for p, c in sites if c.args and not _is_literal(c.args[0])]
+    # The text is the LAST argument: a tree row's takes its column first.
+    valued = [(p, c) for p, c in sites if c.args and not _is_literal(c.args[-1])]
     offenders = [
         f"{p.relative_to(SRC)}:{c.lineno}"
         for p, c in valued
-        if not _is_plain_tooltip_call(c.args[0])
+        if not _is_plain_tooltip_call(c.args[-1])
     ]
     assert len(sites) >= _MIN_ALL_TOOLTIPS, len(sites)
     assert len(valued) >= _MIN_VALUE_TOOLTIPS, len(valued)

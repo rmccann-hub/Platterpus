@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (229):
+**`src/platterpus/`, the top level** (230):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -154,7 +154,7 @@ Platterpus/
 `install_health.py`, `isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`,
 `kernel_log.py`, `killable.py`, `ladder_trigger.py`, `library_move.py`, `log_buffer.py`,
 `logging_setup.py`, `lyrics.py`, `medium_select.py`, `naming.py`, `notify.py`, `offset_config.py`,
-`offset_search_outcome.py`, `old_places.py`, `one_frame_match.py`,
+`offset_search_outcome.py`, `old_files.py`, `old_places.py`, `one_frame_match.py`,
 `option_labels.py`, `other_reads.py`, `output_writable.py`, `overwrite_answers.py`,
 `paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
 `pregap_reread.py`, `pregap_search.py`, `read_offset_check.py`, `read_rate.py`,
@@ -244,8 +244,8 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (70):
-`accessibility.py`, `album_menu.py`, `cover_thumbnail.py`,
+**`src/platterpus/ui/`** (71):
+`accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
 `drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
 `failure_text.py`, `field_marks.py`, `find_release_dialog.py`, `format_ticks.py`,
@@ -272,11 +272,11 @@ Platterpus/
 `script_console.py`, `script_settings_box.py`, `stacking.py`, `tag_view_dialog.py`,
 `tick_box_columns.py`.
 
-**`src/platterpus/workers/`** (18):
+**`src/platterpus/workers/`** (19):
 `chase_passes.py`, `ctdb_repair_worker.py`, `ctdb_worker.py`, `dependency_worker.py`,
 `derived_verify_worker.py`, `disc_info_worker.py`, `drive_list_worker.py`, `drive_setup_worker.py`,
 `flac_verify_worker.py`, `host_setup_worker.py`, `mb_search_worker.py`, `mb_worker.py`,
-`old_rip_worker.py`, `rip_worker.py`, `ripper_update_worker.py`,
+`old_files_worker.py`, `old_rip_worker.py`, `rip_worker.py`, `ripper_update_worker.py`,
 `uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
 
 Beside the top-level modules, `src/platterpus/` holds `rig_session.sh`, whose line is in §2's *Files that are not package modules*.
@@ -301,6 +301,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`user_dirs.py`** — the desktop's own answer for a named folder (Downloads, Desktop), read from `user-dirs.dirs`, so a localised or moved one is found without running `xdg-user-dir`. Pure apart from that read; never raises.
 - **`old_places.py`** — moves an older version's log and histories from `~/.local/share/platterpus` into the one output folder, before the log opens (TASKS R442). Never overwrites, never raises, and leaves subfolders for the clean-up; the install note goes with the settings, because losing it would lose what the uninstaller may offer.
 - **`rip_records_folder.py`** — files cyanrip's `-j` record of a finished rip under `logs/riprecords/`, once the rip's report bundle has its copy. cyanrip writes it in its working folder, the top of the music folder, where it was left loose until R442.
+- **`old_files.py`** — the engine of *Tools → Clean up old files…* (TASKS R446): finds what Platterpus or cyanrip generated and no longer needs, by the names we write and nothing else, and clears what the person picked, each item checked again just before and just after. Never the app, its dependencies, the settings or the music. Qt-free: the desktop's Trash is handed in as a function.
 - **`offset_config.py`** — tells whether a read offset is configured (`is_offset_configured` — the GUI's `--offset` override **only**, because that is the one value that reaches cyanrip's `-s`) and how to describe the offset that will be applied (`describe_applied_offset`); backs the drive-setup wizard's first-run auto-offer. Pure, no I/O. **No other file is consulted:** until 2026-09-24 it also read a leftover per-drive offset from the config file of the ripper older versions used (`~/.config/whipper/whipper.conf`), as a reference line in the drive wizard and `--doctor` and as a drive-ledger seed. That read was removed; only the uninstaller still touches the file, to delete it (listed in `deps/install_footprint.py`).
 - **`preflight.py`** — the `--doctor`/`scripts/preflight.py` checks: a no-disc, never-raise first-pass test of the rip environment (backend routing, drives, dependencies, network reachability). `default_context()` mirrors `app.py`'s composition via the shared `composition` root.
 - **`parity.py`** — compares a rip's per-track Copy CRCs against an EAC baseline log (`output_reference/`, `docs/test-plan.md`); the bit-perfect-equivalence check. `decode_log_bytes()` sniffs the log encoding (EAC writes **UTF-16**; cyanrip and legacy-format logs UTF-8) so real EAC logs read correctly; format-agnostic across FLAC/WAV/MP3 (the Copy CRC is on the extracted PCM). `identify_baseline()` says who wrote a baseline (tri-state, by `eac_log_producer`), and `ParityReport.ok` refuses a baseline that is one of our own EAC-layout exports, which every rip matches by construction (2026-10-05).
@@ -813,6 +814,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`ripper_picker.py`** — `RipperPickerDialog`, the GUI half of `--install-ripper` (Settings → Change cyanrip build…). Lists `fork_source.ripper_choices()` — the same function the CLI prints, asserted as a relation — and pre-selects `fork_source.pin_the_rig_should_install()`, so an acceptance run needs no build chosen by hand. **Installs nothing itself:** it returns a commit to `main_window_update._begin_ripper_install`, which runs the build on `HostSetupWorker`'s thread, keeping one install subsystem (Critical rule #6). Exists because the in-app update check reads the fork's *release manifest* and so cannot offer a build the fork never released — the case a handshake round routinely creates, and the abort that ended an overnight run three times.
 - **`host_setup_dialog.py`** — `HostSetupDialog`, the no-terminal host-setup wizard (KDD-17c). Drives `deps/host_setup.py` off-thread via `HostSetupWorker` with live per-step progress; offered on first launch when the ripper is absent and from Settings → Run setup again… (Setup & Updates' *Run setup…* button until R348; the old Tools → *Set up Platterpus…* item was folded into that window 2026-09-21). Installs the cyanrip backend into the container.
 - **`uninstall_dialog.py`** — `UninstallDialog`, the in-app Uninstaller (Tools → Uninstall Platterpus…, also launched directly by `platterpus --uninstall` from the menu entry). A worker scan on open fills a preview of what will go and what stays; boxes keep settings and drive data, logs and test runs, or Picard; one more is off unless ticked (remove Distrobox/podman, shown only when the install note names them). It says at the top that the music is never removed, and has no box for it (TASKS R445). One confirmation, live progress through `workers/uninstall_worker.py`, then the re-scan's result; on success the main window offers to close itself.
+- **`clean_up_dialog.py`** — `CleanUpDialog` (Tools → Clean up old files…, TASKS R446): the list `old_files` finds, by kind, with sizes and dates, narrowed by age, a tick box on each row and heading, and one button that moves the ticked ones to the Trash. No *are you sure* box, because the Trash is the undo. Looking and clearing run on `workers/old_files_worker.py`.
 - **`help_dialogs.py`** — `AboutDialog` (version + Python/Qt/PySide6 versions + config/log/cyanrip-binary paths) and `HelpDialog` (renders `help_content.user_guide()`, with the contents list and find box of `guide_navigation.py`).
 - **`guide_navigation.py`** (2026-12-14, TASKS R291) — the User Guide's contents list and find box: `with_contents` puts an in-page link to each `##` heading in front of the first one, `add_heading_anchors` names each level-2 heading block after loading (Qt's Markdown reader gives headings no anchors), paired by position because the shown heading loses its Markdown; `GuideFindBar` finds next (Enter) and previous (Shift+Enter), goes round the end once and says so, and says a miss with its `⚠`; `find_key` is Ctrl+F, checked like every standard key.
 - **`cover_thumbnail.py`** (2026-12-14, TASKS R350) — `CoverThumbnail`, the disc panel's 96 px cover button (disabled with *No cover* in words when there is none; pressing it shows the cover larger), and `CoverViewer`, the non-modal, delete-on-close window with the cover fitted to the screen and its caption as selectable plain text. Shows only: the image arrives decoded and scaled from a worker. While any script runs, both paint a placeholder in the cover's place (KDD-42 W5).
@@ -878,6 +880,7 @@ module's `QThread` keep working) and connects its own result slots first.
 - **`drive_setup_worker.py`** — `DriveSetupWorker(QObject)` moved to a `QThread`. Runs any backend drive-calibration commands via cancellable `Popen` so closing the dialog mid-run can't orphan a running process or strand the drive. For cyanrip `analyze_drive` is the `cd-paranoia -A` cache probe (KDD-29) and `find_offset` is unimplemented (see `drive_setup_dialog.py`), so the worker reports "can't auto-detect" for the offset and it comes from the AccurateRip list / manual entry; the seam stays for a vetted finder.
 - **`host_setup_worker.py`** — `HostSetupWorker(QObject)` moved to a `QThread`. Runs a `StepEngine` (a Protocol in `deps/step_engine.py`; `HostSetup` satisfies it) off the GUI thread, relaying per-step `StepResult`s as signals; supports cancel at step boundaries.
 - **`uninstall_worker.py`** — `UninstallWorker(QObject)`: the uninstall scan (`scan`) and removal (`remove`) off the GUI thread; its `cancel()` calls the engine runner's `cancel()`, which SIGKILLs the command in flight (rule #9).
+- **`old_files_worker.py`** — `OldFilesWorker(QObject)`: the clean-up's scan and clear off the GUI thread; `cancel()` is checked between files, so closing the window stops it. `to_trash` is the one call to the desktop's Trash.
 - **`drive_list_worker.py` / `disc_info_worker.py`** — run `list_drives()` / `disc_info()` off-thread (both shell out to the backend, slow on a cold container); emit `finished`/`failed`.
 - **`dependency_worker.py`** — runs `DependencyManager.check_all()` (the launch-time probe) off-thread; emits `finished(report)`.
 - **`ripper_update_worker.py`** — `RipperUpdateWorker`: fetches the cyanrip fork's release manifest off-thread and emits a `RipperOffer`. Always emits an offer, never `None` — "couldn't determine" is a verdict this subsystem carries explicitly rather than something every caller has to re-derive from a null. Its `cancel()` is real, not a flag: it closes the socket via `ripper_manifest.CancellableFetcher`, which is the only thing that can break a thread blocked in `read()`.

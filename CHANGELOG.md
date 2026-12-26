@@ -17,11 +17,13 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Added
 
+- **Tools → Clean up old files… clears what Platterpus no longer needs** (TASKS R446, your request of 2026-12-26). It lists old test runs, files to send, logs, cyanrip's test files and what older versions left behind, each with its size and date, and moves the ones you leave ticked to the Trash. You choose how old: a week, a month, or everything not in use. It never lists your music, your settings, the app or what the app needs. A test run that was never packed into a file to send starts unticked, because its folder is the only copy.
+
 - **A 45-minute test of the test rig's drive, run on its own and not in the app** (TASKS R441): `docs/rig-scripts/tracksbyspeed.py` reads the reference disc's tracks 3 and 5 at each of the drive's two read speeds, which it chooses, to see whether a track that will not read right at one does at the other. Nothing in the app changes; the file is held to the same size and type checks as our other tools.
 
 ### Changed
 
-- **Everything Platterpus generates is now in one folder, `~/Downloads/output-platterpus/`** (TASKS R442, `PLANNING.md` KDD-54, your request of 2026-12-26): `bundles` holds the files to send, `logs` the app's log and its histories, and `tests` one folder per test run. They were in a hidden folder and in `~/platterpus-rig`. The log moves by itself the first time the new version starts; the rest stays where it is until you delete it. If your Downloads folder has another name or place, that one is used. cyanrip's technical record of each rip, which was left loose in your music folder, goes to `logs` too.
+- **Everything Platterpus generates is now in one folder, `~/Downloads/output-platterpus/`** (TASKS R442, `PLANNING.md` KDD-54, your request of 2026-12-26): `bundles` holds the files to send, `logs` the app's log and its histories, and `tests` one folder per test run. They were in a hidden folder and in `~/platterpus-rig`. The log moves by itself the first time the new version starts; the rest stays where it is until you clear it with **Tools → Clean up old files…**. If your Downloads folder has another name or place, that one is used. cyanrip's technical record of each rip, which was left loose in your music folder, goes to `logs` too.
 
 - **Your music is never removed** (TASKS R445, your word of 2026-12-26). The Uninstall window's *Delete my rips* box and `uninstall.sh --remove-rips` are gone, and the uninstaller keeps any folder that holds your music, whatever else is in it.
 

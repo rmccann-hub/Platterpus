@@ -1384,12 +1384,12 @@ that says *census* or *Z10* means the loop's disc and its unknown-disc part
 
 ## Hardware test checklist
 
-**Four things below still need a person at a real drive.** Everything else this list
+**Five things below still need a person, four of them at a real drive.** Everything else this list
 once held is done, or is tested another way. The table at the end says where each old
 item went.
 
 You need the drive, any audio CD and roughly half an hour, most of it the drive
-reading. Do the four in any order. They are not evidence toward a version: only a
+reading. Do the five in any order. They are not evidence toward a version: only a
 whole Full acceptance run is ([`testing.md`](testing.md) §5B holds that record).
 
 **To report a result:** say which item, and what you saw. Then choose
@@ -1494,6 +1494,25 @@ same words as the status line in the window. It lasts a few seconds.
 
 **It failed if:** nothing appears. Look in `log.txt` for `completion notification`:
 *posted* means the desktop did not show it, and *skipped* gives the reason.
+
+### By hand 5 — [ ] Clear old files, and see them in the Trash
+
+*New on 2026-12-26; `TASKS.md` R446.* Tests hold which files are listed and that the
+music never is, with a stand-in for the Trash. Only a real desktop shows that the files
+arrive there and can be put back. No disc is needed.
+
+1. Open **Tools → Clean up old files…** and read the list. Your music, your settings and
+   the app must not be in it.
+2. Leave one test run ticked, untick everything else, and press **Move to the Trash**.
+3. Open the desktop's Trash and use its *Restore*.
+4. Start a rip, open **Tools → Clean up old files…** again, then cancel the rip.
+
+**You should see:** after step 2 the row is gone, and the last line of the window reads
+*Cleared 1 item*, with its size. After step 3 the folder is back in `~/Downloads/output-platterpus/tests/`
+with its files. In step 4 a message says that a rip is running, and no list opens.
+
+**It failed if:** anything of yours is in the list, the folder is not in the Trash, or the
+list opens during a rip.
 
 ### Where every old item went
 

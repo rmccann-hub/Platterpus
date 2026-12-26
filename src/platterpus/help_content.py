@@ -653,6 +653,23 @@ repair damaged samples, **Repair into a new folder…** tries it on copies. The
 original files are never changed. The findings are saved as a small text file
 in the folder of files to send (Help → Report a problem → Open the folder of files to send).
 
+## Cleaning up old files (Tools → Clean up old files…)
+
+Everything Platterpus makes that is not music or a setting is in one folder,
+`~/Downloads/output-platterpus/`: the files to send (`bundles`), the app's log and
+its histories (`logs`), and one folder per test run (`tests`). This window lists
+the old ones, by kind, with their size and when they last changed. Pick how old
+with **List**, untick anything you want to keep, and press **Move to the Trash**.
+You can restore a file from the Trash until you empty it, and emptying it is what
+frees the space.
+
+- A test run that never made its file to send starts **unticked**, because its
+  folder is the only copy. A test's own rips are in its folder and go with it.
+- What older versions left elsewhere is listed too, such as `~/platterpus-rig`.
+- **Never listed:** your music, your settings, the app and what it needs, the log
+  in use, and anything that changed in the last hour. The window does not open
+  while a rip or a test runs.
+
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
 Removes everything the app installed: shortcuts, the
