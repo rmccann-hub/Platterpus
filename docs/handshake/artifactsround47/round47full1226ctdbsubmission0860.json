@@ -1,0 +1,36 @@
+{
+  "kind": "platterpus-ctdb-submission-dry-run",
+  "format": 1,
+  "platterpus": "0.7.141",
+  "built_at": "2026-12-25T18:40:58Z",
+  "sent": false,
+  "never_sent_because": "a dry run never sends; and sending to CTDB is not available in this version: it opens once a test submission has been checked (TASKS R43)",
+  "url": "http://db.cuetools.net/submit2.php",
+  "user_agent": "platterpus/0.7.141 (https://github.com/rmccann-hub/Platterpus)",
+  "eligibility": {
+    "eligible": false,
+    "reason": "not eligible: the rip read 17 of the disc's 18 tracks; CTDB checks whole discs, and this rip is not one; AccurateRip rejects tracks 12, 13, 14, 15, 17; cdparanoia counted skips or read errors on tracks 12, 13, 15, 17",
+    "refusals": [
+      {
+        "code": "not_whole_disc",
+        "sentence": "the rip read 17 of the disc's 18 tracks"
+      },
+      {
+        "code": "not_whole_disc",
+        "sentence": "CTDB checks whole discs, and this rip is not one"
+      },
+      {
+        "code": "accuraterip_rejected",
+        "sentence": "AccurateRip rejects tracks 12, 13, 14, 15, 17"
+      },
+      {
+        "code": "read_errors",
+        "sentence": "cdparanoia counted skips or read errors on tracks 12, 13, 15, 17"
+      }
+    ]
+  },
+  "built_for_comparison_only": true,
+  "built": false,
+  "not_built_because": "not eligible: the rip read 17 of the disc's 18 tracks; CTDB checks whole discs, and this rip is not one; AccurateRip rejects tracks 12, 13, 14, 15, 17; cdparanoia counted skips or read errors on tracks 12, 13, 15, 17",
+  "submissions": []
+}

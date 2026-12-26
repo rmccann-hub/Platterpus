@@ -1,0 +1,77 @@
+RIP LOGS IN THIS BUNDLE (TASKS R355, R375): each kind of rip counted
+apart, each count saying what it counts
+
+RIPS WITH A FOLDER OF THEIR OWN (an app rip's album folder, a scripted
+`cyanrip -D` rip's folder), which holds the rip's log:
+Rips this run made, by its own record: 100 rip(s): 48 app rip(s) and 52 cyanrip rip(s) into 50 folder(s); by design, 1 app rip(s) went into an earlier step's folder (the overwrite prompt's Replace) and 1 rip step(s) started no rip (its Cancel); so about 97 rip folder(s) to carry.
+By design, these `rip` steps owe no folder of their own (the overwrite prompt's answers, as the run recorded them, TASKS R401):
+  L1283: app rip of 'overwrite answers 20261225t153622 platterpus-fork-g9559c6f': the overwrite prompt's Cancel started no rip, so no folder
+  L1287: app rip of 'overwrite answers 20261225t153622 platterpus-fork-g9559c6f': the overwrite prompt's Replace ripped into L1278's folder, so no folder of its own
+Rip folders this session's scan found: 45.
+Of those, carried here with their log: 45.
+SHORT BY 52: the run's record names 97 rip folder(s) and 45 log(s) are carried. A rip that wrote no log, a folder the scan did not find, or a log the budget refused each shows here; MANIFEST.txt names every member refused and why.
+
+CHASE RE-READS (the verified-read chase, TASKS R7, R375): each read one
+track alone into a temporary folder of its own, deleted after the read,
+so no rip folder holds its log and the counts above leave it out. Its
+log, whole and signed as cyanrip wrote it, is one section of its album's
+'<album>.platterpus-verified-read.txt', carried with the album's folder.
+Chase re-reads the rips' reports record: 16, in 1 rip(s).
+Their logs carried here: 16, in 1 file(s).
+Chase -j records carried: 16 (a read stopped before cyanrip exits leaves none, so this is a floor).
+  album/repeat rip 5 20261225t153622 platterpus-fork-g9559c6f/repeat rip 5 20261225t153622 platterpus-fork-g9559c6f.platterpus-verified-read.txt: 16 of 16 carried
+Every chase re-read the reports record has its log here.
+
+NOT COUNTED HERE: a securing pass, whose log is carried beside its album's as '<album>.platterpus-securing-pass.txt'; and a `cyanrip -I` probe, which writes no log.
+
+WHICH RIPS LEFT NO LOG HERE, by script line (TASKS R363):
+  L860: cyanrip -D dcdamagedpzero: no folder of that name was found on disk
+  L860: cyanrip -D dcdamagedctwo: no folder of that name was found on disk
+  L860: cyanrip -D dcdamagedstall: no folder of that name was found on disk
+  L1311, L1314, L1319: cyanrip -D owrefusal: no folder of that name was found on disk
+  L2267: cyanrip -D r16deemphon: no folder of that name was found on disk
+  L2273: cyanrip -D r16deemphoff: no folder of that name was found on disk
+  L2544: cyanrip -D thcoldthree: no folder of that name was found on disk
+  L2549: cyanrip -D thcoldfive: no folder of that name was found on disk
+  L860: app rip(s) of 'unknown disc 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L860: app rip(s) of 'securing cancel 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L860: app rip(s) of 'burned disc 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L860: app rip(s) of 'damaged sigterm 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L860: app rip(s) of 'damaged secure reread 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L860: app rip(s) of 'damaged stop track 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L996: app rip(s) of 'drivecap locked eject 20261225t153622 platterpus-fork-g9559c6f' (title set at L995): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1101, L1238: app rip(s) of 'full acceptance: angle<bracket 20261225t153622 platterpus-fork-g9559c6f' (title set at L1099): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1278: app rip(s) of 'overwrite answers 20261225t153622 platterpus-fork-g9559c6f' (title set at L1277), and L1287, which the overwrite prompt's Replace sent into that rip's folder: no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1343: app rip(s) of 'cancel me 20261225t153622 platterpus-fork-g9559c6f' (title set at L1342): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1420: app rip(s) of 'after cancel 20261225t153622 platterpus-fork-g9559c6f' (title set at L1419): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1459: app rip(s) of 'sigterm opening 20261225t153622 platterpus-fork-g9559c6f' (title set at L1458): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1470: app rip(s) of 'sigterm after read 20261225t153622 platterpus-fork-g9559c6f' (title set at L1469): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1482: app rip(s) of 'sigterm reread 20261225t153622 platterpus-fork-g9559c6f' (title set at L1481): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1504: app rip(s) of 'second reader 20261225t153622 platterpus-fork-g9559c6f' (title set at L1503): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1562: app rip(s) of 'permutations 20261225t153622 platterpus-fork-g9559c6f' (title set at L1561): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1648: app rip(s) of 'derived mp3 20261225t153622 platterpus-fork-g9559c6f' (title set at L1647): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1677: app rip(s) of 'derived wavpack 20261225t153622 platterpus-fork-g9559c6f' (title set at L1676): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1703: app rip(s) of 'derived wav 20261225t153622 platterpus-fork-g9559c6f' (title set at L1702): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1740: app rip(s) of 'derived alac 20261225t153622 platterpus-fork-g9559c6f' (title set at L1739): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1760: app rip(s) of 'derived aiff 20261225t153622 platterpus-fork-g9559c6f' (title set at L1759): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1780: app rip(s) of 'derived opus 20261225t153622 platterpus-fork-g9559c6f' (title set at L1779): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1800: app rip(s) of 'derived vorbis 20261225t153622 platterpus-fork-g9559c6f' (title set at L1799): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1820: app rip(s) of 'derived aac 20261225t153622 platterpus-fork-g9559c6f' (title set at L1819): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L1963: app rip(s) of 'secure reread 20261225t153622 platterpus-fork-g9559c6f' (title set at L1962): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2332: app rip(s) of 'timing A1 20261225t153622 platterpus-fork-gb01dfff' (title set at L2331): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2339: app rip(s) of 'timing B1 20261225t153622 platterpus-fork-g9559c6f' (title set at L2338): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2346: app rip(s) of 'timing A2 20261225t153622 platterpus-fork-gb01dfff' (title set at L2345): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2353: app rip(s) of 'timing B2 20261225t153622 platterpus-fork-g9559c6f' (title set at L2352): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2443: app rip(s) of 'accuracy A1 20261225t153622 platterpus-fork-gb01dfff' (title set at L2442): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2450: app rip(s) of 'accuracy B1 20261225t153622 platterpus-fork-g9559c6f' (title set at L2449): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2456: app rip(s) of 'accuracy B2 20261225t153622 platterpus-fork-g9559c6f' (title set at L2455): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2463: app rip(s) of 'accuracy A2 20261225t153622 platterpus-fork-gb01dfff' (title set at L2462): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2469: app rip(s) of 'accuracy A3 20261225t153622 platterpus-fork-gb01dfff' (title set at L2468): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2476: app rip(s) of 'accuracy B3 20261225t153622 platterpus-fork-g9559c6f' (title set at L2475): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2482: app rip(s) of 'accuracy B4 20261225t153622 platterpus-fork-g9559c6f' (title set at L2481): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2489: app rip(s) of 'accuracy A4 20261225t153622 platterpus-fork-gb01dfff' (title set at L2488): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2600: app rip(s) of 'repeat rip 1 20261225t153622 platterpus-fork-g9559c6f' (title set at L2599): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2610: app rip(s) of 'repeat rip 2 20261225t153622 platterpus-fork-g9559c6f' (title set at L2609): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2620: app rip(s) of 'repeat rip 3 20261225t153622 platterpus-fork-g9559c6f' (title set at L2619): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L2630: app rip(s) of 'repeat rip 4 20261225t153622 platterpus-fork-g9559c6f' (title set at L2629): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+  L860, L860: app rip(s) whose album title the run's record does not name (no `album` step since the release was loaded), so their folders cannot be told apart by name

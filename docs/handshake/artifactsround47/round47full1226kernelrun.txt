@@ -1,0 +1,2 @@
+2026-12-25T11:04:24-05:00 kernel: ata2: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+2026-12-25T11:04:24-05:00 kernel: ata2.00: configured for UDMA/100

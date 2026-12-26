@@ -1,0 +1,198 @@
+cyanrip 0.9.4-rc3+platterpus.40 (platterpus-fork-g9559c6f)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1 -N --consumer platterpus/0.7.141 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261225T154037Z-s__s9j6h.txt -c 3/4 -a "album=Roots Music\: An American Journey:album_artist=Platterpus Acceptance set 20261225t153622:date=2001-10-09:catalognumber=11661-0501-2:barcode=011661050129:label=Rounder:musicbrainz_albumid=53d0f596-95a3-4e60-b4aa-09f5f7532b1e" -t "1=title=Friend of the Devil:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO29945005:work=Friend of the Devil:composer=John Dawson; Jerry Garcia" -t "2=title=Every Time You Say Goodbye:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO29228501:work=Every Time You Say Goodbye:composer=John Pennell" -t "3=title=Man of Constant Sorrow:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO29432307:work=Man of Constant Sorrow" -t "4=title=Crossfire:artist=Platterpus Acceptance set 20261225t153622" -t "5=title=You’re in My Heart:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO20046004" -t "6=title=Second Wind:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO29535501:work=Second Wind" -t "7=title=Black Dog:artist=Platterpus Acceptance set 20261225t153622" -t "8=title=Don’t Kneel at My Graveside:artist=Platterpus Acceptance set 20261225t153622" -t "9=title=Oh Death:artist=Platterpus Acceptance set 20261225t153622:work=O Death:composer=[traditional]" -t "10=title=You Can’t Hold on to a Love That’s Gone:artist=Platterpus Acceptance set 20261225t153622" -t "11=title=This Time I’m Gone for Good:artist=Platterpus Acceptance set 20261225t153622" -t "12=title=Down the Road:artist=Platterpus Acceptance set 20261225t153622" -t "13=title=Think It Over One More Time:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO28805109" -t "14=title=Just One Kiss:artist=Platterpus Acceptance set 20261225t153622" -t "15=title=La Danse de Mardi gras:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO29506811:work=La Danse de Mardi Gras:composer=[traditional]" -t "16=title=Chez Seychelles:artist=Platterpus Acceptance set 20261225t153622:isrc=USRO28601508" -D "{album_artist}/{album}/Disc 3" -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261225T154037Z.json
+Handshake:      round 46 lap 13 closed, verdict GO -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.141
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     no, CD-ROM (drive's current profile)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    3
+Total discs:    4
+Disc tracks:    16
+Tracks to rip:  1
+DiscID:         bkyFFk2LvIJXMj3E1Is2rA8Rj9U-
+Release ID:     53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+CDDB ID:        F80D8B10
+Disc MCN:       none (libcdio returned none)
+Album:          Roots Music: An American Journey
+Album artist:   Platterpus Acceptance set 20261225t153622
+AccurateRip ID: 002086bf-0189efd1-f80d8b10
+AccurateRip:    found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     57:47.65
+
+--- output before this log was opened ---
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    75 frame pregap in track 3, merging into track 2
+    110 frame pregap in track 4, merging into track 3
+    157 frame pregap in track 5, merging into track 4
+    132 frame pregap in track 6, merging into track 5
+    140 frame pregap in track 8, merging into track 7
+    110 frame pregap in track 9, merging into track 8
+    140 frame pregap in track 10, merging into track 9
+    178 frame pregap in track 13, merging into track 12
+    183 frame pregap in track 14, merging into track 13
+    108 frame pregap in track 15, merging into track 14
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 78 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 43 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 147 sectors asked; 6 reads failed the CRC; 1 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 21 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 13 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 43 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 10: 13 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 126 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 121 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 15: 45 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 16: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Track 1 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:         -13.4 LUFS
+    Threshold: -23.5 LUFS
+
+  Loudness range:
+    LRA:         3.0 LU
+    Threshold: -33.5 LUFS
+    LRA low:   -15.1 LUFS
+    LRA high:  -12.1 LUFS
+
+  Sample peak:
+    Peak:       -1.9 dBFS
+
+  True peak:
+    Peak:       -1.9 dBFS
+
+  Preemphasis:   none detected
+  Disc ISRC:     none (libcdio returned none, also after reading 200 Q frames of the track, none an ISRC frame)
+
+  Properties:
+    Duration:    03:16.17
+    Samples:     8653596
+    Frames:      14717
+    Sample peak level: 80.5% (-1.9 dBFS)
+    True peak level:   -1.9 dBFS
+    Integrated loudness (R128): -13.4 LUFS
+    Loudness range (R128):      3.0 LU (-15.1 to -12.1 LUFS)
+    Extraction speed:  2.5x
+    Elapsed:            78.84 s
+    Kept read began:    2026-12-25T15:40:48Z
+    Pregap LSN:  0 (duration: 00:02.00)
+    Pregap length: 150 frames
+    Pregap source: lead-in
+    Start LSN:   0 (with offset: 1)
+    End LSN:     14716 (with offset: 14718)
+
+  EAC CRC32:     C2691C02
+  Secure re-read:  not attempted
+  AccurateRip:   disc found in database (max confidence: 24)
+    AccurateRip v1:  4183B5C9 (accurately ripped, confidence 11)
+    AccurateRip v2:  E03D140D (accurately ripped, confidence 24)
+
+  Metadata:
+    TRACK:                         1
+    TRACKTOTAL:                    16
+    MUSICBRAINZ_DISCID:            bkyFFk2LvIJXMj3E1Is2rA8Rj9U-
+    CDDB:                          F80D8B10
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.40
+    TOTALDISCS:                    4
+    TITLE:                         Friend of the Devil
+    DISC:                          3
+    ALBUM:                         Roots Music: An American Journey
+    ALBUM_ARTIST:                  Platterpus Acceptance set 20261225t153622
+    DATE:                          2001-10-09
+    CATALOGNUMBER:                 11661-0501-2
+    BARCODE:                       011661050129
+    LABEL:                         Rounder
+    MUSICBRAINZ_ALBUMID:           53d0f596-95a3-4e60-b4aa-09f5f7532b1e
+    ARTIST:                        Platterpus Acceptance set 20261225t153622
+    ISRC:                          USRO29945005
+    WORK:                          Friend of the Devil
+    COMPOSER:                      John Dawson; Jerry Garcia
+    CREATION_TIME:                 2026-12-25T10:40:48-05:00
+    REPLAYGAIN_TRACK_GAIN:         -4.62 dB
+    R128_TRACK_GAIN:               98
+    REPLAYGAIN_TRACK_RANGE:        3.00 dB
+    REPLAYGAIN_TRACK_PEAK:         0.805825
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+    DISCTOTAL:                     4
+
+  Paranoia status counts:
+    READ:          1250
+    VERIFY:        85
+    OVERLAP:       17
+
+  File(s):
+    Platterpus Acceptance set 20261225t153622/Roots Music∶ An American Journey/Disc 3/01 - Friend of the Devil.flac
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:         -13.4 LUFS
+    Threshold: -23.5 LUFS
+
+  Loudness range:
+    LRA:         3.0 LU
+    Threshold: -33.5 LUFS
+    LRA low:   -15.1 LUFS
+    LRA high:  -12.1 LUFS
+
+  Sample peak:
+    Peak:       -1.9 dBFS
+
+  True peak:
+    Peak:       -1.9 dBFS
+
+Album integrated loudness (R128): -13.4 LUFS
+Album loudness range (R128):      3.0 LU (-15.1 to -12.1 LUFS)
+Album sample peak level:          -1.9 dBFS
+Album true peak level:            -1.9 dBFS
+Tracks ripped accurately: 1/1
+
+Paranoia status counts:
+  READ:          1250
+  VERIFY:        85
+  OVERLAP:       17
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Lock at exit:   held (the drive's lock state, read before cyanrip released it)
+Rip completed:  yes (1 of 16 tracks)
+Output folder:  Platterpus Acceptance set 20261225t153622/Roots Music∶ An American Journey/Disc 3
+Ripping finished at 2026-12-25T10:42:07-05:00
+Log FUN512: AVVT3xj2HL.U922WsQI6aDLNs9CU3l1jhEFf6XXhsnks.NdrWrj.lxqdm2hztA_WZb6gP.hgx79xt54uo0ovOQ

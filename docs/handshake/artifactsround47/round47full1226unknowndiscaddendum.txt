@@ -1,0 +1,38 @@
+========================================================================
+[Platterpus auto-fix addendum]
+========================================================================
+Written: 2026-12-25T15:55:49Z
+
+This file accompanies the ripper's whole-disc log in this folder and
+supersedes part of it. The ripper's log is left BYTE-EXACT so that
+`cyanrip --verify-log` still verifies it; that is why this is a separate
+file rather than text appended to it.
+
+The track(s) below did not read consistently on the first pass and were re-ripped to secure them. Every value
+below describes the file ACTUALLY ON DISK and supersedes the value recorded
+for that track in the log beside it — including the AccurateRip results and
+the secure-re-read verdict, which the log records for the read that was
+superseded.
+
+A re-read does not necessarily change the audio. Each track says which
+happened: the first read CONFIRMED, REPLACED, or — when a CRC was
+unavailable — NOT DETERMINED. A confirmed read is a good outcome: it means
+the disc reproduced.
+
+  Track 1 (Platterpus Acceptance/unknown disc 20261225t153622 platterpus-fork-g9559c6f/01 - Track 01.flac): CRC 6C6DA296
+      Re-read outcome:        the re-read reproduced the first pass byte for byte (same CRC32) — the original read is CONFIRMED, not improved
+      AccurateRip v1:         A5EF9BB3
+      AccurateRip v2:         9E52F7B5
+      AccurateRip frame 450:  39060BD9
+      Secure re-read:         converged after 3 reads
+      Read began:             2026-12-25T15:53:10Z
+
+  Track 2 (Platterpus Acceptance/unknown disc 20261225t153622 platterpus-fork-g9559c6f/02 - Track 02.flac): CRC 6D3DC9F2
+      Re-read outcome:        the re-read reproduced the first pass byte for byte (same CRC32) — the original read is CONFIRMED, not improved
+      AccurateRip v1:         3A6DE9D7
+      AccurateRip v2:         BE7FAE4E
+      AccurateRip frame 450:  3AAA2D86
+      Secure re-read:         converged after 3 reads
+      Read began:             2026-12-25T15:55:12Z
+
+========================================================================

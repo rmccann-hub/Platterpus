@@ -1,0 +1,196 @@
+WHAT WENT WRONG IN THIS RUN THAT NO STEP GRADED (TASKS R363)
+============================================================
+
+Each step of the run graded its own check (the transcript, report.json).
+This record is what the run's own records hold that no step graded. A
+part that could not be read says 'not determined', never 'none'.
+
+Run window: 2026-12-25T15:36:22Z to 2026-12-26T10:16:50Z (UTC).
+
+1. HOW THE RUN ENDED
+   it reached its last step.
+
+2. THE KERNEL: LINK ERRORS ABOUT THE DRIVE, AGAINST THE STEP RUNNING THEN
+   read: this run made no kernel capture (record-kernel-log); the journal at packing: 2 line(s) about ata2
+   none: 2 kernel line(s) about the drive in the run's window, and none is a link error.
+
+3. THE APP LOG: WARNINGS AND ERRORS, GROUPED BY LOGGER AND MESSAGE SHAPE
+   read: log.txt.2, log.txt.1, log.txt (3 file(s) from the run)
+   254 warning or error line(s) in the run's window; 1289 of the script's own step lines (ui script L…) left out, since those ARE the grades.
+   37 group(s), most severe first, then the most often:
+   ERROR    platterpus.uiscript.runner  5 line(s), first 2026-12-26T07:33:13Z, last 2026-12-26T10:16:35Z
+            ui script deadline predicate faulted
+            first during L2683 `compare-conditions 3 coldthree heatthree`, which ended 2026-12-26T07:33:13Z
+            in section 'R2. Thermal: the same two tracks after a heat soak'
+   ERROR    platterpus.uiscript.runner  5 line(s), first 2026-12-26T07:33:13Z, last 2026-12-26T10:16:35Z
+            ui script deadline predicate faulted | Traceback (most recent call last): | File "/tmp/.mount_platteHoBfmF/opt/python3.14/lib/python3.14/site-packages/platterpus/uiscript/runner.py", line 1027, in _service_deadline | self._deadline
+            first during L2683 `compare-conditions 3 coldthree heatthree`, which ended 2026-12-26T07:33:13Z
+            in section 'R2. Thermal: the same two tracks after a heat soak'
+   ERROR    platterpus.uiscript.probe_verbs  2 line(s), first 2026-12-26T07:35:38Z, last 2026-12-26T09:57:33Z
+            cannot write cacheprobe2700.txt: FileNotFoundError(2, 'No such file or directory')
+            first during L2700 `cache-probe`, which ended 2026-12-26T07:35:38Z
+            in section 'R3. Thermal: the cache probe while the drive is hot'
+   ERROR    platterpus.uiscript.probe_verbs  2 line(s), first 2026-12-26T07:35:38Z, last 2026-12-26T09:57:33Z
+            cannot write cacheprobe2700log.txt: FileNotFoundError(2, 'No such file or directory')
+            first during L2700 `cache-probe`, which ended 2026-12-26T07:35:38Z
+            in section 'R3. Thermal: the cache probe while the drive is hot'
+   ERROR    platterpus.uiscript.runner  2 line(s), first 2026-12-26T10:16:41Z, last 2026-12-26T10:16:41Z
+            could not write ~/platterpus-rig/platterpustestsession20261225t153622z/evidence/run/transcript.txt: FileNotFoundError(2, 'No such file or directory')
+            first during L3360 `log the app log, the drive-speed history, the settings and every`, which ended 2026-12-26T10:16:41Z
+            in section 'Q. leaving the rig on the shipped defaults'
+   ERROR    platterpus.ui.main_window_rip  1 line(s), at 2026-12-26T06:33:52Z
+            rip reported success but no .log was found, so the album folder is unknown — skipping every post-rip step. Refusing to scope them to the output root (~/platterpus-rig/platterpustestsession20261225t153622z/rips): that would swee…
+            first during L2631 `wait-for-rip 21600`, which ended 2026-12-26T06:33:52Z
+            in section 'R. five default whole-disc rips in a row'
+   WARNING  platterpus.workers.rip_worker  135 line(s), first 2026-12-25T15:51:41Z, last 2026-12-26T07:27:30Z
+            securing pass: computed 71760s remaining for the current read, outside the 0-21600s sanity range — showing no estimate rather than a number the user cannot tell from a bug (read at 0.00%, window dt=0.0s dpct=0.00)
+            first during L860 `[disc3] wait-for-rip 3600`, which ended 2026-12-25T15:55:50Z
+            in section 'Z7. every other disc you have, in any order: the run says what it still wants'
+   WARNING  platterpus.rip_report  22 line(s), first 2026-12-26T00:57:11Z, last 2026-12-26T03:16:54Z
+            config.rip_goal is 'fast_verified' but the settings actually describe 'archival'; recording the derived goal and keeping the stored one as settings.rip_goal_stored
+            first during L1483 `wait-for-status 600 ripping track 3`, which ended 2026-12-26T00:57:33Z
+            in section 'I3. one SIGTERM during a -Z 2 re-read of track 3'
+   WARNING  platterpus.eac_header_rows  21 line(s), first 2026-12-25T15:57:31Z, last 2026-12-26T03:18:49Z
+            cyanrip could not decide every pregap (track 2's pregap unknown: sub-channel search bounds did not meet), so EAC's Gap handling row names those tracks beside the policy the measured ones show
+            first during L860 `[disc3] wait 135`, which ended 2026-12-25T15:59:45Z
+            in section 'Z7. every other disc you have, in any order: the run says what it still wants'
+   WARNING  platterpus.diagnostics  13 line(s), first 2026-12-25T16:35:44Z, last 2026-12-26T06:59:32Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 1 read agreed)
+            first during L860 `[disc4] wait-for-rip 10800`, which ended 2026-12-25T18:39:50Z
+            in section 'Z7. every other disc you have, in any order: the run says what it still wants'
+   WARNING  platterpus.rip_files  6 line(s), first 2026-12-25T18:42:06Z, last 2026-12-25T18:42:57Z
+            no rip log in ~/platterpus-rig/platterpustestsession20261225t153622z/rips/Various Artists/damaged stop track 20261225t153622 platterpus-fork-g9559c6f names the files it wrote — falling back to a folder scan of 1 FLAC(s), so lef…
+            first during L860 `[disc4] wait-for-rip 600`, which ended 2026-12-25T18:42:06Z
+            in section 'Z7. every other disc you have, in any order: the run says what it still wants'
+   WARNING  platterpus.ui.main_window_rip  6 line(s), first 2026-12-26T00:35:43Z, last 2026-12-26T07:28:35Z
+            ⚠ Read stability: track 5 still didn't read identically even after an automatic re-rip — the album keeps the whole-disc pass's read, which may not be bit-perfect. Clean the disc and try again for a verified copy. See the report.
+            first during L1102 `wait-for-rip 21600`, which ended 2026-12-26T00:35:43Z
+            in section 'F. the main event: full-disc rip, all tracks, every post-rip check on'
+   WARNING  platterpus.diagnostics  5 line(s), first 2026-12-25T16:16:23Z, last 2026-12-26T00:58:36Z
+            platterpus-diagnostic [warning] ripper.cancelled: the album pass was cancelled; it exited 143, and it had printed 92 line(s), below
+            first during L860 `[disc4] expect-drive-free 600`, which ended 2026-12-25T16:16:24Z
+            in section 'Z7. every other disc you have, in any order: the run says what it still wants'
+   WARNING  platterpus.diagnostics  5 line(s), first 2026-12-26T01:49:56Z, last 2026-12-26T05:54:19Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 4 reads agreed; agreement on E0036697 overruled by AccurateRip)
+            first during L1964 `wait-for-rip 21600`, which ended 2026-12-26T02:34:42Z
+            in section 'N. T1: uniform secure re-read, WHOLE DISC, so the counters actually move'
+   WARNING  platterpus.diagnostics  2 line(s), first 2026-12-26T00:14:43Z, last 2026-12-26T07:05:48Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 3 reads agreed; agreement on 6902BCF0 overruled by AccurateRip)
+            first during L1102 `wait-for-rip 21600`, which ended 2026-12-26T00:35:43Z
+            in section 'F. the main event: full-disc rip, all tracks, every post-rip check on'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T15:36:37Z
+            settings input refused: read_offset = 99999 — Read offset must be between -5000 and 5000.
+            first during L561 `set ripper_channel beta`, which ended 2026-12-25T15:36:37Z
+            in section 'B. settings: validated round-trips'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T15:36:37Z
+            settings input refused: read_offset = -99999 — Read offset must be between -5000 and 5000.
+            first during L561 `set ripper_channel beta`, which ended 2026-12-25T15:36:37Z
+            in section 'B. settings: validated round-trips'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T15:36:37Z
+            settings input refused: max_retries = 101 — Max retries must be between 0 and 100.
+            first during L561 `set ripper_channel beta`, which ended 2026-12-25T15:36:37Z
+            in section 'B. settings: validated round-trips'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T15:36:38Z
+            settings input refused: secure_rerip_matches = 11 — Extra matching reads to trust a track must be between 0 and 10.
+            first during L581 `expect-refused secure_rerip_matches 11`, which ended 2026-12-25T15:36:38Z
+            in section 'C. validation: every guard must refuse and not write'
+   WARNING  platterpus.settings_validation  1 line(s), at 2026-12-25T15:36:38Z
+            settings input refused: mp3_vbr_quality = 10 — MP3 VBR quality must be between 0 and 9.
+            first during L581 `expect-refused secure_rerip_matches 11`, which ended 2026-12-25T15:36:38Z
+            in section 'C. validation: every guard must refuse and not write'
+   [9 more group(s) not shown here]
+   WARNING  platterpus.rip_files  1 line(s), at 2026-12-26T00:57:06Z
+            ~/platterpus-rig/platterpustestsession20261225t153622z/rips/The Police/sigterm after read 20261225t153622 platterpus-fork-g9559c6f holds 1 audio file(s) this rip's log does not list as finished tracks (it was stopped at track 2…
+            first during L1473 `expect-drive-free 600`, which ended 2026-12-26T00:57:06Z
+            in section "I2. one SIGTERM straight after a track's read"
+   WARNING  platterpus.rip_files  1 line(s), at 2026-12-26T00:58:36Z
+            no rip log in ~/platterpus-rig/platterpustestsession20261225t153622z/rips/The Police/sigterm reread 20261225t153622 platterpus-fork-g9559c6f names the files it wrote — falling back to a folder scan of 1 FLAC(s), so leftovers fr…
+            first during L1487 `expect-drive-free 600`, which ended 2026-12-26T00:58:37Z
+            in section 'I3. one SIGTERM during a -Z 2 re-read of track 3'
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-26T01:39:03Z
+            platterpus-diagnostic [warning] ripper.secure_rerip_verdict: Done; (repeat limit of 5 reads reached; at most 2 reads agreed; kept 59D352DD, read 1 time, which AccurateRip matches at confidence 200; last read 80035387, not kept)
+            first during L1964 `wait-for-rip 21600`, which ended 2026-12-26T02:34:42Z
+            in section 'N. T1: uniform secure re-read, WHOLE DISC, so the counters actually move'
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-26T02:40:25Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 64: Offset is unset! To continue with an offset of 0, run with -s 0!
+            first during L2152 `cyanrip -N -d (device) -l 1`, which ended 2026-12-26T02:40:25Z
+            in section 'P2. C1: does a no-offset refusal hang the drive?'
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-26T02:40:26Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 74: Unable to open device: /dev/sr99
+            first during L2176 `log --- V. cyanrip's own refusals: a missing device, a track the disc lacks ---`, which ended 2026-12-26T02:40:26Z
+            in section "V. cyanrip's own refusals: a missing device, a track the disc lacks"
+   WARNING  platterpus.diagnostics  1 line(s), at 2026-12-26T02:40:38Z
+            platterpus-diagnostic [warning] deps.command_failed: cyanrip exited 64: Invalid track number 99, list has 14 tracks!
+            first during L2179 `cyanrip -N -d (device) -t 99=title=forced -I (consumer) (diagnostics)`, which ended 2026-12-26T02:40:38Z
+            in section "V. cyanrip's own refusals: a missing device, a track the disc lacks"
+   WARNING  platterpus.killable  1 line(s), at 2026-12-26T10:02:12Z
+            test script cyanrip step: timed out after 30.0s; keeping the 5608 character(s) it had already written — see the diagnostic record
+            first during L3110 `cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 5 -D dckilled (consumer) (diagnostics) (lock-tray) (…`, which ended 2026-12-26T10:02:12Z
+            in section 'X4. Read-speed cap F: a rip of track 5 killed 30 s in, then the cap'
+   WARNING  platterpus.ui.main_window_provision  1 line(s), at 2026-12-26T10:16:42Z
+            could not write the acceptance transcript to ~/platterpus-rig/platterpustestsession20261225t153622z/evidence/transcript.txt: FileNotFoundError(2, 'No such file or directory')
+            first after the run's last recorded step ended (2026-12-26T10:16:41Z)
+
+4. WINDOWS OF OURS THAT CAME FORWARD WHILE THEY MUST NOT (R346)
+   counted from the app log's R346 lines (every one is logged); WINDOWS-TO-FRONT.txt lists each with its time.
+   88 event(s): 18 activated, 27 lowered, 4 refocused, 39 shown ('activated': it took the keyboard from another program, with no click or key in it first; 'refocused': Platterpus already had it. Before 0.7.141 the two were not told apart).
+   activated ScriptConsoleDialog: 'Edit script'  18 time(s), first 2026-12-25T15:37:37Z, last 2026-12-26T06:23:22Z
+   shown     RunNoticeWindow: 'Your turn'  7 time(s), first 2026-12-25T15:37:57Z, last 2026-12-25T23:33:28Z
+   lowered   RunNoticeWindow: 'Your turn'  6 time(s), first 2026-12-25T15:37:57Z, last 2026-12-25T23:33:28Z
+   shown     MainWindow: 'Platterpus 0.7.141'  5 time(s), first 2026-12-25T15:39:27Z, last 2026-12-26T03:19:37Z
+   shown     ScriptConsoleDialog: 'Edit script'  5 time(s), first 2026-12-25T15:39:27Z, last 2026-12-26T03:19:29Z
+   lowered   ReleasePickerDialog: 'Pick a MusicBrainz release'  4 time(s), first 2026-12-25T15:37:07Z, last 2026-12-26T01:23:15Z
+   shown     ReleasePickerDialog: 'Pick a MusicBrainz release'  4 time(s), first 2026-12-25T15:37:07Z, last 2026-12-26T01:23:15Z
+   shown     RunNoticeWindow: 'Drive test in progress'  4 time(s), first 2026-12-25T23:33:27Z, last 2026-12-26T10:08:18Z
+   lowered   QMessageBox: 'Album already ripped'  3 time(s), first 2026-12-26T00:37:18Z, last 2026-12-26T00:41:38Z
+   shown     QMessageBox: 'Album already ripped'  3 time(s), first 2026-12-26T00:37:18Z, last 2026-12-26T00:41:38Z
+   lowered   RunNoticeWindow: 'Drive test in progress'  2 time(s), first 2026-12-26T10:05:40Z, last 2026-12-26T10:08:18Z
+   lowered   SettingsDialog: 'Settings'  2 time(s), first 2026-12-25T15:36:39Z, last 2026-12-25T15:36:46Z
+   lowered   UnknownAlbumDialog: 'Rip as unknown album'  2 time(s), first 2026-12-25T15:49:17Z, last 2026-12-25T15:49:49Z
+   refocused MainWindow: 'Platterpus 0.7.141'  2 time(s), first 2026-12-26T01:40:19Z, last 2026-12-26T01:40:33Z
+   refocused ScriptConsoleDialog: 'Edit script'  2 time(s), first 2026-12-25T15:36:23Z, last 2026-12-26T01:29:11Z
+   shown     SettingsDialog: 'Settings'  2 time(s), first 2026-12-25T15:36:39Z, last 2026-12-25T15:36:46Z
+   shown     UnknownAlbumDialog: 'Rip as unknown album'  2 time(s), first 2026-12-25T15:49:17Z, last 2026-12-25T15:49:49Z
+   lowered   AboutDialog: 'About Platterpus'  1 time(s), first 2026-12-25T15:36:41Z, last 2026-12-25T15:36:41Z
+   lowered   DiagnosticsDialog: 'Diagnostics'  1 time(s), first 2026-12-25T15:36:41Z, last 2026-12-25T15:36:41Z
+   lowered   DriveSetupDialog: 'Set up drive'  1 time(s), first 2026-12-25T15:36:39Z, last 2026-12-25T15:36:39Z
+   [4 more window(s) not shown here]
+   lowered   ScriptConsoleDialog: 'Edit script'  1 time(s), first 2026-12-25T15:39:27Z, last 2026-12-25T15:39:27Z
+   shown     AboutDialog: 'About Platterpus'  1 time(s), first 2026-12-25T15:36:41Z, last 2026-12-25T15:36:41Z
+   shown     DiagnosticsDialog: 'Diagnostics'  1 time(s), first 2026-12-25T15:36:41Z, last 2026-12-25T15:36:41Z
+   shown     DriveSetupDialog: 'Set up drive'  1 time(s), first 2026-12-25T15:36:39Z, last 2026-12-25T15:36:39Z
+   shown     HelpDialog: 'Platterpus — User Guide'  1 time(s), first 2026-12-25T15:36:42Z, last 2026-12-25T15:36:42Z
+   shown     HostSetupDialog: 'Set up Platterpus'  1 time(s), first 2026-12-25T15:36:42Z, last 2026-12-25T15:36:42Z
+   shown     QMenu: ''  1 time(s), first 2026-12-26T03:56:00Z, last 2026-12-26T03:56:00Z
+   shown     QMessageBox: 'Dependency check complete'  1 time(s), first 2026-12-25T15:36:40Z, last 2026-12-25T15:36:40Z
+
+5. RIPS THAT LEFT NO LOG OF THEIR OWN (RIPLOGS.txt has the counts)
+   L860: cyanrip -D dcdamagedpzero: no folder of that name was found on disk
+   L860: cyanrip -D dcdamagedctwo: no folder of that name was found on disk
+   L860: cyanrip -D dcdamagedstall: no folder of that name was found on disk
+   L1311, L1314, L1319: cyanrip -D owrefusal: no folder of that name was found on disk
+   L2267: cyanrip -D r16deemphon: no folder of that name was found on disk
+   L2273: cyanrip -D r16deemphoff: no folder of that name was found on disk
+   L2544: cyanrip -D thcoldthree: no folder of that name was found on disk
+   L2549: cyanrip -D thcoldfive: no folder of that name was found on disk
+   L860: app rip(s) of 'unknown disc 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L860: app rip(s) of 'securing cancel 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L860: app rip(s) of 'burned disc 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L860: app rip(s) of 'damaged sigterm 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L860: app rip(s) of 'damaged secure reread 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L860: app rip(s) of 'damaged stop track 20261225t153622 platterpus-fork-g9559c6f' (title set at L860): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L996: app rip(s) of 'drivecap locked eject 20261225t153622 platterpus-fork-g9559c6f' (title set at L995): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L1101, L1238: app rip(s) of 'full acceptance: angle<bracket 20261225t153622 platterpus-fork-g9559c6f' (title set at L1099): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L1278: app rip(s) of 'overwrite answers 20261225t153622 platterpus-fork-g9559c6f' (title set at L1277), and L1287, which the overwrite prompt's Replace sent into that rip's folder: no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L1343: app rip(s) of 'cancel me 20261225t153622 platterpus-fork-g9559c6f' (title set at L1342): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L1420: app rip(s) of 'after cancel 20261225t153622 platterpus-fork-g9559c6f' (title set at L1419): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L1459: app rip(s) of 'sigterm opening 20261225t153622 platterpus-fork-g9559c6f' (title set at L1458): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   [22 more rip(s) not shown here]
+   L2476: app rip(s) of 'accuracy B3 20261225t153622 platterpus-fork-g9559c6f' (title set at L2475): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L2482: app rip(s) of 'accuracy B4 20261225t153622 platterpus-fork-g9559c6f' (title set at L2481): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L2489: app rip(s) of 'accuracy A4 20261225t153622 platterpus-fork-gb01dfff' (title set at L2488): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L2600: app rip(s) of 'repeat rip 1 20261225t153622 platterpus-fork-g9559c6f' (title set at L2599): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L2610: app rip(s) of 'repeat rip 2 20261225t153622 platterpus-fork-g9559c6f' (title set at L2609): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L2620: app rip(s) of 'repeat rip 3 20261225t153622 platterpus-fork-g9559c6f' (title set at L2619): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L2630: app rip(s) of 'repeat rip 4 20261225t153622 platterpus-fork-g9559c6f' (title set at L2629): no folder named for this title was found on disk (an app rip's folder is matched by its album title; a naming scheme that adds to the title defeats the match)
+   L860, L860: app rip(s) whose album title the run's record does not name (no `album` step since the release was loaded), so their folders cannot be told apart by name

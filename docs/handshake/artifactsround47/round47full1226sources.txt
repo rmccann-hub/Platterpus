@@ -1,0 +1,75 @@
+PLATTERPUS ACCEPTANCE SESSION — SOURCES
+=======================================
+
+session stamp      20261225T153622Z
+session folder     ~/platterpus-rig/platterpustestsession20261225t153622z
+deliverable        ~/platterpus-rig/bundles/platterpusFull20261225t153622z.tar.gz
+
+Every path this session asked for is listed below, INCLUDING the ones
+that were not there. An absence somebody can read is a finding; an
+absence nobody can see reads as a complete bundle. Each file's line
+says what the bundle did with it, as MANIFEST.txt does.
+
+asked for 10: 7 collected, 0 not archived, 3 absent, 0 failed, 0 older than this session
+
+  ~/platterpus-rig/platterpustestsession20261225t153622z/evidence/transcript.txt
+      ABSENT — it was not there to collect
+  ~/platterpus-rig/platterpustestsession20261225t153622z/evidence/artifacts
+      ABSENT — it was not there to collect
+  ~/.local/share/platterpus/log.txt
+      archived as session/artifacts/02platterpus/log.txt
+  ~/.local/share/platterpus/log.txt.1
+      archived as session/zz-applog-rotations/03platterpus/log.txt.1
+  ~/.local/share/platterpus/log.txt.2
+      archived as session/zz-applog-rotations/04platterpus/log.txt.2
+  ~/.local/share/platterpus/drive-speed-history.jsonl
+      archived as session/artifacts/05platterpus/drive-speed-history.jsonl
+  ~/.local/share/platterpus/run-section-times.jsonl
+      archived as session/artifacts/06platterpus/run-section-times.jsonl
+  ~/.local/share/platterpus/drivesetuppioneerbdrwbdr209d20261224t020249z.json
+      archived as session/artifacts/07platterpus/drivesetuppioneerbdrwbdr209d20261224t020249z.json
+  ~/.config/platterpus/config.toml
+      archived as session/artifacts/08platterpus/config.toml
+  ~/platterpus-rig/platterpustestsession20261225t153622z/evidence/run
+      ABSENT — it was not there to collect
+
+No audio can be in this archive: everything above passed the
+allowlist in evidence_bundle (see MANIFEST.txt, which names every
+file it refused and why).
+
+RECORDS THIS BUNDLE WAS MEANT TO CARRY (TASKS R363)
+---------------------------------------------------
+Every record a test run's bundle must carry, from the one list both
+bundle paths build from (run_bundle_records.RECORDS), and what became
+of each here.
+
+meant to carry 14: 12 present, 0 present but empty, 0 refused by the bundle, 2 absent
+
+  DIAGNOSTICS.txt            present, 81,414 bytes
+                             (the version pair, the environment, the dependencies)
+  COMPONENTS.json            present, 1,726 bytes
+                             (every component and its version, as About shows)
+  SETTINGS.json              present, 3,494 bytes
+                             (every setting the run ran under, and before it)
+  WINDOWS-TO-FRONT.txt       present, 6,404 bytes
+                             (windows of ours that came forward, R346)
+  RIPLOGS.txt                present, 13,826 bytes
+                             (rips made against rip logs carried, R355)
+  UNGRADED.txt               present, 22,967 bytes
+                             (what went wrong that no step graded)
+  drive-speed-history.svg    present, 21,495 bytes
+                             (the drive-speed history as a chart, R315)
+  SOURCES.txt                present: this file
+                             (this accounting, and every path asked for)
+  log.txt                    present as session/artifacts/02platterpus/log.txt, 480,763 bytes
+                             (the app log)
+  config.toml                present as session/artifacts/08platterpus/config.toml, 1,459 bytes
+                             (your settings file, as it stands at packing)
+  report.json                ABSENT: not on disk where this run looks for it (~/platterpus-rig/platterpustestsession20261225t153622z/evidence/run/report.json)
+                             (the run's report: every step and its grade)
+  transcript.txt             ABSENT: not on disk where this run looks for it (~/platterpus-rig/platterpustestsession20261225t153622z/evidence/run/transcript.txt)
+                             (the run's transcript)
+  drive-speed-history.jsonl  present as session/artifacts/05platterpus/drive-speed-history.jsonl, 51,548 bytes
+                             (every drive-speed probe, across runs)
+  run-section-times.jsonl    present as session/artifacts/06platterpus/run-section-times.jsonl, 13,011 bytes
+                             (real section times the estimate learns from)

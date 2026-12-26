@@ -1,0 +1,5 @@
+# /usr/bin/journalctl -k -o json --no-pager --since=@1798212982
+# exit: 0
+# problem: none
+2026-12-25T16:04:24+00:00 ata2: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+2026-12-25T16:04:24+00:00 ata2.00: configured for UDMA/100

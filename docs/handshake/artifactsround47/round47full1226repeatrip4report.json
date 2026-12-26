@@ -1,0 +1,2014 @@
+{
+  "schema_version": 58,
+  "generator": {
+    "name": "platterpus",
+    "version": "0.7.141",
+    "build_fingerprint": "12fe107"
+  },
+  "generated_at": "2026-12-26T01:26:13-05:00",
+  "self_check": {
+    "schema": 1,
+    "checks_run": [
+      "ripper_build",
+      "completion",
+      "handshake_note",
+      "checksum_inventory",
+      "medium",
+      "pregap",
+      "audio_files",
+      "argv_agreement",
+      "our_log_integrity",
+      "ripper_log_integrity",
+      "eac_log_agreement",
+      "cue_integrity",
+      "disc_identity"
+    ],
+    "checks_skipped": [],
+    "worst": "warn",
+    "findings": [
+      {
+        "level": "ok",
+        "text": "ripped by the Platterpus fork (platterpus-fork-g9559c6f)"
+      },
+      {
+        "level": "note",
+        "text": "the ripper's completion footer is absent — the log was cut off, or predates the fork pin (disc has ? tracks). The checksum was not verified either, so this is an incomplete record rather than an attested one"
+      },
+      {
+        "level": "warn",
+        "text": "outcome in_progress: no diagnosis captured"
+      },
+      {
+        "level": "note",
+        "text": "album pass ripper exit code: not reaped (null)"
+      },
+      {
+        "level": "ok",
+        "text": "ripper says it is a released build: 'round 46 lap 13 closed, verdict GO -- released build (declared at build time, not verified by cyanrip)'"
+      },
+      {
+        "level": "note",
+        "text": "the binary says it is a released build, but it is not the build OUR record approved — expected when their release is ahead of our verification, and the reason the two witnesses are kept separate"
+      },
+      {
+        "level": "ok",
+        "text": "checksum inventory: 7/7 tracks carry a copy CRC"
+      },
+      {
+        "level": "ok",
+        "text": "AccurateRip inventory complete: 15/15 (7 tracks × 2, plus 1 where both v1 and v2 missed and a 450 line could appear)"
+      },
+      {
+        "level": "note",
+        "text": "which disc of a multi-disc release this is was not recorded — either an unknown-disc rip with no MusicBrainz release, or a report written before Platterpus recorded medium selection"
+      },
+      {
+        "level": "ok",
+        "text": "pre-gap provenance across 7 track(s): lead-in, sub-channel (not signalled by TOC)"
+      },
+      {
+        "level": "warn",
+        "text": "7 empty/truncated audio file(s) after an incomplete rip — EXPECTED, not corruption; the ripper logs a track before its encoder flushes. Re-rip this disc. 01 - Roxanne.flac (0 B), 02 - Can’t Stand Losing You.flac (0 B), 03 - Message in a Bottle.flac (0 B), 04 - Walking on the Moon.flac (0 B), 05 - Don’t Stand So Close to Me.flac (0 B) and 2 more"
+      },
+      {
+        "level": "note",
+        "text": "command-line agreement not determined — the ripper reported the command line it received, but the argv we sent was not recorded in this report"
+      },
+      {
+        "level": "note",
+        "text": "no EAC-style log is embedded in this report, so its published SHA-256 footer could not be re-checked from the report alone"
+      },
+      {
+        "level": "note",
+        "text": "this rip did not record whether the ripper accepts its own log (the report predates that check, or the rip ended before a log existed) — that is not a failed verification"
+      },
+      {
+        "level": "note",
+        "text": "no EAC-style log is embedded in this report, so whether its CRCs agree with the ripper's log is not determined"
+      },
+      {
+        "level": "note",
+        "text": "cue sheet — not determined: no .cue is embedded in this report, so its contents could not be checked (a rip that ended before the ripper wrote one, or a report from before cues were embedded)"
+      },
+      {
+        "level": "ok",
+        "text": "disc identity — MusicBrainz pNtImOkdBm9RMBIalzx0w9cfsYY- / CDDB E20DFE0E"
+      },
+      {
+        "level": "note",
+        "text": "not determined whether the disc ripped is the disc these tags were looked up for: the disc ID the tags were looked up for is absent. This is not a pass."
+      }
+    ]
+  },
+  "outcome": {
+    "status": "in_progress",
+    "cancelled_by": null,
+    "failure_hint": null,
+    "auto_unknown_retry": {
+      "fired": false,
+      "reason": null
+    },
+    "ripper_exit_code": null,
+    "ripper_exit_class": "not_determined",
+    "ripper_exit_build_tag": null,
+    "securing_pass_started": false,
+    "securing_pass_exit_code": null,
+    "ripper_record": {
+      "describes": "album pass",
+      "state": "not_read",
+      "detail": null,
+      "exit_code": null,
+      "interrupted": null,
+      "interrupted_by": null,
+      "disagreements": []
+    },
+    "securing_pass_record": {
+      "state": "not_run",
+      "path": null,
+      "detail": null
+    },
+    "securing_pass_exit_codes": null,
+    "securing_pass_paranoia_counts": null,
+    "ripper_argv": null,
+    "ripper_argv_first_pass": null,
+    "ripper_command_display": null
+  },
+  "verdict": {
+    "level": "warn",
+    "message": "⚠ 6 of 7 tracks verified exactly against AccurateRip; on the other 1, only one frame matched, so AccurateRip says it is WRONG (see the table)",
+    "basis": null
+  },
+  "completeness": {
+    "tracks_expected": null,
+    "tracks_in_report": 7,
+    "complete": null,
+    "note": "tracks_expected is what the rip was ASKED for — the disc's track count, or fewer when the user ticked a subset in the Rip? column. null means it wasn't known to this writer (an in-progress write, or a log parsed offline); it is NOT a claim that the rip was whole. `complete` is about TRACKS; whether the post-rip checks finished is `verification`, beside it.",
+    "verification": {
+      "complete": null,
+      "not_run": [],
+      "without_result": [],
+      "cut_short": false,
+      "cut_short_steps": [],
+      "note": "About the post-rip checks, not the tracks (the track count is `complete` one level up). `not_run` names checks that were asked for and could not run (the reason is in `verification.gates`); `without_result` names checks that were asked for or started and left no result; `cut_short_steps` names the post-rip steps still running when the app gave up waiting and quit. An absent result is not a passed one."
+    }
+  },
+  "diagnostics": {
+    "error_count": 0,
+    "warning_count": 0,
+    "info_count": 0,
+    "worst_severity": null,
+    "codes": [],
+    "scope": "this rip: diagnostics recorded from its start at 2026-12-26T01:16:36-05:00; 66 earlier diagnostic(s) of this process session are counted in earlier_in_session and not repeated (the app log and the reports written then have them)",
+    "truncated": false,
+    "dropped_count": 0,
+    "log_grep_hint": "grep 'platterpus-diagnostic' ~/.local/share/platterpus/log.txt",
+    "items": [],
+    "earlier_in_session": {
+      "count": 66,
+      "codes": [
+        "ripper.secure_rerip_verdict",
+        "ripper.cancelled",
+        "ctdb_repair.repaired",
+        "deps.command_failed"
+      ],
+      "worst_severity": "warning"
+    }
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "ripper_release_id_unexpected",
+      "message": "the ripper reported release id 65282302-368b-4ba2-953a-483bcdef2410 although this rip sent it none — it appears to have run its own MusicBrainz lookup, which -N is supposed to prevent."
+    },
+    {
+      "severity": "warning",
+      "code": "not_bit_perfect",
+      "message": "not every track verified exactly against AccurateRip — see verdict and the per-track table"
+    },
+    {
+      "severity": "warning",
+      "code": "ripper_handshake_unapproved",
+      "message": "the ripper that produced this rip is unapproved: ripper build platterpus-fork-g9559c6f is NOT the build this Platterpus was verified against (platterpus-fork-gb01dfff, approved by handshake round 46). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 9559c6f is the build handshake round 47 reviews; no handshake round has approved it yet."
+    }
+  ],
+  "health_status": "AccurateRip contradicts track(s) 5",
+  "ripper_health_status": null,
+  "accuraterip_summary": null,
+  "partially_accurate_summary": null,
+  "partially_accurate_reported": null,
+  "ripper_log_verification": null,
+  "timing": {
+    "elapsed_seconds": 577,
+    "elapsed_human": "9m 37s",
+    "started_at": "2026-12-26T01:16:36-05:00",
+    "finished_at": null
+  },
+  "environment": {
+    "python": "3.14.9",
+    "platform": "Linux-7.3.9-ogc1.1.fc45.x86_64-x86_64-with-glibc2.44",
+    "pyside6": "6.11.3",
+    "install_channel": "appimage"
+  },
+  "settings": null,
+  "disc": null,
+  "log_creator": "cyanrip 0.9.4-rc3+platterpus.40",
+  "rip": {
+    "drive": "PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM",
+    "extraction_engine": "cyanrip 0.9.4-rc3+platterpus.40",
+    "read_offset_correction": 667,
+    "read_offset_check": {
+      "state": "not_determined",
+      "applied": 667,
+      "listed": null,
+      "listed_entry": null,
+      "drive_as_logged": "PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM",
+      "detail": "+667, not checked against the AccurateRip drive database: the drive database was not available to this report",
+      "accuraterip_reconfirms": "confirmed",
+      "accuraterip_tracks_matched": 6,
+      "accuraterip_tracks_read": 7,
+      "accuraterip_detail": "AccurateRip matched 6 of 7 tracks at this offset, which confirms it on this drive"
+    },
+    "defeat_audio_cache": null,
+    "overread_lead_out": false,
+    "gap_detection": "160 frame pregap in track 2, merging into track 1; 158 frame pregap in track 4, merging into track 3; 115 frame pregap in track 5, merging into track 4; 105 frame pregap in track 7, merging into track 6; 85 frame pregap in track 8, merging into track 7; 95 frame pregap in track 9, merging into track 8; 147 frame pregap in track 10, merging into track 9; 90 frame pregap in track 13, merging into track 12; 117 frame pregap in track 14, merging into track 13",
+    "cd_r_detected": null,
+    "speed_changeable": null,
+    "c2_pointers": false,
+    "c2_declared": "not_declared",
+    "c2_declared_reason": "capabilities page, not measured",
+    "accurate_stream": "declared_supported",
+    "accurate_stream_reason": "capabilities page, not measured",
+    "accurate_stream_measured": {
+      "state": "not_present",
+      "lined_up": null,
+      "total": null,
+      "clauses": [],
+      "reason": null,
+      "span_lsn": null,
+      "flush_sectors": null,
+      "flush_lsn": null,
+      "unrecognised": null,
+      "sentence": "No Accurate stream measured: line: cyanrip was not asked to measure accurate stream (--measure-accurate-stream), or the build cannot."
+    },
+    "recordable": "cdrom",
+    "recordable_reason": "drive's current profile",
+    "reread_time_limit_seconds": null,
+    "reread_time_limit_state": "not_present",
+    "reread_time_limit_text": null,
+    "pregap_searches": [
+      {
+        "track": 2,
+        "search": {
+          "state": "read",
+          "asked": 144,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 4,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "144 sectors asked; 0 reads failed the CRC; 4 frames answered for another sector"
+        }
+      },
+      {
+        "track": 3,
+        "search": {
+          "state": "read",
+          "asked": 1,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "1 sector asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 4,
+        "search": {
+          "state": "read",
+          "asked": 156,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 12,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "156 sectors asked; 0 reads failed the CRC; 12 frames answered for another sector"
+        }
+      },
+      {
+        "track": 5,
+        "search": {
+          "state": "read",
+          "asked": 38,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "38 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 6,
+        "search": {
+          "state": "read",
+          "asked": 1,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "1 sector asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 7,
+        "search": {
+          "state": "read",
+          "asked": 48,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "48 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 8,
+        "search": {
+          "state": "read",
+          "asked": 70,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 4,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "70 sectors asked; 0 reads failed the CRC; 4 frames answered for another sector"
+        }
+      },
+      {
+        "track": 9,
+        "search": {
+          "state": "read",
+          "asked": 261,
+          "crc_failed": 372,
+          "no_frame": 1,
+          "elsewhere": 203,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": true,
+          "undecided_from": 145567,
+          "undecided_to": 145567,
+          "unrecognised": null,
+          "summary": "261 sectors asked; 372 reads failed the CRC; 203 frames answered for another sector; 1 sector gave no frame passing the CRC; the 200-retry pass ran; this search left LSN 145567 to 145567 undecided"
+        }
+      },
+      {
+        "track": 10,
+        "search": {
+          "state": "read",
+          "asked": 6,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "6 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 11,
+        "search": {
+          "state": "read",
+          "asked": 1,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "1 sector asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 12,
+        "search": {
+          "state": "read",
+          "asked": 1,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "1 sector asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 13,
+        "search": {
+          "state": "read",
+          "asked": 63,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "63 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      },
+      {
+        "track": 14,
+        "search": {
+          "state": "read",
+          "asked": 36,
+          "crc_failed": 0,
+          "no_frame": 0,
+          "elsewhere": 0,
+          "no_address": 0,
+          "shift": 0,
+          "harder_pass_ran": false,
+          "undecided_from": null,
+          "undecided_to": null,
+          "unrecognised": null,
+          "summary": "36 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+        }
+      }
+    ],
+    "pregap_rereads": [
+      {
+        "track": 9,
+        "reread": {
+          "state": "read",
+          "lsn": 145567,
+          "reads": 207,
+          "crc_failed": 207,
+          "other_sector": 0,
+          "outcome": "decided_one_bit",
+          "one_bit_reads": 207,
+          "unrecognised": null,
+          "summary": "a raw P-W re-read of LSN 145567: 207 reads; 207 failed the CRC; 0 frames answered for another sector; no read passed, and 207 failed reads, each one bit from passing the CRC, decided the sector"
+        }
+      }
+    ],
+    "names_shortened": null,
+    "secure_rereads": null,
+    "paranoia_level": "max",
+    "overread_mode": "fill with silence in lead-in/lead-out",
+    "ripper_build": "platterpus-fork-g9559c6f",
+    "rip_completed": null,
+    "interrupted_at": null,
+    "rip_completed_tracks": null,
+    "rip_completed_total": null,
+    "rip_completed_reason": null,
+    "tracks_not_read_whole": [],
+    "invoked_as": "/usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -N --consumer platterpus/0.7.141 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261226T061636Z-dwd1i6mm.txt -c 1/1 -a \"album=repeat rip 4 20261225t153622 platterpus-fork-g9559c6f:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410\" -t \"1=title=Roxanne:artist=The Police:isrc=GBAAM0201086:work=Roxanne:composer=Sting\" -t \"2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089:work=Can’t Stand Losing You:composer=Sting\" -t \"3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170:work=Message in a Bottle:composer=Sting\" -t \"4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175:work=Walking on the Moon:composer=Sting\" -t \"5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148:work=Don’t Stand So Close to Me:composer=Sting\" -t \"6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154:work=De Do Do Do, De Da Da Da:composer=Sting\" -t \"7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127:work=Every Little Thing She Does Is Magic:composer=Sting\" -t \"8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128:work=Invisible Sun:composer=Sting\" -t \"9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126:work=Spirits in the Material World:composer=Sting\" -t \"10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110:work=Every Breath You Take:composer=Sting\" -t \"11=title=King of Pain:artist=The Police:isrc=GBAAM0201111:work=King of Pain:composer=Sting\" -t \"12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112:work=Wrapped Around Your Finger:composer=Sting\" -t \"13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252:work=Don’t Stand So Close to Me:composer=Sting\" -t \"14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253:work=Message in a Bottle:composer=Sting\" -D {album_artist}/{album} -F \"{track} - {title}\" -G -U -W --diagnostics cyanrip-diagnostics-20261226T061637Z.json",
+    "read_stalls": null,
+    "read_stalls_count": null,
+    "ripper_handshake_note": "round 46 lap 13 closed, verdict GO -- released build (declared at build time, not verified by cyanrip)",
+    "ripper_consumer": "platterpus/0.7.141 (reported by the caller, not verified by cyanrip)",
+    "ripper_is_platterpus_fork": true,
+    "ripper_identity": "fork",
+    "ripper_identity_detail": "Ripped by the Platterpus fork of cyanrip (build tag 'platterpus-fork-g9559c6f'). The fork reports per-track pre-gap length and provenance, sample peak, extraction speed and elapsed time, which stock cyanrip does not.",
+    "ripper_handshake_approval": "unapproved",
+    "ripper_handshake_approval_detail": "ripper build platterpus-fork-g9559c6f is NOT the build this Platterpus was verified against (platterpus-fork-gb01dfff, approved by handshake round 46). The rip is still bit-perfect if its own checks passed — but it was not produced by a jointly-verified ripper. 9559c6f is the build handshake round 47 reviews; no handshake round has approved it yet.",
+    "ripper_handshake_approved_build": "cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)",
+    "ripper_handshake_approved_for_platterpus": "0.7.138",
+    "ripper_handshake_approved_by_round": 46,
+    "creation_date": null,
+    "musicbrainz_disc_id": "pNtImOkdBm9RMBIalzx0w9cfsYY-",
+    "cddb_id": "E20DFE0E",
+    "disc_mcn": {
+      "state": "none",
+      "value": null,
+      "reason": "libcdio returned none"
+    },
+    "encode_failures": {
+      "state": "not_determined",
+      "tracks": [],
+      "tracks_failed": null,
+      "failures_total": null,
+      "log_encoder_failed_tracks": null,
+      "agrees_with_log": null,
+      "sentence": "Which tracks' encoders failed is not determined from cyanrip's record: the album pass's record was not embedded (no record was read)."
+    },
+    "tray_lock": {
+      "state": "held",
+      "reason": null,
+      "sense_key": null,
+      "asc": null,
+      "ascq": null,
+      "sentence": "cyanrip held the drive's tray shut for this rip (--lock-tray)."
+    },
+    "lock_at_exit": {
+      "state": "not_present",
+      "reason": null,
+      "sentence": "No Lock at exit: row: the lock was not held when the drive opened, was not asked for, or the ripper build is older than the row."
+    },
+    "ripper_release_id": "65282302-368b-4ba2-953a-483bcdef2410",
+    "accuraterip_disc_id": "001d420f-013bb370-e20dfe0e",
+    "not_written_whole": null,
+    "not_written_whole_not_kept": 0
+  },
+  "disc_duration": "59:42.57",
+  "paranoia_counts": null,
+  "read_speed": {
+    "secure_rerip": {
+      "mode": "dynamic",
+      "engaged": false,
+      "disc_in_accuraterip": null,
+      "skipped_reason": null,
+      "interrupted": false,
+      "accuraterip_standing": null
+    }
+  },
+  "album_loudness": null,
+  "album_loudness_covers": null,
+  "sha256_hash": null,
+  "log_checksum": null,
+  "log_parse": {
+    "ok": true,
+    "note": null,
+    "unrecognised_lines": 0,
+    "unrecognised_sample": []
+  },
+  "tracks": [
+    {
+      "number": 1,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/01 - Roxanne.flac",
+      "test_crc": null,
+      "copy_crc": "B0D122E7",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 2.6,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.943,
+      "extraction_elapsed_seconds": 74.68,
+      "kept_read_began": "2026-12-26T06:16:50Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM7800003",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 0,
+      "end_sector": 14486,
+      "session_gap": null,
+      "pregap_sectors": 150,
+      "pregap_start_lsn": 0,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 150,
+      "pregap_source": "lead-in",
+      "pregap_search_frames": null,
+      "pregap_search": null,
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-4.10 dB",
+        "R128_TRACK_GAIN": "229",
+        "REPLAYGAIN_TRACK_RANGE": "6.54 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.029445",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": true,
+      "accuraterip_contradiction": null,
+      "proof": {
+        "kind": "accuraterip",
+        "line": "AccurateRip v1 at confidence 129 and v2 at confidence 200"
+      },
+      "record": {
+        "kind": "first_read",
+        "line": "first read; verified by AccurateRip v1 at confidence 129 and v2 at confidence 200",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1250,
+        "VERIFY": 85,
+        "OVERLAP": 17
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "accurately ripped, confidence 129",
+          "confidence": 129,
+          "local_crc": "5D3C90CB",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "accurately ripped, confidence 200",
+          "confidence": 200,
+          "local_crc": "22B9924D",
+          "remote_crc": null
+        },
+        "offset_450": null
+      }
+    },
+    {
+      "number": 2,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/02 - Can’t Stand Losing You.flac",
+      "test_crc": null,
+      "copy_crc": "985AAE32",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 2.7,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.943,
+      "extraction_elapsed_seconds": 66.86,
+      "kept_read_began": "2026-12-26T06:18:05Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM7800006",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 14487,
+      "end_sector": 28066,
+      "session_gap": null,
+      "pregap_sectors": 160,
+      "pregap_start_lsn": 14327,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 160,
+      "pregap_source": "sub-channel (not signalled by TOC)",
+      "pregap_search_frames": null,
+      "pregap_search": {
+        "state": "read",
+        "asked": 144,
+        "crc_failed": 0,
+        "no_frame": 0,
+        "elsewhere": 4,
+        "no_address": 0,
+        "shift": 0,
+        "harder_pass_ran": false,
+        "undecided_from": null,
+        "undecided_to": null,
+        "unrecognised": null,
+        "summary": "144 sectors asked; 0 reads failed the CRC; 4 frames answered for another sector"
+      },
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-4.88 dB",
+        "R128_TRACK_GAIN": "32",
+        "REPLAYGAIN_TRACK_RANGE": "6.07 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.008499",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": true,
+      "accuraterip_contradiction": null,
+      "proof": {
+        "kind": "accuraterip",
+        "line": "AccurateRip v1 at confidence 131 and v2 at confidence 200"
+      },
+      "record": {
+        "kind": "first_read",
+        "line": "first read; verified by AccurateRip v1 at confidence 131 and v2 at confidence 200",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1105,
+        "VERIFY": 71,
+        "OVERLAP": 22
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "accurately ripped, confidence 131",
+          "confidence": 131,
+          "local_crc": "A3019EB3",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "accurately ripped, confidence 200",
+          "confidence": 200,
+          "local_crc": "31C28378",
+          "remote_crc": null
+        },
+        "offset_450": null
+      }
+    },
+    {
+      "number": 3,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/03 - Message in a Bottle.flac",
+      "test_crc": null,
+      "copy_crc": "59D352DD",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 2.8,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.976,
+      "extraction_elapsed_seconds": 103.46,
+      "kept_read_began": "2026-12-26T06:19:12Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM7900002",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 28067,
+      "end_sector": 49919,
+      "session_gap": null,
+      "pregap_sectors": 0,
+      "pregap_start_lsn": 28067,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 0,
+      "pregap_source": "sub-channel (not signalled by TOC)",
+      "pregap_search_frames": null,
+      "pregap_search": {
+        "state": "read",
+        "asked": 1,
+        "crc_failed": 0,
+        "no_frame": 0,
+        "elsewhere": 0,
+        "no_address": 0,
+        "shift": 0,
+        "harder_pass_ran": false,
+        "undecided_from": null,
+        "undecided_to": null,
+        "unrecognised": null,
+        "summary": "1 sector asked; 0 reads failed the CRC; 0 frames answered for another sector"
+      },
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-5.62 dB",
+        "R128_TRACK_GAIN": "-159",
+        "REPLAYGAIN_TRACK_RANGE": "6.47 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.058175",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": true,
+      "accuraterip_contradiction": null,
+      "proof": {
+        "kind": "accuraterip",
+        "line": "AccurateRip v1 at confidence 128 and v2 at confidence 200"
+      },
+      "record": {
+        "kind": "first_read",
+        "line": "first read; verified by AccurateRip v1 at confidence 128 and v2 at confidence 200",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1825,
+        "VERIFY": 150,
+        "FIXUP_ATOM": 11,
+        "OVERLAP": 41
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "accurately ripped, confidence 128",
+          "confidence": 128,
+          "local_crc": "3C8BDDD2",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "accurately ripped, confidence 200",
+          "confidence": 200,
+          "local_crc": "96DF8C22",
+          "remote_crc": null
+        },
+        "offset_450": null
+      }
+    },
+    {
+      "number": 4,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/04 - Walking on the Moon.flac",
+      "test_crc": null,
+      "copy_crc": "60D796AE",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 3.1,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.9890000000000001,
+      "extraction_elapsed_seconds": 96.37,
+      "kept_read_began": "2026-12-26T06:20:55Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM7900007",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 49920,
+      "end_sector": 72569,
+      "session_gap": null,
+      "pregap_sectors": 158,
+      "pregap_start_lsn": 49762,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 158,
+      "pregap_source": "sub-channel (not signalled by TOC)",
+      "pregap_search_frames": null,
+      "pregap_search": {
+        "state": "read",
+        "asked": 156,
+        "crc_failed": 0,
+        "no_frame": 0,
+        "elsewhere": 12,
+        "no_address": 0,
+        "shift": 0,
+        "harder_pass_ran": false,
+        "undecided_from": null,
+        "undecided_to": null,
+        "unrecognised": null,
+        "summary": "156 sectors asked; 0 reads failed the CRC; 12 frames answered for another sector"
+      },
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-1.60 dB",
+        "R128_TRACK_GAIN": "870",
+        "REPLAYGAIN_TRACK_RANGE": "5.89 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.072539",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": true,
+      "accuraterip_contradiction": null,
+      "proof": {
+        "kind": "accuraterip",
+        "line": "AccurateRip v1 at confidence 128 and v2 at confidence 200"
+      },
+      "record": {
+        "kind": "first_read",
+        "line": "first read; verified by AccurateRip v1 at confidence 128 and v2 at confidence 200",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1825,
+        "VERIFY": 114,
+        "OVERLAP": 37
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "accurately ripped, confidence 128",
+          "confidence": 128,
+          "local_crc": "7B43209E",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "accurately ripped, confidence 200",
+          "confidence": 200,
+          "local_crc": "BB959D84",
+          "remote_crc": null
+        },
+        "offset_450": null
+      }
+    },
+    {
+      "number": 5,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/05 - Don’t Stand So Close to Me.flac",
+      "test_crc": null,
+      "copy_crc": "E0036697",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 3.2,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.943,
+      "extraction_elapsed_seconds": 76.15,
+      "kept_read_began": "2026-12-26T06:22:32Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM8000002",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 72570,
+      "end_sector": 90641,
+      "session_gap": null,
+      "pregap_sectors": 115,
+      "pregap_start_lsn": 72455,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 115,
+      "pregap_source": "sub-channel (not signalled by TOC)",
+      "pregap_search_frames": null,
+      "pregap_search": {
+        "state": "read",
+        "asked": 38,
+        "crc_failed": 0,
+        "no_frame": 0,
+        "elsewhere": 0,
+        "no_address": 0,
+        "shift": 0,
+        "harder_pass_ran": false,
+        "undecided_from": null,
+        "undecided_to": null,
+        "unrecognised": null,
+        "summary": "38 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+      },
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-3.37 dB",
+        "R128_TRACK_GAIN": "418",
+        "REPLAYGAIN_TRACK_RANGE": "14.08 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.097202",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": false,
+      "accuraterip_contradiction": "wrong",
+      "proof": {
+        "kind": "none",
+        "line": "none — WRONG: frame 450 matches AccurateRip's entry for this pressing (confidence 200) and the whole track does not, so the audio differs from it"
+      },
+      "record": {
+        "kind": "not_verified",
+        "line": "not verified — first read; WRONG: frame 450 matches AccurateRip's entry for this pressing (confidence 200) and the whole track does not, so the audio differs from it",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1537,
+        "VERIFY": 153,
+        "OVERLAP": 40
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "not found, either a new pressing, or bad rip",
+          "confidence": null,
+          "local_crc": "F5426D5F",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "not found, either a new pressing, or bad rip",
+          "confidence": null,
+          "local_crc": "9EEB8843",
+          "remote_crc": null
+        },
+        "offset_450": {
+          "result": "matches AccurateRip, confidence 200, one frame only; whole-track checksums not found",
+          "confidence": 200,
+          "local_crc": "4CCBCF89",
+          "remote_crc": null
+        }
+      }
+    },
+    {
+      "number": 6,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/06 - De Do Do Do, De Da Da Da.flac",
+      "test_crc": null,
+      "copy_crc": "B32769D6",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 3.5,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.976,
+      "extraction_elapsed_seconds": 71.17,
+      "kept_read_began": "2026-12-26T06:23:48Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM8000008",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 90642,
+      "end_sector": 109174,
+      "session_gap": null,
+      "pregap_sectors": 0,
+      "pregap_start_lsn": 90642,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 0,
+      "pregap_source": "sub-channel (not signalled by TOC)",
+      "pregap_search_frames": null,
+      "pregap_search": {
+        "state": "read",
+        "asked": 1,
+        "crc_failed": 0,
+        "no_frame": 0,
+        "elsewhere": 0,
+        "no_address": 0,
+        "shift": 0,
+        "harder_pass_ran": false,
+        "undecided_from": null,
+        "undecided_to": null,
+        "unrecognised": null,
+        "summary": "1 sector asked; 0 reads failed the CRC; 0 frames answered for another sector"
+      },
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-3.99 dB",
+        "R128_TRACK_GAIN": "259",
+        "REPLAYGAIN_TRACK_RANGE": "6.52 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.093319",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": true,
+      "accuraterip_contradiction": null,
+      "proof": {
+        "kind": "accuraterip",
+        "line": "AccurateRip v1 at confidence 129 and v2 at confidence 200"
+      },
+      "record": {
+        "kind": "first_read",
+        "line": "first read; verified by AccurateRip v1 at confidence 129 and v2 at confidence 200",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1489,
+        "VERIFY": 95,
+        "OVERLAP": 30
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "accurately ripped, confidence 129",
+          "confidence": 129,
+          "local_crc": "92B4C7B4",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "accurately ripped, confidence 200",
+          "confidence": 200,
+          "local_crc": "34DA67DB",
+          "remote_crc": null
+        },
+        "offset_450": null
+      }
+    },
+    {
+      "number": 7,
+      "filename": "The Police/repeat rip 4 20261225t153622 platterpus-fork-g9559c6f/07 - Every Little Thing She Does Is Magic.flac",
+      "test_crc": null,
+      "copy_crc": "CCBFF669",
+      "status": "ripped successfully",
+      "rip_count": null,
+      "secure_rerip_converged": null,
+      "secure_rerip_kept_read": null,
+      "secure_rerip_limit_stop": null,
+      "other_reads": null,
+      "first_pass_reread": null,
+      "extraction_speed": 3.5,
+      "extraction_quality": null,
+      "pre_emphasis": false,
+      "peak_level": 0.9890000000000001,
+      "extraction_elapsed_seconds": 74.0,
+      "kept_read_began": "2026-12-26T06:24:59Z",
+      "kept_read_began_state": "read",
+      "pregap_peak": {
+        "state": "not_present",
+        "percent": null,
+        "dbfs": null,
+        "dbfs_text": null,
+        "note": null,
+        "reason": null,
+        "value": null
+      },
+      "appended_silence_frames": null,
+      "appended_silence_samples": null,
+      "prepended_silence_frames": null,
+      "prepended_silence_samples": null,
+      "data_crc32": null,
+      "data_sector_edc": null,
+      "disc_isrc": "GBAAM8100003",
+      "disc_isrc_state": "code",
+      "disc_isrc_reason": null,
+      "beyond_disc_frames_refused": null,
+      "beyond_disc_frames": null,
+      "start_sector": 109175,
+      "end_sector": 128756,
+      "session_gap": null,
+      "pregap_sectors": 105,
+      "pregap_start_lsn": 109070,
+      "pregap_state": "known",
+      "pregap_unknown_reason": null,
+      "pregap_length_frames": 105,
+      "pregap_source": "sub-channel (not signalled by TOC)",
+      "pregap_search_frames": null,
+      "pregap_search": {
+        "state": "read",
+        "asked": 48,
+        "crc_failed": 0,
+        "no_frame": 0,
+        "elsewhere": 0,
+        "no_address": 0,
+        "shift": 0,
+        "harder_pass_ran": false,
+        "undecided_from": null,
+        "undecided_to": null,
+        "unrecognised": null,
+        "summary": "48 sectors asked; 0 reads failed the CRC; 0 frames answered for another sector"
+      },
+      "pregap_reread": null,
+      "pregap_undecided_frames": null,
+      "filtered": null,
+      "ripper_cover_art": null,
+      "replaygain": {
+        "REPLAYGAIN_TRACK_GAIN": "-4.02 dB",
+        "R128_TRACK_GAIN": "251",
+        "REPLAYGAIN_TRACK_RANGE": "6.44 dB",
+        "REPLAYGAIN_TRACK_PEAK": "1.035161",
+        "REPLAYGAIN_REFERENCE_LOUDNESS": "-18.00 LUFS"
+      },
+      "accuraterip_verified": true,
+      "accuraterip_contradiction": null,
+      "proof": {
+        "kind": "accuraterip",
+        "line": "AccurateRip v1 at confidence 127 and v2 at confidence 200"
+      },
+      "record": {
+        "kind": "first_read",
+        "line": "first read; verified by AccurateRip v1 at confidence 127 and v2 at confidence 200",
+        "reads_disagree": null,
+        "repaired": false
+      },
+      "unreadable_on_this_drive": null,
+      "encode_failures": null,
+      "accuraterip_lookup": "disc found in database (max confidence: 200)",
+      "paranoia_counts": {
+        "READ": 1633,
+        "VERIFY": 144,
+        "OVERLAP": 37
+      },
+      "accuraterip": {
+        "v1": {
+          "result": "accurately ripped, confidence 127",
+          "confidence": 127,
+          "local_crc": "DE379389",
+          "remote_crc": null
+        },
+        "v2": {
+          "result": "accurately ripped, confidence 200",
+          "confidence": 200,
+          "local_crc": "154797B6",
+          "remote_crc": null
+        },
+        "offset_450": null
+      }
+    }
+  ],
+  "ctdb": null,
+  "verification": {
+    "gates": null,
+    "flac_integrity": null,
+    "transcode": null,
+    "derived": null
+  },
+  "cover_art": null,
+  "derived_extras": null,
+  "kernel_link": null,
+  "checksums": null,
+  "audio_md5": null,
+  "kept_tracks": null,
+  "eta_trace": {
+    "note": "Per-sample ETA record for analysis, not display. 'our_eta_seconds' is Platterpus's smoothed album estimate; 'actual_remaining_seconds' is what really remained (finish − 'at') so estimate-vs-actual is directly visible; 'cyanrip_eta' is cyanrip's own per-op estimate (untrusted); 'read_speed' is the -S value in effect (0 = drive max); 'track'/'activity' are the event context for a jump; 'at' is the PC wall-clock time. 'state' names the branch that produced the sample — computed (a fresh rate measurement), held_no_rate / held_over_ceiling (the previous estimate re-shown), rereading (a secure re-read has the album bar pinned) or stalled (neither liveness signal moved) — so a held value is never mistaken for a measurement; 'reread_pass' counts restarts of the current track's read (0 = first read). Compare against 'timing'.",
+    "samples": [
+      {
+        "at": "2026-12-26T01:17:01-05:00",
+        "elapsed_seconds": 25,
+        "overall_percent": 5.0,
+        "read_speed": 0,
+        "our_eta_seconds": 480,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "404h 59m",
+        "track": 1,
+        "activity": null
+      },
+      {
+        "at": "2026-12-26T01:17:12-05:00",
+        "elapsed_seconds": 36,
+        "overall_percent": 6.17,
+        "read_speed": 0,
+        "our_eta_seconds": 660,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "24m",
+        "track": 1,
+        "activity": "Ripping track 1 of 14… 16%"
+      },
+      {
+        "at": "2026-12-26T01:17:24-05:00",
+        "elapsed_seconds": 47,
+        "overall_percent": 6.97,
+        "read_speed": 0,
+        "our_eta_seconds": 900,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "23m",
+        "track": 1,
+        "activity": "Ripping track 1 of 14… 38%"
+      },
+      {
+        "at": "2026-12-26T01:17:35-05:00",
+        "elapsed_seconds": 59,
+        "overall_percent": 7.77,
+        "read_speed": 0,
+        "our_eta_seconds": 1020,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "22m",
+        "track": 1,
+        "activity": "Ripping track 1 of 14… 53%"
+      },
+      {
+        "at": "2026-12-26T01:17:47-05:00",
+        "elapsed_seconds": 71,
+        "overall_percent": 8.57,
+        "read_speed": 0,
+        "our_eta_seconds": 1080,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "21m",
+        "track": 1,
+        "activity": "Ripping track 1 of 14… 73%"
+      },
+      {
+        "at": "2026-12-26T01:17:58-05:00",
+        "elapsed_seconds": 82,
+        "overall_percent": 9.37,
+        "read_speed": 0,
+        "our_eta_seconds": 1140,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "21m",
+        "track": 1,
+        "activity": "Ripping track 1 of 14… 88%"
+      },
+      {
+        "at": "2026-12-26T01:18:10-05:00",
+        "elapsed_seconds": 94,
+        "overall_percent": 10.09,
+        "read_speed": 0,
+        "our_eta_seconds": 1200,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "21m",
+        "track": 2,
+        "activity": "Ripping track 2 of 14… 3%"
+      },
+      {
+        "at": "2026-12-26T01:18:22-05:00",
+        "elapsed_seconds": 106,
+        "overall_percent": 10.97,
+        "read_speed": 0,
+        "our_eta_seconds": 1200,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "20m",
+        "track": 2,
+        "activity": "Ripping track 2 of 14… 22%"
+      },
+      {
+        "at": "2026-12-26T01:18:34-05:00",
+        "elapsed_seconds": 118,
+        "overall_percent": 11.78,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "19m",
+        "track": 2,
+        "activity": "Ripping track 2 of 14… 40%"
+      },
+      {
+        "at": "2026-12-26T01:18:46-05:00",
+        "elapsed_seconds": 130,
+        "overall_percent": 12.58,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "19m",
+        "track": 2,
+        "activity": "Ripping track 2 of 14… 58%"
+      },
+      {
+        "at": "2026-12-26T01:18:57-05:00",
+        "elapsed_seconds": 141,
+        "overall_percent": 13.39,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "19m",
+        "track": 2,
+        "activity": "Ripping track 2 of 14… 75%"
+      },
+      {
+        "at": "2026-12-26T01:19:09-05:00",
+        "elapsed_seconds": 152,
+        "overall_percent": 14.2,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "19m",
+        "track": 2,
+        "activity": "Ripping track 2 of 14… 93%"
+      },
+      {
+        "at": "2026-12-26T01:19:20-05:00",
+        "elapsed_seconds": 163,
+        "overall_percent": 14.73,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "20m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 3%"
+      },
+      {
+        "at": "2026-12-26T01:19:31-05:00",
+        "elapsed_seconds": 175,
+        "overall_percent": 15.53,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "19m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 14%"
+      },
+      {
+        "at": "2026-12-26T01:19:42-05:00",
+        "elapsed_seconds": 186,
+        "overall_percent": 16.34,
+        "read_speed": 0,
+        "our_eta_seconds": 1260,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "19m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 25%"
+      },
+      {
+        "at": "2026-12-26T01:19:53-05:00",
+        "elapsed_seconds": 197,
+        "overall_percent": 17.14,
+        "read_speed": 0,
+        "our_eta_seconds": 1200,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "18m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 36%"
+      },
+      {
+        "at": "2026-12-26T01:20:04-05:00",
+        "elapsed_seconds": 208,
+        "overall_percent": 17.95,
+        "read_speed": 0,
+        "our_eta_seconds": 1200,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "18m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 47%"
+      },
+      {
+        "at": "2026-12-26T01:20:15-05:00",
+        "elapsed_seconds": 219,
+        "overall_percent": 18.75,
+        "read_speed": 0,
+        "our_eta_seconds": 1140,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "18m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 58%"
+      },
+      {
+        "at": "2026-12-26T01:20:26-05:00",
+        "elapsed_seconds": 230,
+        "overall_percent": 19.55,
+        "read_speed": 0,
+        "our_eta_seconds": 1140,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "17m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 69%"
+      },
+      {
+        "at": "2026-12-26T01:20:37-05:00",
+        "elapsed_seconds": 240,
+        "overall_percent": 20.35,
+        "read_speed": 0,
+        "our_eta_seconds": 1140,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "16m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 80%"
+      },
+      {
+        "at": "2026-12-26T01:20:47-05:00",
+        "elapsed_seconds": 251,
+        "overall_percent": 21.05,
+        "read_speed": 0,
+        "our_eta_seconds": 1080,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "17m",
+        "track": 3,
+        "activity": "Ripping track 3 of 14… 89%"
+      },
+      {
+        "at": "2026-12-26T01:20:58-05:00",
+        "elapsed_seconds": 261,
+        "overall_percent": 21.74,
+        "read_speed": 0,
+        "our_eta_seconds": 1080,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "17m",
+        "track": 4,
+        "activity": "Track 3 done ✓"
+      },
+      {
+        "at": "2026-12-26T01:21:08-05:00",
+        "elapsed_seconds": 272,
+        "overall_percent": 22.44,
+        "read_speed": 0,
+        "our_eta_seconds": 1080,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "17m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 8%"
+      },
+      {
+        "at": "2026-12-26T01:21:18-05:00",
+        "elapsed_seconds": 282,
+        "overall_percent": 23.24,
+        "read_speed": 0,
+        "our_eta_seconds": 1080,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "16m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 19%"
+      },
+      {
+        "at": "2026-12-26T01:21:28-05:00",
+        "elapsed_seconds": 292,
+        "overall_percent": 24.05,
+        "read_speed": 0,
+        "our_eta_seconds": 1080,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "16m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 29%"
+      },
+      {
+        "at": "2026-12-26T01:21:39-05:00",
+        "elapsed_seconds": 303,
+        "overall_percent": 24.85,
+        "read_speed": 0,
+        "our_eta_seconds": 1020,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "16m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 40%"
+      },
+      {
+        "at": "2026-12-26T01:21:49-05:00",
+        "elapsed_seconds": 313,
+        "overall_percent": 25.66,
+        "read_speed": 0,
+        "our_eta_seconds": 1020,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "15m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 50%"
+      },
+      {
+        "at": "2026-12-26T01:21:59-05:00",
+        "elapsed_seconds": 323,
+        "overall_percent": 26.46,
+        "read_speed": 0,
+        "our_eta_seconds": 1020,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "14m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 61%"
+      },
+      {
+        "at": "2026-12-26T01:22:09-05:00",
+        "elapsed_seconds": 333,
+        "overall_percent": 27.36,
+        "read_speed": 0,
+        "our_eta_seconds": 960,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "14m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 73%"
+      },
+      {
+        "at": "2026-12-26T01:22:19-05:00",
+        "elapsed_seconds": 343,
+        "overall_percent": 28.28,
+        "read_speed": 0,
+        "our_eta_seconds": 960,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "14m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 84%"
+      },
+      {
+        "at": "2026-12-26T01:22:31-05:00",
+        "elapsed_seconds": 355,
+        "overall_percent": 29.19,
+        "read_speed": 0,
+        "our_eta_seconds": 900,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "13m",
+        "track": 4,
+        "activity": "Ripping track 4 of 14… 96%"
+      },
+      {
+        "at": "2026-12-26T01:22:43-05:00",
+        "elapsed_seconds": 367,
+        "overall_percent": 30.09,
+        "read_speed": 0,
+        "our_eta_seconds": 900,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "13m",
+        "track": 5,
+        "activity": "Ripping track 5 of 14… 12%"
+      },
+      {
+        "at": "2026-12-26T01:22:55-05:00",
+        "elapsed_seconds": 379,
+        "overall_percent": 30.96,
+        "read_speed": 0,
+        "our_eta_seconds": 900,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "13m",
+        "track": 5,
+        "activity": "Ripping track 5 of 14… 25%"
+      },
+      {
+        "at": "2026-12-26T01:23:05-05:00",
+        "elapsed_seconds": 389,
+        "overall_percent": 31.78,
+        "read_speed": 0,
+        "our_eta_seconds": 840,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "13m",
+        "track": 5,
+        "activity": "Ripping track 5 of 14… 40%"
+      },
+      {
+        "at": "2026-12-26T01:23:15-05:00",
+        "elapsed_seconds": 399,
+        "overall_percent": 32.81,
+        "read_speed": 0,
+        "our_eta_seconds": 840,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "12m",
+        "track": 5,
+        "activity": "Ripping track 5 of 14… 55%"
+      },
+      {
+        "at": "2026-12-26T01:23:27-05:00",
+        "elapsed_seconds": 411,
+        "overall_percent": 33.74,
+        "read_speed": 0,
+        "our_eta_seconds": 840,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "12m",
+        "track": 5,
+        "activity": "Ripping track 5 of 14… 70%"
+      },
+      {
+        "at": "2026-12-26T01:23:38-05:00",
+        "elapsed_seconds": 422,
+        "overall_percent": 34.6,
+        "read_speed": 0,
+        "our_eta_seconds": 780,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "12m",
+        "track": 5,
+        "activity": "Ripping track 5 of 14… 85%"
+      },
+      {
+        "at": "2026-12-26T01:23:50-05:00",
+        "elapsed_seconds": 434,
+        "overall_percent": 35.46,
+        "read_speed": 0,
+        "our_eta_seconds": 780,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "12m",
+        "track": 6,
+        "activity": "Track 5 done ✓"
+      },
+      {
+        "at": "2026-12-26T01:24:02-05:00",
+        "elapsed_seconds": 446,
+        "overall_percent": 36.59,
+        "read_speed": 0,
+        "our_eta_seconds": 780,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "11m",
+        "track": 6,
+        "activity": "Ripping track 6 of 14… 16%"
+      },
+      {
+        "at": "2026-12-26T01:24:13-05:00",
+        "elapsed_seconds": 457,
+        "overall_percent": 37.44,
+        "read_speed": 0,
+        "our_eta_seconds": 780,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "11m",
+        "track": 6,
+        "activity": "Ripping track 6 of 14… 31%"
+      },
+      {
+        "at": "2026-12-26T01:24:25-05:00",
+        "elapsed_seconds": 469,
+        "overall_percent": 38.62,
+        "read_speed": 0,
+        "our_eta_seconds": 720,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "10m",
+        "track": 6,
+        "activity": "Ripping track 6 of 14… 49%"
+      },
+      {
+        "at": "2026-12-26T01:24:36-05:00",
+        "elapsed_seconds": 480,
+        "overall_percent": 39.47,
+        "read_speed": 0,
+        "our_eta_seconds": 720,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "10m",
+        "track": 6,
+        "activity": "Ripping track 6 of 14… 63%"
+      },
+      {
+        "at": "2026-12-26T01:24:48-05:00",
+        "elapsed_seconds": 491,
+        "overall_percent": 40.63,
+        "read_speed": 0,
+        "our_eta_seconds": 720,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "10m",
+        "track": 6,
+        "activity": "Ripping track 6 of 14… 81%"
+      },
+      {
+        "at": "2026-12-26T01:24:59-05:00",
+        "elapsed_seconds": 502,
+        "overall_percent": 41.49,
+        "read_speed": 0,
+        "our_eta_seconds": 660,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "10m",
+        "track": 6,
+        "activity": "Ripping track 6 of 14… 95%"
+      },
+      {
+        "at": "2026-12-26T01:25:10-05:00",
+        "elapsed_seconds": 514,
+        "overall_percent": 42.43,
+        "read_speed": 0,
+        "our_eta_seconds": 660,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "10m",
+        "track": 7,
+        "activity": "Ripping track 7 of 14… 9%"
+      },
+      {
+        "at": "2026-12-26T01:25:21-05:00",
+        "elapsed_seconds": 524,
+        "overall_percent": 43.32,
+        "read_speed": 0,
+        "our_eta_seconds": 660,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "10m",
+        "track": 7,
+        "activity": "Ripping track 7 of 14… 23%"
+      },
+      {
+        "at": "2026-12-26T01:25:32-05:00",
+        "elapsed_seconds": 536,
+        "overall_percent": 44.44,
+        "read_speed": 0,
+        "our_eta_seconds": 660,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "9m",
+        "track": 7,
+        "activity": "Ripping track 7 of 14… 40%"
+      },
+      {
+        "at": "2026-12-26T01:25:43-05:00",
+        "elapsed_seconds": 546,
+        "overall_percent": 45.33,
+        "read_speed": 0,
+        "our_eta_seconds": 600,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "9m",
+        "track": 7,
+        "activity": "Ripping track 7 of 14… 54%"
+      },
+      {
+        "at": "2026-12-26T01:25:54-05:00",
+        "elapsed_seconds": 558,
+        "overall_percent": 46.48,
+        "read_speed": 0,
+        "our_eta_seconds": 600,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "9m",
+        "track": 7,
+        "activity": "Ripping track 7 of 14… 71%"
+      },
+      {
+        "at": "2026-12-26T01:26:04-05:00",
+        "elapsed_seconds": 568,
+        "overall_percent": 47.34,
+        "read_speed": 0,
+        "our_eta_seconds": 600,
+        "state": "computed",
+        "pass_kind": "album",
+        "reread_pass": 0,
+        "cyanrip_eta": "8m",
+        "track": 7,
+        "activity": "Ripping track 7 of 14… 85%"
+      }
+    ]
+  },
+  "ripper_diagnostics": null,
+  "artifacts": null,
+  "debug": null
+}
