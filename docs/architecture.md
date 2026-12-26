@@ -703,6 +703,15 @@ comments accurate too — they document *which* mixin owns each concern).
   machines), so it earned its place in neither. The global log is the program-
   failure catch-all; the JSON is the per-album debug record. Removing either loses
   a case the other can't cover.
+- **A folder made once is not there for good** (TASKS R436, 2026-12-26). A path is
+  a claim about the moment it was made; a rip takes an hour and a test run
+  eighteen, and a person can move or delete a folder in either. Whatever writes
+  into a folder for that long holds it open (`folder_watch.FolderWatch`) and asks
+  for it again when it has something to write, never once at the start. When it has
+  left, the work goes on in a folder made again under the same name, and the record
+  says where the first one is. A text in hand that no file will take goes into a
+  record that will (`_do_record_kernel_log`), because a capture is the evidence and
+  its file is only where it is kept.
 
 ### 3.7a Error reporting — the design of record
 

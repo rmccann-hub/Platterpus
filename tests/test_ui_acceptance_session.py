@@ -2681,3 +2681,73 @@ def test_nothing_to_send_names_the_kept_session_folder_and_the_by_hand_step(
     assert "nothing to send" in shown_boxes[-1].windowTitle().casefold()
     assert str(root) in said, said
     assert "Compress" in said and ISSUES_URL in said, said
+
+
+# --- A session folder that leaves its place mid-run (TASKS R436) ---------------
+
+
+def test_a_moved_session_folder_is_packed_from_where_it_is(
+    window, session, process_until, tmp_path: Path
+) -> None:
+    """The owner's Full acceptance run of 2026-12-25: its folder left mid-rip, and
+    the bundle carried no transcript, no picture and none of the first rips.
+
+    The real runner notices, the real session packs, and the archive on disk is
+    what is read: the early capture and the early rip's log are in it, from where
+    the folder was moved to, beside what the run wrote after.
+    """
+    import tarfile
+
+    from platterpus.uiscript.runner import ScriptRunner
+    from platterpus.uiscript.script import parse
+
+    win = _start(window, session, process_until)
+    layout = win._acceptance_layout
+    assert layout is not None
+    runner = ScriptRunner(QWidget())
+    runner.contain_in(layout.run_dir, rips=layout.rips)
+    reports: list[object] = []
+    runner.finished.connect(reports.append)
+    runner.start(parse("wait 1\nlog the run went on"))
+    (layout.run_dir / "kernelearly.txt").write_text("ata2: early\n", encoding="utf-8")
+    album = layout.rips / "Artist" / "Early Album"
+    album.mkdir(parents=True)
+    (album / "Early Album.log").write_text(
+        "cyanrip 0.9.4 (0.9.4-rc3+platterpus.40)\nRipping errors: 0\n",
+        encoding="utf-8",
+    )
+    trash = tmp_path / "Trash"
+    trash.mkdir()
+    layout.root.rename(trash / layout.root.name)
+    assert process_until(lambda: bool(reports)), "the run never ended"
+    report = reports[0]
+    # The bundle is withheld from a run that read no disc; this one did.
+    report.steps.extend(_a_run_that_ripped().steps)  # type: ignore[attr-defined]
+
+    _finish(win, process_until, report)
+
+    assert layout.bundle.is_file(), "no bundle was written"
+    with tarfile.open(layout.bundle) as archive:
+        names = archive.getnames()
+    for wanted in (
+        "transcript.txt",
+        "report.json",
+        "kernelearly.txt",
+        "Early Album.log",
+    ):
+        assert any(name.endswith(wanted) for name in names), (wanted, names)
+
+
+def test_a_transcript_is_written_though_its_folder_is_gone(
+    window, session, process_until
+) -> None:
+    """The last write of a session makes its folder: on 2026-12-26 it did not, and
+    the transcript that was in memory went nowhere."""
+    import shutil
+
+    win = _start(window, session, process_until)
+    layout = win._acceptance_layout
+    assert layout is not None
+    shutil.rmtree(layout.root)
+    _finish(win, process_until)
+    assert layout.transcript.is_file()

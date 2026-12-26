@@ -105,6 +105,7 @@ from platterpus.finish_wording import (
     stall_next_step,
 )
 from platterpus.first_pass_reread import snapshot as first_pass_snapshot
+from platterpus.folder_watch import left_sentence
 from platterpus.isrc_provenance import report_block as isrc_report_block
 from platterpus.offset_config import is_offset_configured
 from platterpus.parsers.cyanrip_log import looks_like_cyanrip_log, parse_cyanrip_log
@@ -2626,9 +2627,14 @@ class RipMixin(MainWindowShared):
                 "the output root (%s): that would sweep the whole library.",
                 params.output_dir,
             )
+            # A folder that left mid-read is why, and says where the audio is or
+            # that there is none (TASKS R436); else it is where it should be.
+            fate = getattr(self._rip_worker, "output_fate", None)
+            where = left_sentence(Path(params.output_dir), fate) if fate else ""
             self._rip_progress.set_status(
                 "Rip finished, but Platterpus could not find the rip log, so the "
-                "post-rip checks were skipped. Your audio is in the output folder. "
+                "post-rip checks were skipped. "
+                f"{where or 'Your audio is in the output folder.'} "
                 # WHICH log? The one it just said it could not find is the ripper's;
                 # the one that explains why is the app's, and it was never named.
                 f"The app log explains what it looked for: {LOG_PATH}"

@@ -33,6 +33,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A long test keeps its record if its folder is moved or deleted while it runs** (TASKS R436; your Full acceptance run of 2026-12-25). Its folder left during the night, in the fourth of the five whole-disc rips: ten steps failed looking for it, and after 18 hours there was no transcript and no report. Platterpus now notices within seconds, makes the folder again, says where the old one went, goes on, and packs both into the bundle.
+
+- **A rip whose output folder is moved while the disc is read is found where it went**, and gets its checks (TASKS R436). If the folder is gone, the window says so, instead of saying that your audio is in it.
+
 - **The record of a rip still running no longer says cyanrip did its own MusicBrainz lookup** (TASKS R437).
 
 - **A long test's table of times names each repeated part**, and leaves out the time it waited for you to change a disc (TASKS R438).

@@ -19,10 +19,11 @@ from enum import StrEnum
 from typing import ClassVar
 
 from platterpus.uiscript.disc_ledger import render_summary
+from platterpus.uiscript.folder_moves import FolderMove
 from platterpus.uiscript.run_sizes import counts_as_evidence
 from platterpus.uiscript.run_timing import Comparison, compare
-from platterpus.uiscript.tiers import is_sweep
 from platterpus.uiscript.step_label import without_label
+from platterpus.uiscript.tiers import is_sweep
 
 
 class Outcome(StrEnum):
@@ -267,6 +268,9 @@ class RunReport:
     #: time it changes, so a run stopped early still says. ``{}`` for a run
     #: that asked for no disc this way.
     discs: dict[str, object] = field(default_factory=dict)
+    #: Each folder of this run that left its place while it ran, and where it is
+    #: now (TASKS R436, ``run_folder_watch``): the bundle packs from there too.
+    folder_moves: list[FolderMove] = field(default_factory=list)
 
     #: Verbs whose EXECUTION can leave a file outside the transcript. A run that
     #: reached none of them has produced nothing the archive exists to carry:
@@ -460,6 +464,7 @@ class RunReport:
             "estimates": list(self.estimates),
             # Which disc filled which need, and what ran on each (TASKS R388).
             "discs": self.discs or None,
+            "folder_moves": [move.as_dict() for move in self.folder_moves] or None,
             # What each section took, set against the estimate (TASKS R263).
             "timing": self.timing().as_dict(),
             "counts": self.counts(),
@@ -586,6 +591,7 @@ def render(report: RunReport) -> str:
         "  ".join(f"{name}={count}" for name, count in tally.items()),
     ]
     tail = [line for line in tail if line]
+    tail.extend(f"NOTE: {move.sentence()}" for move in report.folder_moves)
     if report.ended_reason:
         tail.append(f"ENDED EARLY: {report.ended_reason}")
     if report.ok and report.sweep_only:

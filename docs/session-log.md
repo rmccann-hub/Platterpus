@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26 — the Full acceptance run ran to its end; its folder had been moved during the night
+
+- **Asked.** The bundle of the run started 2026-12-25T15:36:22Z, then its transcript, then the recovered folder and the kernel's log, each sent without a word.
+- **Found.** 0.7.141 with `.40`, 18 h 40 min, every disc need filled: 1,449 pass, 5 fail, 5 error, 1 unreachable, 1,039 declined by design, none blocked. All 10 that did not pass come from one thing: the session's folder left its place between 1:26 and 1:34 AM EST, and every later write of ours went to a path that was not there (R436). With the recovered folder the record is whole: 108 signed cyanrip logs and 46 of ours verify, no kernel link error, `Lock at exit: held` in every log whose rip asked for the lock, track 9's pregap decided in every rip of that disc. Nothing in it is against `.40`. Nobody pressed the drive's button in the 120 s the step waits, so `NOT held` is still unseen. Two smaller faults of ours: a false note in the record of an unfinished rip (R437), and a repeated part's times given to the part before it (R438).
+- **Built.** `folder_watch.py`, and a test run and a rip that go on when their folder leaves; the two smaller fixes; two filed names (a set's disc, a home-written disc). The run filed on `evidence` at `aef5d48c`, 649 files, a fast-forward: the bundle, the transcript, the recovered folder and the kernel's log as one record.
+- **Open.** Our round 47 lap 4, which reads this run. Then 0.7.142, which the owner's word of 2026-12-24 releases once the run is read. What moved the folder is not known.
+- **Learned.** A path is a claim about the moment it was made (`docs/architecture.md` §3.7).
+
 ## 2026-12-25 — the Full acceptance run stopped after 11 minutes, by our own fault; read, filed and fixed
 
 - **Asked.** The bundle of the run started 2026-12-25T04:53:32Z, sent without a word.

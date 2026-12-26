@@ -1116,7 +1116,7 @@ class ProvisioningMixin(MainWindowShared):
         log.info("acceptance session: starting the batch (%s)", script)
         # The run's transcript, report and screenshots go into the session folder,
         # and the runner builds no bundle of its own: the session builds the one.
-        console.contain_next_run_in(layout.run_dir)
+        console.contain_next_run_in(layout.run_dir, rips=layout.rips)
         console.size_next_run(self._acceptance_run_size)
         console.name_next_run(self._acceptance_test_name, self._acceptance_blocks)
         # **The start is CHECKED, not assumed.** `run_now()` declines when a run
@@ -1279,7 +1279,7 @@ class ProvisioningMixin(MainWindowShared):
             settings_record = settings_record_text(
                 self._acceptance_user_config, self._config
             )
-            album_roots = self._acceptance_album_roots(layout)
+            album_roots = self._acceptance_album_roots(layout, report)
         finally:
             self._release_acceptance_inhibitor()
             # After the facts are read (they describe the run's own settings) and
@@ -1724,11 +1724,16 @@ class ProvisioningMixin(MainWindowShared):
             return None
         return Path(raw)
 
-    def _acceptance_album_roots(self, layout: object) -> list[Path]:
+    def _acceptance_album_roots(
+        self, layout: object, report: object = None
+    ) -> list[Path]:
         """Where this run's albums are: the session's rips, plus any folder the
-        run's own settings pointed rips at instead. Read BEFORE the restore.
+        run's own settings pointed rips at instead, plus where a rips folder that
+        left mid-run is now (TASKS R436). Read BEFORE the restore.
         """
         from pathlib import Path
+
+        from platterpus.uiscript.folder_moves import RIPS, moved_places
 
         # `getattr`: the finish handler must never raise on a layout it did not
         # expect (a test stand-in, or a future shape) — an archive with fewer
@@ -1738,6 +1743,7 @@ class ProvisioningMixin(MainWindowShared):
         for value in (self._config.output_dir, self._config.library_dir):
             if value and Path(value) not in roots:
                 roots.append(Path(value))
+        roots += [p for p in moved_places(report, RIPS) if p not in roots]
         return roots
 
     def _launch_acceptance_bundle(
@@ -1785,6 +1791,11 @@ class ProvisioningMixin(MainWindowShared):
         extra: list[Path] = [CONFIG_PATH]
         if artifact_dir is not None:
             extra.append(artifact_dir)
+        # A run folder that left mid-run: its pictures and captures are there still
+        # (TASKS R436). Ours alone, as `artifact_dir` is; never an album folder.
+        from platterpus.uiscript.folder_moves import EVIDENCE, moved_places
+
+        extra += moved_places(report, EVIDENCE)
 
         # THE DIAGNOSTICS BLOB, rendered HERE on the GUI thread and carried into
         # the archive as text — the same thing every per-rip evidence bundle has
@@ -1865,6 +1876,7 @@ class ProvisioningMixin(MainWindowShared):
                     reader_release.PACK_FACT_KEY: reader_release.pack_fact(waits)
                 }
                 try:
+                    layout.transcript.parent.mkdir(parents=True, exist_ok=True)
                     layout.transcript.write_text(transcript, encoding="utf-8")
                 except OSError as exc:
                     # Named, not dropped: `session_sources` still lists the
