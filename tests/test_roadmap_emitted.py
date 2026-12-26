@@ -120,8 +120,8 @@ def test_every_roadmap_step_is_found_with_its_rows() -> None:
     assert not problems, problems
     assert [s.key for s in steps] == [spec.key for spec in STEPS]
     sizes = {s.key: len(s.rows) for s in steps}
-    assert sizes["round47-ours"] >= 8 and sizes["round47-owner"] >= 5, sizes
-    assert sizes["after-0.9.0"] >= 15 and sizes["round47-fork"] >= 1, sizes
+    assert sizes["round48-ours"] >= 8 and sizes["round48-owner"] >= 5, sizes
+    assert sizes["after-0.9.0"] >= 15 and sizes["round48-fork"] >= 1, sizes
 
 
 def test_no_parity_item_is_pending() -> None:
@@ -290,7 +290,7 @@ def test_records_that_agree_leave_nothing_pending() -> None:
 
 _ROADMAP = (
     "## 2026-12-09: the roadmap to finished\n\n**The route from here: two steps.**\n\n"
-    "1. **Round 47.**\n"
+    "1. **Round 48.**\n"
     "   - **The fork:** `.39`, and the fork's half of R10.\n"
     "   - **Ours: one release, with everything:**\n"
     "     - reading (R11) and R12 to R14;\n     - and R15.\n"
@@ -314,16 +314,16 @@ def test_the_steps_are_read_from_the_prose() -> None:
     )
     assert not problems, problems
     assert [(s.key, s.title, s.rows) for s in steps] == [
-        ("round47-fork", "Round 47: The fork", ("R10",)),
+        ("round48-fork", "Round 48: The fork", ("R10",)),
         (
-            "round47-ours",
-            "Round 47: Ours: one release, with everything",
+            "round48-ours",
+            "Round 48: Ours: one release, with everything",
             ("R11", "R12", "R13", "R14", "R15"),
         ),
-        ("round47-owner", "Round 47: The owner", ("R16",)),
+        ("round48-owner", "Round 48: The owner", ("R16",)),
         # R21 was never a row, so the range skips it; R40 is past the step's end.
         ("after-0.9.0", "After: finished, which is 0.9.0", ("R20", "R22", "R23")),
-        # R11 is round 47's, so the residual step keeps R30 only; the order of
+        # R11 is round 48's, so the residual step keeps R30 only; the order of
         # work after it (R40) is not something kept out.
         ("kept-out", "Out of scope on the owner's word of 2026-12-09", ("R30",)),
     ]
@@ -332,8 +332,8 @@ def test_the_steps_are_read_from_the_prose() -> None:
 def test_a_rewritten_roadmap_is_refused_not_shown_empty() -> None:
     text = _ROADMAP.replace("**The owner:**", "**Owner:**")
     steps, problems = read_steps(text, read_task_rows("", ""))
-    assert "round47-owner" not in [s.key for s in steps]
-    assert any("round47-owner" in p for p in problems), problems
+    assert "round48-owner" not in [s.key for s in steps]
+    assert any("round48-owner" in p for p in problems), problems
     built = emit_roadmap.build(text, "", "", "2026-12-16")
     assert built.problems, "a missing anchor must stop the generator writing"
 

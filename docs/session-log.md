@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, night — round 47 closes, and `.40` is the build we install
+
+- **Closed.** The fork's round 47 lap 5, `GO`, filed byte for byte (`551297ae…`); our gate reads the round CLOSED. `FORK_PIN` is `9559c6f`, the approval record names round 47 and 0.7.141, and parity row 21 (pregaps) is *Equal*: every log and cue sheet `.40` made of the disc puts track 9's gap in one place.
+- **Never sent.** Our round 47 lap 6, held for the fork's lap 5, was withdrawn: a closed round takes no more laps. Its text is at `c8d8237f`, and what it says goes in our round 48 lap 2.
+- **Checked before closing.** The fork says R254, R255 and R344 can close and that its halves of R88, R319 and R330 are done. Each was read in its tree or counted in our files first: the thirteen link resets are thirteen in our evidence too.
+- **Found on the way.** Our status block still called two items open on the fork's list, one of which it had closed in round 45. Both lines are gone.
+- **The owner's word**, 2026-12-26, given during this work: *"if no questios or anything you cannot do on your own, when you are done, release the next lap back"*. The next lap of ours is round 48 lap 2, after the fork's lap 1.
+
 ## 2026-12-26, evening — every lap lists every open item, and asks for agreement on each
 
 - **Asked.** Who writes the next lap and to whom it goes, and whether a lap makes both sides update documents, landmarks and what is open, closed or pending, why and on whom. It did not. Then the rule: *"every lap should check for open items, where they are, who is responcible, and how we close them, and get an agreement from the other side, every time, for all open items."*

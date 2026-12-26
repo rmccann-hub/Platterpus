@@ -77,13 +77,16 @@ def _everything(p: Places) -> dict[str, Path]:
         "old script run": p.data_home / "platterpus/uiscript",
         "gather": p.downloads / "output-gather",
         "send": p.home / "platterpus-send",
+        # Its rig check's older folder, which it asked us to add (round 47 lap 5 S15).
+        "rig check": p.home / "cyanrip-rig-checks",
         "theirs": p.output / "something",
         "securing pass": p.temporary / "platterpus-refix-ab12",
         "stop file": p.temporary / "platterpus-stop-track-20261101T000000Z-ab.txt",
     }
     folders = {
         "packed run", "unsent run", "script run", "fork run", "cache check", "old run",
-        "older run", "old script run", "gather", "send", "theirs", "securing pass",
+        "older run", "old script run", "gather", "send", "rig check", "theirs",
+        "securing pass",
     }  # fmt: skip
     for name, path in made.items():
         _file(path / "a/file.txt" if name in folders else path)
@@ -146,6 +149,7 @@ def test_each_file_is_under_its_own_heading(places: Places) -> None:
         "old bundle": Group.OLDER_VERSIONS,
         "old run": Group.UNSENT_RUNS,
         "gather": Group.CYANRIP_TESTS,
+        "rig check": Group.CYANRIP_TESTS,
         "securing pass": Group.TEMPORARY,
     }
     for name, group in expected.items():
@@ -153,8 +157,8 @@ def test_each_file_is_under_its_own_heading(places: Places) -> None:
     # Unticked exactly where only the person can know.
     unticked = {name for name, path in made.items() if not groups[path].suggested}
     assert unticked == {
-        "unsent run", "script run", "old run", "older run", "gather", "theirs",
-        "saved script",
+        "unsent run", "script run", "old run", "older run", "gather", "rig check",
+        "theirs", "saved script",
     }  # fmt: skip
     assert all(groups[made[name]].note for name in unticked)
 

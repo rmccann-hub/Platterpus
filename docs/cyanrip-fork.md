@@ -1024,7 +1024,8 @@ build tag. The branch is merged forward, never rebased (§1).
 >
 > **Brought up to date, 2026-12-24.** Of §2, one ask is left: the encoder options of
 > §2.7, which wait on the owner's rule below. §2.1 to §2.5 are in the fork's `.39`
-> (`b01dfff`), the build Platterpus installs by default, and each section says where.
+> (`b01dfff`), the build Platterpus installed by default that day (`.40` since round 47
+> closed on 2026-12-26 carries them too), and each section says where.
 > §2.6, a low one, the app answers itself by measuring the drive's cache.
 > The colon fix of §2.7 was made by upstream itself. §7's asks are all answered. The
 > fork's list of items for upstream has grown to 40: 1 to 23 are filed, 24 to 40 are
@@ -1343,7 +1344,7 @@ fork's mirror of it, at `f8ebf48f`, has no `Pregap source` line in `src/`).
 **What the fork added beyond #115.** Where the sub-channel search leaves one sector
 undecided, `.38` reads that sector again as raw P-W sub-channel data, a second method
 as EAC has (§7, F2). On the reference disc's track 9 that still left most rips
-undecided between 94 and 95 frames. `.40`, the build under test in round 47, decides
+undecided between 94 and 95 frames. `.40`, approved by round 47 on 2026-12-26, decides
 it from the reads that failed their check by one bit: the owner's run of 2026-12-23
 read 95 frames in all 81 logs that hold the track (`docs/eac-parity.md`, *The pregap
 record*).

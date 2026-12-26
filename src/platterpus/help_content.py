@@ -872,10 +872,10 @@ of the run says the same.
   its script at your drive's own speed, learned from its last five rips.
   Before your drive has made a rip here, the list uses the project test rig's
   speed, says so, and gives a wider range: at the project test rig's recorded
-  speed the Full acceptance run is about 5 to 17 hours with every kind of disc
-  it asks for (the rig's last four runs on one disc alone took 11½ to 12½
-  hours; less with fewer discs; about an hour more while a newer cyanrip build
-  is being tested, when it also compares that build with the approved one),
+  speed the Full acceptance run is about 5 to 16 hours with every kind of disc
+  it asks for (5 to 17 while a newer cyanrip build is being tested, when it also
+  compares that build with the approved one; less with fewer discs; the rig's
+  last four runs on one disc alone took 11½ to 12½ hours),
   plus the time you take to change discs and a damaged disc's reads. **Full
   acceptance, one disc** is the part on the disc you start with, alone, with
   no disc to change, so it can run with nobody there until its last step,

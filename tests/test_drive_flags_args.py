@@ -101,7 +101,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
     app rip on the approved build sends `--lock-tray`. `.39` rebuilt, round 46's
     build under review from 2026-12-16 and FORK_PIN from its close (2026-12-23),
     keeps all three too, and so does `.40`, round 47's build under review from
-    2026-12-23."""
+    2026-12-23 and FORK_PIN from its close (2026-12-26)."""
     assert fork_source.BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING == {
         _TAG_36,
         _TAG_37,
@@ -121,7 +121,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
         _TAG_39,
         _TAG_40,
     }
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_39
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_40
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_40
 
 
