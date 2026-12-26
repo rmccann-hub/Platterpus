@@ -1022,7 +1022,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
 
     # Logging is the first thing — any failure below this line shows up
-    # in ~/.local/share/platterpus/log.txt.
+    # in the app log (`paths.LOG_PATH`).
     from platterpus.logging_setup import configure_logging, set_debug_logging
 
     configure_logging()
@@ -1182,14 +1182,13 @@ def main(argv: list[str] | None = None) -> int:
             # DST change. Found by ruff's DTZ005 (external review 2026-10-27,
             # item 3.4).
             stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d-%H%M%S")
-            # UNDER THE ONE PARENT, not loose in $HOME. This used to be
-            # `~/platterpus-rig-<stamp>`, a fresh top-level folder per run, and
-            # the acceptance session dropped another beside it — the litter the
-            # maintainer asked us to stop making on 2026-09-11. Same helper as
-            # `plan_session` uses, so the two cannot drift apart again.
-            from platterpus.test_session import rig_parent
+            # IN THE ONE FOLDER, beside the test sessions, never loose in $HOME:
+            # this used to be a fresh top-level folder per run, the litter the
+            # maintainer asked us to stop making on 2026-09-11. The same constant
+            # `plan_session`'s caller uses, so the two cannot drift apart.
+            from platterpus.paths import TESTS_DIR
 
-            chosen = str(rig_parent(Path.home()) / f"rigsession{stamp}")
+            chosen = str(TESTS_DIR / f"rigsession{stamp}")
             print(f"no output directory given — using {chosen}")
         return _run_rig_session(Path(chosen))
 

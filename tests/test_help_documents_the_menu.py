@@ -273,9 +273,9 @@ def test_the_guide_does_not_send_a_user_to_the_terminal_for_the_session() -> Non
     # The one folder of files to send (the owner, 2026-12-05, TASKS R270),
     # named from the constants the code uses, so the guide cannot name a folder
     # the app does not.
-    from platterpus.paths import RIG_PARENT_NAME, SEND_DIR_NAME
+    from platterpus.paths import OUTPUT_DIR_DISPLAY, SEND_DIR_NAME
 
-    assert f"~/{RIG_PARENT_NAME}/{SEND_DIR_NAME}/" in section, (
+    assert f"{OUTPUT_DIR_DISPLAY}/{SEND_DIR_NAME}/" in section, (
         "the acceptance section never says where the one file lands"
     )
 
@@ -792,12 +792,13 @@ def test_the_exact_path_check_refuses_near_misses() -> None:
         assert _inexact_paths(bad, model), bad
 
 
-def test_the_help_names_the_real_buttons_and_does_not_promise_rips_are_safe() -> None:
+def test_the_help_names_the_real_buttons_and_says_music_is_never_removed() -> None:
     """Two lines the audit of 2026-12-04 found wrong, held to the windows' words.
 
     Unsure positions has no "Play" button; it has *Play the selected position*.
-    And "Your music is never touched" was false: the Uninstall window has a
-    *Delete my rips* tick-box, so the help says rips are kept unless it is ticked.
+    And the Uninstall window had a *Delete my rips* tick-box until 2026-12-26
+    (TASKS R445), so the help said rips were kept unless it was ticked. The box is
+    gone, and the window and the help both say the music is never removed.
     """
     from platterpus.help_content import user_guide
 
@@ -807,9 +808,9 @@ def test_the_help_names_the_real_buttons_and_does_not_promise_rips_are_safe() ->
     assert '"&Play the selected position"' in unsure
     assert "Play the selected position plays" in guide
     uninstall = (ui / "uninstall_dialog.py").read_text(encoding="utf-8")
-    assert 'f"Delete my rips in {' in uninstall
-    assert "Your rips are kept unless you tick Delete my rips" in guide
-    assert "never touched" not in guide
+    assert "Delete my rips" not in uninstall and "Delete my rips" not in guide
+    assert "Your music is never removed" in uninstall
+    assert "Your music is never removed" in guide
 
 
 def test_the_drive_setup_help_names_the_offset_button_the_window_has() -> None:

@@ -39,11 +39,15 @@ from platterpus.deps.user_locations import (
     Locations,
     desktop_folder_from_user_dirs,
     dev_checkout_venv,
+    music_folder,
     rips_setting,
-    safe_rips_folder,
+    would_take_music,
 )
-from platterpus.paths import DEFAULT_OUTPUT_DIR, LEGACY_RIPPER_CONFIG_DIR
-from platterpus.test_session import RIG_PARENT_NAME
+from platterpus.paths import (
+    DEFAULT_OUTPUT_DIR,
+    LEGACY_RIPPER_CONFIG_DIR,
+    OUTPUT_DIR_NAME,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "src" / "platterpus"
@@ -59,7 +63,11 @@ class _NoCommands:
 
 def _loc(home: Path) -> Locations:
     return Locations(
-        home, home / ".config", home / ".local" / "share", home / "Desktop"
+        home,
+        home / ".config",
+        home / ".local" / "share",
+        home / "Desktop",
+        home / "Downloads",
     )
 
 
@@ -159,7 +167,7 @@ def test_both_partial_downloads_are_listed() -> None:
 
 def test_the_rig_folder_and_older_session_folders_are_listed(tmp_path: Path) -> None:
     items = _items(tmp_path)
-    assert items["rig"].pattern == f"{RIG_PARENT_NAME}*"  # type: ignore[attr-defined]
+    assert items["rig"].pattern == "platterpus-rig*"  # type: ignore[attr-defined]
     assert items["rig"].group is Group.LOGS  # type: ignore[attr-defined]
 
 
@@ -190,17 +198,23 @@ def test_removal_order_and_the_last_items(tmp_path: Path) -> None:
     assert order["container"] < order["image"]
     assert order["picard"] < order["picard:runtime"] < order["picard:remote"]
     assert order["cli_link"] < order["venv"]
-    assert ids[-2:] == ["settings", "logs"]
-    logs = footprint(_loc(tmp_path))[-1]
-    assert logs.keep_on_failure and logs.kind is Kind.TREE
+    # The log is in the output folder and this program is writing it: last.
+    assert ids[-3:] == ["settings", "logs:old", "output"]
+    output = footprint(_loc(tmp_path))[-1]
+    assert output.keep_on_failure and output.kind is Kind.TREE
+    assert output.path == tmp_path / "Downloads" / OUTPUT_DIR_NAME
 
 
-def test_rips_and_packages_only_appear_when_given(tmp_path: Path) -> None:
+def test_packages_only_appear_when_given_and_the_music_never_does(
+    tmp_path: Path,
+) -> None:
     plain = _items(tmp_path)
-    assert "rips" not in plain
+    # The owner, 2026-12-26 (TASKS R445): an uninstall never removes music. There
+    # is no item, no group and no argument for it.
+    assert not any("rips" in key or "music" in key for key in plain)
+    assert not any("rips" in group.value or "music" in group.value for group in Group)
     assert not any(k.startswith("package:") for k in plain)
-    given = _items(tmp_path, rips=tmp_path / "rips", system_packages=("podman",))
-    assert given["rips"].group is Group.RIPS  # type: ignore[attr-defined]
+    given = _items(tmp_path, system_packages=("podman",))
     assert given["package:podman"].group is Group.SYSTEM_PACKAGES  # type: ignore[attr-defined]
 
 
@@ -210,17 +224,13 @@ def test_rips_and_packages_only_appear_when_given(tmp_path: Path) -> None:
 #: why it only reads. Measured 2026-11-23 (TASKS R190). A NEW module reaching
 #: into $HOME fails the sweep until it is added here with its answer.
 _HOME_REFERENCES: dict[str, str] = {
-    "paths.py": "defines settings, logs, exports and the default rips folder: settings, logs, export:*, rips",
+    "paths.py": "defines settings, the output folder, exports and the default rips folder (never removed): settings, output, logs:old, export:*",
     "appimage_integration.py": "menu entry, icon, desktop shortcut, ~/Applications: menu:*, icon:*, desktop:*, appimages",
     "tool_paths.py": "reads: where the exported tools are found",
     "deps/container_identity.py": "reads: podman's own container list, to know the ripping container's ID (R310)",
     "rip_compare.py": "reads: proposes ~/Music as a folder to open",
-    "ui/main_window_provision.py": "rig session folders under ~/platterpus-rig: rig",
     "ui/dialogs/run_tests_dialog.py": "reads: a file dialog's starting folder (it writes only under settings: the scripts folder)",
-    "ui/dialogs/script_console.py": "reads: a file dialog's starting folder",
     "ui/old_rip_dialog.py": "reads: a file dialog's starting folder (its report goes under logs, its copies where the person picks)",
-    "app.py": "--rig-session's default folder under ~/platterpus-rig: rig",
-    "ui/uninstall_dialog.py": "reads: the uninstaller itself",
     "deps/user_locations.py": "reads: the uninstaller's own locations",
     "deps/ripper_wrapper_probe.py": "reads: times the exported cyanrip wrapper",
     "export_redaction.py": "reads: replaces the home path with ~ in shared text",
@@ -264,7 +274,7 @@ def test_every_module_naming_the_home_folder_is_answered_for() -> None:
 
 
 def test_every_item_named_in_the_ledger_exists(tmp_path: Path) -> None:
-    ids = set(_items(tmp_path, rips=tmp_path / "r"))
+    ids = set(_items(tmp_path))
     named = {
         word.strip(" ,.")
         for answer in _HOME_REFERENCES.values()
@@ -309,27 +319,36 @@ def test_locations_read_user_dirs_and_xdg(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("raw", "ok"),
+    ("path", "music", "takes"),
     [
-        ("", False),
-        ("Music/rips", False),
-        ("/", False),
-        ("HOME", False),
-        ("HOME/..", False),
-        ("HOME/.config", False),
-        ("HOME/.local/share/rips", False),
-        ("HOME/Music/rips", True),
-        ("HOME/Music/../Music/rips", True),
-        ("/mnt/library/rips", True),
+        ("/h/Downloads/output-platterpus", "/h/Music/rips", False),
+        ("/h/Music/rips", "/h/Music/rips", True),
+        ("/h/Music/rips", "/h/Music/../Music/rips", True),
+        ("/h/out", "/h/out/rips", True),  # it holds the music
+        ("/h/Music/rips/Album", "/h/Music/rips", True),  # it is in the music
+        ("/h/Music/ripsold", "/h/Music/rips", False),  # a longer name is not inside
+        ("/h/out", None, False),  # no music folder is known
     ],
 )
-def test_the_rips_folder_is_refused_when_unsafe(
-    tmp_path: Path, raw: str, ok: bool
-) -> None:
-    home = tmp_path / "home"
-    folder, why = safe_rips_folder(raw.replace("HOME", str(home)), home)
-    assert (folder is not None) is ok, why
-    assert bool(why) is not ok
+def test_what_would_take_the_music(path: str, music: str | None, takes: bool) -> None:
+    assert would_take_music(Path(path), Path(music) if music else None) is takes
+
+
+def test_a_link_to_the_music_counts_as_the_music(tmp_path: Path) -> None:
+    music = tmp_path / "disk" / "rips"
+    music.mkdir(parents=True)
+    link = tmp_path / "out" / "rips"
+    link.parent.mkdir()
+    link.symlink_to(music)
+    assert would_take_music(link, music)
+    assert would_take_music(music, link)
+
+
+@pytest.mark.parametrize(
+    ("raw", "known"), [("", False), ("Music/rips", False), ("/mnt/library", True)]
+)
+def test_only_a_full_path_names_the_music_folder(raw: str, known: bool) -> None:
+    assert (music_folder(raw) is not None) is known
 
 
 def test_the_rips_folder_comes_from_the_settings(tmp_path: Path) -> None:

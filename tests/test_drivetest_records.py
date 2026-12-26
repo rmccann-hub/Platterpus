@@ -109,7 +109,9 @@ def test_records_packs_every_record_since_the_date_and_no_audio(tmp_path: Path) 
 
     upload = (
         home
-        / "platterpus-rig"
+        / "Downloads"
+        / "output-platterpus"
+        / "tests"
         / f"drivetest{_ROUND}"
         / f"platterpusdrivetest{_ROUND}records.tar.gz"
     )

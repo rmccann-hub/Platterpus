@@ -72,7 +72,7 @@ _MIN_WALKS_FOUND: Final[int] = 50
 #: converted to ``repo_files``; what remains are walks the resolver cannot place
 #: but a reader can, each argued below.
 _STAGED_SESSION_DIR: Final[str] = (
-    "walks the staging directory `_stage` built from a `plan_session(home="
+    "walks the staging directory `_stage` built from a `plan_session(output="
     "tmp_path)` layout: under pytest's tmp_path, outside the repository, so no "
     "tool cache is created or deleted in it; the resolver cannot follow "
     "`staged.extra_dirs['session']`, a dict lookup on a returned object"

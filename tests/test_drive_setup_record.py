@@ -189,7 +189,7 @@ def test_an_acceptance_session_names_the_kept_records(tmp_path: Path) -> None:
     source = tmp_path / "record.json"
     source.write_text("{}")
     kept = drive_setup_record.keep(source, drive="PIONEER BD-RW BDR-209D", folder=logs)
-    layout = plan_session(home=tmp_path, stamp="20261221T000000Z")
+    layout = plan_session(output=tmp_path, stamp="20261221T000000Z")
 
     sources = session_sources(layout, log_path=logs / "log.txt")
 

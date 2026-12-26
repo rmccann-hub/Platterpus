@@ -39,8 +39,9 @@ from platterpus.paths import (
     FLAC_BINARY_DEFAULT,
     LEGACY_RIPPER_CONFIG_DIR,
     LEGACY_RIPPER_WRAPPER_PATH,
+    OLD_RIG_DIR_NAME,
+    OUTPUT_DIR_NAME,
 )
-from platterpus.test_session import RIG_PARENT_NAME
 
 #: Picard's Flatpak application id (``deps/registry.py`` installs it).
 PICARD_APP_ID: Final[str] = "org.musicbrainz.Picard"
@@ -98,8 +99,7 @@ class Group(Enum):
     SETTINGS = "settings and measured drive data"  # keep box (a)
     LOGS = "logs, test runs and bundles"  # keep box (b)
     PICARD = "MusicBrainz Picard"  # keep box (c)
-    RIPS = "your rips"  # opt-in (d)
-    SYSTEM_PACKAGES = "system packages"  # opt-in (e)
+    SYSTEM_PACKAGES = "system packages"  # opt-in (d)
 
 
 @dataclass(frozen=True)
@@ -125,14 +125,14 @@ def footprint(
     *,
     appimage: Path | None = None,
     venv: Path | None = None,
-    rips: Path | None = None,
     system_packages: tuple[str, ...] = (),
 ) -> tuple[FootprintItem, ...]:
     """Everything Platterpus creates, in removal order.
 
     ``appimage`` is the running AppImage, wherever it is; ``venv`` a source
-    checkout's ``.venv``; ``rips`` the (already checked) rips folder; and
-    ``system_packages`` the packages the install note says we installed.
+    checkout's ``.venv``; and ``system_packages`` the packages the install note
+    says we installed. **The music is not in this list and is never removed** (the
+    owner, 2026-12-26, TASKS R445); an uninstall offered to until then.
     """
     bin_dir = loc.home / ".local" / "bin"
     apps = loc.home / "Applications"
@@ -312,11 +312,11 @@ def footprint(
         ),
         FootprintItem(
             "rig",
-            "test-run folders",
+            "test-run folders in the home folder (older versions)",
             Kind.MATCHING_TREES,
             logs,
             path=loc.home,
-            pattern=f"{RIG_PARENT_NAME}*",
+            pattern=f"{OLD_RIG_DIR_NAME}*",
         ),
         FootprintItem(
             "rig:old",
@@ -327,10 +327,6 @@ def footprint(
             pattern=f"{APP_NAME}testsession*",
         ),
     ]
-    if rips is not None:
-        items.append(
-            FootprintItem("rips", "your rips", Kind.TREE, Group.RIPS, path=rips)
-        )
     items += [
         FootprintItem(
             f"package:{name}",
@@ -356,11 +352,18 @@ def footprint(
             path=loc.config_home / APP_NAME,
         ),
         FootprintItem(
-            "logs",
-            "Platterpus logs and report bundles",
+            "logs:old",
+            "the log folder of older versions",
             Kind.TREE,
             logs,
             path=loc.data_home / APP_NAME,
+        ),
+        FootprintItem(
+            "output",
+            "logs, test runs and files to send",
+            Kind.TREE,
+            logs,
+            path=loc.downloads_folder / OUTPUT_DIR_NAME,
             keep_on_failure=True,
         ),
     ]

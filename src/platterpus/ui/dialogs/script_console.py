@@ -112,18 +112,17 @@ def _transcript_save_default() -> Path:
     of the offenders; it is fixed anyway, because "we only suggested it" is how a
     default becomes the thing everybody has.
 
-    ``~/Downloads`` first when it really exists — the same reasoning the evidence
-    bundle uses, and the same function answers it, so the two cannot disagree
-    about where a deliverable belongs. Otherwise the one deletable rig directory.
-    Neither is created here: proposing a path in a save dialog does not need the
-    folder to exist, and inventing a `Downloads` on a machine that has none puts
-    files where the operator has no habit of looking.
+    So it opens in the folder of files to send, where every other file to send is
+    (TASKS R442). Made first, because a save window given a folder that is not
+    there opens somewhere else; one that cannot be made is only a worse start.
     """
-    from platterpus.test_session import downloads_dir, rig_parent
+    from platterpus import paths
 
-    home = Path.home()
-    parent = downloads_dir(home) or rig_parent(home)
-    return parent / "platterpus-transcript.txt"
+    try:
+        paths.SEND_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        log.warning("could not create %s: %s", paths.SEND_DIR, exc)
+    return paths.SEND_DIR / "platterpus-transcript.txt"
 
 
 class ScriptConsoleDialog(CenteredDialog):

@@ -265,8 +265,14 @@ fi
 # 2026-08-04: cyanrip reads pre-gaps from the sub-channel now, so "Pregap LSN"
 # != none hits on almost any disc and answers nothing.
 say "1   A25 pre-gap screening (reads the app log; no rip)"
-LOGS=("$HOME/.local/share/platterpus/log.txt"
-      "$HOME/.local/share/platterpus/log.txt".[0-9])
+# The one folder of files Platterpus makes (TASKS R442), in the desktop's own
+# Downloads folder; the app reads the same setting. "$HOME" is xdg-user-dir's way
+# of saying "not set". Then the hidden folder a release before it kept its log in.
+DOWNLOADS="$(xdg-user-dir DOWNLOAD 2>/dev/null || true)"
+if [ -z "$DOWNLOADS" ] || [ "${DOWNLOADS%/}" = "$HOME" ]; then DOWNLOADS="$HOME/Downloads"; fi
+APPLOG="$DOWNLOADS/output-platterpus/logs/log.txt"
+[ -f "$APPLOG" ] || APPLOG="$HOME/.local/share/platterpus/log.txt"
+LOGS=("$APPLOG" "$APPLOG".[0-9])
 if ! grep -h "Pregap source:" "${LOGS[@]}" 2>/dev/null \
      | sed 's/.*Pregap source:/Pregap source:/' | sort | uniq -c | sort -rn \
      >"$OUT/06-pregap-sources.txt"; then
@@ -298,7 +304,7 @@ fi
 # and using the app keeps consuming it; a rotated-out file is gone silently.
 say "0   snapshot the app logs (do this early — rotation is silent)"
 mkdir -p "$OUT/logs"
-if ! cp -v "$HOME/.local/share/platterpus/log.txt"* "$OUT/logs/" \
+if ! cp -v "$APPLOG"* "$OUT/logs/" \
      >"$OUT/07-log-snapshot.txt" 2>&1; then
   note "!! could not copy the app logs — see 07-log-snapshot.txt"
 fi
@@ -385,7 +391,7 @@ say "11  report sizes — the 1.5 MB JSON, and whether retention is holding"
       | sort -rn | head -12 || true
   echo
   echo "== app log retention (8 MiB x 10 from v0.6.4b7; was 1 MiB x 5) =="
-  ls -la "$HOME/.local/share/platterpus/"log.txt* 2>/dev/null \
+  ls -la "$APPLOG"* 2>/dev/null \
       || echo "(no app logs found at that path — recorded, not skipped)"
   echo
   echo "A file at EXACTLY the max size is FULL, which is how the old 1 MiB window"

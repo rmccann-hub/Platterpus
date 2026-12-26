@@ -19,9 +19,17 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **A 45-minute test of the test rig's drive, run on its own and not in the app** (TASKS R441): `docs/rig-scripts/tracksbyspeed.py` reads the reference disc's tracks 3 and 5 at each of the drive's two read speeds, which it chooses, to see whether a track that will not read right at one does at the other. Nothing in the app changes; the file is held to the same size and type checks as our other tools.
 
+### Changed
+
+- **Everything Platterpus generates is now in one folder, `~/Downloads/output-platterpus/`** (TASKS R442, `PLANNING.md` KDD-54, your request of 2026-12-26): `bundles` holds the files to send, `logs` the app's log and its histories, and `tests` one folder per test run. They were in a hidden folder and in `~/platterpus-rig`. The log moves by itself the first time the new version starts; the rest stays where it is until you delete it. If your Downloads folder has another name or place, that one is used. cyanrip's technical record of each rip, which was left loose in your music folder, goes to `logs` too.
+
+- **Your music is never removed** (TASKS R445, your word of 2026-12-26). The Uninstall window's *Delete my rips* box and `uninstall.sh --remove-rips` are gone, and the uninstaller keeps any folder that holds your music, whatever else is in it.
+
 ### Fixed
 
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
+
+- **A log file that cannot be opened no longer stops the app from starting** (TASKS R442): it says so in its other output and goes on.
 
 ## [0.7.142] — 2026-12-26
 

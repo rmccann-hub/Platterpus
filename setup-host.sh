@@ -133,10 +133,10 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 # note_installed(): record a system package THIS script installed, so the
 # uninstaller may offer to remove it and nothing else (TASKS R190). The same
 # file and format as src/platterpus/deps/system_packages_marker.py: one name
-# per line in the app's data folder. Skipped on a dry run; never fatal.
+# per line in the app's settings folder. Skipped on a dry run; never fatal.
 note_installed() {
     [ "$DRY_RUN" -eq 1 ] && return 0
-    local note_dir="${XDG_DATA_HOME:-$HOME/.local/share}/platterpus"
+    local note_dir="${XDG_CONFIG_HOME:-$HOME/.config}/platterpus"
     local note="$note_dir/installed-system-packages.txt"
     mkdir -p "$note_dir" 2>/dev/null || return 0
     grep -qx "$1" "$note" 2>/dev/null || echo "$1" >>"$note" 2>/dev/null || true

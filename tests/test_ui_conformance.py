@@ -329,8 +329,7 @@ def _factories() -> dict[str, object]:
             lambda _path: (),
         ),
         "UninstallDialog": lambda: UninstallDialog(
-            build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan
-            rips=(Path("/home/user/Music/rips"), ""),
+            build_engine=lambda: (None, None),  # type: ignore[arg-type,return-value]  # never called: no scan
             scan_on_open=False,
         ),
         "UnknownAlbumDialog": lambda: UnknownAlbumDialog(),

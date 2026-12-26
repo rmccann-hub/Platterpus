@@ -256,8 +256,8 @@ class Config:
     # output_dir first; this is the "then file it in my library" step.
     library_dir: str = ""
 
-    # Debug logging: when True, the log file at ~/.local/share/platterpus/
-    # log.txt records verbose DEBUG detail (every probe, subprocess argv,
+    # Debug logging: when True, the app's log file
+    # (`paths.LOG_PATH`) records verbose DEBUG detail (every probe, subprocess argv,
     # parser step) instead of the default INFO. Off by default — a tester
     # turns it on in Settings to capture a full log for a bug report, then
     # reproduces the issue. Applied at startup and immediately on toggle.

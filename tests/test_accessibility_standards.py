@@ -578,8 +578,7 @@ class TestTargetSize:
 
         settings = SettingsDialog(Config())
         uninstall = UninstallDialog(
-            build_engine=lambda _rips: (None, None),  # type: ignore[arg-type,return-value]  # no scan
-            rips=(None, "not configured"),
+            build_engine=lambda: (None, None),  # type: ignore[arg-type,return-value]  # no scan
             scan_on_open=False,
         )
         drive = DriveSetupDialog(_Backend(), "/dev/sr0")

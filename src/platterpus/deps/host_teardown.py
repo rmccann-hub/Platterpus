@@ -26,9 +26,9 @@ The shape, in order:
 
 Commands run through ``deps/uninstall_runner.UninstallRunner``: bounded, logged
 in full, and killable, so the dialog's Cancel really stops a running command.
-Never touched: the user's music (unless they tick the rips box, and then only
-the folder their settings name), and Distrobox/podman themselves (unless the
-install note says Platterpus installed them and they tick that box).
+Never touched: the user's music, nor any folder that holds it (TASKS R445), and
+Distrobox/podman themselves (unless the install note says Platterpus installed
+them and they tick that box).
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ import logging
 import re
 import shutil
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Final
@@ -56,7 +56,7 @@ from platterpus.deps.uninstall_plan import (
     leftovers,
 )
 from platterpus.deps.uninstall_runner import REMOVE_TIMEOUT_S, TeardownRunner
-from platterpus.deps.user_locations import Locations
+from platterpus.deps.user_locations import Locations, would_take_music
 
 log = logging.getLogger(__name__)
 
@@ -137,8 +137,9 @@ class HostTeardown:
     appimage: Path | None = None
     #: A source checkout's ``.venv``, removed too; ``None`` otherwise.
     venv: Path | None = None
-    #: The rips folder, already checked by ``user_locations.safe_rips_folder``.
-    rips: Path | None = None
+    #: The folder the settings keep the music in. Never removed, and neither is any
+    #: folder that holds it (the owner, 2026-12-26, TASKS R445).
+    music: Path | None = None
     install_note: Path = system_packages_marker.MARKER_PATH
     os_release: Path = _OS_RELEASE
     #: ``pkexec`` from the GUI (a polkit prompt); ``sudo`` from a terminal.
@@ -158,7 +159,6 @@ class HostTeardown:
             self.locations,
             appimage=self.appimage,
             venv=self.venv,
-            rips=self.rips,
             system_packages=system_packages_marker.read_installed(self.install_note),
         )
 
@@ -166,7 +166,20 @@ class HostTeardown:
 
     def scan(self) -> tuple[Observation, ...]:
         """One observation per footprint item, in removal order."""
-        return tuple(self._observe(item) for item in self.items())
+        return tuple(self._spare_music(self._observe(item)) for item in self.items())
+
+    def _spare_music(self, obs: Observation) -> Observation:
+        """``obs``, held in place when removing it would take the music with it.
+
+        Someone may keep their rips inside a folder of ours, such as the one in
+        Downloads. Then the whole folder stays, and the preview says why.
+        """
+        if obs.item.kind not in (Kind.TREE, Kind.MATCHING_TREES) or obs.held:
+            return obs
+        holds = [p for p in obs.present if would_take_music(Path(p), self.music)]
+        if not holds:
+            return obs
+        return replace(obs, held=f"your music is in {self.music}")
 
     def _observe(self, item: FootprintItem) -> Observation:
         kind = item.kind

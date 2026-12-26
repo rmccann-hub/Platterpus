@@ -38,7 +38,7 @@ log CLOSE THE CONSOLE MID-RIP (PP-13), on its own
 log with the reference disc in: a rip starts, then this console asks
 log you to close it with its close button (the X) while the rip reads.
 log When the run ends, send the ONE file it made: its test bundle, in the
-log folder of files to send, ~/platterpus-rig/bundles/, named for
+log folder of files to send, ~/Downloads/output-platterpus/bundles/, named for
 log this test and the time it ran. The window names it and opens
 log that folder when the run ends, and
 log Help → Report a problem → Open the folder of files to send

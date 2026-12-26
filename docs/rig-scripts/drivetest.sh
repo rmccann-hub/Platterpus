@@ -40,13 +40,13 @@
 #     space, a run that cannot even start three times): it STOPS;
 #   * a reading or a run fails after it produced something (a drive query, a run
 #     whose rips began, the track 9 reads, cdrdao): it KEEPS what it made, writes
-#     the full error to ~/platterpus-rig/drivetest38/errors.txt, and GOES ON, because every later
+#     the full error to errors.txt in its own folder, and GOES ON, because every later
 #     step is still a separate answer.
 # Either way it builds the upload, so nothing that was measured is lost, and the
 # full error (the failing step's whole text, the command, its exit code and its
 # output) is in errors.txt inside it and printed on the screen.
 #
-# IT RESUMES. Each finished step leaves a marker in ~/platterpus-rig/drivetest38/state/, so
+# IT RESUMES. Each finished step leaves a marker in state/ in its own folder, so
 # running the same command again after a stop carries on from where it stopped
 # instead of starting over. Delete a marker to redo that step.
 #
@@ -58,13 +58,18 @@ set -euo pipefail
 
 # --- where things are ---------------------------------------------------------
 
-# EVERYTHING THIS TEST WRITES LIVES IN ONE FOLDER, under the one folder the app
-# keeps all rig evidence in (`~/platterpus-rig`, test_session.RIG_PARENT_NAME,
-# named to mirror the fork's `~/cyanrip-rig`; the owner's "stop polluting my home
-# directory", 2026-09-11). One folder per round's drive test, so a later round's
-# test cannot mix with this one. Deleting the folder removes all of it.
+# EVERYTHING THIS TEST WRITES LIVES IN ONE FOLDER, in tests/ of the one folder of
+# files Platterpus makes (`paths.TESTS_DIR`, TASKS R442; the owner's "stop polluting
+# my home directory", 2026-09-11). One folder per round's drive test, so a later
+# round's test cannot mix with this one. Deleting the folder removes all of it.
+# The one folder of files Platterpus makes (TASKS R442), in the desktop's own
+# Downloads folder; the app reads the same setting. "$HOME" is xdg-user-dir's way
+# of saying "not set". Then the hidden folder a release before it kept its log in.
+DOWNLOADS="$(xdg-user-dir DOWNLOAD 2>/dev/null || true)"
+if [ -z "$DOWNLOADS" ] || [ "${DOWNLOADS%/}" = "$HOME" ]; then DOWNLOADS="$HOME/Downloads"; fi
+OUTPUT="$DOWNLOADS/output-platterpus"
 ROUND="${DRIVETEST_ROUND:-42}"
-DM="$HOME/platterpus-rig/drivetest$ROUND"
+DM="$OUTPUT/tests/drivetest$ROUND"
 STATE="$DM/state"
 LOG="$DM/drivetest.log"
 DEVICE="${DRIVETEST_DEVICE:-/dev/sr0}"
@@ -76,11 +81,12 @@ EXPECT_BUILD="${DRIVETEST_EXPECT_BUILD:-platterpus.35}"
 # 2026-11-05) reaches a test without waiting for a release.
 REF="${DRIVETEST_REF:-main}"
 RAW="https://raw.githubusercontent.com/rmccann-hub/Platterpus/$REF/src/platterpus/rig_scripts"
-# The folder of files to send, where every bundle goes from TASKS R270
-# (2026-12-05), then the folder a release before it wrote to; both are read.
-BUNDLES="$HOME/platterpus-rig/bundles"
-OLD_BUNDLES="$HOME/.local/share/platterpus/bundles"
-UISCRIPT="$HOME/.local/share/platterpus/uiscript"
+# The folder of files to send, then the one a release before R442 wrote to; and a
+# script run's folder. Both of each are read.
+BUNDLES="$OUTPUT/bundles"
+OLD_BUNDLES="$HOME/platterpus-rig/bundles"
+UISCRIPT="$OUTPUT/logs/uiscript"
+OLD_UISCRIPT="$HOME/.local/share/platterpus/uiscript"
 # The same audio list as platterpuscollect.sh and .githooks/audio-extensions.txt:
 # nothing with one of these endings may enter an upload.
 AUDIO_EXTS="flac wav pcm raw mp3 m4a aac ogg oga opus wv ape wma aiff aif alac dsf dff"
@@ -267,7 +273,7 @@ wait_disc() {
 last_report() {
   # No report (no folder yet, or none newer) is an answer, not a failure: the
   # caller says so. `|| true` also covers sort's SIGPIPE when head stops early.
-  find "$UISCRIPT" -mindepth 2 -maxdepth 2 -name report.json -newer "$1" \
+  find "$UISCRIPT" "$OLD_UISCRIPT" -mindepth 2 -maxdepth 2 -name report.json -newer "$1" \
     -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2- || true
 }
 
@@ -504,8 +510,8 @@ make_upload() {
   # The app's own log, and every script run's transcript and report since the
   # test began: the full text behind any failure, whether or not a bundle was made.
   mkdir -p "$stage/applog" "$stage/scriptruns"
-  find "$HOME/.local/share/platterpus" -maxdepth 1 -name 'log.txt*' -exec cp -t "$stage/applog/" {} + 2>/dev/null || true
-  find "$UISCRIPT" -mindepth 1 -maxdepth 1 -type d -newer "$since" -exec cp -r -t "$stage/scriptruns/" {} + 2>/dev/null || true
+  find "$OUTPUT/logs" "$HOME/.local/share/platterpus" -maxdepth 1 -name 'log.txt*' -exec cp -t "$stage/applog/" {} + 2>/dev/null || true
+  find "$UISCRIPT" "$OLD_UISCRIPT" -mindepth 1 -maxdepth 1 -type d -newer "$since" -exec cp -r -t "$stage/scriptruns/" {} + 2>/dev/null || true
   find "$DM" -maxdepth 1 -name 'leftover-*.tar.gz' -exec cp -t "$stage/" {} +
   [ -f "$DM/notes.txt" ] && cp "$DM/notes.txt" "$stage/"
   find "$BUNDLES" "$OLD_BUNDLES" -maxdepth 1 -name '*.tar.gz' -newer "$since" -exec cp -t "$stage/bundles/" {} + 2>/dev/null || true
@@ -937,7 +943,7 @@ status() {
 
 # The one place this script lives, so every "run this next" names a path that
 # exists, whatever folder it was first run from.
-SELF="$HOME/platterpus-rig/drivetest.sh"
+SELF="$OUTPUT/tests/drivetest.sh"
 if [ "$(readlink -f "$0")" != "$(readlink -f "$SELF" 2>/dev/null || echo none)" ]; then
   cp "$0" "$SELF"
 fi

@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, midday — one folder for every generated file, a clean-up window, and the music out of reach
+
+- **Asked.** *"platterpus should also have a "cleanup" option to remove all old and unused files. and by the way, how many places do you save files to? we need to make sure we are not saving in 10 different directories. pick a spot, common for cyanrip fork to also save to if needed."* Then: generated files and logs only; bundles and logs in one location; the app, its dependencies and the music where they are; the music never removed by an uninstall or a clean-up; and discuss it with the fork in the laps.
+- **Counted.** About ten places for the app, three of them in plain sight in the home folder.
+- **Built.** `~/Downloads/output-platterpus/` with `bundles/`, `logs/` and `tests/` (R442, KDD-54); *Tools → Clean up old files…* (R446); *Delete my rips* and `--remove-rips` removed, with every removal checked against the music folder (R445).
+- **Found on the way.** cyanrip's `-j` record of every rip was left loose at the top of the music folder. A log file that could not be opened stopped the app from starting. The note of what an install added was among the logs, where a clean-up would have taken it: it is with the settings now.
+- **Learned.** A dataclass field's default is bound when the class is made, so patching the module's name in a test reaches nothing: the uninstall test had been refreshing the real menu (`docs/testing.md` §5.t).
+- **With the fork.** It keeps its own test files in Downloads since the same morning, a folder per test, and holds the move as its US-86. The one shared folder and the clean-up's rules are put to it in our round 47 lap 6, held until its lap 5 is in, because the next lap is its own.
+
 ## 2026-12-26, late morning — the owner's reference on the BDR-209D read; the read-speed cap can be chosen
 
 - **Asked.** A reference on the owner's drive, written up from tests they ran that day outside this project, sent without a word. Read whole and checked against its own raw replies and against our filed records.

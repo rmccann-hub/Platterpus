@@ -883,7 +883,7 @@ class TestItRunsInTheRipsFolder:
         launched_from.mkdir()
         monkeypatch.chdir(launched_from)
 
-        layout = plan_session(home=tmp_path / "home", stamp="20260928T014808Z")
+        layout = plan_session(output=tmp_path / "home", stamp="20260928T014808Z")
         prepare_session(layout)
         started = datetime.now(UTC).timestamp() - 1.0
         run = runner_mod.ScriptRunner(_window_with_rips_folder(str(layout.rips)))

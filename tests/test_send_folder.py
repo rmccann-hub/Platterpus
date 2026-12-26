@@ -8,7 +8,7 @@ folder, a ``--run-script`` run's and every rip's report bundle under the app's
 hidden data folder, and the Disc census script named a third place.
 
 These tests hold the one rule: every bundle, of every kind, is written to
-``paths.SEND_DIR`` (``~/platterpus-rig/bundles/``), named for what it is and
+``paths.SEND_DIR`` (``output-platterpus/bundles/`` in Downloads), named for what it is and
 when; a Help menu item opens that folder; and the closing dialog opens it.
 """
 
@@ -48,31 +48,32 @@ STAMP = "20261205T161014Z"
 
 
 def test_the_folder_is_one_constant_outside_every_hidden_folder() -> None:
-    """One constant, under the one rig folder, and no part of it hidden.
+    """One constant, in the one folder of ours, and no part of it hidden.
 
     A file manager hides a name that starts with a dot; the report bundles'
     old home, ``~/.local/share/platterpus/bundles/``, was two hidden levels
     deep, which is why nobody found them without being told.
     """
-    folder = paths.send_dir(Path("/home/someone"))
-    assert folder == Path("/home/someone/platterpus-rig/bundles")
-    relative = folder.relative_to(Path("/home/someone"))
-    assert relative.parts, "the folder is the home folder itself"
+    downloads = Path("/home/someone/Downloads")
+    folder = paths.send_dir(downloads / paths.OUTPUT_DIR_NAME)
+    assert folder == downloads / "output-platterpus/bundles"
+    relative = folder.relative_to(downloads)
     assert not any(part.startswith(".") for part in relative.parts), relative
-    # ASCII letters, digits and the rig folder's one historical hyphen: a path
+    # ASCII letters, digits and the one folder's hyphen: a path
     # the person may type or paste (CLAUDE.md, artifact filenames).
     assert all(re.fullmatch(r"[a-z0-9-]+", part) for part in relative.parts)
 
 
 def test_no_test_writes_to_the_real_send_folder() -> None:
-    """`conftest.py` points the folder into the per-process test home.
+    """`conftest.py` puts Downloads in the per-process test home.
 
-    The first run of this change wrote three test bundles into the real
-    ``~/platterpus-rig/bundles/``, because the folder is in the home folder and
-    the suite only moved the XDG folders.
+    The first run of R270's change wrote three test bundles into the real folder,
+    because it is not an XDG folder and the suite only moved those. Everything we
+    make is in one folder now (R442), so one leak would be the log too.
     """
-    assert paths.SEND_DIR.is_relative_to(TEST_HOME), paths.SEND_DIR
-    assert paths.SEND_DIR != paths.send_dir(Path.home())
+    for folder in (paths.OUTPUT_DIR, paths.SEND_DIR, paths.LOG_DIR, paths.TESTS_DIR):
+        assert folder.is_relative_to(TEST_HOME), folder
+    assert not paths.OUTPUT_DIR.is_relative_to(Path.home())
 
 
 # --- Names that say what each file is and when ------------------------------
@@ -100,7 +101,7 @@ def test_a_test_bundle_is_named_for_its_test(name: str, kind: str) -> None:
 
 def test_the_owners_example_name_is_what_a_disc_census_writes() -> None:
     """The name the owner's ask gave, character for character."""
-    layout = plan_session(home=Path("/h"), stamp=STAMP, test_name="Disc census")
+    layout = plan_session(output=Path("/h"), stamp=STAMP, test_name="Disc census")
     assert layout.bundle.name == "platterpusDisccensus20261205t161014z.tar.gz"
 
 
@@ -118,7 +119,7 @@ def test_a_test_bundle_lands_in_the_send_folder_not_the_session(
 ) -> None:
     """REGRESSION (R270): the test bundle was inside its session folder."""
     home = tmp_path / "home"
-    layout = plan_session(home=home, stamp=STAMP, test_name="Disc census")
+    layout = plan_session(output=home, stamp=STAMP, test_name="Disc census")
     prepare_session(layout)
     layout.transcript.write_text("step 1: pass\n", encoding="utf-8")
     log_path = tmp_path / "data" / "log.txt"
@@ -230,7 +231,7 @@ def window(qapp: QApplication) -> Generator[Any]:
 
 
 def test_every_route_names_the_file_and_its_folder_the_same_way() -> None:
-    bundle = Path("/h/platterpus-rig/bundles/platterpusDisccensus1.tar.gz")
+    bundle = Path("/h/output-platterpus/bundles/platterpusDisccensus1.tar.gz")
     lines = send_folder_lines(bundle)
     assert str(bundle) in lines
     assert str(bundle.parent) in lines
@@ -255,7 +256,7 @@ def test_the_finish_box_says_where_the_file_goes() -> None:
     """
     from platterpus.help_content import NEW_ISSUE_URL, REPO_URL, WHERE_TO_SEND
 
-    lines = send_folder_lines(Path("/h/platterpus-rig/bundles/x.tar.gz"))
+    lines = send_folder_lines(Path("/h/output-platterpus/bundles/x.tar.gz"))
     assert WHERE_TO_SEND in lines
     assert NEW_ISSUE_URL == f"{REPO_URL}/issues/new"
     assert NEW_ISSUE_URL in WHERE_TO_SEND
@@ -389,7 +390,7 @@ def test_the_closing_dialog_opens_the_send_folder(
         lambda icon, title, text, **kw: shown.append({"text": text, **kw}),
     )
     bundle = paths.send_dir(tmp_path) / "platterpusDisccensus1.tar.gz"
-    window._acceptance_root = tmp_path / "platterpus-rig" / "session"
+    window._acceptance_root = tmp_path / "output-platterpus" / "tests" / "session"
     window._acceptance_run_verdict = "✓ The run PASSED"
     window._on_acceptance_bundle_done(evidence_bundle.BundleResult(path=bundle))
     assert len(shown) == 1
@@ -422,7 +423,7 @@ def test_a_test_bundle_carries_the_app_log_and_the_drive_speed_history(
     from platterpus.drive_speed_compare import HISTORY_FILE_NAME
 
     home = tmp_path / "home"
-    layout = plan_session(home=home, stamp=STAMP, test_name="Disc census")
+    layout = plan_session(output=home, stamp=STAMP, test_name="Disc census")
     prepare_session(layout)
     layout.transcript.write_text("step 1: pass\n", encoding="utf-8")
     data = tmp_path / "platterpus"  # the app's data folder is named so on disk
@@ -526,7 +527,7 @@ def test_every_rig_script_names_the_one_folder_in_the_same_words() -> None:
     ``~/.local/share/platterpus/bundles/`` while Run tests put it in the
     session folder. Every script's closing lines now name the one folder and
     the Help item, and none names the old place."""
-    folder = f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/"
+    folder = f"{paths.OUTPUT_DIR_DISPLAY}/{paths.SEND_DIR_NAME}/"
     scripts = sorted(_RIG.glob("*.txt")) + sorted((_RIG / "blocks").glob("*.txt"))
     checked: list[str] = []
     for script in scripts:
@@ -575,7 +576,7 @@ def test_the_nothing_to_send_dialog_points_nowhere_else(
         ended_reason = "aborted at line 3"
         steps: list[object] = []
 
-    attempt = tmp_path / "platterpus-rig" / "platterpustestsession1" / "evidence"
+    attempt = tmp_path / "output-platterpus/tests/platterpustestsession1/evidence"
     window._announce_run_with_nothing_to_send(_Report(), attempt)
     assert len(shown) == 1
     assert str(paths.SEND_DIR) in shown[0], shown[0]
@@ -587,7 +588,7 @@ def test_the_user_guide_names_the_folder_and_the_menu_item() -> None:
     from platterpus.help_content import user_guide
 
     guide = user_guide()
-    assert f"~/{paths.RIG_PARENT_NAME}/{paths.SEND_DIR_NAME}/" in guide
+    assert f"{paths.OUTPUT_DIR_DISPLAY}/{paths.SEND_DIR_NAME}/" in guide
     assert OPEN_SEND_FOLDER_PATH in " ".join(guide.split())
     assert "drive-speed history" in guide
 
@@ -608,7 +609,7 @@ def test_a_test_bundle_and_the_send_folder_refuse_audio(tmp_path: Path) -> None:
     import tarfile
 
     home = tmp_path / "home"
-    layout = plan_session(home=home, stamp=STAMP, test_name="Disc census")
+    layout = plan_session(output=home, stamp=STAMP, test_name="Disc census")
     prepare_session(layout)
     layout.transcript.write_text("step 1: pass\n", encoding="utf-8")
     album = layout.rips / "an album"

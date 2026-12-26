@@ -7,9 +7,9 @@
 # AppImages, the cyanrip build cache, MusicBrainz Picard with its data, test-run
 # folders, settings, logs, and a source checkout's .venv.
 #
-# Kept unless you ask: your rips (--remove-rips deletes the folder your
-# settings name), and Distrobox/podman (--remove-system-packages, offered only
-# when Platterpus installed them). The cloned repo itself is never touched.
+# Your music is never removed. Distrobox/podman are kept unless you ask
+# (--remove-system-packages, offered only when Platterpus installed them). The
+# cloned repo itself is never touched.
 #
 # This file is a thin launcher. The list of what to remove, and the code that
 # removes it, is src/platterpus/deps/ (install_footprint.py, host_teardown.py,
@@ -21,7 +21,6 @@
 #   bash uninstall.sh --dry-run        show the plan; change nothing
 #   bash uninstall.sh --yes            remove without asking
 #   bash uninstall.sh --keep-settings --keep-logs --keep-picard   keep those
-#   bash uninstall.sh --remove-rips    ALSO delete your rips
 #   bash uninstall.sh --full           accepted for old scripts (now the default)
 #   bash uninstall.sh --help
 

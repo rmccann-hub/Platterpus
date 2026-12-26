@@ -9,10 +9,9 @@ product's gap invisible.
 > **Tools → Run tests…** inside the app (directly under
 > **Tools** on v0.6.61 and earlier), and that is the route to use. It makes the
 > session folder, holds off sleep, runs the batch, releases the lock and packs
-> one `.tar.gz` into the one folder of files to send, `~/platterpus-rig/bundles/`
-> (`paths.SEND_DIR`, since TASKS R270 on 2026-12-05; before that the session's own
-> folder under `~/platterpus-rig/`, and `~/Downloads` until the one-folder rule of
-> 2026-09-24) — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
+> one `.tar.gz` into the one folder of files to send,
+> `~/Downloads/output-platterpus/bundles/` (`paths.SEND_DIR`; it was
+> `~/platterpus-rig/bundles/` until TASKS R442, 2026-12-26) — then names it, with a button that opens the folder. **There is nothing to download and no second command in the morning.**
 > Every pre-built test, with what it is for and when to run it, is listed in the
 > app's User Guide under *What each test is for*, generated from
 > `uiscript/prebuilt.py`; this page covers the scripts that need more than a line.
@@ -259,8 +258,8 @@ between app launches.
 
 Four things can pack a session into a file, and **only the first two gather every
 rip**. Worth stating because the others look as if they do. Those two write
-their file to the one folder of files to send, `~/platterpus-rig/bundles/`, from
-TASKS R270 (2026-12-05).
+their file to the one folder of files to send,
+`~/Downloads/output-platterpus/bundles/`.
 
 | collector | app log | script transcript + screenshots | the run's rip folders |
 |---|---|---|---|
@@ -452,7 +451,7 @@ The transcript is the evidence, not the screen. Every step records `PASS`,
 the complete output for anything that ran the ripper. A failing step does **not**
 stop the batch — only `abort` does — so read to the end rather than watching.
 
-Artifacts land under `~/.local/share/platterpus/uiscript/<timestamp>/`.
+Artifacts land under `~/Downloads/output-platterpus/logs/uiscript/<timestamp>/`.
 
 ## What the script surface can and cannot reach
 

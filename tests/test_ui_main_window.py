@@ -15657,7 +15657,7 @@ def test_a_rips_own_bundle_lands_in_the_acceptance_session_folder(
         "outside a session: the folder of files to send"
     )
 
-    layout = plan_session(home=tmp_path, stamp="20260924T011421Z")
+    layout = plan_session(output=tmp_path, stamp="20260924T011421Z")
     window._acceptance_layout = layout
     window._launch_evidence_bundle(pending, {})
     assert process_until(lambda: len(destinations) == 2)

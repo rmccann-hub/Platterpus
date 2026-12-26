@@ -811,8 +811,8 @@ class ProvisioningMixin(MainWindowShared):
         and its title (``test_title``) for every message about the run.
         """
         from datetime import UTC, datetime
-        from pathlib import Path
 
+        from platterpus.paths import OUTPUT_DIR
         from platterpus.test_session import (
             builtin_acceptance_script,
             plan_session,
@@ -874,7 +874,7 @@ class ProvisioningMixin(MainWindowShared):
         #    files to send, named for the test (the owner, 2026-12-05, TASKS
         #    R270). `plan_session` is pure.
         layout = plan_session(
-            home=Path.home(),
+            output=OUTPUT_DIR,
             stamp=session_stamp(datetime.now(UTC)),
             test_name=test_name or (script.name if script is not None else ""),
         )

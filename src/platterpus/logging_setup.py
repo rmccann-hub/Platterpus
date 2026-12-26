@@ -30,7 +30,7 @@ from logging.handlers import RotatingFileHandler
 from typing import Final
 
 from platterpus.log_buffer import SessionLogBuffer, set_session_buffer
-from platterpus.paths import LOG_DIR, LOG_PATH
+from platterpus.paths import LOG_DIR, LOG_PATH, OLD_LOG_DIR
 
 # Rotation policy. Five backups of 1 MiB each keeps a useful history
 # (~5 MiB total) without growing unbounded on long-running sessions.
@@ -172,14 +172,19 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
     probe/subprocess/parse step. Toggle later at runtime with
     `set_debug_logging()`.
     """
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
-
     root = logging.getLogger()
     if getattr(root, _CONFIGURED_ATTR, False):
         # Already configured (e.g. a second QApplication in tests) — still
         # honour the requested verbosity.
         set_debug_logging(debug)
         return
+
+    # An older version's log and histories, brought into the one folder BEFORE the
+    # log file is opened, so the history goes on instead of starting again (R442).
+    # Imported here: `old_places` is needed once per start and by nothing else.
+    from platterpus import old_places
+
+    brought = old_places.bring_old_logs(new=LOG_DIR)
 
     # Root captures everything; per-handler levels do the filtering.
     root.setLevel(logging.DEBUG)
@@ -196,15 +201,27 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
 
     banner = f"──── Platterpus {__version__} (build {build_fingerprint()}) ────"
 
-    file_handler = _BannerRotatingFileHandler(
-        LOG_PATH,
-        maxBytes=_LOG_MAX_BYTES,
-        backupCount=_LOG_BACKUP_COUNT,
-        encoding="utf-8",
-        banner=banner,
-    )
-    file_handler.setLevel(logging.DEBUG if debug else logging.INFO)
-    file_handler.setFormatter(formatter)
+    # A LOG THAT CANNOT BE WRITTEN MUST NOT KEEP THE APP FROM STARTING. Downloads is
+    # a person's own folder: it can be read-only or on a full disk, which the hidden
+    # folder used until R442 hardly ever was. The terminal and the in-memory log
+    # still work, and both say so.
+    file_handler: logging.Handler | None = None
+    no_file = ""
+    try:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        file_handler = _BannerRotatingFileHandler(
+            LOG_PATH,
+            maxBytes=_LOG_MAX_BYTES,
+            backupCount=_LOG_BACKUP_COUNT,
+            encoding="utf-8",
+            banner=banner,
+        )
+    except OSError as exc:
+        no_file = f"no log file: {LOG_PATH} could not be opened ({exc})"
+    if file_handler is not None:
+        file_handler.setLevel(logging.DEBUG if debug else logging.INFO)
+        file_handler.setFormatter(formatter)
+        root.addHandler(file_handler)
 
     console_handler = logging.StreamHandler()
     console_handler.setLevel(console_level)
@@ -225,7 +242,6 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
     buffer_handler.setLevel(logging.DEBUG)
     buffer_handler.setFormatter(formatter)
 
-    root.addHandler(file_handler)
     root.addHandler(console_handler)
     root.addHandler(buffer_handler)
 
@@ -243,6 +259,11 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
     set_session_buffer(buffer_handler)
     # Mark configured so subsequent calls bail out early.
     setattr(root, _CONFIGURED_ATTR, True)
+    # Said now that there is a log to say it in.
+    if said := brought.line(OLD_LOG_DIR, LOG_DIR):
+        logging.getLogger(__name__).info("%s", said)
+    if no_file:
+        logging.getLogger(__name__).error("%s", no_file)
 
 
 def set_debug_logging(enabled: bool) -> None:

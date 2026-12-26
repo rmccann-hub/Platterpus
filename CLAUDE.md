@@ -288,7 +288,7 @@ The full text: `docs/architecture.md` §6.5.
 
 - Source root: `src/platterpus/`
 - User config: `~/.config/platterpus/config.toml`
-- User logs: `~/.local/share/platterpus/log.txt`
+- Logs and test files: `~/Downloads/output-platterpus/`
 - Ripper binary (host-exported from Distrobox): `~/.local/bin/cyanrip`
 - Legacy `whipper.conf`: `~/.config/whipper/whipper.conf` — **not read** by the app since 2026-09-24
   (`drive_profiles.py`); cyanrip does not use it, and each drive's offset is in `drive_profiles.json`.

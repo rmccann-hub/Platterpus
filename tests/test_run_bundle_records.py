@@ -143,7 +143,7 @@ def test_a_session_bundle_carries_the_accounting_and_what_no_step_graded(
     capture reach UNGRADED.txt, placed against the step that was running; a
     rotation last written before the run is not read; SOURCES.txt ends with the
     accounting."""
-    layout = plan_session(home=tmp_path / "home", stamp="20261214T225352Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20261214T225352Z")
     prepare_session(layout)
     data = tmp_path / "data"
     data.mkdir()
@@ -206,7 +206,7 @@ def test_a_session_bundle_carries_the_accounting_and_what_no_step_graded(
 def test_a_bundle_with_no_run_still_writes_every_late_record(tmp_path: Path) -> None:
     """A caller with no run (no `records`) gets the late records all the same,
     each saying what it could not know rather than leaving a gap."""
-    layout = plan_session(home=tmp_path / "home", stamp="20261214T000000Z")
+    layout = plan_session(output=tmp_path / "home", stamp="20261214T000000Z")
     prepare_session(layout)
     result = finish_session(layout, sources=[], embedded_text={"DIAGNOSTICS.txt": "d"})
     assert result.ok and result.path is not None, result.error

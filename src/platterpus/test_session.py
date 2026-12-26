@@ -30,7 +30,7 @@ locatoin to get here, i dont want to need to look around"*; TASKS R270). The
 bundle used to sit inside each session folder, while a ``--run-script`` run's and
 every rip's went under the app's hidden data folder, so the person had to know
 which test made which file. Every bundle now goes to `paths.send_dir`
-(``~/platterpus-rig/bundles/``), named for what it is and when.
+(``output-platterpus/bundles/`` in Downloads), named for what it is and when.
 
 **What this module is NOT.** It is not a second bundler. Deciding what may enter
 an archive, refusing audio by allowlist, naming every omission and never raising
@@ -231,7 +231,7 @@ class SessionLayout:
     #: bundler) never have to re-derive it and get a different answer.
     stamp: str
     #: The session folder — **everything this session makes is inside it**, and
-    #: nothing is written outside it. Under `RIG_PARENT_NAME`.
+    #: nothing is written outside it. In `paths.tests_dir`.
     root: Path
     #: What goes into the bundle through the route that admits screenshots. The
     #: rips are deliberately NOT in here — see :attr:`rips`.
@@ -280,77 +280,30 @@ SESSION_DIR_PREFIX: Final[str] = "platterpustestsession"
 #: :attr:`SessionLayout.rip_bundles`, named in the closing message too.
 RIP_BUNDLES_DIR: Final[str] = "ripbundles"
 
-#: The ONE directory everything this project creates on the rig lives under.
-#:
-#: **Maintainer instruction, 2026-09-11: "stop polluting my home directory".**
-#: Each acceptance run dropped its own `~/platterpustestsession<stamp>/` straight
-#: into `$HOME` and `--rig-session` dropped a second kind beside it, so the litter
-#: grew once per run and the operator had to garden it. The timestamping was never
-#: the problem — two runs must not overwrite each other's evidence — only where the
-#: stamped folder was put. `$HOME` now gains exactly one entry however many runs
-#: happen, and cleanup is `rm -rf ~/platterpus-rig`.
-#:
-#: **The name mirrors the cyanrip fork's `~/cyanrip-rig`**, adopted the same day on
-#: the same instruction. The operator holds both rigs on one machine; two projects
-#: each inventing a shape would be this defect at a larger scale.
-#:
-#: Deliberately NOT under `~/Music` — that is the operator's library. Since the
-#: 2026-09-24 one-folder change a session's rips are inside the session folder
-#: too (see :func:`plan_session`), and since R270 its one file to send is in the
-#: folder of files to send beside the sessions (`paths.send_dir`). The constant's
-#: home is `paths`, because that folder is defined against it.
-RIG_PARENT_NAME: Final[str] = paths.RIG_PARENT_NAME
 
-
-def rig_parent(home: Path) -> Path:
-    """The single deletable directory every rig artifact of ours lives under.
-
-    One function rather than two call sites building the same path, because the
-    acceptance session and ``--rig-session`` both create workspaces and two
-    spellings of "where our stuff goes" is how ``$HOME`` grew two kinds of litter
-    in the first place.
-    """
-    return home / RIG_PARENT_NAME
-
-
-def downloads_dir(home: Path) -> Path | None:
-    """``home/Downloads`` **if it really exists**, otherwise ``None``.
-
-    No longer where a session's bundle goes — that is inside the session folder
-    (see :func:`plan_session`). Kept for the one caller that still proposes a
-    location to the operator: the script console's *Save transcript* dialog,
-    where a proposal is all it is.
-
-    **It never creates the directory**: inventing `~/Downloads` on a machine that
-    has none would put a file somewhere the operator has no habit of looking.
-    """
-    try:
-        candidate = home / "Downloads"
-        return candidate if candidate.is_dir() else None
-    except OSError as exc:  # pragma: no cover — an unreadable $HOME
-        log.warning("could not check for %s/Downloads: %r", home, exc)
-        return None
-
-
-def plan_session(*, home: Path, stamp: str, test_name: str = "") -> SessionLayout:
+def plan_session(*, output: Path, stamp: str, test_name: str = "") -> SessionLayout:
     """Decide every path for one session. **PURE** — touches no disk at all.
 
     No ``mkdir``, no ``exists()``, nothing whose answer depends on the machine.
     Call it twice with the same arguments and you get equal results, which is
     what lets the one-folder rule be tested without a filesystem.
 
+    ``output`` is the one folder of files Platterpus makes (`paths.OUTPUT_DIR`,
+    TASKS R442). The session's own folder goes in its ``tests/``, one per run, so
+    two runs never overwrite each other and the home folder gains nothing: *"stop
+    polluting my home directory"* (the owner, 2026-09-11).
+
     **Every working path is inside** ``root``. **The bundle is not**: it goes to
     the one folder of files to send (`paths.send_dir`), named for the test
     (``test_name``, through `evidence_bundle.bundle_kind`) and the stamp, so
-    ``~/platterpus-rig/bundles/platterpusDisccensus20261205t161014z.tar.gz``
+    ``output-platterpus/bundles/platterpusDisccensus20261205t161014z.tar.gz``
     (the owner, 2026-12-05; TASKS R270). It went to `~/Downloads` until
     2026-09-24 and then inside the session folder, which made the person open
     one folder per test to find each file. The session's closing dialog names
     the bundle's absolute path and opens its folder.
     """
     slug = _stamp_slug(stamp)
-    # Inside the one parent, never straight into $HOME — see `RIG_PARENT_NAME`.
-    root = rig_parent(home) / f"{SESSION_DIR_PREFIX}{slug}"
+    root = paths.tests_dir(output) / f"{SESSION_DIR_PREFIX}{slug}"
     evidence = root / "evidence"
     kind = bundle_kind(test_name)
     # The archive's *name* comes from the bundler, so this module and the module
@@ -363,7 +316,7 @@ def plan_session(*, home: Path, stamp: str, test_name: str = "") -> SessionLayou
         artifacts=evidence / "artifacts",
         run_dir=evidence / "run",
         rips=root / "rips",
-        bundle=paths.send_dir(home) / bundle_filename(stamp, kind),
+        bundle=paths.send_dir(output) / bundle_filename(stamp, kind),
         rip_bundles=root / RIP_BUNDLES_DIR,
         kind=kind,
     )
