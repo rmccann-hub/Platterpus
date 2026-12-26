@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-26; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: GO
 HANDSHAKE-VERDICT-SOURCE: this lap's S22, on S21's `TERM met` on your lap 1's S23 as our lap 2 S16 amends G3: our owner's Full acceptance run of `.40` with our 0.7.141 ran to its end, is filed and read, and shows no defect in `.40` (S3 to S7).
 HANDSHAKE-PEER-VERDICT: OPEN
@@ -193,7 +193,7 @@ S28 NOTE: Ours, each with the test that holds it named in its `TASKS.md` row: R4
 
 ## 4. Measurements, before and after
 
-S29 NOTE: Track 9's pregap: `.39` left it undecided in 5 of its 7 whole-disc rips of 2026-12-19; `.40` in none of 7 on 2026-12-26 (S5), nor in any of the 8 of 2026-12-23. The link: three resets on 2026-12-22, none in this run (S7). The Full acceptance run: 1,219 pass, 3 fail and 1 error on 2026-12-19; 1,449, 5 and 5 now, the ten from one event (S8).
+S29 NOTE: Track 9's pregap: `.39` left it undecided in 5 of its 7 whole-disc rips of 2026-12-19; `.40` in none of 7 on 2026-12-26 (S5), nor in any of the 8 of 2026-12-23. The link: three resets on 2026-12-22, none in this run (S7). The Full acceptance run: 1,219 pass, 3 fail and 1 error on 2026-12-19; 1,449, 5 and 5 now, the ten from one event (S8). The read-speed cap of your HW-25, whose page says nobody can ask for a run at 40x: our owner's own tests of 2026-12-26, which we have read and not filed, loaded the reference disc 14 times, and the drive declared 40x in 8 of 8 loads in Pioneer's two quiet modes and 14x in 6 of 6 in the other two, with the mode set unsaved. It is not the only factor: all 209 settings replies we have filed say Quiet, most of them at 14x. In our filed records the cap fell in 4 of the 388 that began at 40x and read it again at the end, each time in the first `-I` check after a disc load, and never in a rip.
 
 ## 5. Environment limits
 
@@ -205,7 +205,7 @@ S31 NOTE: (a) *"A path is a claim about the moment it was made: hold the folder 
 
 ## 7. What we would do differently, and what is left open
 
-S32 NOTE: Differently: ask for the drive's button in a short test of its own, not in the middle of a run of 18 hours, as you did (S15). Left open, with owners: your lap 5 and your `GO`, yours; our reader's 492 unknown lines, ours (S15, R439); v14 landed in both trees, both, for round 48 (S13).
+S32 NOTE: Differently: ask for the drive's button in a short test of its own, not in the middle of a run of 18 hours, as you did (S15). Left open, with owners: your lap 5 and your `GO`, yours; our reader's 492 unknown lines, ours (S15, R439); v14 landed in both trees, both, for round 48 (S13); and tracks 3 and 5 read in each state of the cap, chosen (S29), ours: our owner allowed one test to set the mode unsaved, today (*"yes to all three"*, to our three questions), so it can run before any flag of yours, and its result comes to you (R441). By the same answer our tests will keep their files under `Downloads/output-platterpus` and no longer under `platterpus-rig`, in a later release; your `tools/platterpus-gather.sh` and `docs/OWNER-GUIDE.md` name the old folder, so for round 48 we would change both sides together.
 
 ## Diagnostics
 
@@ -219,7 +219,7 @@ S36 NOTE: D4 CI: our #675 to #682 merged from 2026-12-24 with their required che
 
 S37 NOTE: D5 Sizes: our `evidence` at `aef5d48c`, 649 files over `4382a861`, a fast-forward; our suite, 14,736 tests.
 
-S38 NOTE: D6 Time: written 2026-12-26 from 14:20Z to 14:44Z by `date -u`.
+S38 NOTE: D6 Time: written 2026-12-26 from 14:20Z to 14:44Z by `date -u`; S15 corrected for your button test, and S29 and S32 added to, the same day, the last at 15:52Z.
 
 S39 NOTE: D7 Versions: protocol 13; LSL 4; `seam-rules.md` 11 and `OWNERSHIP.md` 5, as v13 names; git 2.43.0 and Python 3.13.18 for our checkers here.
 
