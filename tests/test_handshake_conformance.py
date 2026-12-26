@@ -2515,7 +2515,11 @@ def test_the_gate_implements_13_and_still_reads_the_laps_that_declare_12_to_9(
     # from the fork's `0d31782c`, their round 45 lap 7 S5), and the gate stays at
     # 12 by v13 §21: round 45 closes under v12, and v13 governs from round 46,
     # when the gate implements 13 (above).
-    assert hashlib.sha256(shared).hexdigest().startswith("130557b9")
+    # The shared file is v14 from 2026-12-26 (`3b11ae1d…`, landed byte for byte from
+    # the draft both sides accepted by hash, their round 47 lap 5 S10), and the gate
+    # stays at 13 by v14 §22 until the fork's tree holds it too. C52 and C53 are
+    # already refused, for every round from 47 (`two_builds_problem`).
+    assert hashlib.sha256(shared).hexdigest().startswith("3b11ae1d")
     # The fork's opening lap of round 42, as filed, passes the gate's version check
     # and declares 9, and stays readable. Since the fork's lap 3 declared 10 and
     # our lap 4 does (our lap 2 S6), DECLARED_PROTOCOL is 10.
@@ -2542,6 +2546,56 @@ def test_the_gate_implements_13_and_still_reads_the_laps_that_declare_12_to_9(
     assert hs.declared_protocol(fork_r46.read_text(encoding="utf-8")) == 13
     assert hs.DECLARED_PROTOCOL == 13
     assert hs.protocol_to_declare(46) == 13
+
+
+# --- C52-C53: protocol v14 (§5, one build in both closing laps) -----------------
+
+
+def _two_gos(hs: ModuleType, root: Path, *, their_pin: str | None) -> list[str]:
+    """`--status`'s lines for round 60 closed by two `GO`s, their pin set as given."""
+    _one, _ours, theirs = _round_that_closes(hs, root)
+    text = theirs.read_text(encoding="utf-8")
+    line = "HANDSHAKE-PIN: 5bc654d\n"
+    assert text.count(line) == 1, "the stand-in's pin line moved"
+    theirs.write_text(text.replace(line, their_pin or ""), encoding="utf-8")
+    return list(hs.round_status(root))
+
+
+def test_C52_two_closing_laps_naming_two_builds_are_refused(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C52 — *"both sides' closing laps declare `GO`, and their `HANDSHAKE-PIN`
+    values name two builds, neither hash beginning with the other → refuse, naming
+    both builds and both files (§5)."* The control is the same record with the one
+    build written in full, which closes."""
+    full = "HANDSHAKE-PIN: 5bc654d" + "0" * 33 + "\n"
+    one = _two_gos(hs, tmp_path / "one", their_pin=full)
+    assert _status_line(one, 60).endswith("CLOSED"), one
+    lines = _two_gos(hs, tmp_path / "two", their_pin="HANDSHAKE-PIN: abc1234\n")
+    assert _status_line(lines, 60).endswith("OPEN"), lines
+    named = [ln for ln in lines if "on two builds" in ln]
+    assert len(named) == 1, lines
+    for part in ("5bc654d", "abc1234", "round-60-lap-02.md", "round-60-lap-03.md"):
+        assert part in named[0], named
+
+
+def test_C53_a_closing_pin_that_cannot_be_compared_is_refused(
+    hs: ModuleType, tmp_path: Path
+) -> None:
+    """C53 — *"both sides' closing laps declare `GO`, and either lap's
+    `HANDSHAKE-PIN` is absent, declared twice or not a hash, so the two cannot be
+    compared → refuse, naming the lap (§5)."*"""
+    cases: dict[str, str | None] = {
+        "absent": None,
+        "twice": "HANDSHAKE-PIN: 5bc654d\nHANDSHAKE-PIN: abc1234\n",
+        "words": "HANDSHAKE-PIN: the build under test\n",
+    }
+    for name, their_pin in cases.items():
+        lines = _two_gos(hs, tmp_path / name, their_pin=their_pin)
+        assert _status_line(lines, 60).endswith("OPEN"), (name, lines)
+        assert any(
+            "round-60-lap-03.md declares no one HANDSHAKE-PIN" in ln for ln in lines
+        ), (name, lines)
 
 
 # --- C50-C51: protocol v12 (§5b step 5) ----------------------------------------

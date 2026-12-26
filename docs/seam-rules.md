@@ -18,7 +18,7 @@ it is free.
 | **`[PLATTERPUS]`** | the GUI only | cyanrip, so they know what we promise |
 | **`[CYANRIP]`** | the ripper only | Platterpus, so we know what to expect |
 
-Format version: **11** (`SEAM-RULES-VERSION: 11`). Cite it when you claim
+Format version: **12** (`SEAM-RULES-VERSION: 12`). Cite it when you claim
 conformance.
 
 ---
@@ -387,7 +387,7 @@ last read it. Every row names a direction, a type, and what must be checked.
 State the version and which tags you implement:
 
 ```
-SEAM-RULES-VERSION: 10
+SEAM-RULES-VERSION: 12
 IMPLEMENTS: BOTH(S-1..S-20) PLATTERPUS(P-1..P-3)
 ```
 
@@ -447,5 +447,12 @@ apart from it. Platterpus's round 44 lap 8 S16 asked for one name per thing;
 cyanrip's round 45 lap 3 S18 proposed the list with `PROTOCOL.md` v13, and
 Platterpus's lap 4 S16 accepted it. Round 45's laps declare
 SEAM-RULES-VERSION 10; v11 binds from round 46, as PROTOCOL v13 §21 says.
+
+**v12 says which version a lap binds, and changes no rule.** The version a lap
+binds is the one its declared protocol names (`PROTOCOL.md` v14 §22). Each *"vK
+binds from round M"* above means the laps of round M that declare the protocol
+naming vK. §5's example gives this version, where it still read 10. cyanrip's
+round 46 lap 7 S6 proposed it with `PROTOCOL.md` v14, and Platterpus's lap 8 S3
+accepted it.
 
 ---
