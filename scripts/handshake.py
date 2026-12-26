@@ -668,7 +668,16 @@ def check_outbound_paths(*paths: Path) -> list[str]:
         # shared-file versions the protocol the lap declares names (R387).
         problems.extend(lsl_gate_problems(path))
         problems.extend(shared_version_problems(path, ours=True))
+        problems.extend(standing_gate_problems(path))
     return problems
+
+
+def standing_gate_problems(path: Path) -> list[str]:
+    """A lap of ours says where everything stands (TASKS R449; `lap_standing.py`)."""
+    _laplang_on_path()
+    from lap_standing import standing_problems
+
+    return standing_problems(_safe_read(path), _gate_place(path), path.name)
 
 
 def next_round_opener_problems(text: str, where: str) -> list[str]:
@@ -1493,6 +1502,7 @@ def _emitted_body(round_number: int, protocol: int) -> str:
     replaces the rest. The `LSL:` version and both numbers are read, never typed.
     """
     _laplang_on_path()
+    from lap_standing import skeleton_section
     from laplang.gitio import run_git
     from laplang.tables import LSL_VERSIONS
 
@@ -1522,6 +1532,8 @@ def _emitted_body(round_number: int, protocol: int) -> str:
     for section in OUTBOUND_SECTIONS[:-2]:
         lines.append(f"## {section.title}\n\nS{number} NOTE: TODO: {section.why}.\n")
         number += 1
+    standing, number = skeleton_section(number)
+    lines.append(standing)
     # The inbound spec, generated from `INBOUND_SECTIONS` rather than retyped, so
     # the spec we ask them to satisfy is by construction the one our checker
     # enforces: asking for a section we do not check, or checking one we never
@@ -2493,7 +2505,7 @@ def two_builds_problem(ours: Path, theirs: Path, round_num: int) -> str:
     )
 
 
-def announce_lap(path: Path, *, on: str | None = None) -> int:
+def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None) -> int:
     """Flip one lap to released. **Only ever on the operator's instruction.**
 
     Editing a file after it exists is normally forbidden — protocol §3, *"never edit
@@ -2659,6 +2671,14 @@ def announce_lap(path: Path, *, on: str | None = None) -> int:
     # round 46 lap 3 S11 to S14 found it. Asked here, at the release, as well as by
     # `--check`, because the release is the act that can no longer be taken back.
     unreleasable = lsl_gate_problems(path) + shared_version_problems(path, ours=True)
+    # And one that leaves an open item out, on our list or the fork's (TASKS R449).
+    # Read here only: a sent lap is not answerable to what opened after it.
+    from lap_standing import release_problems
+
+    unreleasable += standing_gate_problems(path)
+    unreleasable += release_problems(
+        text, _gate_place(path), path.name, peer or _REPO_ROOT.parent / "cyanrip"
+    )
     # And a `GO` without the §5e ledger (TASKS R327, row C44): `--check` asks it,
     # through `check_wire_header`'s close blockers, and this did not, so a held
     # `GO` lap nobody had checked could be released and refused only at the close.
@@ -5349,10 +5369,18 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="with --announce: the release date. Defaults to today.",
     )
+    parser.add_argument(
+        "--peer",
+        metavar="CLONE",
+        default=None,
+        help="with --announce: a clone of the fork, whose open list the lap must "
+        "name whole (TASKS R449). Defaults to `cyanrip` beside this repository.",
+    )
     args = parser.parse_args(argv)
 
     if args.announce is not None:
-        return announce_lap(Path(args.announce), on=args.on)
+        peer = Path(args.peer) if args.peer else None
+        return announce_lap(Path(args.announce), on=args.on, peer=peer)
     if args.emit is not None:
         sys.stdout.write(emit_outbound(args.emit))
         return 0

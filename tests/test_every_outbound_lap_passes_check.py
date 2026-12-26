@@ -395,6 +395,10 @@ def test_announce_releases_no_go_lap_without_the_ledger(
     # because typing lap 12's broke it the day round 47 had a `GO` lap.
     pin = hs.wire_fields(_newest_go(hs, _OUTBOUND).read_text("utf-8"))["HANDSHAKE-PIN"]
     monkeypatch.setattr(hs, "_fork_pin", lambda: pin.split()[0].strip("`"))
+    # And every open item named is `lap_standing.py`'s (TASKS R449, the test below):
+    # it reads today's lists, which a borrowed lap need not name, and a clone of the
+    # fork, which CI does not have.
+    monkeypatch.setattr("lap_standing.release_problems", lambda *_args: [])
     missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
     before = missing.read_bytes()
     assert hs.announce_lap(missing, on="2026-12-19") == 2
@@ -405,6 +409,34 @@ def test_announce_releases_no_go_lap_without_the_ledger(
     kept = _held_go_lap(hs, tmp_path / "kept" / "outbound", ledger=True)
     assert hs.announce_lap(kept, on="2026-12-19") == 0, capsys.readouterr().err
     assert hs.ready_to_read(kept.read_text(encoding="utf-8")) is True
+
+
+def test_announce_asks_whether_every_open_item_is_named(
+    hs: ModuleType,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The release step puts the question, about the clone it was given, and an item
+    left out stops it (TASKS R449). What the answer is, tests/test_lap_standing.py
+    holds; this holds that nobody can release a lap without its being asked."""
+    asked: list[object] = []
+
+    def left_out(
+        _text: str, place: tuple[int, int], _where: str, peer: Path
+    ) -> list[str]:
+        asked.extend((place, peer))
+        return ["R999 is left out"]
+
+    monkeypatch.setattr("lap_standing.release_problems", left_out)
+    lap = _held_go_lap(hs, tmp_path / "outbound", ledger=True)
+    before = lap.read_bytes()
+    assert hs.announce_lap(lap, on="2026-12-26", peer=tmp_path / "clone") == 2
+    assert lap.read_bytes() == before, "--announce changed a lap it refused"
+    err = capsys.readouterr().err
+    assert "Nothing was announced" in err and "R999 is left out" in err, err
+    number = tuple(int(part) for part in re.findall(r"\d+", lap.stem))
+    assert asked == [number, tmp_path / "clone"]
 
 
 def test_a_go_verification_of_ours_without_the_ledger_is_refused(
