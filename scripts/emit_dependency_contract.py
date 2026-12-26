@@ -244,6 +244,11 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         "lock_at_exit",
         "pregap_rereads_section",
         "pregap_rereads_track",
+        # The drive no longer answering when asked about the disc,
+        # `cyanrip@9559c6fd:src/cyanrip_main.c:3173` (TASKS R439). Fork-only:
+        # `cyanrip@b40c1f0`, which carries upstream's history, has `Drive media
+        # changed, stopping!` and `Error ripping:` but not this one.
+        "media_query_failed",
     }
 )
 

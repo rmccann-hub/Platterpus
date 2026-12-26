@@ -29,6 +29,7 @@ from platterpus import (
     diagnostics,
     disc_mcn,
     kept_tracks,
+    media_change,
     secure_rereads_footer,
     sibling_names,
     unrecognised_output,
@@ -1082,7 +1083,15 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `additional_failed` raises the info issue `additional_cover_art_missing`.
 #      `reason` and `error` mean what they did, for the last request. Additions
 #      only.
-REPORT_SCHEMA_VERSION: int = 59
+# v60 (2026-12-26, after 0.7.142 shipped v59; TASKS R439): `rip.media_change`, what
+#      the log says of a disc that left the drive under a rip (`media_change.py`):
+#      `state` (`changed`, `query_failed`, `not_printed`), `rip_error` (cyanrip's
+#      `Error ripping:` reason), `unreadable_messages` and
+#      `sector_skipped_messages` (the reading library's two lines, counted; those
+#      five shapes no longer count in `log_parse.unrecognised_lines`), `sentence`.
+#      Either of the first two states raises the warning `disc_changed_during_rip`.
+#      Additions only.
+REPORT_SCHEMA_VERSION: int = 60
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -2877,6 +2886,10 @@ def _rip_block(
         "tray_lock": tray_lock_block(getattr(rip_log, "tray_lock", None)),
         # v58: `.40`'s `Lock at exit:` row, the drive's lock state at the end.
         "lock_at_exit": lock_at_exit_block(getattr(rip_log, "lock_at_exit", None)),
+        # v60 (R439): the lines a disc that leaves the drive mid-rip brings.
+        "media_change": media_change.report_block(
+            getattr(rip_log, "media_change", None)
+        ),
         # The release id the RIPPER resolved and used, off its own header — the
         # witness that its parse of our single colon-delimited `-a` blob put our
         # release id where we meant it to. `outcome.ripper_argv` shows what it
@@ -3824,6 +3837,9 @@ def _issues(
     # AND A LOCK GONE BY THE END (v58, `.40`): information too, about the drive.
     for found_code, sentence in lock_at_exit_findings((rip or {}).get("lock_at_exit")):
         add("info", found_code, sentence)
+    # THE DISC LEFT, OR THE DRIVE STOPPED ANSWERING (v60, R439): why the rip ended.
+    for found_code, sentence in media_change.findings((rip or {}).get("media_change")):
+        add("warning", found_code, sentence)
 
     # FRAMES OUTSIDE THE DISC THE DRIVE REFUSED (v37, TASKS R26). Under `-O`,
     # `.24` reads each frame past the disc's edge once and writes a refused one

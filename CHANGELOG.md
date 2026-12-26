@@ -33,6 +33,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **When the disc leaves the drive during a rip, the report now says so** (TASKS R439): that cyanrip stopped because the drive said the disc had changed, and how many lines the disc-reading library printed about reads that brought nothing. Before, those lines were counted as ones Platterpus did not recognise, 492 of them in one test, where a line that is really new would have been lost.
+
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
 
 - **Tools → Clean up old files… also lists `cyanrip-rig-checks`**, a folder an older cyanrip test left in your home folder (TASKS R446). It starts unticked.

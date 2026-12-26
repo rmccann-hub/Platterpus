@@ -578,12 +578,8 @@ _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
     # `disc_mcn` sat here until 2026-12-23, when `.40`'s golden log became the third
     # committed log that prints the row (always printed from the fork's round 41 lap 1
     # S18 on); the check above then required its removal.
-    "drive_speed": (
-        "`.36`'s declared-speed row, printed by no build yet; its place, in the "
-        "header after `Speed:` at column 0, read from the fork's round 43 lap 1 "
-        "S12, which also asks for this latch in our release before `.36` (S4). "
-        "The first committed `.36` rip retires this"
-    ),
+    # `drive_speed` too, until 2026-12-26, when a run's log filed as a fixture for
+    # TASKS R439 became the third that prints it.
     "tray_lock": (
         "`.37`'s row, printed only under `--lock-tray`, which no committed rip "
         "sent; its place, in the header after `Recordable:` at column 0, read "

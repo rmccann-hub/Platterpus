@@ -78,6 +78,7 @@ from platterpus import (
     disc_mcn,
     inbound_text,
     kept_read,
+    media_change,
     pregap_reread,
     pregap_search,
     reread_limit,
@@ -2191,6 +2192,10 @@ class _Disc:
     output_folders: list[str] = field(default_factory=list)
     tray_lock: _run_notes.TrayLock = field(default_factory=_run_notes.TrayLock)
     lock_at_exit: _run_notes.LockAtExit = field(default_factory=_run_notes.LockAtExit)
+    # What the log says of a disc that left mid-rip (R439).
+    media_change: media_change.MediaChange = field(
+        default_factory=media_change.MediaChange
+    )
     naming_scheme_warnings: list[str] = field(default_factory=list)
     # `AccurateRip ID:` verbatim (see `_ACCURATERIP_DISC_ID`). "" = not printed.
     accuraterip_disc_id: str = ""
@@ -2829,6 +2834,12 @@ def _take_tray_lock(disc: _Disc, match: re.Match[str]) -> bool:
 def _take_lock_at_exit(disc: _Disc, match: re.Match[str]) -> bool:
     """`.40`'s `Lock at exit:` closing row, read in `cyanrip_run_notes`."""
     disc.lock_at_exit = _run_notes.read_lock_at_exit(match.group("value"))
+    return True
+
+
+def _take_media_line(disc: _Disc, match: re.Match[str]) -> bool:
+    """One line of a disc that left mid-rip, added to what the others said (R439)."""
+    disc.media_change = media_change.with_line(disc.media_change, match)
     return True
 
 
@@ -3620,6 +3631,11 @@ _RULES_AFTER_TRACKS: tuple[_LineRule, ...] = (
     # `.40`, below `Read stalls:` wherever the lock was held at the open (their
     # round 47 lap 1 S5); a refusal's log can carry it with no `Tray lock:`.
     _LineRule("lock_at_exit", _run_notes.LOCK_AT_EXIT_LINE, _take_lock_at_exit),
+    # What a disc that leaves mid-rip makes cyanrip and libcdio print (R439).
+    *(
+        _LineRule(name, line, _take_media_line)
+        for name, line in media_change.LINES.items()
+    ),
     _LineRule("finished_at", _FINISHED_AT, _take_finished_at),
     # `.37` (S23), after `Rip completed:`: each format's folder, in `-o`'s order.
     _LineRule("output_folder", _run_notes.OUTPUT_FOLDER_LINE, _take_output_folder),
@@ -5357,6 +5373,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         output_folders=tuple(disc.output_folders),
         tray_lock=disc.tray_lock,
         lock_at_exit=disc.lock_at_exit,
+        media_change=disc.media_change,
         naming_scheme_warnings=tuple(disc.naming_scheme_warnings),
         accuraterip_disc_id=disc.accuraterip_disc_id,
         accuraterip_disc_status=disc.accuraterip_disc_status,
