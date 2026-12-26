@@ -22,6 +22,7 @@ from platterpus.uiscript.disc_ledger import render_summary
 from platterpus.uiscript.run_sizes import counts_as_evidence
 from platterpus.uiscript.run_timing import Comparison, compare
 from platterpus.uiscript.tiers import is_sweep
+from platterpus.uiscript.step_label import without_label
 
 
 class Outcome(StrEnum):
@@ -315,10 +316,11 @@ class RunReport:
             if step.outcome is Outcome.BLOCKED:
                 continue
             try:
-                verb = step.source.strip().split()[0].casefold()
+                source = without_label(step.source)
+                verb = source.split()[0].casefold()
             except Exception:  # noqa: BLE001 — an unreadable step is not proof
                 return False
-            if verb in self.ARTIFACT_VERBS or self._reads_the_drive(step.source):
+            if verb in self.ARTIFACT_VERBS or self._reads_the_drive(source):
                 return False
         return True
 

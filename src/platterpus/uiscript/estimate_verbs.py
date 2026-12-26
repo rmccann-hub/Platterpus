@@ -37,6 +37,7 @@ from platterpus.uiscript.run_estimate import (
     estimate_run,
     spread,
 )
+from platterpus.uiscript.step_label import verb_of
 
 if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
@@ -236,8 +237,7 @@ class EstimateVerbsMixin:
             person = sum(
                 s.elapsed_s
                 for s in recorded
-                if s.source.strip().split(maxsplit=1)[:1]
-                and s.source.strip().split(maxsplit=1)[0] in run_timing.PERSON_VERBS
+                if verb_of(s.source) in run_timing.PERSON_VERBS
             )
             elapsed = max(0.0, time.monotonic() - self._run_started_s - person)
             position, count, left = run_progress.run_progress(

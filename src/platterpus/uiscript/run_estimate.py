@@ -48,6 +48,7 @@ from platterpus.read_rate import ReadRate
 from platterpus.rip_estimate import rough
 from platterpus.uiscript import run_sizes, run_timing, step_costs
 from platterpus.uiscript.disc_gates import decide, parse_gate
+from platterpus.uiscript.run_timing import section_of
 from platterpus.uiscript.script import Step
 from platterpus.uiscript.script_values import coerce_setting, parse_track_spec
 from platterpus.uiscript.timing_verbs import section_will_skip
@@ -316,7 +317,9 @@ def estimate_run(
         if not step.ok:
             continue
         verb, args = step.verb, step.args
-        header = verb == "log" and step.joined().startswith("--- ")
+        # `run-block`'s own line for each run ("run 2 of 6") opens no section: the
+        # block's headings do, and the run's record is read the same way (R438).
+        header = section_of(step.source) is not None
         if header:
             section = step.joined().strip("- ").split(".", 1)[0].strip()
             skipping = False

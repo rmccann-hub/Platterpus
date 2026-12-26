@@ -139,6 +139,7 @@ from platterpus.uiscript.scripted_rip_dirs import (
 )
 from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
+from platterpus.uiscript.step_label import verb_of
 from platterpus.uiscript.timing_verbs import TimingVerbsMixin
 from platterpus.uiscript.unanswered_dialog_guard import UnansweredDialogGuardMixin
 from platterpus.uiscript.unknown_disc_verbs import UnknownDiscVerbsMixin
@@ -1229,7 +1230,7 @@ class ScriptRunner(
 
     def _execute(self, step: Step) -> None:
         if step.error:
-            if step.source.split(maxsplit=1)[:1] == ["cyanrip"]:
+            if verb_of(step.source) == "cyanrip":
                 # A `cyanrip` line that did not parse ran nothing either (D7). A
                 # parse error carries no verb, so the line's first word is read.
                 self._forget_last_cyanrip_result()

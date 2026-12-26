@@ -36,12 +36,13 @@ from datetime import datetime, timedelta
 from typing import Final
 
 from platterpus.time_left import span_text
+from platterpus.uiscript.step_label import verb_of, without_label
 
 #: Bumped when a field below changes meaning; a reader checks it before it reads.
 TIMING_VERSION: Final[int] = 1
 
 #: Verbs whose time is a person's, not the drive's or the app's.
-PERSON_VERBS: Final[frozenset[str]] = frozenset({"swap-disc"})
+PERSON_VERBS: Final[frozenset[str]] = frozenset({"swap-disc", "next-disc"})
 
 #: Outcomes of a step that did not run (declined, prevented, cannot run here).
 NOT_RUN: Final[frozenset[str]] = frozenset({"skipped", "blocked", "unreachable"})
@@ -58,10 +59,11 @@ SPREAD_HIGH: Final[float] = 1.2
 
 
 def section_of(source: object) -> str | None:
-    """The section code a ``log --- X. title ---`` line opens, else None."""
-    if not isinstance(source, str):
-        return None
-    text = source.strip()
+    """The section code a ``log --- X. title ---`` line opens, else None.
+
+    With or without its run's label: ``[disc3] log --- Z8. … ---`` opens Z8.
+    """
+    text = without_label(source)
     if not text.startswith("log --- "):
         return None
     return text[len("log --- ") :].strip("- ").split(".", 1)[0].strip()
@@ -121,10 +123,8 @@ class _Acc:
 
     def add(self, raw: Mapping[object, object], source: object) -> None:
         elapsed = max(0.0, _num(raw.get("elapsed_s")) or 0.0)
-        text = source.strip() if isinstance(source, str) else ""
-        verb = text.split(maxsplit=1)[0] if text else ""
         self.ran = True
-        if verb in PERSON_VERBS:
+        if verb_of(source) in PERSON_VERBS:
             self.person_s += elapsed
         else:
             self.run_s += elapsed

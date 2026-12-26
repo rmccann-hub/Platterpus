@@ -181,7 +181,7 @@ Platterpus/
 `update_version_guard.py`, `user_settings.py`, `verdict.py`, `verification_gates.py`,
 `verified_read_chase.py`, `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (89):
+**`src/platterpus/uiscript/`** (90):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -199,7 +199,7 @@ Platterpus/
 `report.py`, `ripper_build_verbs.py`, `run_block.py`, `run_estimate.py`, `run_lengths.py`,
 `run_notice.py`, `run_progress.py`, `run_sizes.py`, `run_timing.py`, `runner.py`, `scan_verbs.py`,
 `script.py`, `script_files.py`, `script_values.py`, `scripted_rip_dirs.py`, `section_history.py`,
-`sigterm_world.py`, `step_costs.py`, `step_holds.py`, `stop_track_verbs.py`, `tag_grading.py`,
+`sigterm_world.py`, `step_costs.py`, `step_holds.py`, `step_label.py`, `stop_track_verbs.py`, `tag_grading.py`,
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
 `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
@@ -399,6 +399,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/ctdb_submission_grading.py`** (2026-12-16, TASKS R43) — the handlers' pure and thread-safe half: `grade_dry_run` (what a record earns against `eligible`, `refused` or `compare`), `dry_run_path`, and `compare_dry_run` (the read-only lookup and parity fetch, then `ctdb/submission_check.py`); a lookup that fails is BLOCKED, never a pass.
 - **`uiscript/damaged_read_verbs.py`** — a **mixin** on `ScriptRunner` for the damaged disc's Z3, Z15 and Z16 (the fork's K1, K2 and W): `compare-c2-positions` and `record-read-stalls <label>` read the `-j` record the `cyanrip` step before wrote, on a daemon thread through `_off_thread`. INFO measurements; `compare-c2-positions` FAILs only when `--read-c2` was sent and the record, read, has no track carrying C2 pointers.
 - **`uiscript/drive_gone_stop.py`** — a **mixin** on `ScriptRunner` (TASKS R419): after a step that failed, or one that used the drive, asks on a daemon thread whether the drive is still listed (`drive_presence.read_presence`), before the next step starts. Gone: the run holds, says *Your turn: check the drive's power and cable*, and goes on once the drive is back and the window has read its disc; after ten minutes it stops through `ScriptRunner.stop` in one sentence naming the drive, and its bundle is packed. The safe direction avoids the false stop: slow, busy, tray open, never seen, or no answer never stops a run.
+- **`uiscript/step_label.py`** (2026-12-26, TASKS R438) — a recorded step's own words and verb without its run's label (`[disc3] …`, `run_block.py`). Every reader of a step's source goes through it. Standard library only.
 - **`uiscript/run_notice.py`** — the two notices a test run shows (TASKS R353): `RunNoticeMixin.current_notice` says, from the step in hand, whether the drive is moving by itself (`cycle-tray`, `eject-while-ripping`: don't touch the tray) or it is the person's turn (a disc to put in, a button to press, with the time left), or neither. Pure; the console shows it through `dialogs/run_notice_window.py`.
 - **`uiscript/section_history.py`** — the Run tests estimate learns from real section times (TASKS R355): after every run, `record_run` appends each counted section's actual time against the model's figure to `run-section-times.jsonl` (sections a person waits on, and the last section of a run that ended early, left out); `factors_for` reads the last five runs and gives each section a factor, clamped to 0.5 to 5, that `run_estimate` applies (`learned_s`), with stand-ins (`SEEDS`, the medians of the rig's five runs of 2026-12-16 to 23) for the four long sections that re-read hard tracks, F, N, R and Z9, until this machine has its own, and for a single test's section that does the same work (`SAME_WORK`). Pure but for the one append and read, both bounded; never raises.
 - **`uiscript/accurate_stream_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R342, the fork's HW-30): `record-accurate-stream <label>` reads the `Accurate stream measured:` line the `cyanrip` step before printed, the U3 drive step that sends `.38`'s `--measure-accurate-stream` through the `(measure-accurate-stream)` placeholder (`gated_flags.py`, a build in `fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM`). INFO for every answer, the wording kept when unknown; FAIL only when the flag was sent and no line came back. Pure reads on the GUI thread.
