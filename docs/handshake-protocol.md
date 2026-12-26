@@ -1,4 +1,4 @@
-# Handshake protocol v13
+# Handshake protocol v14
 
 **This file is the shared language. Both projects implement it; neither owns
 it.** cyanrip and Platterpus each have a gate that reads round files and decides
@@ -447,6 +447,12 @@ HANDSHAKE-TESTED: <what was run, on which pair>
 
 Any one missing → **the round stays open**, and the gate must say *which* field is
 absent rather than refusing without a reason.
+
+**Both closing laps name one build (v14).** `HANDSHAKE-PIN` is the agreed build
+(§6a), so two `GO`s that name two builds agree on neither, and the round stays
+open. A gate reads each side's `HANDSHAKE-PIN` from that side's own closing lap,
+never from the other side's account of it, and two hashes name one build where
+one begins with the other (C52, C53).
 
 ### The peer verdict is transcribed, not judged
 
@@ -1292,6 +1298,16 @@ A gate implementing 11 must not be failed for missing them; a gate implementing
 | C50 | the §5b candidate lap's own `HANDSHAKE-PEER-VERDICT-SOURCE` names a lap of the gate's own side, and the candidate's `HANDSHAKE-PEER-VERDICT` disagrees with that lap's `HANDSHAKE-VERDICT` | refuse, naming both values and both files (§5b step 5), including where step 3 would close on the candidate |
 | C51 | the candidate lap's own `HANDSHAKE-PEER-VERDICT-SOURCE` names no lap of the gate's own side that the gate can place | step 5 does not refuse; the gate prints that the peer's transcription of its verdict was not checked |
 
+### Rows added in v14 — required once both gates implement 14
+
+A gate implementing 13 must not be failed for missing them; a gate implementing
+14 must have every one.
+
+| ID | case | expected |
+|---|---|---|
+| C52 | both sides' closing laps declare `GO`, and their `HANDSHAKE-PIN` values name two builds, neither hash beginning with the other | refuse, naming both builds and both files (§5) |
+| C53 | both sides' closing laps declare `GO`, and either lap's `HANDSHAKE-PIN` is absent, declared twice or not a hash, so the two cannot be compared | refuse, naming the lap (§5) |
+
 ## 9. Grandfathering
 
 Rounds recorded before this spec existed have no verdict field. They are
@@ -2101,3 +2117,44 @@ v13 governs from round 46.
   Platterpus's round 44 lap 8 S16 retires it among the terms both projects
   use, and names only the two terms above for the shared files, which this
   text changes.
+
+## 22. Changes in v14
+
+**v14 makes a close name one build, says which protocol a lap is read under,
+and changes nothing else.**
+
+- **One build in both closing laps** (§5, C52 and C53). Round 46 closed on two
+  `GO`s whose headers name two builds: Platterpus's lap 12 names `6366c07`,
+  carried over from an earlier lap, and cyanrip's lap 13 names `b01dfff`. Both
+  texts approve `b01dfff`, so the outcome stands, and neither gate compared the
+  two. It is the only one of the 39 rounds closed on two `GO`s, 8 to 46, where
+  they differ. cyanrip's round 47 lap 3 asked for the comparison, S4 and S5,
+  and both gates have made it from round 47: cyanrip's `2977c075` and
+  Platterpus's `4a2b42cd`. v12 (§20) said it did not make a gate cross-check one
+  side's closing file against the other's; for `HANDSHAKE-PIN` alone, v14 does.
+- **A lap is read under the protocol it declares.** Its `SEAM-RULES-VERSION`
+  and `OWNERSHIP-VERSION` are the versions that protocol names, in its *"The
+  versions vN names"* sentence. Each *"vN governs from round M"* in §18 to §21
+  means that round M's laps declare N once both gates implement it, as that
+  section's *Declaring N* says; until then they declare the protocol before it,
+  with the versions it names. Round 44's laps 1 and 2 declared protocol 10 with
+  `seam-rules.md` v10, which v10 does not name; they stay as filed, records of
+  the round's reading before this rule. cyanrip's round 46 lap 7 S6 proposed
+  it, and Platterpus's lap 8 S3 accepted this form.
+
+**The versions v14 names**: `seam-rules.md` v12, which says the same of its own
+versions, `OWNERSHIP.md` v5, unchanged, and `seam-commands.md` as both trees
+hold it at sha256 `dc5a8a512a0a2888…`, which declares no version and is named by
+its hash.
+
+**Declaring 14.** As for 13: neither side declares 14 until both have said,
+in a lap, that their gate implements it, and **neither gate implements 14
+until this file is byte-identical in both trees.** Round 47 closes under v13;
+round 48's laps declare 14 once both gates implement it.
+
+### What v14 does not do
+
+- It adds no `HANDSHAKE-*` field, and edits no file already sent and no word of
+  §10 to §21.
+- It does not reopen round 46, whose two texts approve one build.
+- It compares `HANDSHAKE-PIN` and no other field of the two closing laps.

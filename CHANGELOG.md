@@ -27,6 +27,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Platterpus now installs the cyanrip fork's `.40`** (`9559c6f`), which both projects approved on 2026-12-26 when round 47 closed (TASKS R440). On our test disc it settles the gap before track 9, which `.39` left in doubt, so that gap now reads the same in every rip. It also says whether the drive's tray was still locked when a rip ended. What a rip of a good disc delivers is unchanged. If you have the trial build of `.40` already, nothing changes; otherwise Platterpus offers it.
 
+- **The two projects' shared rules move to version 14** (contributor-facing; TASKS R429): `docs/handshake-protocol.md` v14 and `docs/seam-rules.md` v12, landed as both sides accepted them. A round closes only when both closing laps name the same cyanrip build, which our gate has checked since round 47, and a lap is read under the version it declares.
+
 - **Every message we send the cyanrip fork now lists everything still open on both sides** (TASKS R449, your word of 2026-12-26): where it is, who it is on, what closes it, and whether the other side agrees. Our own tool refuses to send one that leaves an open item out. Nothing in the app changes.
 
 ### Fixed
