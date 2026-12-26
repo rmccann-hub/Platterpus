@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, late afternoon — what the owner's drive session learned, checked and taken
+
+- **Sent.** The owner's handoff from the session that studied the drive, with its data: *"this is everything, even stuff meant for the skill repo, so take what you need"*. Its context file says *never commit it* and its logs carry times and counters, so none of it is filed here; what follows was worked out again from our own filed copy of the test.
+- **Corrected.** We had written that which track reads right goes with the drive's state and not with the read's speed. Quiet and Persistent Quiet both declare 40x and do not read alike: 6x to 8x against 2x, and track 5 right in 6 of 12 against 12 of 12 (R441, R255, R447).
+- **New.** R448: 12 wrong reads of track 3 hold one right copy between them, which AccurateRip can pick out of 16 mixes. It changes nothing on the drive, so it comes before R447.
+- **Not taken as given.** Its *"`-Z 2` would have kept a wrong read in 8 of 12"* is the count for two reads that agree; `-Z 2` needs three, and the count for three is 3 of 12.
+- **For the fork.** Its two-state test packs its file with the name of the person who ran it in the archive's headers; ours blanks them (our lap 6).
+
 ## 2026-12-26, afternoon — the two read-speed states, chosen: each reads one of the two hard tracks
 
 - **Sent.** The owner ran the fork's `speed-state-test.py`, 16:33 to 18:05 UTC, and uploaded its file with no words. Checked against its own hashes, the drive's serial masked in 24 of its 99 files, filed at `b9f27f6b`.
