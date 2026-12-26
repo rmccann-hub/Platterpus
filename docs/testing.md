@@ -183,8 +183,19 @@ tiers. "I added a happy-path test" is not done.
     is back to a single clean pass (no retry wrapper) with a `timeout-minutes`
     backstop. Lesson graduated: a worker moved to a `QThread` must be destroyed on
     that thread (queued `deleteLater`), never by dropping its last Python ref from
-    the GUI thread — clear the owning references on `QThread.finished`, not on the
-    worker's `finished`.
+    the GUI thread.
+  - **`QThread.finished` is not the end of the thread either (2026-12-26, TASKS
+    R443).** The fix above cleared the references on that signal, and the same test
+    crashed again on `main`. Qt emits `finished` from the
+    ending thread and only then runs the deletions left on it, so where the thread
+    was told to quit before its loop began (a quick job on a busy machine) the GUI
+    thread and the ending one destroyed one worker at once. **Clear the references
+    after `thread.wait()` returns**, which is after the deletions; or give the worker
+    one owner, as `workers.start_worker_thread` does, with no `deleteLater` on it
+    (about 120,000 such endings that day without a crash or a hang; with extra Python
+    slots run on the ending thread some runs hung, TASKS R444).
+    0/25 clean runs had said the first fix was whole. Asking *which thread destroyed
+    the object*, with two short holds that force the order, says it every time.
   - **Suppress first-run offers before pumping events.** `processEvents()` will
     fire any pending `QTimer.singleShot` — including `_maybe_offer_first_run_setup`,
     whose `QMessageBox.exec()` **blocks forever headless**. Construct the window

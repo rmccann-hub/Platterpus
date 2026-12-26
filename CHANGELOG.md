@@ -15,6 +15,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Fixed
+
+- **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
+
 ## [0.7.142] — 2026-12-26
 
 ### Added

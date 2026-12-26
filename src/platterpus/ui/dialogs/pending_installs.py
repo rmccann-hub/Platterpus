@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable, Iterable
+from typing import Final
 
 from PySide6.QtCore import QObject, Qt, QThread, Signal, Slot
 from PySide6.QtGui import QCloseEvent
@@ -42,6 +43,10 @@ from platterpus.ui.accessibility import announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 
 log = logging.getLogger(__name__)
+
+#: How long letting go of a finished install's thread may wait for Qt's last
+#: deletions on it (:meth:`PendingInstallsDialog._let_go_of_install_thread`).
+_THREAD_END_WAIT_MS: Final[int] = 2_000
 
 # Installs a single item and returns its outcome. Injected so the dialog
 # doesn't depend on a concrete installer (tests pass a fake; the GUI passes
@@ -377,16 +382,48 @@ class PendingInstallsDialog(CenteredDialog):
         self._install_active = False
 
     def _on_install_thread_finished(self) -> None:
-        """The worker thread's event loop has fully stopped (GUI thread).
+        """The worker thread has announced its end (GUI thread): let go of it, then
+        reveal Close."""
+        self._let_go_of_install_thread()
+        self.show_close_button()
 
-        Safe point to drop the Python references: the worker's C++ object was
-        already destroyed on the worker thread via the queued `deleteLater`, so
-        clearing these just releases the now-invalid wrappers — no wrong-thread
-        destruction. Reveal Close now that teardown is complete.
+    def _let_go_of_install_thread(self) -> None:
+        """Drop the worker and thread references once the thread has truly ended.
+
+        **``QThread.finished`` is not the end.** Qt emits it from the ending thread
+        and only THEN runs the deletions scheduled there, the worker's
+        ``deleteLater`` among them. Dropping our reference on the signal alone let
+        this thread and that one destroy the same worker at once, whenever the
+        thread was told to quit before its event loop had begun (a quick install on
+        a busy machine): a crash of the whole program, seen in ``main``'s CI on
+        2026-12-26 and reproduced in 4 runs of 4 with delays put at those two points
+        (TASKS R443). ``wait()`` returns after the deletions, so the worker is always
+        destroyed on its own thread.
+
+        Bounded, because this is the GUI thread, though nothing is left there that
+        can block: the loop has ended and only the deletions remain. Should it ever
+        run out, both references are kept, which is safe, and it is logged. A thread
+        still RUNNING is one ``stop_thread`` has just abandoned (``closeEvent``): it
+        holds that thread itself, the worker is deleted there when the install ends,
+        and waiting for the install here would freeze the window.
         """
+        thread = self._install_thread
+        try:
+            if (
+                thread is not None
+                and not thread.isRunning()
+                and not thread.wait(_THREAD_END_WAIT_MS)
+            ):
+                log.warning(
+                    "the install's thread did not end within %d ms of saying it had; "
+                    "keeping it and its worker",
+                    _THREAD_END_WAIT_MS,
+                )
+                return
+        except RuntimeError:
+            log.debug("the install's thread was already deleted; nothing to wait for")
         self._install_worker = None
         self._install_thread = None
-        self.show_close_button()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 — Qt API
         """Never let this dialog be destroyed with its QThread still running.
@@ -417,8 +454,7 @@ class PendingInstallsDialog(CenteredDialog):
         if self._install_thread is not None:
             log.info("pending-installs dialog closing with an install in flight")
             stop_thread(self._install_thread, self._install_worker)
-            self._install_worker = None
-            self._install_thread = None
+            self._let_go_of_install_thread()
         super().closeEvent(event)
 
     @staticmethod
