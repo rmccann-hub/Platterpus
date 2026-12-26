@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26, late morning — the owner's reference on the BDR-209D read; the read-speed cap can be chosen
+
+- **Asked.** A reference on the owner's drive, written up from tests they ran that day outside this project, sent without a word. Read whole and checked against its own raw replies and against our filed records.
+- **Found.** Pioneer's Quiet Mode in force when a disc loads sets the state R255 has chased since 2026-12-01: 40x in 8 of 8 loads in the two quiet modes, 14x in 6 of 6 in the other two. Counted from 3,272 filed records: the cap fell within a record 4 times, each in the first check after a disc load and never in a rip, and it never rose. So the reference's guess, that our later checks came after the drive had dropped, does not hold for three of the four: they had waited 120 s and still began at 40x.
+- **Recorded.** R255, `docs/eac-parity.md` G.2 and `docs/test-plan.md` Part F; R441, the test it makes possible, which waits on the owner's word; one passage in our round 47 lap 4, still held.
+- **Not filed, on purpose.** The document itself. By its own part 18 some rows come from taking Pioneer's app apart and one table from a specification marked confidential, and this repository is public. What we use of it is what was measured on the drive.
+- **Open.** The owner's word on lap 4, on where tests keep their files, and on R441.
+
 ## 2026-12-26 — 0.7.142 prepared and released on the owner's word of 2026-12-24; round 47 lap 4 written, held
 
 - **Asked.** Nothing new: *"Do all as recommended"* (2026-12-24) took the choice to release 0.7.142 once the Full acceptance run had been read. The entry below read it.
