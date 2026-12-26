@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-26 — 0.7.142 prepared and released on the owner's word of 2026-12-24; round 47 lap 4 written, held
+
+- **Asked.** Nothing new: *"Do all as recommended"* (2026-12-24) took the choice to release 0.7.142 once the Full acceptance run had been read. The entry below read it.
+- **Built.** The release: R417 to R438, the version, its records and the generators. The parity and roadmap checks R364 asks for, with the fork's file read at `45cecf92`: no grade moves until round 47 closes on `.40`.
+- **Our round 47 lap 4,** a `GO` naming `9559c6f`: our reading of the run, the fork's lap 3 S5 answered (R422), its PP-28 and PP-29 fixed, its v14 texts accepted by hash (R429), and the ten shared rules our gate had never read (R158). Held until the owner's word to send it.
+- **Open.** The owner's word on lap 4; then the fork's lap 5, which closes the round if it is `GO`. The press of the drive's own button (R415), one short test.
+- **Learned.** Checking a draft against its source caught four statements that said more than the record did, one of them that the fork's gate might have our gap, when our own status page already said it did not (`docs/testing.md` §5.u).
+
 ## 2026-12-26 — the Full acceptance run ran to its end; its folder had been moved during the night
 
 - **Asked.** The bundle of the run started 2026-12-25T15:36:22Z, then its transcript, then the recovered folder and the kernel's log, each sent without a word.
