@@ -25,11 +25,15 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Your music is never removed** (TASKS R445, your word of 2026-12-26). The Uninstall window's *Delete my rips* box and `uninstall.sh --remove-rips` are gone, and the uninstaller keeps any folder that holds your music, whatever else is in it.
 
+- **Platterpus now installs the cyanrip fork's `.40`** (`9559c6f`), which both projects approved on 2026-12-26 when round 47 closed (TASKS R440). On our test disc it settles the gap before track 9, which `.39` left in doubt, so that gap now reads the same in every rip. It also says whether the drive's tray was still locked when a rip ended. What a rip of a good disc delivers is unchanged. If you have the trial build of `.40` already, nothing changes; otherwise Platterpus offers it.
+
 - **Every message we send the cyanrip fork now lists everything still open on both sides** (TASKS R449, your word of 2026-12-26): where it is, who it is on, what closes it, and whether the other side agrees. Our own tool refuses to send one that leaves an open item out. Nothing in the app changes.
 
 ### Fixed
 
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
+
+- **Tools → Clean up old files… also lists `cyanrip-rig-checks`**, a folder an older cyanrip test left in your home folder (TASKS R446). It starts unticked.
 
 - **A log file that cannot be opened no longer stops the app from starting** (TASKS R442): it says so in its other output and goes on.
 

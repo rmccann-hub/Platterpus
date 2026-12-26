@@ -154,6 +154,9 @@ _STAMP: Final[re.Pattern[str]] = re.compile(r"\d{8}t\d{6}z")
 #: first two carry our name. The rest are plain words that could be anyone's, so
 #: they start unticked.
 _CYANRIP_HOME: Final[tuple[str, ...]] = ("platterpus-send", "platterpus-gather.sh")
+#: Its rig check's folder until 2026-12-26, which it asked us to add (its round 47
+#: lap 5 S15). The name is not ours, so it starts unticked too.
+_CYANRIP_HOME_OLDER: Final[tuple[str, ...]] = ("cyanrip-rig-checks",)
 _CYANRIP_DOWNLOADS: Final[tuple[str, ...]] = (
     "output-gather",
     "output-speed-states",
@@ -268,6 +271,8 @@ def _candidates(places: Places) -> Iterator[tuple[Path, Group, str]]:
     for item in _children(places.home):
         if item.name in _CYANRIP_HOME:
             yield item, Group.CYANRIP_TESTS, ""
+        elif item.name in _CYANRIP_HOME_OLDER:
+            yield item, Group.CYANRIP_TESTS, _NOT_OURS
         elif item.name.startswith(
             (f"{paths.APP_NAME}testsession", f"{paths.OLD_RIG_DIR_NAME}-")
         ):

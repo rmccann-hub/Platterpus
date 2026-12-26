@@ -19,14 +19,12 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 46's runs are done; the next one is named by the next round's laps.** Round 46
-closed on 2026-12-23 and approved the fork's `.39` (`cyanrip@b01dfff`), on the owner's
-Full acceptance run of `.39` with 0.7.138, from 2026-12-19T13:03:18Z to its last step at
-2026-12-20T03:37:17Z (the manifest rows of `902c28a9`), and their *Close the console
-mid-rip* test with 0.7.139 on 2026-12-22. The next Full
-acceptance run is round 47's, of the fork's `.40` with our release then newest (the
-fork's round 46 lap 13 S18); round 47 opens with the fork's lap 1. What a round asks of the rig is in its newest laps under
-[`docs/handshake/`](handshake/); `python3 scripts/handshake.py --status` says which
+**Round 47's run is done; the next one is named by the next round's laps.** Round 47
+closed on 2026-12-26 and approved the fork's `.40` (`cyanrip@9559c6f`), on the owner's
+Full acceptance run of `.40` with 0.7.141, from 2026-12-25T15:36Z to its last step at
+2026-12-26T10:16Z over five discs (our evidence `aef5d48c`). No run is asked for now.
+Round 48 opens with the fork's lap 1, which proposes its `.41`. What a round asks of the
+rig is in its newest laps under [`docs/handshake/`](handshake/); `python3 scripts/handshake.py --status` says which
 round is open and what blocks its close.
 
 The steps a Full acceptance run leaves to a person afterwards are the User Guide's
