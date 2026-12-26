@@ -17,7 +17,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Added
 
-- **A 45-minute test of the test rig's drive, run on its own and not in the app** (TASKS R441): `docs/rig-scripts/tracksbyspeed.py` reads the reference disc's tracks 3 and 5 at each of the drive's two read speeds, which it chooses, to see whether a track that will not read right at one does at the other. Nothing in the app changes.
+- **A 45-minute test of the test rig's drive, run on its own and not in the app** (TASKS R441): `docs/rig-scripts/tracksbyspeed.py` reads the reference disc's tracks 3 and 5 at each of the drive's two read speeds, which it chooses, to see whether a track that will not read right at one does at the other. Nothing in the app changes; the file is held to the same size and type checks as our other tools.
 
 ### Fixed
 
