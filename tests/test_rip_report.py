@@ -1920,6 +1920,19 @@ def test_a_release_id_the_ripper_did_not_get_from_us_is_flagged() -> None:
     assert "looked-this-up-itself" in hit["message"]
 
 
+def test_a_record_that_does_not_say_what_was_sent_accuses_nobody() -> None:
+    """TASKS R437: the record written while a rip runs has no `disc` block, and
+    said of every rip with a release that the ripper "appears to have run its own
+    MusicBrainz lookup". Found in the owner's run of 2026-12-26, in the record of
+    the rip whose folder left before it ended."""
+    report = build_report(_log_with_ripper_release_id("release-123"))
+    assert report["rip"]["ripper_release_id"] == "release-123"
+    assert not {
+        "ripper_release_id_mismatch",
+        "ripper_release_id_unexpected",
+    } & _issue_codes(report)
+
+
 def test_a_release_id_disagreement_is_an_error_naming_both() -> None:
     """The case the field exists for: the tags, filenames and cue on disk were
     written from what the RIPPER parsed, so a disagreement means the folder may

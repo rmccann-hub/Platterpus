@@ -33,6 +33,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **The record of a rip still running no longer says cyanrip did its own MusicBrainz lookup** (TASKS R437).
+
 - **A test run no longer closes the wrong window, and no longer stops because of it** (TASKS R432; your Full acceptance run of 2026-12-25). The run was started while Platterpus was still looking the disc up. The question *Pick a MusicBrainz release* opened in the middle of the test's own windows, each step then closed the window before the one it meant, and the run stopped after 11 minutes with nothing ripped. A test now waits for that lookup before it opens any window, and each step closes the window it opened or says that it could not.
 
 - **The question of which release a disc is waits its turn, and its answer is never lost** (TASKS R432). It could open over a window you were using while another program was in front. And if a window opened after the question stayed open, closing the question was not noticed until that window closed too, so scanning the disc again asked nothing.
