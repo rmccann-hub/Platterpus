@@ -2233,11 +2233,11 @@ A gap one record names and another does not, or a closed row still called open, 
 
 **None pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (18 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (9 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
 
-**The fork's file:** read from the fork at `84870c59` (`origin/platterpus-fork`, committed 2026-12-26) on 2026-12-26: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+**The fork's file:** read from the fork at `9e00a688` (`origin/platterpus-fork`, committed 2026-12-26) on 2026-12-26: 9 rows, naming our R44, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
 
 ```json
 {"schema": 1, "fork_read": {
-  "ref": "origin/platterpus-fork", "commit": "84870c5952f265fe8f6daa8c4ac20b5ef3d42854",
+  "ref": "origin/platterpus-fork", "commit": "9e00a688789c13fa83f450fca49adaf1ff15850c",
   "committed": "2026-12-26", "read_on": "2026-12-26",
   "rows": [
     {"label": "5", "regard": "A damaged disc", "rows": ["R49"], "says_closed": true},

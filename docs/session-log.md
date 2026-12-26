@@ -21,7 +21,9 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Delivered.** Lap 4 is on `main` at `4ed14fa7` (#685).
 - **`main` had gone red** at `ee7d1366`, a merge of documents only: a segmentation fault as the install window's thread ended. A rare crash of the app itself, reproduced and fixed (R443); the lesson of 2026-07 in `docs/testing.md` had the cause half right and is corrected. The same delays on the other windows' ending found a possible hang, not known to be reachable in the app: R444, open.
 - **R441's short test is built:** `docs/rig-scripts/tracksbyspeed.py`, about 45 minutes, with its tests. Checking it against cyanrip's source found that exit 1 also means a track read whole with read errors, which the first draft took for a failed read.
-- **Open.** The fork's lap 5, which closes round 47 if it is `GO`; the owner's run of `tracksbyspeed.py`.
+- **The home folder.** The owner asked to clean it. Of what their screenshot showed, `platterpus-rig`, `drivecheck` (the fork's check of 2026-11-26, filed there at `cyanrip@1d7f47ed`) and `cdparanoia.log` (R97, fixed in 0.7.116) are ours; `focuswatch.txt`, `collect-bazzite.sh` and `guide.html` are in no record of either project, and the owner was told so.
+- **Two tests of one question.** The fork merged its own read-speed test while ours was being checked. The owner is asked to run one, and to send its file to both sessions.
+- **Open.** The fork's lap 5, which closes round 47 if it is `GO`; the owner's run of `tracksbyspeed.py`, or of the fork's test.
 
 ## 2026-12-26 — 0.7.142 prepared and released on the owner's word of 2026-12-24; round 47 lap 4 written, held
 
