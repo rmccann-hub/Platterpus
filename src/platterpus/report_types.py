@@ -15,6 +15,7 @@ from platterpus.disc_identity import DiscIdentityBlock
 from platterpus.disc_mcn import DiscMcnBlock
 from platterpus.failed_reads_report import TrackDriveReadsFields
 from platterpus.kept_tracks import KeptTracksBlock
+from platterpus.media_change import MediaChangeBlock
 from platterpus.other_reads import OtherReadsBlock
 from platterpus.parsers.pregap_peak import PregapPeakBlock
 from platterpus.pregap_reread import PregapRereadBlock
@@ -138,6 +139,9 @@ class RipBlock(TypedDict):
     #: v58: `.40`'s `Lock at exit:` row, the drive's lock state at the end;
     #: `not_present` when no row was printed (`tray_lock_report.py`).
     lock_at_exit: LockAtExitBlock
+    #: v60 (R439): what the log says of a disc that left the drive under the rip
+    #: (`media_change.py`); `not_printed` is never "the disc stayed".
+    media_change: MediaChangeBlock
     # The release id the ripper resolved and used, off its own header — a
     # different claim from the argv it received. `issues` compares it against
     # `disc.musicbrainz_release_id`.

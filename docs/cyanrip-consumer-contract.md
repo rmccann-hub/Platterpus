@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (105)
+## 1. Log lines we parse (110)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -97,6 +97,11 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `rip_completed` **(fork-only)** | disc | `^Rip completed:\\s+(?P<verdict>yes\|no)(?:\\s+\\((?:(?P<reason>[^,)]{1,64}),\\s*)?(?P<done>\\d{1,4})\\s+of\\s+(?P<total>\\d{1,4})\\s+tracks?\\))?` |
 | `read_stalls` **(fork-only)** | disc | `^Read stalls:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
 | `lock_at_exit` **(fork-only)** | disc | `^Lock at exit:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
+| `media_changed` | disc | `^Drive media changed, stopping!\\s{0,8}$` |
+| `media_query_failed` **(fork-only)** | disc | `^Drive media change query failed \\(libcdio error (?P<code>-?[0-9]{1,6})\\): the drive stopped answering, so nothing more is read; stopping!\\s{0,8}$` |
+| `rip_error` | disc | `^Error ripping: (?P<reason>\\S[^\\n]{0,300})$` |
+| `read_unreadable` | disc | `^(?:cdio error: )?007: Unknown, unrecoverable error reading data\\s{0,8}$` |
+| `read_sector_skipped` | disc | `^(?:cdio error: )?010: Unable to access sector (?P<lsn>-?[0-9]{1,10}): skipping\\.\\.\\.\\s{0,8}$` |
 | `finished_at` | disc | `^Ripping finished at\\s+(?P<when>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `output_folder` | disc | `^Output folder:[ \\t]+(?P<path>\\S[^\\n]{0,4095})$` |
 | `gaps_section` | section header | `^Gaps:\\s*$` |
@@ -158,7 +163,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **41 exist only in the fork** and match nothing in
+Of these, **42 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -181,6 +186,7 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `rip_completed`
 - `read_stalls`
 - `lock_at_exit`
+- `media_query_failed`
 - `pregap_rereads_section`
 - `secure_rerip_converged`
 - `secure_rerip_accuraterip_matched`

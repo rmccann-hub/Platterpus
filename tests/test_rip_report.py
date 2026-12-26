@@ -1474,7 +1474,10 @@ def test_schema_version_is_27() -> None:
     # v59 (2026-12-24, TASKS R425) added `cover_art.tries`, `failed_tries` and
     # `additional_failed` (`tests/test_cover_retry.py`). Additions only; v58 shipped
     # in 0.7.141.
-    assert REPORT_SCHEMA_VERSION == 59
+    # v60 (2026-12-26, TASKS R439) added `rip.media_change`, the disc that leaves the
+    # drive under a rip (`tests/test_media_change.py`). Additions only; v59 shipped
+    # in 0.7.142.
+    assert REPORT_SCHEMA_VERSION == 60
 
 
 def _issue_codes(report: dict) -> set[str]:

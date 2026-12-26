@@ -85,6 +85,7 @@ from typing import Final
 from platterpus.accurate_stream_measured import AccurateStreamMeasured
 from platterpus.disc_mcn import DiscMcn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
+from platterpus.media_change import MediaChange
 from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
 from platterpus.parsers.cyanrip_run_notes import LockAtExit, TrayLock
@@ -806,6 +807,8 @@ class RipLog:
     # `.40`'s `Lock at exit:`, the drive's lock state at the end, wherever the lock
     # was held at the open; `not_present` without one, never "not held".
     lock_at_exit: LockAtExit = field(default_factory=LockAtExit)
+    # The lines a disc that leaves mid-rip brings (`media_change.py`, TASKS R439).
+    media_change: MediaChange = field(default_factory=MediaChange)
     naming_scheme_warnings: tuple[str, ...] = ()
     # The disc's AccurateRip ID, verbatim from cyanrip's `AccurateRip ID:` row:
     # three 8-digit hex words, `id1-id2-cddb`
