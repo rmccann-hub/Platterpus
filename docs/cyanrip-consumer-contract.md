@@ -43,7 +43,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (110)
+## 1. Log lines we parse (111)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -98,6 +98,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `read_stalls` **(fork-only)** | disc | `^Read stalls:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
 | `lock_at_exit` **(fork-only)** | disc | `^Lock at exit:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `media_changed` | disc | `^Drive media changed, stopping!\\s{0,8}$` |
+| `media_no_disc` **(fork-only)** | disc | `^Drive answered a read with no disc present \\(sense key 2h, ASC 3Ah, ASCQ (?P<ascq>[0-9A-F]{2})h(?:, tray (?P<tray>open\|closed))?\\), stopping!\\s{0,8}$` |
 | `media_query_failed` **(fork-only)** | disc | `^Drive media change query failed \\(libcdio error (?P<code>-?[0-9]{1,6})\\): the drive stopped answering, so nothing more is read; stopping!\\s{0,8}$` |
 | `rip_error` | disc | `^Error ripping: (?P<reason>\\S[^\\n]{0,300})$` |
 | `read_unreadable` | disc | `^(?:cdio error: )?007: Unknown, unrecoverable error reading data\\s{0,8}$` |
@@ -134,7 +135,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_end_lsn` | indented | `^\\s+End LSN:\\s+(?P<value>\\d+)` |
 | `track_pregap_lsn` | indented | `^\\s{1,8}Pregap LSN:\\s+(?P<value>\\d{1,9}(?!\\d)(?!\\s+or\\b)\|none\|unknown)(?:\\s+\\((?P<reason>[^)]{0,64})\\))?` |
 | `track_pregap_length` **(fork-only)** | indented | `^\\s{1,8}Pregap length:\\s+(?P<frames>\\d{1,9})\\s+frames?\\b` |
-| `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<provenance>sub-channel \\(not signalled by TOC(?P<rawpw>; formatted Q left LSN -?\\d{1,9} undecided, (?:a raw P-W re-read\|raw P-W reads one bit from passing the CRC) decided it)?); two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
+| `track_pregap_source_two_searches` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<provenance>sub-channel \\(not signalled by TOC(?P<rawpw>; formatted Q left LSN -?\\d{1,9}(?: to -?\\d{1,9})? undecided, (?:a raw P-W re-read\|raw P-W reads one bit from passing the CRC) decided it)?); two searches read (?P<first>-?\\d{1,9}) and (?P<second>-?\\d{1,9}) frames, the first is used\\)\\s*$` |
 | `track_pregap_source` **(fork-only)** | indented | `^\\s{1,8}Pregap source:\\s+(?P<source>\\S(?:.{0,198}\\S)?)\\s*$` |
 | `track_pregap_search` **(fork-only)** | indented | `^\\s{1,8}Pregap search:\\s{1,8}(?P<value>\\S.*)$` |
 | `track_pregap_reread` **(fork-only)** | indented | `^\\s{1,8}Pregap re-read:\\s{1,8}(?P<value>\\S.*)$` |
@@ -163,7 +164,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **42 exist only in the fork** and match nothing in
+Of these, **43 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -186,6 +187,7 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `rip_completed`
 - `read_stalls`
 - `lock_at_exit`
+- `media_no_disc`
 - `media_query_failed`
 - `pregap_rereads_section`
 - `secure_rerip_converged`

@@ -37,6 +37,8 @@ _TAG_37: Final[str] = "platterpus-fork-ga815ed3"
 _TAG_38: Final[str] = "platterpus-fork-g6366c07"
 _TAG_39: Final[str] = "platterpus-fork-gb01dfff"
 _TAG_40: Final[str] = "platterpus-fork-g9559c6f"
+#: `.41`, round 48's build under review from 2026-12-27, not published.
+_TAG_41: Final[str] = "platterpus-fork-g178ed48"
 _CONTRACTS: Final[dict[str, str]] = {
     "platterpus-fork-g1280aa4": "round-42-lap-01-provider-contract-g11c2d91.md",
     "platterpus-fork-ged95bf2": "round-43-lap-05-provider-contract-g93422c9.md",
@@ -44,6 +46,7 @@ _CONTRACTS: Final[dict[str, str]] = {
     _TAG_38: "round-45-lap-09-provider-contract-g43349d5.md",
     _TAG_39: "round-46-lap-03-provider-contract-g8e710b4.md",
     _TAG_40: "round-47-lap-01-provider-contract-g4a7b8a6.md",
+    _TAG_41: "round-48-lap-01-provider-contract-gb5be292.md",
 }
 _PROBE: Final[list[str]] = [
     "-N",
@@ -68,7 +71,7 @@ def test_the_set_is_the_builds_whose_contract_lists_the_flag() -> None:
         for tag, name in _CONTRACTS.items()
         if MEASURE_ACCURATE_STREAM_FLAG in contract_flags(_ARTIFACTS / name)
     }
-    assert listing == {_TAG_38, _TAG_39, _TAG_40}, "floor: .38 to .40 list it"
+    assert listing == {_TAG_38, _TAG_39, _TAG_40, _TAG_41}, "floor: .38 to .41"
     assert fork_source.BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM == listing
 
 

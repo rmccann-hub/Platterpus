@@ -1010,9 +1010,9 @@ class TrackBlock(TypedDict):
     #: when the log printed none: an older build, an image rip, a TOC or
     #: lead-in pre-gap (`pregap_search.py`).
     pregap_search: PregapSearchBlock | None
-    #: v51: `.38`'s `Pregap re-read:` line, the raw P-W re-read of the one
-    #: sector that search left undecided (`pregap_reread.py`); None when the log
-    #: printed none.
+    #: v51: `.38`'s `Pregap re-read:` line, the raw P-W re-read of the sector, or
+    #: from `.41` the two to four, that search left undecided (`pregap_reread.py`);
+    #: None when the log printed none.
     pregap_reread: PregapRereadBlock | None
     pregap_state: str | None
     pregap_unknown_reason: str | None

@@ -611,6 +611,7 @@ def test_round_46s_form_reads_the_build_each_filed_lap_names() -> None:
         "round-46-lap-03.md": ("39", "b01dfff0"),
         "round-46-lap-05.md": ("39", "b01dfff0"),
         "round-47-lap-01.md": ("40", "9559c6f"),
+        "round-48-lap-01.md": ("41", "178ed48"),
     }
     for name, (number, sha) in expected.items():
         text = (_INBOUND / name).read_text(encoding="utf-8")

@@ -2089,23 +2089,10 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # lap 3 landed it and added their `--stop-track-file` row (b60922ea…), which we
     # landed byte for byte; our cell for it moved our file to 90fadd3b…. Our lap 4,
     # declaring 90fadd3b…, retired this entry on 2026-12-16.
-    # Round 47, 2026-12-26: v14 and `seam-rules.md` v12 landed after the round closed,
-    # as its lap 5 S10 asks of each side in its first pull request after the close.
-    # The bytes are the fork's draft (`cyanrip@a73b1626:docs/handshake/draft-shared-v14/`,
-    # hashed there and here), accepted by hash in our lap 4 S13. Round 48's laps 1 and
-    # 2 declare them, which retires all four.
-    ("round-47-lap-04.md", "protocol(v13)"): (
-        "3b11ae1de990b072e65ea7064c823519498f474f8a3072b027387ece2474eb37"
-    ),
-    ("round-47-lap-04.md", "seam-rules"): (
-        "12c50cf12bb8eb249a1545047b81ad5e479908e9a6a640f6baad2a2252415a0a"
-    ),
-    ("round-47-lap-05.md", "protocol(v13)"): (
-        "3b11ae1de990b072e65ea7064c823519498f474f8a3072b027387ece2474eb37"
-    ),
-    ("round-47-lap-05.md", "seam-rules"): (
-        "12c50cf12bb8eb249a1545047b81ad5e479908e9a6a640f6baad2a2252415a0a"
-    ),
+    # Round 47, 2026-12-26: v14 (3b11ae1d…) and `seam-rules.md` v12 (12c50cf1…)
+    # landed after the round closed, as its lap 5 S10 asked of each side in its first
+    # pull request after the close. Round 48's laps 1 and 2 declare them, which
+    # retired all four entries (two laps, two files) on 2026-12-27.
 }
 
 

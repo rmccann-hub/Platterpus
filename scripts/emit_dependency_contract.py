@@ -249,6 +249,11 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # `cyanrip@b40c1f0`, which carries upstream's history, has `Drive media
         # changed, stopping!` and `Error ripping:` but not this one.
         "media_query_failed",
+        # `.41`'s stop at a read the drive answered with "no disc present",
+        # `cyanrip@178ed480:src/cyanrip_main.c:3214` (the fork's round 48 lap 1 S6,
+        # their US-83; TASKS R452). Fork-only: the sense code comes from their own
+        # pass-through reader, and `cyanrip@b40c1f0` has no such line.
+        "media_no_disc",
     }
 )
 

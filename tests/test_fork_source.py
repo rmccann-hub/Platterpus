@@ -2185,7 +2185,11 @@ def test_the_same_program_flag_is_redeclared_whenever_either_pin_moves() -> None
     # review: `git diff --shortstat 3952c03 9559c6fd -- src meson.build` in a clone
     # of the fork is 43 files, 13357 insertions, 1329 deletions. Different programs,
     # so False.
-    DECLARED_FOR: tuple[str, str, bool] = ("9559c6f", "3952c03", False)
+    # Re-derived 2026-12-27 when `.41` (`178ed48`) became round 48's build under
+    # review: `git diff --shortstat 3952c03 178ed480 -- src meson.build` in a clone
+    # of the fork is 43 files, 13554 insertions, 1343 deletions. Different programs,
+    # so False.
+    DECLARED_FOR: tuple[str, str, bool] = ("178ed48", "3952c03", False)
 
     reviewed, test_pin, flag = DECLARED_FOR
     assert (fork_source.PIN_UNDER_REVIEW, fork_source.FORK_TEST_PIN) == (

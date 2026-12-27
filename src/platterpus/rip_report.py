@@ -1085,12 +1085,18 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      only.
 # v60 (2026-12-26, after 0.7.142 shipped v59; TASKS R439): `rip.media_change`, what
 #      the log says of a disc that left the drive under a rip (`media_change.py`):
-#      `state` (`changed`, `query_failed`, `not_printed`), `rip_error` (cyanrip's
+#      `state` (`changed`, `no_disc`, `query_failed`, `not_printed`), `tray` (`open`
+#      or `closed`, as `.41`'s `no_disc` line says; else null), `rip_error` (cyanrip's
 #      `Error ripping:` reason), `unreadable_messages` and
 #      `sector_skipped_messages` (the reading library's two lines, counted; those
-#      five shapes no longer count in `log_parse.unrecognised_lines`), `sentence`.
-#      Either of the first two states raises the warning `disc_changed_during_rip`.
-#      Additions only.
+#      six shapes no longer count in `log_parse.unrecognised_lines`), `sentence`.
+#      Any state but `not_printed` raises the warning `disc_changed_during_rip`.
+#      `.41`'s re-read of two to four sectors (R452): `pregap_reread` and each
+#      `rip.pregap_rereads` row gain `lsn_to` (the last sector read again, `lsn`'s
+#      equal for one) and `undecided_from`/`undecided_to` (what an `undecided` one
+#      left open, all of the stretch or less; else null). `rip.c2_declared` reads
+#      `.41`'s `CD Read feature` wording as `declared_supported`, that phrase its
+#      reason. Additions only.
 REPORT_SCHEMA_VERSION: int = 60
 
 

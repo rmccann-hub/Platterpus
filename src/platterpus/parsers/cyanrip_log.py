@@ -1161,13 +1161,16 @@ _PREGAP_SOURCE = re.compile(
 # **`.40` says apart a sector no passing read decided (their round 47 lap 1 S6)**:
 # `raw P-W reads one bit from passing the CRC decided it` in the same two places
 # (`cyanrip@9559c6fd:src/cyanrip_log.c:751-757,766-770`), so the clause takes both.
+# **From `.41` the sector may be a stretch**, `LSN 21078 to 21079` (their round 48 lap
+# 1 S5, `cyanrip@178ed480:src/cyanrip_log.c:771-797`), and is taken in every form.
 #
 # `provenance` is everything before the counts; with `)` added it is the agreeing
 # form's whole value, so a two-search line and the matching one-search line give
 # the same `pregap_source`, and only the pair differs.
 _PREGAP_SOURCE_TWO_SEARCHES = re.compile(
     r"^\s{1,8}Pregap source:\s+(?P<provenance>sub-channel \(not signalled by TOC"
-    r"(?P<rawpw>; formatted Q left LSN -?\d{1,9} undecided, (?:a raw P-W re-read|"
+    r"(?P<rawpw>; formatted Q left LSN -?\d{1,9}(?: to -?\d{1,9})? undecided, "
+    r"(?:a raw P-W re-read|"
     r"raw P-W reads one bit from passing the CRC) decided it)?); two searches "
     r"read (?P<first>-?\d{1,9}) and (?P<second>-?\d{1,9}) frames, the first is "
     r"used\)\s*$"

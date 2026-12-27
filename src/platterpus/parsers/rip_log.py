@@ -536,8 +536,8 @@ class TrackResult:
     # `pregap_state` does. None is NO LINE: an older build, an image rip, a pre-gap the TOC or
     # the lead-in gave; never "no search", and never "the search was clean".
     pregap_search: PregapSearch | None = None
-    # What `.38`'s raw P-W re-read of the one sector that search left undecided
-    # came to (`pregap_reread.py`; the fork's round 45 lap 9 S9): the LSN, the
+    # What `.38`'s raw P-W re-read of the one sector (from `.41` up to four) left
+    # undecided came to (`pregap_reread.py`; the fork's round 45 lap 9 S9): the LSN, the
     # reads, how many failed the CRC or named another sector, and whether it
     # decided the sector, from `.40` also from reads one bit short of passing. None is NO LINE: an older build, or a search that
     # decided by itself; never "no re-read was needed" as a measured fact.
