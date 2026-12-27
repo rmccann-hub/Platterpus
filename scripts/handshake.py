@@ -599,25 +599,12 @@ def check_outbound(text: str) -> list[str]:
     # cannot be read, which fails closed to the stricter spec.
     lap = wire_fields(text).get("HANDSHAKE-LAP", "")
     is_reply = lap.strip().isdigit() and int(lap) > 1
-    if is_reply and _reply_kinds_carry_it(text, int(lap)):
-        return problems
     sections = REPLY_SECTIONS if is_reply else OUTBOUND_SECTIONS
     for section in sections:
         needles = section.keywords or (section.title.casefold(),)
         if not any(n in heading for heading in headings for n in needles):
             problems.append(f"outbound is missing '{section.title}' — {section.why}")
     return problems
-
-
-def _reply_kinds_carry_it(text: str, lap: int) -> bool:
-    """Whether a reply owes no heading of :data:`REPLY_SECTIONS` (TASKS R463): from
-    round 48 lap 6 the lap language's kinds say those things, wherever they stand, and
-    `lap_sections.py` asks for the one that must be said outright, what is corrected."""
-    _laplang_on_path()
-    from lap_sections import SECTIONS_FROM
-
-    number = wire_fields(text).get("HANDSHAKE-ROUND", "").strip()
-    return number.isdigit() and (int(number), lap) >= SECTIONS_FROM
 
 
 #: Which checker a file belongs to, decided by the directory it lives in.
@@ -688,7 +675,7 @@ def check_outbound_paths(*paths: Path) -> list[str]:
 
 def standing_gate_problems(path: Path) -> list[str]:
     """A lap of ours says where everything stands (TASKS R449; `lap_standing.py`), and
-    is laid out as both sides' laps are (R463; `lap_sections.py`)."""
+    is laid out as the shared format says (R463; `lap_sections.py`)."""
     _laplang_on_path()
     from lap_sections import section_problems
     from lap_standing import standing_problems
@@ -1517,10 +1504,11 @@ def _emitted_body(round_number: int, protocol: int) -> str:
     declares) names, cited at that protocol's sentence at `HEAD` (R387; the
     files' own numbers until then, R382). The VERDICT rests on it; the author
     replaces the rest. The `LSL:` version and both numbers are read, never typed.
+    The headings and their order are the shared lap format's (TASKS R463).
     """
     _laplang_on_path()
-    from lap_sections import skeleton
-    from lap_standing import skeleton_section
+    from lap_form import the_format
+    from lap_standing import skeleton_parts
     from laplang.gitio import run_git
     from laplang.tables import LSL_VERSIONS
 
@@ -1536,49 +1524,69 @@ def _emitted_body(round_number: int, protocol: int) -> str:
     names = " and ".join(f"`{Path(v.path).name}` v{v.version}" for v in named)
     spec = PROTOCOL_SPEC.relative_to(_REPO_ROOT).as_posix()
     line = min(v.line for v in named)  # one sentence names both; 0 when none
-    lines = [
-        f"{declared}\n\nLSL: {max(LSL_VERSIONS)}\n\n## The objective\n",
-        f"S1 NOTE: {LEAVING_BETA_OBJECTIVE}.\n",
-        "S2 NOTE: What we need back: one lap answering this one in the return-file "
-        "spec's sections below; we verify every claim in it against the real parser "
-        "and the committed fixtures, then answer with a verification.\n",
-        f"S3 FACT read: This lap declares protocol {protocol}, which names {names}, "
-        f"the versions it declares.\n  evidence: platterpus@{head}:{spec}:{line}\n"
-        f"  holds: platterpus@{head}\n",
-    ]
-    number = 4
-    for section in OUTBOUND_SECTIONS[:-2]:
-        lines.append(f"## {section.title}\n\nS{number} NOTE: TODO: {section.why}.\n")
-        number += 1
-    standing, number = skeleton_section(number)
-    lines.append(standing)
-    # The inbound spec, generated from `INBOUND_SECTIONS` rather than retyped, so
-    # the spec we ask them to satisfy is by construction the one our checker
-    # enforces: asking for a section we do not check, or checking one we never
-    # asked for, is the asymmetry that makes a protocol rot. A table until R381,
-    # and a table is not LSL, so one NOTE per section.
-    lines.append("## The return-file spec\n")
-    for section in INBOUND_SECTIONS:
-        explicit = " Must be stated explicitly; silence is ambiguous." * (
-            section.must_be_explicit
-        )
-        lines.append(
-            f"S{number} NOTE: **{section.key}** {section.title}: {section.why}."
-            f"{explicit}"
-        )
-        number += 1
-    lines.append(
-        f"\nS{number} NOTE: Then we owe you a verification. If we go quiet after "
-        "your lap, that is a bug in us: chase it, since silence leaves you unable "
-        "to tell verified from not looked at yet.\n"
-    )
-    lines.append(
-        f"## The shared rigour bar\n\nS{number + 1} NOTE: TODO: both sides hold to "
-        "it.\n"
-    )
-    lines.append(f"## Verdict\n\nS{number + 2} VERDICT: OPEN\n  basis: S3\n")
-    lines.append(skeleton(number + 3))
-    return f"# Platterpus → cyanrip fork · Round {round_number}\n\n" + "\n".join(lines)
+    todo = {s.title: [f"NOTE: TODO: {s.why}."] for s in OUTBOUND_SECTIONS}
+    todo |= {
+        "The objective": [f"NOTE: {LEAVING_BETA_OBJECTIVE}."],
+        # The inbound spec, generated from `INBOUND_SECTIONS` rather than retyped, so
+        # the spec we ask them to satisfy is by construction the one our checker
+        # enforces: asking for a section we do not check, or checking one we never
+        # asked for, is the asymmetry that makes a protocol rot. A table until R381,
+        # and a table is not LSL, so one NOTE per section.
+        "The return-file spec": [
+            f"NOTE: **{s.key}** {s.title}: {s.why}."
+            + " Must be stated explicitly; silence is ambiguous." * s.must_be_explicit
+            for s in INBOUND_SECTIONS
+        ]
+        + [
+            "NOTE: Then we owe you a verification. If we go quiet after your lap, that "
+            "is a bug in us: chase it, since silence leaves you unable to tell verified "
+            "from not looked at yet."
+        ],
+    }
+    form = the_format()
+    keys = form.keys if form is not None else ()
+    fixed: dict[str, list[str]] = {
+        "What this lap carries": [
+            "NOTE: TODO: what the reader has to know and do.",
+            f"FACT read: This lap declares protocol {protocol}, which names {names}, the "
+            f"versions it declares.\n  evidence: platterpus@{head}:{spec}:{line}\n"
+            f"  holds: platterpus@{head}",
+        ],
+        **dict(skeleton_parts()),
+        "The run and the close": ["VERDICT: OPEN\n  basis: S2"],
+        "Questions": ["NOTE: TODO: every ASK of this lap by its number: <asks>."],
+        "Diagnostics": [f"NOTE: {key}: TODO: what there is, or none." for key in keys],
+    }
+    due = [name for name, _when in form.sections] if form is not None else [None]
+    due = [name for name in due if name != "Round summary"]
+    own = ["The objective", *(title for title in todo if title not in due)]
+    lines, number, asks = [f"{declared}\n\nLSL: {max(LSL_VERSIONS)}"], 1, []
+    for name in [n for d in due for n in (dict.fromkeys(own) if d is None else [d])]:
+        said = []
+        for statement in fixed.get(name) or todo[name]:
+            if statement.startswith("ASK"):
+                asks.append(f"S{number}")
+            said.append(f"S{number} {statement}")
+            number += 1
+        lines.append("\n\n".join([f"## {name}", *said]))
+    body = "\n\n".join(lines).replace("<asks>", ", ".join(asks))
+    return f"# Platterpus → cyanrip fork · Round {round_number}\n\n{body}\n"
+
+
+def _in_the_formats_order(header: list[str]) -> str:
+    """Header lines as the shared lap format orders them, and what it asks of every lap
+    that none of them gives (TASKS R463). A field it does not name goes last."""
+    _laplang_on_path()
+    from lap_form import is_due, the_format
+
+    form = the_format()
+    order = [name for name, _when in form.fields] if form is not None else []
+    given = {line.partition(":")[0]: line for line in header}
+    due = [n for n, when in form.fields if is_due(when, 1)] if form is not None else []
+    for name in due:  # but for the three after the header, which `_emitted_body` writes
+        if name.startswith("HANDSHAKE-"):
+            given.setdefault(name, f"{name}: <TODO>")
+    return "\n".join(given[n] for n in sorted(given, key=[*order, *given].index))
 
 
 def emit_outbound(round_number: int) -> str:
@@ -1597,7 +1605,7 @@ def emit_outbound(round_number: int) -> str:
     # One read for the header and the versions S3 declares, so the two cannot
     # name different protocols (TASKS R387).
     protocol = protocol_to_declare(round_number)
-    header = "\n".join(
+    header = _in_the_formats_order(
         [
             # What we DECLARE, not what we implement: v6 §14 separates the two.
             f"HANDSHAKE-PROTOCOL: {protocol}",
@@ -1620,6 +1628,7 @@ def emit_outbound(round_number: int) -> str:
             # two, and the other two were typed from the previous lap each time.
             "HANDSHAKE-FROM-COMMIT: <the commit on our `main` this lap answers from>",
             f"HANDSHAKE-TO-REPO: {FORK_REPO_URL}",
+            "HANDSHAKE-OPENER: platterpus",  # a skeleton is always a lap 1 of ours
             f"HANDSHAKE-TO-VERSION: {_fork_approved_version()}",
             # A LAP IS NOT LIVE BECAUSE IT IS COMMITTED. Maintainer directive,
             # 2026-09-14: *"a lap should not be seen as ready to read and use until
@@ -2714,15 +2723,16 @@ def announce_lap(
     unreleasable = lsl_gate_problems(path) + shared_version_problems(path, ours=True)
     # And one that leaves an open item out, on our list or the fork's (TASKS R449).
     # Read here only: a sent lap is not answerable to what opened after it.
+    from lap_form import FORM_FROM
     from lap_lists import release_problems
-    from lap_sections import SECTIONS_FROM, sent_line
+    from lap_sections import sent_line
     from peer_reader import reader_problems
 
     peer = peer or _REPO_ROOT.parent / "cyanrip"
     place = _gate_place(path)
     unreleasable += standing_gate_problems(path)
     unreleasable += release_problems(text, place, path.name, peer)
-    if place >= SECTIONS_FROM:  # TASKS R463: the reader that will judge it, first
+    if place >= FORM_FROM:  # TASKS R463: the reader that will judge it, first
         unreleasable += reader_problems(path.resolve(), peer)
         if sent_line("", word) is None:
             unreleasable.append(

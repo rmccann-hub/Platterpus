@@ -24,6 +24,9 @@ import tempfile
 from pathlib import Path
 from typing import Final
 
+from lap_lists import git
+from lap_sections import checker_named
+
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 
 #: Where the fork keeps them, and the branch they are read from.
@@ -70,7 +73,22 @@ def reader_problems(lap: Path, peer: Path) -> list[str]:
         reader = [str(Path(folder) / READER), str(lap)]
         reader += ["--peer", str(_REPO_ROOT), "--ours", str(peer)]
         details = ["-c", _ASK_DETAILS, str(Path(folder) / "tools"), str(lap)]
-        return _asked(lap, READER, reader) + _asked(lap, DETAILS, details)
+        said = _asked(lap, READER, reader) + _asked(lap, DETAILS, details)
+        return said + _which(lap, peer)
+
+
+def _which(lap: Path, peer: Path) -> list[str]:
+    """The checkers run just now are the ones at the commit the lap's D7 names, so it
+    need not be the branch's newest; one whose tools differ is another checker."""
+    named = checker_named(lap.read_text(encoding="utf-8", errors="replace"))
+    ran = git(peer, "rev-parse", f"{_REF}:tools")
+    if named and ran and git(peer, "rev-parse", f"{named}:tools") == ran:
+        return []
+    tip = (git(peer, "rev-parse", _REF) or "none found").strip()
+    return [
+        f"{lap.name}: its D7 names {f'cyanrip@{named}' if named else 'no commit'}, and "
+        f"the checkers that read it are those of cyanrip@{tip} (TASKS R463)"
+    ]
 
 
 def _asked(lap: Path, checker: str, arguments: list[str]) -> list[str]:

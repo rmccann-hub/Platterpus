@@ -157,7 +157,7 @@ is). The owner runs the same file under each condition and says, with each
 bundle, the PureRead mode, whether the disc was just inserted, and whether it was
 cleaned. `compare-conditions` prints early against late per track. Its first rip
 adds `--read-vendor-settings` (the fork's `.30`, `cyanrip@5cc1c6b3`; the owner's
-word of 2026-11-05, *"Yes do this"*, TASKS R137), so that rip's `-j` record carries
+word of 2026-11-05, *"Yes do this"*, TASKS R137), so that rip's diagnostics record carries
 the drive's own PureRead answer, read-only, under `drive_declared.vendor_settings`;
 an earlier build refuses the option and only that rip fails. It is *Drive mode* in
 **Tools → Run tests…**, and ships in the app, so there is nothing to download:
@@ -271,7 +271,7 @@ editing:
 ```
 
 That one command does everything mechanical: app and ripper versions, `--doctor`,
-the ripper's own `-j` diagnostics record (which a rip never sends), pre-gap
+the ripper's own diagnostics record (which a rip never sends), pre-gap
 screening, a clean clone of the fork, handshake status, preflight — **then it finds
 the rip you just made**, audits it, runs the cyanrip seam check, collects its text
 artifacts, and packs the lot into a single `.tar.gz` to send.

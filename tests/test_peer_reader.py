@@ -70,13 +70,29 @@ def _fork(folder: Path, reader: str | None, details: str = _DETAILS) -> Path:
     return folder
 
 
+def _lap(folder: Path, fork: Path, said: str) -> Path:
+    """A lap whose D7 names the fork's own commit, as a real one does."""
+    named = subprocess.run(
+        ["git", "-C", str(fork), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    ).stdout.strip()
+    lap = folder / "round-48-lap-06.md"
+    lap.write_text(
+        f"S1 NOTE: {said}.\n\nS2 NOTE: D7 Versions: read by cyanrip@{named}.\n",
+        encoding="utf-8",
+    )
+    return lap
+
+
 @pytest.mark.parametrize(("said", "refused"), [("good", False), ("bad", True)])
 def test_what_their_reader_says_is_the_answer(
     tmp_path: Path, said: str, refused: bool
 ) -> None:
-    lap = tmp_path / "round-48-lap-06.md"
-    lap.write_text(f"S1 NOTE: {said}.\n", encoding="utf-8")
-    problems = peer_reader.reader_problems(lap, _fork(tmp_path / "fork", _ANSWERS))
+    fork = _fork(tmp_path / "fork", _ANSWERS)
+    problems = peer_reader.reader_problems(_lap(tmp_path, fork, said), fork)
     assert len(problems) == refused, problems
     assert not refused or "S1: malformed" in problems[0] and "exit 1" in problems[0]
     assert not refused or "1 refusal(s)" in problems[0], "how many there are"
@@ -89,9 +105,9 @@ def test_what_their_reader_says_is_the_answer(
 def test_a_reader_that_does_not_answer_has_not_passed_the_lap(
     tmp_path: Path, reader: str | None, why: str
 ) -> None:
-    lap = tmp_path / "lap.md"
-    lap.write_text("S1 NOTE: good.\n", encoding="utf-8")
-    (problem,) = peer_reader.reader_problems(lap, _fork(tmp_path / "fork", reader))
+    fork = _fork(tmp_path / "fork", reader)
+    lap = _lap(tmp_path, fork, "good")
+    (problem,) = peer_reader.reader_problems(lap, fork)
     assert why in problem
     (nowhere,) = peer_reader.reader_problems(lap, tmp_path / "nowhere")
     assert "could not be read from" in nowhere
@@ -105,18 +121,15 @@ def test_a_personal_detail_stops_the_lap_by_its_kind_and_line(
     tmp_path: Path, said: str, kind: str
 ) -> None:
     """And never by what it is: a refusal that quoted it would publish it itself."""
-    lap = tmp_path / "lap.md"
-    lap.write_text(f"S1 NOTE: {said}.\n", encoding="utf-8")
-    (problem,) = peer_reader.reader_problems(lap, _fork(tmp_path / "fork", _ANSWERS))
+    fork = _fork(tmp_path / "fork", _ANSWERS)
+    (problem,) = peer_reader.reader_problems(_lap(tmp_path, fork, said), fork)
     assert kind in problem and peer_reader.DETAILS in problem and said not in problem
 
 
 def test_a_details_check_they_renamed_does_not_pass_the_lap(tmp_path: Path) -> None:
     """We call two functions of theirs by name, so a rename must be loud."""
-    lap = tmp_path / "lap.md"
-    lap.write_text("S1 NOTE: good.\n", encoding="utf-8")
     fork = _fork(tmp_path / "fork", _ANSWERS, "def other():\n    return []\n")
-    (problem,) = peer_reader.reader_problems(lap, fork)
+    (problem,) = peer_reader.reader_problems(_lap(tmp_path, fork, "good"), fork)
     assert "AttributeError" in problem
 
 
@@ -125,7 +138,33 @@ def test_a_reader_that_hangs_is_stopped(
 ) -> None:
     monkeypatch.setattr(peer_reader, "_TIMEOUT_S", 1)
     fork = _fork(tmp_path / "fork", "import time\ntime.sleep(30)\n")
-    lap = tmp_path / "lap.md"
+    (problem,) = peer_reader.reader_problems(_lap(tmp_path, fork, "good"), fork)
+    assert "was not asked" in problem and "timed out" in problem
+
+
+def _commit(fork: Path, name: str, text: str) -> None:
+    """One more commit on the fork's branch."""
+    (fork / name).write_text(text, encoding="utf-8")
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    for args in (
+        ["checkout", "-q", "--", peer_reader.READER],
+        ["add", "."],
+        [*who, "commit", "-q", "--no-verify", "-m", "x"],
+        ["update-ref", "refs/remotes/origin/platterpus-fork", "HEAD"],
+    ):
+        subprocess.run(["git", "-C", str(fork), *args], check=True, timeout=60)
+
+
+def test_the_checker_the_lap_names_is_the_one_that_read_it(tmp_path: Path) -> None:
+    """Their branch may move on while a lap is held; their tools may not, or the lap
+    says it was read by a checker that never saw it."""
+    fork = _fork(tmp_path / "fork", _ANSWERS)
+    lap = _lap(tmp_path, fork, "good")
+    _commit(fork, "README.md", "news\n")
+    assert peer_reader.reader_problems(lap, fork) == []
+    _commit(fork, peer_reader.DETAILS, f"{_DETAILS}\n# stricter\n")
+    (problem,) = peer_reader.reader_problems(lap, fork)
+    assert "its D7 names cyanrip@" in problem and "are those of cyanrip@" in problem
     lap.write_text("S1 NOTE: good.\n", encoding="utf-8")
     (problem,) = peer_reader.reader_problems(lap, fork)
-    assert "was not asked" in problem and "timed out" in problem
+    assert "names no commit" in problem

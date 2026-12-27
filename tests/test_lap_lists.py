@@ -49,8 +49,7 @@ _CHECKS: Final[str] = "S20 NOTE: " + " ".join(
     f"`{name}`" for name, _what in _STANDING.CHECKS
 )
 _DOCUMENTS: Final[str] = (
-    "S7 NOTE: Ours: none. Yours: none.\n\nS8 ASK: Are yours up to date, and does your "
-    "tool enforce the same?"
+    "S7 NOTE: Ours: none. Yours: none.\n\nS8 ASK: Are your documents up to date?"
 )
 #: A parity table as long as the real one, every regard settled.
 _GRADES: Final[tuple[str, ...]] = ("**match**",) * 34
@@ -66,7 +65,8 @@ def _lap(**parts: str) -> str:
         "New": "S3 NOTE: none",
         "Pending": f"S4 NOTE: R1, a thing. {_ANSWERED}",
         "Open": f"S5 NOTE: US-2, another. {_ANSWERED}\n\nS6 ASK: Agreed?",
-        "Documents": f"{_DOCUMENTS}\n\n{_CHECKS}",
+        "Documents": _DOCUMENTS,
+        "Enforced": f"{_CHECKS}\n\nS21 ASK: Does your tool refuse the same?",
     } | parts
     return "\n\n".join(f"{_STANDING.heading_of(n)}\n\n{s}" for n, s in said.items())
 
@@ -252,9 +252,7 @@ def test_a_closed_item_says_which_documents_changed_and_they_did(
     for name in ("README.md", "pages/guides/a.md"):
         (ours.root / name).write_text("brought up to date\n", encoding="utf-8")
     updated = _DOCUMENTS.replace("Ours: none", "Ours: `README.md`")
-    found = problems(
-        _lap(Closed=f"S2 NOTE: {said}", Documents=f"{updated}\n\n{_CHECKS}")
-    )
+    found = problems(_lap(Closed=f"S2 NOTE: {said}", Documents=updated))
     assert len(found) == (1 if refused else 0), found
     assert not refused or refused in found[0]
 
@@ -288,8 +286,8 @@ def test_an_item_their_last_lap_left_out_is_said_to_them(
     ours.lap("round-48-lap-05.md", "yes", "inbound", "S1 NOTE: R10 and US-2.\n")
     (problem,) = problems(_lap())
     assert "round-48-lap-05.md left out R1," in problem
-    told = f"{_DOCUMENTS}\n\n{_CHECKS} Your lap 5 left out R1."
-    assert problems(_lap(Documents=told)) == []
+    told = f"{_CHECKS} Your lap 5 left out R1."
+    assert problems(_lap(Enforced=told)) == []
     ours.lap("round-48-lap-05.md", "yes", "inbound", "S1 NOTE: R1 and US-2.\n")
     assert problems(_lap()) == []
 
@@ -298,7 +296,7 @@ def test_every_check_is_named_to_the_other_side(
     problems: Callable[[str], list[str]],
 ) -> None:
     """Asking *do you enforce the same?* about nothing in particular is not asking."""
-    (problem,) = problems(_lap(Documents=f"{_DOCUMENTS}\n\nS20 NOTE: `new`."))
+    (problem,) = problems(_lap(Enforced="S20 NOTE: `new`."))
     left = [name for name, _what in _STANDING.CHECKS if name != "new"]
     assert ", ".join(left[:3]) in problem and left[-1] in problem
 

@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, evening — the fork's answer, and one form for every lap
+
+- **The fork had the same word from the owner, and answered it the same day.** Its lap 5 puts both sides' practice into one text for both trees, `lap-format.md`, and takes ours in most places. Taken in with the one command built that afternoon.
+- **Two of our decisions of the same afternoon were undone, and rightly.** We had dropped the *Enforced* part and every required heading to meet the fork, while it was adding both to meet us. One form is worth more than either choice, so the fork's text decides.
+- **Our own reading of that text (`scripts/lap_form.py`)**, not a copy of theirs: every field, heading, key and limit comes from the text's own tables. Held against the fork's on three real laps before anything was built on it; they refused the same things.
+- **`--emit` writes in the form and `--check` holds a lap to it.** A lap names the commit of the fork's checker that read it, and that checker is the one run: their branch may move on while a lap is held, their tools may not.
+- **The fork was right about us twice.** Our list of terms named an option of theirs by a letter it retired in October, `-j`; so did 30 other lines of our documents and help, now corrected. And the pre-emphasised disc had no row of its own (R464).
+- **Not done.** No lap has gone in this form yet, and the text lands in both trees only with version 15.
+
 ## 2026-12-27, late afternoon — one way for both sides to test, lay out and word a lap
 
 - **Asked.** *"both sides to to align on lap/round testing, formatting, language, etc. so make sure you work through that as well before closing the round"*.

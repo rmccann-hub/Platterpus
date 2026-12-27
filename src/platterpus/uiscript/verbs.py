@@ -1010,7 +1010,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "compare-c2-positions",
         0,
         0,
-        "compare-c2-positions — the `-j` record the `cyanrip` step before wrote, "
+        "compare-c2-positions — the diagnostics record the `cyanrip` step before wrote, "
         "read off the GUI thread: per track, the reads whose C2 pointers flagged a "
         "byte, how many of paranoia's error positions fall inside them, the reads "
         "refused C2, and the failed reads (info, a measurement); fails only when "
@@ -1051,7 +1051,7 @@ _VERB_LIST: tuple[Verb, ...] = (
         "record-read-stalls",
         1,
         1,
-        "record-read-stalls <label> — the `read_stalls` block of the `-j` record "
+        "record-read-stalls <label> — the `read_stalls` block of the diagnostics record "
         "the `cyanrip` step before wrote (how many reads stalled past "
         "--stall-secs, and the longest by seconds, track and sector), read off "
         "the GUI thread and recorded (info)",
