@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, after the release — the slower reads mended, and lap 4 written
+
+- **Released.** 0.7.143 at `fee762fc`, 05:57Z, on the owner's word, after `main`'s own run passed on that commit. Six files, attested. The fork's `.41` waits for nothing of ours now.
+- **R456 built for 0.7.144** (`read_speed_lock.py`). The first design believed the speed asked for; the fork's S17 shows why that is wrong, so each slower pass is judged by its tracks' measured speed, and one pass finds out a drive that ignores the request.
+- **What the fix itself would have broken**, found by asking what new state it makes: a pass at the floor asks for the speed it already had, and the lock took that for a drive that ignored it (a test caught it); and a slow last pass taught the time estimate that the drive is slow. Nothing puts a drive's speed back after a slow pass either. That is reasoned from the source and not measured, so it is asked of the fork (lap 4 S7) and not patched here.
+- **Our lap 4 is written and held.** It declares protocol 14, accepts version 15 with one cell changed, and holds up nothing.
+- **Left for the owner:** the word to send it; `.41` on beta, then the Full acceptance run of the two.
+
 ## 2026-12-27, last — 0.7.143 released, and the fork finds our slower reads never run
 
 - **Asked.** *"release 0.7.143 first, then .41, with no lap needed in between"*. The word for 0.7.143, and the owner's order for the two builds.
