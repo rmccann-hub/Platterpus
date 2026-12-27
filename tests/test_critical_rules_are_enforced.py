@@ -4034,6 +4034,11 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     # word of that day). The git reads and the decision share the Lap and Turn
     # types; splitting the turn line from the decision it phrases would put one
     # answer in two files.
+    # 2026-12-27, TASKS R460: one question, what a lap leaves out of either side's
+    # list as it is sent. The git reads and the comparisons share the two row
+    # readers and *our last sent lap*; what the lap's own text must say is already
+    # apart, in `scripts/lap_standing.py`.
+    "scripts/lap_lists.py": 320,
     "scripts/lap_turn.py": 346,  # 2026-12-23, TASKS R416: +42, a closing lap's `none` read as the next round's opener.
     "scripts/evidence_manifest.py": 411,  # R394 withdrawn (2026-12-21): 403 -> 411, `format` accepts a row moved back off the rewrite never swapped in (`_back_on_evidence`, with why) instead of onto it, and `branch` refuses a filing on `evidence-purged`. R394 (2026-12-19): 365 -> 403, the one rewrite of `evidence`: `format` accepts a row moved only through the commit map (`_rewritten_once`, with why), and `branch`/`tags` read both of the branch's names until the owner's swap. HR-2.2 d (2026-12-08): the `defaults` command, run in CI, 359 -> 365. R269 (2026-12-08): HR-2.2 b, correcting_commit filled or replaced, never emptied, 351 -> 359. +1 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
     # 2026-10-14, HR-2 §6-§7: the manifest's parser and the by-hash fetcher a

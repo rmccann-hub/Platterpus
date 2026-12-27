@@ -395,10 +395,10 @@ def test_announce_releases_no_go_lap_without_the_ledger(
     # because typing lap 12's broke it the day round 47 had a `GO` lap.
     pin = hs.wire_fields(_newest_go(hs, _OUTBOUND).read_text("utf-8"))["HANDSHAKE-PIN"]
     monkeypatch.setattr(hs, "_fork_pin", lambda: pin.split()[0].strip("`"))
-    # And every open item named is `lap_standing.py`'s (TASKS R449, the test below):
+    # And every open item named is `lap_lists.py`'s (TASKS R449, the test below):
     # it reads today's lists, which a borrowed lap need not name, and a clone of the
     # fork, which CI does not have.
-    monkeypatch.setattr("lap_standing.release_problems", lambda *_args: [])
+    monkeypatch.setattr("lap_lists.release_problems", lambda *_args: [])
     missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
     before = missing.read_bytes()
     assert hs.announce_lap(missing, on="2026-12-19") == 2
@@ -418,7 +418,7 @@ def test_announce_asks_whether_every_open_item_is_named(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The release step puts the question, about the clone it was given, and an item
-    left out stops it (TASKS R449). What the answer is, tests/test_lap_standing.py
+    left out stops it (TASKS R449). What the answer is, tests/test_lap_lists.py
     holds; this holds that nobody can release a lap without its being asked."""
     asked: list[object] = []
 
@@ -428,7 +428,7 @@ def test_announce_asks_whether_every_open_item_is_named(
         asked.extend((place, peer))
         return ["R999 is left out"]
 
-    monkeypatch.setattr("lap_standing.release_problems", left_out)
+    monkeypatch.setattr("lap_lists.release_problems", left_out)
     lap = _held_go_lap(hs, tmp_path / "outbound", ledger=True)
     before = lap.read_bytes()
     assert hs.announce_lap(lap, on="2026-12-26", peer=tmp_path / "clone") == 2
@@ -451,7 +451,7 @@ def test_announce_refuses_a_lap_that_an_envelope_would_change(
     in two unpacks to other bytes than ours. Round 48 lap 2 ended in two, and only
     the envelope's own tests saw it, after it had been marked as sent (TASKS R455).
     With one it is released: the ledger's test above holds that."""
-    monkeypatch.setattr("lap_standing.release_problems", lambda *_args: [])
+    monkeypatch.setattr("lap_lists.release_problems", lambda *_args: [])
     lap = _held_go_lap(hs, tmp_path / "outbound", ledger=True)
     lap.write_bytes(lap.read_bytes().rstrip(b"\n") + ending.encode())
     before = lap.read_bytes()

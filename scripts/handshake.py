@@ -2690,7 +2690,7 @@ def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None)
     unreleasable = lsl_gate_problems(path) + shared_version_problems(path, ours=True)
     # And one that leaves an open item out, on our list or the fork's (TASKS R449).
     # Read here only: a sent lap is not answerable to what opened after it.
-    from lap_standing import release_problems
+    from lap_lists import release_problems
 
     unreleasable += standing_gate_problems(path)
     unreleasable += release_problems(

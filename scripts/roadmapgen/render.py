@@ -122,7 +122,8 @@ def render_roadmap(rows: TaskRows, steps: list[Step], counted: str) -> str:
     out += [
         "",
         "The same data for the page *Platterpus road to finished*, republished "
-        "whenever its `digest` changes:",
+        "whenever its `digest` changes, each time with a new *Last updated* line at its "
+        "top (`python3 scripts/emit_roadmap.py --stamp`, TASKS R461):",
         "",
         "```json",
         "{",

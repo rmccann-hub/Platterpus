@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, midday — what a lap must say, enforced in full
+
+- **Asked.** Whether it is live that every lap lists every open item, who has it, what is new and what documents need updating; then *"enforce all on our end (and add anything we can that is not enforced yet) we can, and make sure laps ask they be enforced on the other end as well"*; and that the roadmap page say when it was last updated.
+- **The honest answer was *mostly*.** Read from the tools, on both sides: every open item, who, how it closes and the agreement were refused when missing. What was new, what had finished and the documents were not: lap 4 said them because I wrote them, not because anything asked.
+- **Built (R460).** `scripts/lap_lists.py` beside `scripts/lap_standing.py`: one reads the lap alone, for ever; the other compares it with both lists once, as it is sent. Eleven checks, each with a name, and the lap asks the fork for each by that name.
+- **Found while building it.** Our reader took only `[ ]` and `[~]` for open, so R230, `[?]`, was asked of no lap; the fork's own reader had it right. And `--announce` was the only place the open items were asked, so a lap marked as sent by hand passed nobody; CI now asks again at the commit that sent it.
+- **A closed row names the documents that changed, and they must have.** A path that did not change since our last lap is refused, and `TASKS.md` alone is no answer, because closing the row changed it: *requested* is not *happened* (`docs/testing.md` §5.ap).
+- **The roadmap page's time** comes from `emit_roadmap.py --stamp` (R461), so it is read from the clock.
+
 ## 2026-12-27, morning — lap 4 sent, and AccurateRip's record to be built
 
 - **Asked.** *"release lap 4 and send. build acuraterip what we would send but leave it off for now"*.

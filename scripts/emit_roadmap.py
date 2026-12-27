@@ -29,6 +29,7 @@ Usage::
     python3 scripts/emit_roadmap.py                        # write both blocks
     python3 scripts/emit_roadmap.py --check                # exit 1 if either is stale
     python3 scripts/emit_roadmap.py --peer /home/user/cyanrip   # read the fork's file too
+    python3 scripts/emit_roadmap.py --stamp                # the page's "Last updated" line
 
 Fetch the clone first (``git -C <clone> fetch origin platterpus-fork``): this
 reads ``origin/platterpus-fork`` as the clone has it, the ref
@@ -49,6 +50,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
+from zoneinfo import ZoneInfo
 
 _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
@@ -173,6 +175,24 @@ def read_archive() -> str:
     )
 
 
+def page_stamp(now: datetime) -> str:
+    """The line at the top of the page that says when it was last updated.
+
+    The owner, 2026-12-27: *"make sure to timestamp the road to finish artifact on
+    the next update, and all from then forward, so i know when it was last
+    released"* (TASKS R461). In New York time on a 12-hour clock with UTC beside it,
+    as every time given to the owner is, and from the clock, never typed.
+    """
+    there = now.astimezone(ZoneInfo("America/New_York"))
+    utc = now.astimezone(UTC)
+    clock = f"{there:%I:%M %p %Z}".lstrip("0")
+    day = "" if utc.date() == there.date() else f"{utc:%b} {utc.day}, "
+    return (
+        f'<p class="note" id="updated"><b>Last updated {there:%A, %B} {there.day}, '
+        f"{there.year}, {clock}</b> ({day}{utc:%H:%M} UTC)</p>"
+    )
+
+
 def main(argv: list[str] | None = None, today: str | None = None) -> int:
     """Write or check both blocks. ``today`` is for tests; the clock gives UTC's."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -182,7 +202,13 @@ def main(argv: list[str] | None = None, today: str | None = None) -> int:
     parser.add_argument(
         "--peer", type=Path, help="a clone of the fork's tree, to read its parity file"
     )
+    parser.add_argument(
+        "--stamp", action="store_true", help='print the page\'s "Last updated" line'
+    )
     args = parser.parse_args(argv)
+    if args.stamp:
+        sys.stdout.write(page_stamp(datetime.now(UTC)) + "\n")
+        return 0
     day = today or datetime.now(UTC).date().isoformat()
     fork: ForkRead | None = None
     if args.peer is not None:
