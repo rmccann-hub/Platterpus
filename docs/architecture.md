@@ -257,11 +257,14 @@ Worker mechanics, all demonstrated in `workers/`:
   could be packed from the folder the album had just left. A new after-rip step goes
   through `_launch_post_rip_daemon` and into `_POST_RIP_STEPS`, and has both.
 - **Clean up deterministically:** `workers.start_worker_thread` wires it:
-  `worker.finished → thread.quit`, `thread.finished → thread.deleteLater`, and the
-  worker owned by your reference alone. Do not add `worker.finished →
-  worker.deleteLater` to that: it is a second owner, and dropping your reference
-  while the thread ends then destroys the worker twice at once, a crash (TASKS R443;
-  the install window has both and waits for the thread first).
+  `worker.finished → thread.quit`, `thread.finished → thread.deleteLater`, and a hold
+  on the worker until its thread is over, so you may drop your own reference as soon
+  as you hear `finished`. Without that hold the ending thread destroys the worker
+  itself, which can freeze the window for good (TASKS R444, `workers._let_go`). Do
+  not add `worker.finished → worker.deleteLater` to that: it is a second owner, and
+  dropping your reference while the thread ends then destroys the worker twice at
+  once, a crash (TASKS R443; the install window has both and waits for the thread
+  first).
   **Join/stop threads before the window closes**
   (`closeEvent`) — destroying a running `QThread` aborts the whole app.
   (This bit us: closing the drive-setup dialog mid-detection killed the

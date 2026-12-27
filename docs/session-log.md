@@ -15,6 +15,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 - **Built.** R427, by a worker, and read here: a finished rip whose cover got no answer offers **Get the cover**. The picture goes into copies that are proved to hold the same audio and tags, and all of them are renamed in or none is.
 - **Found while building it, and fixed (R455).** The app asked the threads whether a rip's work was over, and a thread is over a moment before its answer is heard. In that moment the file to send was packed from the folder the album had just left. Each step now says when its answer has landed. The SATA link's check was missing from the list of steps, and a CTDB repair that landed late left the checksums of the files it had replaced.
+- **A freeze nobody has reported, found by looking (R444).** A background job ending as the next one starts could leave the window and that job each waiting for the other. 120,000 endings had passed on 2026-12-26; with a short pause where a real job may have one, none of the old code's five runs finished. The native stacks named the two locks, and the shared starter now keeps each worker until its thread is over.
 - **A lap nearly went out that our own packer would have changed.** Round 48 lap 2 ended in two line ends. The envelope's tests refused it in the pull request that sends it, so it was corrected before it reached `main`; `--announce` asks now, at the moment of release.
 - **Not done.** Neither the offer nor the fixes has been seen on a real rip: the offer's manual case is D15 in `test-plan.md`.
 

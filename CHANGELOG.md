@@ -53,6 +53,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **When the disc leaves the drive during a rip, the report now says so** (TASKS R439): that cyanrip stopped because the drive said the disc had changed, and how many lines the disc-reading library printed about reads that brought nothing. Before, those lines were counted as ones Platterpus did not recognise, 492 of them in one test, where a line that is really new would have been lost.
 
+- **The window could freeze for good, very rarely, when one background job ended just as the next one started** (TASKS R444). Nobody has reported it; a test that ends and starts jobs back to back found it. The background part could be left to delete its own worker, and it and the window then waited for each other. Workers are now always deleted by the window's own thread, after the job is truly over.
+
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
 
 - **The test of a marked field's border no longer depends on how long the home folder's name is** (contributor-facing; an outside audit, 2026-12-26). The box held the default folder's path, which scrolls when it is long, and the test then sampled a letter instead of the background: it failed with home folders of 60, 70, 80, 90 and 100 characters and passed at 85 and 110. The app's colours were never wrong.
