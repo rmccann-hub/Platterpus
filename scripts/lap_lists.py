@@ -364,11 +364,11 @@ def release_problems(
         problems += closed_by_them_problems(text, place, where, peer, theirs)
     stale = stale_clone_problem(peer, where)
     problems += [stale] if stale else []
-    documents = "\n".join(statements_of(text, "Documents"))
-    unnamed = [name for name, _what in CHECKS if f"`{name}`" not in documents]
+    enforced = "\n".join(statements_of(text, "Enforced"))
+    unnamed = [name for name, _what in CHECKS if f"`{name}`" not in enforced]
     if unnamed:
         problems.append(
-            f"{where}: '{heading_of('Documents')}' does not name the check "
+            f"{where}: '{heading_of('Enforced')}' does not name the check "
             f"{', '.join(unnamed)}, so the other side is not asked for it (TASKS R460)"
         )
     left = [line.split()[0] for line in text.splitlines() if _TODO.match(line)]
@@ -376,11 +376,11 @@ def release_problems(
         problems.append(f"{where}: a TODO is left in {', '.join(left)} (TASKS R460)")
     behind = left_out_by_them(place)
     if behind is not None:
-        told = named_under(text, "Documents")
+        told = named_under(text, "Enforced")
         untold = [item for item in behind[1] if item not in told]
         if untold:
             problems.append(
                 f"{where}: {behind[0]} left out {', '.join(untold)}, and "
-                f"'{heading_of('Documents')}' does not tell them so (TASKS R460)"
+                f"'{heading_of('Enforced')}' does not tell them so (TASKS R460)"
             )
     return problems

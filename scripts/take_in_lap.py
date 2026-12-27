@@ -29,6 +29,7 @@ from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from lap_form import form_problems, the_format
 from lap_lists import PEER_BRANCH, git, left_out_by_them
 
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
@@ -159,7 +160,11 @@ def take_in(round_: int, lap: int, peer: Path, *, file_it: bool) -> int:
     print(
         f"\nShared texts not the same on both sides: {', '.join(different) or 'none'}"
     )
-    asks = [f"S{number}" for number in _ASK.findall(data.decode("utf-8", "replace"))]
+    text = data.decode("utf-8", "replace")
+    out_of_form = form_problems(text, the_format(), name)
+    print("Out of the shared form, for our next lap to say:" if out_of_form else "")
+    print("\n".join(f"  {problem}" for problem in out_of_form) or "In the shared form")
+    asks = [f"S{number}" for number in _ASK.findall(text)]
     print(f"It asks, so our next lap answers: {', '.join(asks) or 'nothing'}")
     behind = left_out_by_them((round_, lap + 1)) if filed.is_file() else None
     if behind is not None and behind[0] == name:

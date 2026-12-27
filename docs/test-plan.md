@@ -1118,7 +1118,16 @@ ledger holds partials at all: a ledger of successes only makes the denominator
 invisible. `tests/test_no_stale_version_claims.py` parses the table, so the row is
 not decoration — it is what a future version bump is allowed to claim.
 
-**Every reading of a run ends with *Questions, gaps and next time*** (TASKS R463, the
+**The reading of a run is the `README.md` of the folder it is filed in**, from the next
+run we read, the same on both sides (`docs/handshake/draft-shared-v15/lap-format.md` §6). It opens with
+the pair and both commits, the bundle's SHA-256 and size, when the run began and ended in
+UTC, and whether the pair was the newest at both. Then three headings, by these words:
+*What it establishes*, each close condition and each item that waited for a drive, with
+the file and line that shows it; *What it does not say*, what was not run and what a
+reader might wrongly take from it; and the last, below, each of its items with an owner.
+The lap that follows says what the README found, and does not replace it.
+
+**That last heading is *Questions, gaps and next time*** (TASKS R463, the
 fork's practice since the owner's word of 2026-11-03: *"note everything you question and
 may be missing, plan to add for next time, or have additional info"*;
 `cyanrip-handshake.md` §7.7p, row 19). Four parts, each item naming its log file and

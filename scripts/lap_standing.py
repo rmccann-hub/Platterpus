@@ -66,10 +66,15 @@ PARTS: Final[tuple[tuple[str, str], ...]] = (
         "*Ours:* each living document changed since our last lap, by path, and what is "
         "still to do; *Yours:* what is still to do on the other side",
     ),
+    (
+        "Enforced",
+        "each check below by its name, any item the other side's last lap left out, and "
+        "the ASK that its own tool refuse a lap of its own for each",
+    ),
 )
 
 #: The parts a lap before :data:`ENFORCED_FROM` need not have.
-_LATER_PARTS: Final[frozenset[str]] = frozenset({"New"})
+_LATER_PARTS: Final[frozenset[str]] = frozenset({"New", "Enforced"})
 
 #: Each part that must ask, what it must ask, and the words the skeleton asks it in.
 ASKS: Final[dict[str, tuple[str, str]]] = {
@@ -79,19 +84,21 @@ ASKS: Final[dict[str, tuple[str, str]]] = {
         "is on and what closes it? Say *agreed*, or what you would change, close or add.",
     ),
     "Documents": (
-        "does not ask the other side to bring its documents and its list `up to date` "
-        "and to have its own tool `enforce` the same",
-        "Bring your documents and your list up to date for each item closed or found on "
-        "your side, and name them. And does your own tool enforce each check above on a "
-        "lap of yours? Name its file and line, and say when any other will be.",
+        "does not ask the other side to bring its documents and its list up to date",
+        "Are your documents and your list up to date for each item closed or found on "
+        "your side since your last lap? Name the documents and the rows.",
+    ),
+    "Enforced": (
+        "does not ask the other side to refuse its own laps for the same",
+        "Does your own tool refuse a lap of yours for each check above? Name its file "
+        "and line for each that it does, and say when any other will be.",
     ),
 }
 
-#: The words an ASK of a part must hold, where being an ASK is not enough.
-_ASK_WORDS: Final[dict[str, tuple[str, ...]]] = {"Documents": ("up to date", "enforce")}
-
-#: Every check, by the name a lap calls it. `scripts/lap_lists.py` holds a lap to
-#: naming each, so the other side is asked about all of them and not a selection.
+#: Every check, by the name a lap calls it: the shared format's sixteen, by its names
+#: and in its order, and then the five it does not name yet, which our round 48 lap 6
+#: offers. `scripts/lap_lists.py` holds a lap to naming each under *Enforced*, so the
+#: other side is asked about all of them and not a selection.
 CHECKS: Final[tuple[tuple[str, str], ...]] = (
     ("every-item", "every item open on either side's list is under Pending or Open"),
     ("four-answers", "each says where it is, on whom, what closes it and if agreed"),
@@ -103,27 +110,24 @@ CHECKS: Final[tuple[tuple[str, str], ...]] = (
         "each one finished on either list since is under Closed, ours with the "
         "documents changed for it",
     ),
-    ("logged", "each row of ours finished since is in the changelog or session log"),
-    ("parity", "each regard of the parity table not settled is there by its `row`"),
-    (
-        "read-again",
-        "from round 49, both lists were read again for the round and say so",
-    ),
-    ("raised", "each FINDING and ASK of the lap is there too, by its number"),
-    ("answered", "each ASK of the other side's newest lap is cited by an answer"),
-    ("documents", "each living document changed since is named, *Ours* and *Yours*"),
+    ("documents", "the other side is asked to bring its documents and list up to date"),
     ("agreement", "the other side is asked to agree to every item"),
     ("fresh", "the other side's list is read from its branch as it is at the sending"),
     ("read-back", "an item the other side's last lap left out is named to it"),
-    ("corrected", "each thing an earlier lap had wrong is a CORRECT, or none is said"),
-    ("sent-by", "the line that sends it gives the day and its owner's own words"),
-    ("ending", "Diagnostics D1 to D8 end it, after a Round summary where it says GO"),
+    ("enforced", "the other side is asked to refuse its own laps for each of these"),
+    ("parity", "each regard of the parity table not settled is there by its `row`"),
+    ("answered", "each ASK of the other side's newest lap is cited by an answer"),
+    ("own-work", "each FINDING and ASK of the lap is there too, by its number"),
+    ("form", "its header, sections, keys and words are as the shared format has them"),
+    ("both-checkers", "the other side's language checker passes it, and D7 says which"),
+    ("logged", "each row of ours finished since is in the changelog or session log"),
+    ("living", "each living document of ours changed since is named under Documents"),
     (
-        "their-reader",
-        "the other side's own checkers, of a lap's language and of "
-        "personal details, find nothing in it",
+        "read-again",
+        "from round 49, both our lists were read again for the round and say so",
     ),
-    ("enforced", "the other side is asked to enforce each of these on its own laps"),
+    ("sent-by", "the line that sends it gives the day and its owner's own words"),
+    ("details", "the other side's check for personal details finds nothing in it"),
 )
 
 #: What a statement about an item says, each as `Word: …`.
@@ -200,9 +204,7 @@ def standing_problems(text: str, place: tuple[int, int], where: str) -> list[str
         if name in ITEM_PARTS:
             problems.extend(_unanswered(statements, place, where))
         asks = name in ASKS and (name == "Open" or place >= ENFORCED_FROM)
-        words = _ASK_WORDS.get(name, ())
-        asked = any(is_ask(s) and all(w in s for w in words) for s in statements)
-        if asks and statements and not asked:
+        if asks and statements and not any(map(is_ask, statements)):
             problems.append(
                 f"{where}: '{heading_of(name)}' {ASKS[name][0]}, every time (TASKS R449)"
             )
@@ -239,24 +241,25 @@ def _unanswered(statements: list[str], place: tuple[int, int], where: str) -> li
     return problems
 
 
-def skeleton_section(first: int) -> tuple[str, int]:
-    """The section as `--emit` writes it, and the next free statement number."""
-    lines: list[str] = []
-    number = first
+def skeleton_parts() -> list[tuple[str, list[str]]]:
+    """Each part as `--emit` writes it: its heading, and its statements unnumbered."""
+    parts: list[tuple[str, list[str]]] = []
     for name, why in PARTS:
-        lines.append(f"{heading_of(name)}\n\nS{number} NOTE: TODO: {why}.\n")
-        number += 1
-        if name == "Documents":
+        statements = [f"NOTE: TODO: {why}."]
+        if name == "Enforced":
             # Written from the table and not a TODO: it is the same in every lap.
             checks = "; ".join(f"`{check}`, {what}" for check, what in CHECKS)
-            lines.append(
-                f"S{number} NOTE: Our tool refuses a lap of ours unless: {checks}.\n"
-            )
-            number += 1
+            half = len(CHECKS) // 2
+            split = f"; `{CHECKS[half][0]}`, "
+            first, _found, rest = checks.partition(split)
+            statements = [
+                f"NOTE: Our tool refuses a lap of ours unless: {first}.",
+                f"NOTE: And unless: {split.removeprefix('; ')}{rest}.",
+            ]
         if name in ASKS:
-            lines.append(f"S{number} ASK: {ASKS[name][1]}\n  target: NEXT-ROUND\n")
-            number += 1
-    return "\n".join(lines), number
+            statements.append(f"ASK: {ASKS[name][1]}\n  target: NEXT-ROUND")
+        parts.append((f"{HEADING}: {name}", statements))
+    return parts
 
 
 def main(argv: list[str] | None = None) -> int:

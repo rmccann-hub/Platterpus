@@ -27,7 +27,9 @@ Markdown, shell and rig-script text file outside `tests/` and the records.
 * **Records**, which keep what was written when it was written: sent and
   received laps and their artifacts (`docs/handshake/`), `docs/archive/`,
   `docs/session-log.md`, the evidence manifest, and `CHANGELOG.md`'s released
-  sections.
+  sections. **Our own laps are read from round 48 lap 6 on**, before one is sent
+  and for ever after: the format both sides share asks each to hold its laps to
+  this list (`lap-format.md` §4 and L6, TASKS R463).
 * **Quotes**: inline code (a flag, a field name such as `HANDSHAKE-TEST-PIN`, or
   a line a ripper build prints) and words in double quotes in a document (the
   owner's words, or the fork's, quoted as they were said).
@@ -48,6 +50,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
+
+import pytest
 
 _REPO: Final[Path] = Path(__file__).resolve().parents[1]
 _GLOSSARY: Final[Path] = _REPO / "docs" / "ux-design-principles.md"
@@ -114,6 +118,10 @@ _CODE_SPAN: Final[re.Pattern[str]] = re.compile(r"`(?:[^`\n]|\n(?![ \t]*\n))*`")
 _DOUBLE_SPAN: Final[re.Pattern[str]] = re.compile(
     r"``(?:[^`\n]|`(?!`)|\n(?![ \t]*\n))+?``"
 )
+#: A lap of ours, by its round and its number.
+_OUR_LAP: Final[re.Pattern[str]] = re.compile(
+    r"docs/handshake/outbound/round-(\d+)-lap-(\d+)\.md"
+)
 #: Words in double quotes in a document: someone's words, quoted as said.
 _QUOTED: Final[re.Pattern[str]] = re.compile(r"[\"“][^\"”\n]*[\"”]")
 #: In a string, only curly quotes mark a quotation (a straight one is syntax).
@@ -164,8 +172,16 @@ def _held(path: str) -> bool:
     )
 
 
+def _is_lap_held_to_it(path: str) -> bool:
+    """A lap of ours written after both sides agreed to read laps for these words."""
+    found = _OUR_LAP.fullmatch(path)
+    return found is not None and (int(found[1]), int(found[2])) >= (48, 6)
+
+
 def _is_record(path: str) -> bool:
     """A file that keeps what was written when it was written."""
+    if _is_lap_held_to_it(path):
+        return False
     return path.startswith(("docs/handshake/", "docs/archive/")) or path in (
         "docs/session-log.md",
         "docs/evidence-manifest.tsv",
@@ -288,6 +304,22 @@ def test_the_matcher_finds_each_shape_it_must() -> None:
     assert not _pattern("speed cap").search("the drive's read-speed cap")
     assert not _pattern("drive cap").search("drivecap.txt")
     assert not _CODE.sub(" ", "the `HANDSHAKE-TEST-PIN` field").count("TEST-PIN")
+
+
+@pytest.mark.parametrize(
+    ("path", "record"),
+    [
+        ("outbound/round-48-lap-04.md", True),
+        ("outbound/round-48-lap-06.md", False),
+        ("outbound/round-49-lap-02.md", False),
+        ("inbound/round-49-lap-01.md", True),
+        ("outbound/round-49-lap-02-notes.md", True),
+    ],
+)
+def test_our_laps_are_read_from_the_one_that_says_so(path: str, record: bool) -> None:
+    """The fork's are its own to check, and a sent lap of before is a record."""
+    assert _is_record(f"docs/handshake/{path}") is record
+    assert not _is_record("docs/handshake-protocol.md"), "a living text"
 
 
 def test_every_held_file_still_needs_its_fix() -> None:
