@@ -14,9 +14,10 @@ us — and neither half is a handshake on its own. See
 **How to use it if you are the fork:** any change to a line in §1 is a
 breaking change to us and requires a handshake round. §1a is text **we**
 write, not you — it is listed so you can recognise it in an artifact we
-send you, and you owe nothing for it. Anything in §2 is safe to change
-freely — we look at it and throw it away. §3 is the argv we will send you;
-a flag whose meaning changes is also breaking.
+send you, and you owe nothing for it. §2 is what our log parser turns into
+no field: where a row's reason names another reader of ours, treat it as §1;
+the rest is safe to change freely. §3 is the argv we will send you; a flag
+whose meaning changes is also breaking.
 
 ## 0. What range these claims cover
 
@@ -63,8 +64,8 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `accurate_stream` **(fork-only)** | disc | `^Accurate stream:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `accurate_stream_measured` **(fork-only)** | disc | `^Accurate stream measured:[ \\t]+(?P<value>\\S[^\\n]{0,1999})$` |
 | `recordable` **(fork-only)** | disc | `^Recordable:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `tray_lock` | disc | `^Tray lock:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
-| `naming_warning` | disc | `^Naming scheme: \\{` |
+| `tray_lock` **(fork-only)** | disc | `^Tray lock:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
+| `naming_warning` **(fork-only)** | disc | `^Naming scheme: \\{` |
 | `paranoia_level` | disc | `^Paranoia level:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `encoder` **(fork-only)** | disc | `^Encoder:\\s+(?P<value>\\S(?:.{0,197}\\S)?)\\s*$` |
 | `read_libraries` **(fork-only)** | disc | `^Read libraries:\\s+(?P<value>\\S(?:.{0,397}\\S)?)\\s*$` |
@@ -78,7 +79,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `accuraterip_disc_status` | disc | `^AccurateRip:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
 | `release_id` | disc | `^Release ID:\\s+(?P<value>\\S+)` |
 | `speed_capability` | disc | `^Speed:\\s+(?P<text>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `drive_speed` | disc | `^Drive speed:\\s+(?P<text>\\S(?:.{0,240}\\S)?)\\s*$` |
+| `drive_speed` **(fork-only)** | disc | `^Drive speed:\\s+(?P<text>\\S(?:.{0,240}\\S)?)\\s*$` |
 | `total_time` | disc | `^Total time:\\s+(?P<time>\\d{1,3}:\\d{2}(?::\\d{2})?(?:\\.\\d{1,3})?)\\s*$` |
 | `log_signature` | disc | `^Log FUN512:\\s+(?P<sig>\\S+)` |
 | `handshake_note` **(fork-only)** | disc | `^Handshake:\\s+(?P<note>\\S.*)$` |
@@ -104,15 +105,15 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `read_unreadable` | disc | `^(?:cdio error: )?007: Unknown, unrecoverable error reading data\\s{0,8}$` |
 | `read_sector_skipped` | disc | `^(?:cdio error: )?010: Unable to access sector (?P<lsn>-?[0-9]{1,10}): skipping\\.\\.\\.\\s{0,8}$` |
 | `finished_at` | disc | `^Ripping finished at\\s+(?P<when>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
-| `output_folder` | disc | `^Output folder:[ \\t]+(?P<path>\\S[^\\n]{0,4095})$` |
+| `output_folder` **(fork-only)** | disc | `^Output folder:[ \\t]+(?P<path>\\S[^\\n]{0,4095})$` |
 | `gaps_section` | section header | `^Gaps:\\s*$` |
-| `pregap_searches_section` | section header | `^Pregap searches:\\s*$` |
+| `pregap_searches_section` **(fork-only)** | section header | `^Pregap searches:\\s*$` |
 | `pregap_rereads_section` **(fork-only)** | section header | `^Pregap re-reads:\\s*$` |
-| `names_shortened_section` | section header | `^Names shortened:\\s*$` |
+| `names_shortened_section` **(fork-only)** | section header | `^Names shortened:\\s*$` |
 | `paranoia_counts_section` | section header | `^Paranoia status counts:\\s*$` |
 | `album_loudness_section` | section header | `^Album Loudness\\b` |
 | `track_block_start` | section header | `^Track (?P<number>\\d{1,4}) (?P<what>ripped and encoded successfully!\|ripped and encoded with errors\\.\|read successfully!\|read with errors\\.\|read with no error reported\\.\|is data, skipping:\|is data:)` |
-| `secure_rerip_converged` **(fork-only)** | section header | `^\\s*Done;\\s+\\((?P<agreed>\\d{1,6})\\s+out of\\s+(?P<total>\\d{1,6})\\s+matches\\b` |
+| `secure_rerip_converged` | section header | `^\\s*Done;\\s+\\((?P<agreed>\\d{1,6})\\s+out of\\s+(?P<total>\\d{1,6})\\s+matches\\b` |
 | `secure_rerip_no_match` | section header | `^\\s*Done;\\s+\\((?:no matches found\|repeat limit\|time limit\|stopped on request)\\b` |
 | `secure_rerip_accuraterip_matched` **(fork-only)** | section header | `^\\s*Done;\\s+\\(read (?P<read>\\d{1,6}) matches AccurateRip at confidence (?P<confidence>\\d{1,6}); agreement on (?P<overruled>[0-9A-Fa-f]{8}) overruled by AccurateRip; kept (?P<kept>[0-9A-Fa-f]{8}), read (?P<reads>\\d{1,6}) time` |
 | `secure_rerip_progress` | section header | `^\\s*Repeating ripping\\s+\\((?P<matches>\\d{1,6})\\s+out of\\s+(?P<target>\\d{1,6})\\s+matches\\b` |
@@ -120,10 +121,10 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `data_track_copy_diagnostic` | section header | `^(?:Frame read failed at LSN -?\\d{1,9}!\|Sector EDC mismatch at LSN -?\\d{1,9}!\|Error writing to ")` |
 | `track_not_read_whole` **(fork-only)** | section header | `^Track (?P<number>\\d{1,4}) not read whole: stopped on request before a whole read finished\\s*$` |
 | `gaps_value` | indented | `^\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
-| `pregap_searches_track` | indented | `^ {4}track \\d{1,3}: \\S` |
+| `pregap_searches_track` **(fork-only)** | indented | `^ {4}track \\d{1,3}: \\S` |
 | `pregap_rereads_track` **(fork-only)** | indented | `^ {4}track \\d{1,3}: \\S` |
-| `names_shortened_component` | indented | `^ {4}(?:folder\|track \\d{1,3}, [a-z0-9_]{1,16}\|cue sheet\|log): \\S` |
-| `track_paranoia_counts_section` | indented | `^\\s+Paranoia status counts:\\s*$` |
+| `names_shortened_component` **(fork-only)** | indented | `^ {4}(?:folder\|track \\d{1,3}, [a-z0-9_]{1,16}\|cue sheet\|log): \\S` |
+| `track_paranoia_counts_section` **(fork-only)** | indented | `^\\s+Paranoia status counts:\\s*$` |
 | `track_paranoia_scope` **(fork-only)** | indented | `^\\s+Scope:\\s+(?P<text>\\S(?:.*\\S)?)\\s*$` |
 | `paranoia_count` | indented | `^\\s+(?P<key>[A-Z][A-Z_]*):\\s+(?P<count>\\d+)\\s*$` |
 | `loudness_integrated` | indented | `^\\s+I:\\s+(?P<v>-?\\d+(?:\\.\\d+)?)\\s+LUFS` |
@@ -143,7 +144,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_filtered` **(fork-only)** | indented | `^\\s{1,8}Filtered:\\s+(?P<value>\\S(?:.{0,398}\\S)?)\\s*$` |
 | `track_embedded_cover_art` | indented | `^\\s{1,8}Embedded cover art:(?:\\s+(?P<value>\\S(?:.{0,598}\\S)?))?\\s*$` |
 | `track_preemphasis` | indented | `^\\s+Preemphasis:\\s` |
-| `track_disc_isrc` | indented | `^\\s+Disc ISRC:\\s+(?:(?P<state>none\|unknown) \\((?P<reason>[^()\\n]{1,120})\\)\|(?P<unused>[^\\s()][^()\\n]{0,39}?) \\((?P<unused_reason>[^()\\n]{1,120})\\)\|(?P<code>[^\\s()]{1,40}))\\s*$` |
+| `track_disc_isrc` **(fork-only)** | indented | `^\\s+Disc ISRC:\\s+(?:(?P<state>none\|unknown) \\((?P<reason>[^()\\n]{1,120})\\)\|(?P<unused>[^\\s()][^()\\n]{0,39}?) \\((?P<unused_reason>[^()\\n]{1,120})\\)\|(?P<code>[^\\s()]{1,40}))\\s*$` |
 | `track_eac_crc` | indented | `^\\s+EAC CRC32:\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\(after\\s+(?P<rips>\\d+)\\s+rips?\\))?` |
 | `track_data_crc32` | indented | `^\\s+CRC32:\\s+(?P<crc>[0-9A-Fa-f]{8})\\s*$` |
 | `track_data_sector_edc` | indented | `^\\s+Sector EDC:\\s+(?P<value>\\S(?:.{0,198}\\S)?)\\s*$` |
@@ -151,29 +152,32 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_offset` | indented | `^\\s+(?:Accurip\|AccurateRip) 450:\\s+(?P<crc>[0-9A-Fa-f]{8})(?:\\s+\\((?P<result>[^)]*)\\))?` |
 | `track_appended_silence` | indented | `^\\s+Appended:\\s+(?P<count>\\d{1,9})\\s+(?P<unit>frames?\|samples?) of silence(?:\\s+\\((?P<reached>\\d{1,9}) frames? past[^()\\n]{0,120}\\))?` |
 | `track_prepended_silence` | indented | `^\\s+Prepended:\\s+(?P<count>\\d{1,9})\\s+(?P<unit>frames?\|samples?) of silence(?:\\s+\\((?P<reached>\\d{1,9}) frames? before[^()\\n]{0,120}\\))?` |
-| `track_beyond_disc` | indented | `^\\s+Beyond disc:\\s+(?P<refused>\\d{1,9})\\s+of\\s+(?P<frames>\\d{1,9})\\s+frames?\\s+refused\\b` |
-| `track_session_gap` | indented | `^\\s{1,8}Session gap:[ \\t]*(?P<value>[^\\n]*)$` |
+| `track_beyond_disc` **(fork-only)** | indented | `^\\s+Beyond disc:\\s+(?P<refused>\\d{1,9})\\s+of\\s+(?P<frames>\\d{1,9})\\s+frames?\\s+refused\\b` |
+| `track_session_gap` **(fork-only)** | indented | `^\\s{1,8}Session gap:[ \\t]*(?P<value>[^\\n]*)$` |
 | `track_peak_kind_header` **(fork-only)** | indented | `^\\s+(?P<kind>True\|Sample) peak:\\s*$` |
 | `track_sample_peak` **(fork-only)** | indented | `^\\s+(?:Sample peak level\|Sample peak\|Peak level):\\s+(?P<value>-?\\d{1,6}(?:\\.\\d{1,6})?)\\s*(?P<unit>dBFS\|%)` |
 | `track_extraction_speed` **(fork-only)** | indented | `^\\s+(?:Extraction speed\|Rip speed\|Read speed\|Speed):\\s+(?P<value>\\d{1,6}(?:\\.\\d{1,3})?)\\s?[xX]\\b` |
 | `track_elapsed_seconds` **(fork-only)** | indented | `^\\s+(?:Elapsed(?: time)?\|Rip time\|Extraction time\|Time taken):\\s+(?P<s>\\d{1,7}(?:\\.\\d{1,6})?)\\s*(?:s\|sec\|secs\|seconds)\\b` |
 | `track_kept_read_began` **(fork-only)** | indented | `^\\s{1,8}Kept read began:\\s{1,8}(?P<value>\\S.*)$` |
-| `track_pregap_sample_peak` | indented | `^[ \\t]{1,16}Pregap sample peak:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
+| `track_pregap_sample_peak` **(fork-only)** | indented | `^[ \\t]{1,16}Pregap sample peak:\\s+(?P<value>\\S(?:.*\\S)?\|[^\\S\\n])\\s*$` |
 | `track_other_read` **(fork-only)** | indented | `^\\s{1,8}Other read:\\s+(?P<value>\\S.*)$` |
 | `track_secure_verdict` **(fork-only)** | indented | `^\\s+Secure re-?read(?:s)?:\\s+(?P<text>\\S(?:.*\\S)?)\\s*$` |
-| `track_accurip_status` **(fork-only)** | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
+| `track_accurip_status` | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **43 exist only in the fork** and match nothing in
+Of these, **54 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
 - `accurate_stream`
 - `accurate_stream_measured`
 - `recordable`
+- `tray_lock`
+- `naming_warning`
 - `encoder`
 - `read_libraries`
 - `reread_time_limit`
+- `drive_speed`
 - `handshake_note`
 - `consumer`
 - `album_integrated_loudness`
@@ -189,11 +193,16 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `lock_at_exit`
 - `media_no_disc`
 - `media_query_failed`
+- `output_folder`
+- `pregap_searches_section`
 - `pregap_rereads_section`
-- `secure_rerip_converged`
+- `names_shortened_section`
 - `secure_rerip_accuraterip_matched`
 - `track_not_read_whole`
+- `pregap_searches_track`
 - `pregap_rereads_track`
+- `names_shortened_component`
+- `track_paranoia_counts_section`
 - `track_paranoia_scope`
 - `track_pregap_length`
 - `track_pregap_source_two_searches`
@@ -202,14 +211,17 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `track_pregap_reread`
 - `track_pregap_length_undecided`
 - `track_filtered`
+- `track_disc_isrc`
+- `track_beyond_disc`
+- `track_session_gap`
 - `track_peak_kind_header`
 - `track_sample_peak`
 - `track_extraction_speed`
 - `track_elapsed_seconds`
 - `track_kept_read_began`
+- `track_pregap_sample_peak`
 - `track_other_read`
 - `track_secure_verdict`
-- `track_accurip_status`
 
 ## 1a. Lines we parse that **we** write — not your obligation (1)
 

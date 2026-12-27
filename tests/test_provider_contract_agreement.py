@@ -515,6 +515,11 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "literal to match and P2a does not reconstruct it; verified against the "
         "committed logs instead, where both spellings appear"
     ),
+    "names_shortened_component": (
+        "the rows under `Names shortened:` name the shortened thing through `%s` "
+        "(cyanrip@178ed480:src/cyanrip_main.c, below :4176), and our pattern admits "
+        "the four names it can be: `folder`, `track N, <format>`, `cue sheet`, `log`"
+    ),
     "media_no_disc": (
         "`.41` prints what follows the ASCQ through `%s`, and it is one of exactly three "
         "things: `, tray open`, `, tray closed` or nothing "

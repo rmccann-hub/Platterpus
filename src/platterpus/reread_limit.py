@@ -5,10 +5,10 @@
 reads agree. Every build stops trying at the repeat limit (``-r``), and the log
 says so: ``Done; (repeat limit of 3 reads reached; at most 2 reads agreed)``, and
 in the track block ``Secure re-read:  did NOT converge after 3 reads (repeat
-limit hit)``. The cyanrip fork PROPOSES a second limit, ``--reread-time-limit
+limit hit)``. The cyanrip fork has a second limit from ``.28``, ``--reread-time-limit
 SECONDS`` (their round 36 lap 10 S11,
-``cyanrip@52501ed:docs/handshake/round-36-lap-10.md``; not built, and Platterpus
-does not send the option): after each whole-track read of a track that has not
+``cyanrip@52501ed:docs/handshake/round-36-lap-10.md``), which our securing pass
+sends to a build that lists it: after each whole-track read of a track that has not
 converged, once its reads have taken SECONDS or more, no further read starts. Its
 log shapes, verbatim from S11::
 

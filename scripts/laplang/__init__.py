@@ -37,6 +37,9 @@ counts only on a statement that can carry weight. B1 is read as both projects
 agreed in round 29 (the fork's lap 1 S28 and S29; `lsl3`'s docstring). An LSL 1
 or LSL 2 lap is checked exactly as before.
 
+**LSL 4** is LSL 3 plus `C1`: a pre-commit's `when:` is "our next lap" and nothing
+else (`tables.PRE_COMMIT_WHEN`). It is what both sides' laps declare today.
+
 The spec for the amendments, and the findings, is
 `docs/handshake/outbound/artifacts/lsl-amendments-1.md`; the spec for LSL 3 is the
 fork's proposal. `tests/test_lap_language.py` holds this package to both.

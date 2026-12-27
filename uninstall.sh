@@ -67,5 +67,5 @@ done
 shopt -u nullglob
 
 echo "Could not find Platterpus here (no source checkout, no AppImage in" >&2
-echo "$HOME/Applications). If anything is left, see the README's Uninstall section." >&2
+echo "$HOME/Applications). If anything is left, see the README's Uninstalling section." >&2
 exit 1

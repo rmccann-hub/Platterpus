@@ -59,9 +59,9 @@ CONFIG_PATH: Path = CONFIG_DIR / "config.toml"
 # learned read offset and cache behaviour. Deliberately a SEPARATE file from
 # config.toml — it's a keyed collection of hardware facts with a different
 # lifecycle than the user's flat preferences, and it is never hand-edited (so
-# JSON, not the hand-editable TOML config). It is a TRUST LEDGER only: it never
-# decides which offset a rip uses — the config's read offset, passed to cyanrip
-# as `-s`, stays the only authority (PLANNING.md KDD-23).
+# JSON, not the hand-editable TOML config). Since 2026-11-13 it is also where a
+# rip's read offset comes from: the selected drive's own record, decided by
+# `offset_config.offset_for_drive` (PLANNING.md KDD-23, as amended).
 DRIVE_PROFILES_PATH: Path = CONFIG_DIR / "drive_profiles.json"
 
 # The random ID a CTDB submission carries (TASKS R43, the owner's answer of

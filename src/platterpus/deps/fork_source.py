@@ -60,7 +60,7 @@ UPSTREAM_REPO_URL: Final[str] = "https://github.com/cyanreg/cyanrip"
 #: unverified work.
 FORK_BRANCH: Final[str] = "platterpus-fork"
 
-#: The handshake-verified commit: currently ``51cc789``, round 29's approval
+#: The handshake-verified commit, the build the newest closed round approved
 #: (the history below starts at round 6's release **r2**). Short form
 #: because that is what ``git rev-parse --short HEAD`` bakes into the banner, and
 #: matching the two by eye is part of verifying an install.

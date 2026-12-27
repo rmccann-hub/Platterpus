@@ -113,7 +113,6 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         "track_extraction_speed",
         "track_elapsed_seconds",
         "track_secure_verdict",
-        "track_accurip_status",
         # The four whole-disc rows the fork declares in P2 as its own API, added
         # 2026-08-21. We now read these IN PREFERENCE to FFmpeg's `ebur128`
         # block, which the fork's P3 disclaims as libavfilter's wording — so
@@ -159,7 +158,6 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # reads the numbers cover. Fork-only, and published here because it is a
         # line we now depend on being a block MEMBER rather than a terminator.
         "track_paranoia_scope",
-        "secure_rerip_converged",
         "rip_completed",
         # The fork's `.26` lines (round 36 lap 1 S4 to S6), declared from their
         # draft at `cyanrip@cef0f629`: the two disc-header lines at
@@ -254,6 +252,25 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # their US-83; TASKS R452). Fork-only: the sense code comes from their own
         # pass-through reader, and `cyanrip@b40c1f0` has no such line.
         "media_no_disc",
+        # Declared 2026-12-27 (TASKS R454), when the marks were first held against
+        # upstream's source itself (`tests/fixtures/upstream_cyanrip_log_lines.tsv`)
+        # and not a sample of logs: none of these is in `cyanrip@b40c1f0`, each is in
+        # `cyanrip@178ed480`, and no fork log we have committed carries one.
+        # `track_paranoia_counts_section` is the indented heading inside a track;
+        # upstream prints the one at column 0 alone.
+        "drive_speed",
+        "names_shortened_section",
+        "names_shortened_component",
+        "naming_warning",
+        "output_folder",
+        "pregap_searches_section",
+        "pregap_searches_track",
+        "track_beyond_disc",
+        "track_disc_isrc",
+        "track_paranoia_counts_section",
+        "track_pregap_sample_peak",
+        "track_session_gap",
+        "tray_lock",
     }
 )
 
@@ -499,9 +516,10 @@ def render() -> str:
         "**How to use it if you are the fork:** any change to a line in §1 is a",
         "breaking change to us and requires a handshake round. §1a is text **we**",
         "write, not you — it is listed so you can recognise it in an artifact we",
-        "send you, and you owe nothing for it. Anything in §2 is safe to change",
-        "freely — we look at it and throw it away. §3 is the argv we will send you;",
-        "a flag whose meaning changes is also breaking.",
+        "send you, and you owe nothing for it. §2 is what our log parser turns into",
+        "no field: where a row's reason names another reader of ours, treat it as §1;",
+        "the rest is safe to change freely. §3 is the argv we will send you; a flag",
+        "whose meaning changes is also breaking.",
         "",
         # THE RANGE, NOT THE SNAPSHOT (round 7 lap 10, ask D3 — offered to the fork
         # and therefore owed by us).
