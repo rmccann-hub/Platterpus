@@ -56,6 +56,7 @@ def _locations(tmp_path: Path) -> Locations:
         home=home,
         config_home=home / ".config",
         data_home=home / ".local" / "share",
+        state_home=home / ".local" / "state",
         desktop_folder=home / "Desktop",
         downloads_folder=home / "Downloads",
     )

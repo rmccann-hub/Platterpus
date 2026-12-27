@@ -19,6 +19,7 @@ import ast
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -66,6 +67,7 @@ def _loc(home: Path) -> Locations:
         home,
         home / ".config",
         home / ".local" / "share",
+        home / ".local" / "state",
         home / "Desktop",
         home / "Downloads",
     )
@@ -191,6 +193,24 @@ def test_older_version_names_are_derived_not_spelled() -> None:
     assert ("whip" + "per") not in text.lower()
 
 
+def test_the_problem_log_is_removed_from_where_the_app_writes_it(
+    tmp_path: Path,
+) -> None:
+    """`paths.STATE_DIR` and the uninstaller's path are worked out in two places."""
+    named = subprocess.run(
+        [sys.executable, "-c", "from platterpus import paths; print(paths.STATE_DIR)"],
+        env={
+            "PATH": os.environ["PATH"],
+            "HOME": str(tmp_path),
+            "PYTHONPATH": str(REPO / "src"),
+        },
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert str(_items(tmp_path)["problems"].path) == named  # type: ignore[attr-defined]
+
+
 def test_removal_order_and_the_last_items(tmp_path: Path) -> None:
     ids = [i.item_id for i in footprint(_loc(tmp_path), venv=tmp_path / ".venv")]
     assert len(ids) == len(set(ids)), "item ids must be unique"
@@ -199,7 +219,7 @@ def test_removal_order_and_the_last_items(tmp_path: Path) -> None:
     assert order["picard"] < order["picard:runtime"] < order["picard:remote"]
     assert order["cli_link"] < order["venv"]
     # The log is in the output folder and this program is writing it: last.
-    assert ids[-3:] == ["settings", "logs:old", "output"]
+    assert ids[-4:] == ["settings", "logs:old", "problems", "output"]
     output = footprint(_loc(tmp_path))[-1]
     assert output.keep_on_failure and output.kind is Kind.TREE
     assert output.path == tmp_path / "Downloads" / OUTPUT_DIR_NAME
@@ -224,7 +244,7 @@ def test_packages_only_appear_when_given_and_the_music_never_does(
 #: why it only reads. Measured 2026-11-23 (TASKS R190). A NEW module reaching
 #: into $HOME fails the sweep until it is added here with its answer.
 _HOME_REFERENCES: dict[str, str] = {
-    "paths.py": "defines settings, the output folder, exports and the default rips folder (never removed): settings, output, logs:old, export:*",
+    "paths.py": "defines settings, the output folder, the problem log's folder, exports and the default rips folder (never removed): settings, output, problems, logs:old, export:*",
     "appimage_integration.py": "menu entry, icon, desktop shortcut, ~/Applications: menu:*, icon:*, desktop:*, appimages",
     "tool_paths.py": "reads: where the exported tools are found",
     "deps/container_identity.py": "reads: podman's own container list, to know the ripping container's ID (R310)",
@@ -253,7 +273,12 @@ def _modules_naming_home() -> set[str]:
                 isinstance(node, ast.Constant)
                 and isinstance(node.value, str)
                 and node.value.startswith(
-                    ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME")
+                    (
+                        "XDG_CONFIG_HOME",
+                        "XDG_DATA_HOME",
+                        "XDG_CACHE_HOME",
+                        "XDG_STATE_HOME",
+                    )
                 )
             )
             if names_home:
@@ -313,6 +338,9 @@ def test_locations_read_user_dirs_and_xdg(tmp_path: Path) -> None:
     loc = Locations.from_environment({"XDG_CONFIG_HOME": str(config)}, home=tmp_path)
     assert loc.desktop_folder == tmp_path / "Bureau"
     assert loc.data_home == tmp_path / ".local" / "share"
+    assert loc.state_home == tmp_path / ".local" / "state"
+    moved = Locations.from_environment({"XDG_STATE_HOME": "/elsewhere"}, home=tmp_path)
+    assert moved.state_home == Path("/elsewhere")
     items = footprint(loc)
     assert any(
         i.path == tmp_path / "Bureau" / f"{appimage_integration.DESKTOP_ID}.desktop"

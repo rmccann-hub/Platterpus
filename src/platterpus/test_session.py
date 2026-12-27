@@ -89,6 +89,7 @@ from platterpus.evidence_bundle import (
     build_bundle,
     bundle_filename,
 )
+from platterpus.paths import PROBLEM_LOG_NAME
 from platterpus.rip_log_tally import RipCount
 from platterpus.run_bundle_records import RunRecords
 from platterpus.send_folder import TEST_BUNDLE_KIND, bundle_kind
@@ -410,11 +411,16 @@ def session_sources(
     dedupe would behave differently for exactly the entries this function exists
     to keep.
     """
+    # The problem log's copy, beside the app log: it reaches back further than the app
+    # log does, so an earlier crash is still in it (TASKS R462).
+    problems = log_path.parent / PROBLEM_LOG_NAME
     candidates: list[Path] = [
         layout.transcript,
         layout.artifacts,
         log_path,
         *_log_rotations(log_path),
+        problems,
+        *_log_rotations(problems),
         # The drive-speed history (`record-drive-speed`, `compare-drive-speed`)
         # lives beside the app log and outlives every run, so a run's bundle is
         # where its comparison's other half travels. Every bundle missed it until

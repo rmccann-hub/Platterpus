@@ -125,9 +125,20 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
 
     monkeypatch.setattr(DependencyMixin, "_apply_dependency_report", recording_apply)
 
-    # Capture Qt warnings; the cross-thread one is what we're guarding against.
+    # Capture Qt warnings; the cross-thread one is what we're guarding against. The
+    # app's own reader of them stays out: Qt has room for one, and the last one in
+    # hears everything, so with it this test would listen to nothing.
+    monkeypatch.setattr("platterpus.qt_messages.install", lambda: None)
     qt_messages: list[str] = []
     old_handler = qInstallMessageHandler(lambda mode, ctx, msg: qt_messages.append(msg))
+
+    # The window's sign of life, counted, and often enough to be seen here.
+    beats: list[bool] = []
+    monkeypatch.setattr("platterpus.crash_trace.BEAT_S", 0.01)
+    monkeypatch.setattr(
+        "platterpus.crash_trace.beat",
+        lambda: beats.append(threading.current_thread() is threading.main_thread()),
+    )
 
     results: dict[str, object] = {}
     # Held, not only listed: a wrapper Python let go of could come back as another
@@ -140,7 +151,7 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
         # and any first-run singleShots fire (neutered), then introspect + close.
         try:
             deadline = time.monotonic() + 5.0
-            while not apply_threads and time.monotonic() < deadline:
+            while not (apply_threads and beats) and time.monotonic() < deadline:
                 self.processEvents()
                 time.sleep(0.005)
             self.processEvents()
@@ -189,6 +200,7 @@ def test_app_main_starts_up_clean_on_the_gui_thread(
     assert results.get("widgets_ok") is True
     # Regression: the launch dep-check applied on the GUI thread, not the worker.
     assert apply_threads and all(apply_threads), apply_threads
+    assert beats and all(beats), "the window gives no sign of life (TASKS R462)"
     # No cross-thread Qt warnings during startup.
     cross_thread = [
         m for m in qt_messages if "different thread" in m or "Cannot set parent" in m

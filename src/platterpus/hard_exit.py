@@ -40,6 +40,8 @@ import os
 import sys
 from collections.abc import Callable
 
+from platterpus import crash_trace
+
 log = logging.getLogger(__name__)
 
 # Injection seam so the tests can observe the flush-then-exit ordering without
@@ -94,6 +96,9 @@ def exit_without_teardown(code: int, reason: str) -> None:
     """
     log.info("exiting without teardown (%s); exit code %d", reason, code)
     flush_logs()
+    # `atexit` does not run on this way out, and it is what says "this run closed by
+    # itself". Unsaid, the next start would report this run as killed (TASKS R462).
+    crash_trace.end()
     _exit_fn(code)
     # Unreachable with the real ``os._exit``, which never returns. The test
     # stand-in therefore never returns either — it raises — because a stub that

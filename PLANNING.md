@@ -129,7 +129,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (237):
+**`src/platterpus/`, the top level** (241):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -137,7 +137,7 @@ Platterpus/
 `cancel_rescue.py`, `cd_text_offer.py`, `chase_budget.py`, `chase_log_tally.py`, `chase_record.py`,
 `chase_record_keep.py`, `checksums.py`, `classical_tags.py`, `cli_compare.py`, `colour_tokens.py`,
 `composition.py`, `config.py`, `container_gate.py`, `container_scope.py`, `cover_again.py`,
-`cover_again_job.py`, `cover_preview.py`, `cover_resize.py`, `cover_swap.py`, `ctdb_disagreement.py`, `ctdb_metadata_offer.py`, `ctdb_user_id.py`,
+`cover_again_job.py`, `cover_preview.py`, `cover_resize.py`, `cover_swap.py`, `crash_trace.py`, `ctdb_disagreement.py`, `ctdb_metadata_offer.py`, `ctdb_user_id.py`,
 `cue_emphasis.py`, `cue_validate.py`, `cyanrip_cli.py`, `data_tracks.py`, `derived_extras.py`,
 `derived_extras_blocks.py`, `derived_metadata.py`, `diagnostics.py`, `diagnostics_record.py`,
 `diagnostics_scope.py`, `disc_identity.py`, `disc_image.py`, `disc_image_cue.py`, `disc_mcn.py`,
@@ -153,13 +153,13 @@ Platterpus/
 `flac_metadata.py`, `folder_watch.py`, `fun512.py`, `getting_started.py`, `goal_presets.py`,
 `handshake_approval.py`, `handshake_note.py`, `hard_exit.py`, `help_content.py`, `inbound_text.py`,
 `install_health.py`, `isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`,
-`kernel_log.py`, `killable.py`, `ladder_trigger.py`, `library_move.py`, `log_buffer.py`,
+`kernel_log.py`, `killable.py`, `ladder_trigger.py`, `library_move.py`, `log_buffer.py`, `log_files.py`,
 `logging_setup.py`, `lyrics.py`, `media_change.py`, `medium_select.py`, `naming.py`, `notify.py`,
 `offset_config.py`,
 `offset_search_outcome.py`, `old_files.py`, `old_places.py`, `one_frame_match.py`,
 `option_labels.py`, `other_reads.py`, `output_writable.py`, `overwrite_answers.py`,
 `paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
-`pregap_reread.py`, `pregap_search.py`, `read_offset_check.py`, `read_rate.py`,
+`pregap_reread.py`, `pregap_search.py`, `problem_log.py`, `qt_messages.py`, `read_offset_check.py`, `read_rate.py`,
 `read_speed_ladder.py`, `read_speed_lock.py`, `reader_release.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
 `record_drive_declared.py`, `record_embed.py`, `record_encode_failures.py`,
 `record_failed_reads.py`, `record_fate.py`, `record_reads.py`, `record_system.py`,
@@ -299,9 +299,13 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`composition.py`** — the composition root: `build_backend(cfg)` (constructs the cyanrip backend + the host-exported-path fallback) and `build_musicbrainz_client()` plus the shared `CONTACT_URL`. Both `app.py` (the GUI) and `preflight.default_context()` (the `--doctor` diagnostic) build their adapters here, so the two can never wire them differently. Construction does no I/O. (KDD-21.)
 - **`config.py`** — pure-Python TOML config loader/saver. Reads `~/.config/platterpus/config.toml` via `tomllib` (stdlib in 3.11+), writes via `tomli-w`. Defines the `Config` dataclass, whose field defaults are the defaults, and a schema version (`SCHEMA_VERSION`). Atomic writes (temp file + rename) so a crash mid-save doesn't corrupt the file.
 - **`user_settings.py`** — which `Config` fields are the USER'S (everything but `APP_STATE_FIELDS`), a snapshot of them, and `apply_user_edits` (Settings' OK writes back only what the user changed, so a value saved while the dialog was open is not reverted). Pure; shared by the Settings dialog, the acceptance run's restore, and the rip report's settings record.
-- **`logging_setup.py`** — configures Python's `logging` module once at startup. Rotating file handler at `~/Downloads/output-platterpus/logs/log.txt` (`paths.LOG_PATH`); a file that cannot be opened is reported and the app starts all the same, plus a console handler at INFO. A record may carry a shorter terminal line (`console_summary(...)` passed as `extra=`); the console formatter prints that while the file and the in-memory session buffer keep the full message — how `--install-ripper` shows one short line per container command while the log keeps every script whole. Project modules use `logging.getLogger(__name__)` everywhere; no module configures handlers itself.
+- **`logging_setup.py`** — configures Python's `logging` module once at startup. Rotating file handler at `~/Downloads/output-platterpus/logs/log.txt` (`paths.LOG_PATH`); a file that cannot be opened is reported and the app starts all the same, plus a console handler at INFO. A record may carry a shorter terminal line (`console_summary(...)` passed as `extra=`); the console formatter prints that while the file and the in-memory session buffer keep the full message — how `--install-ripper` shows one short line per container command while the log keeps every script whole. It also opens the problem log (`problem_log.py`). Project modules use `logging.getLogger(__name__)` everywhere; no module configures handlers itself.
+- **`log_files.py`** — `LogFile`, the rotating file both logs are: stamped with the build, and opened again when its file or folder is deleted while the app runs, which used to end the log without a word (TASKS R462). `let_go(folder)` stops that for good; the uninstaller calls it just before it removes a folder.
+- **`problem_log.py`** — `problems.txt`: every record at WARNING and up, in two places as it happens, the state folder of the XDG specification and a copy beside `log.txt`. Whichever is missing is made again from the other (KDD-54's amendment, TASKS R462).
+- **`crash_trace.py`** — the ends of a run that no Python code sees: a crash inside a library, a window that stops answering, a stop from outside, and an error in a place Python cannot raise from. Each run keeps one small file open in the state folder, where `faulthandler` writes every thread's position; the next start logs what is left there and removes it (TASKS R462).
+- **`qt_messages.py`** — Qt's own warnings and last words, sent to our logs, each sentence at most three times a run (TASKS R462).
 - **`diagnostics.py`** — the single process-wide collector that answers *"did anything go wrong on this rip, and what?"*. Every subsystem records a `Diagnostic` (severity, namespaced `subsystem.what` code, message, detail, tool, argv, tri-state exit code, where) and **one call writes to two sinks**: the text log *and* the report's `diagnostics` block (schema v16) — so the two artifacts can never describe the same event differently, which is how a fact captured in one and absent from the other used to read as "nothing happened". Four rules are encoded rather than remembered: *recording also logs* (a diagnostic only in the JSON is invisible to a user reading `log.txt`); *never raises* (a collector that can throw turns a diagnosable failure into a crash); *truncation is stated* (bounded head **and** tail with a counted elision, because a silent truncation reads as completeness); and *tri-state* (`None` for an exit code we never collected is a real answer and is never written as `0`). Thread-safe, because workers record from their own threads.
-- **`paths.py`** — module-level constants for the user config dir, log dir, and any other path computed from `XDG_*` env vars or hard-coded fallbacks. Single source of truth so paths aren't recomputed at call sites. `OUTPUT_DIR` and its three folders are where everything the app generates goes (KDD-54).
+- **`paths.py`** — module-level constants for the user config dir, log dir, and any other path computed from `XDG_*` env vars or hard-coded fallbacks. Single source of truth so paths aren't recomputed at call sites. `OUTPUT_DIR` and its three folders are where everything the app generates goes (KDD-54); `STATE_DIR` holds the problem log's standard copy.
 - **`user_dirs.py`** — the desktop's own answer for a named folder (Downloads, Desktop), read from `user-dirs.dirs`, so a localised or moved one is found without running `xdg-user-dir`. Pure apart from that read; never raises.
 - **`old_places.py`** — moves an older version's log and histories from `~/.local/share/platterpus` into the one output folder, before the log opens (TASKS R442). Never overwrites, never raises, and leaves subfolders for the clean-up; the install note goes with the settings, because losing it would lose what the uninstaller may offer.
 - **`rip_records_folder.py`** — files cyanrip's `-j` record of a finished rip under `logs/riprecords/`, once the rip's report bundle has its copy. cyanrip writes it in its working folder, the top of the music folder, where it was left loose until R442.
@@ -1329,7 +1333,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-51 | CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09) | amended | its own amendment of 2026-12-16 |
 | KDD-52 | Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12) | in force | — |
 | KDD-53 | We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21) | in force | — |
-| KDD-54 | Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26) | in force | — |
+| KDD-54 | Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26) | amended | its own amendment of 2026-12-27: the log of problems is kept in the standard place as well |
 
 ### KDD-01 — PySide6, not PyQt6
 
@@ -2974,6 +2978,16 @@ emptying the folder loses the time estimates' history, which builds again.
 log, and nobody finds it without help. `~/platterpus-rig` is loose in the home folder, which is
 the complaint. A folder per test (`output-<test>`, the owner's rule to the fork that morning)
 is one more folder for every test.
+
+**Amended 2026-12-27: the log of problems is in the standard place as well.** The owner:
+*"you moved all logs and such into the download folder. also keep a log of application crashes
+and isues in the correct standard location, and copy it to the other output folder, so we have
+both and the downloads folder, if it gets deleted, doesnt lose it all"* (TASKS R462). So
+`problems.txt`, the warnings, errors and crashes alone, is in `~/.local/state/platterpus`, the
+folder the XDG Base Directory Specification names for logs (`$XDG_STATE_HOME`; version 0.8), and
+in `logs/`, and each is made again from the other. Everything else stays in the one folder. The
+state folder, not the `~/.local/share` of older versions: the specification moved logs out of
+that one in 2021.
 
 **The music.** No code of ours removes it. The uninstaller's *Delete my rips* and
 `--remove-rips` are gone, and the uninstaller and the clean-up both refuse any path that is the

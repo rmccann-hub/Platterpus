@@ -2,8 +2,9 @@
 
 Single source of truth for user config, the one folder of files Platterpus
 makes, and the paths the Distrobox container shares with the GUI. Honors
-`XDG_CONFIG_HOME` and `XDG_DATA_HOME` when set, falling back to `~/.config` and
-`~/.local/share` per the freedesktop.org Base Directory spec.
+`XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` when set, falling back to
+`~/.config`, `~/.local/share` and `~/.local/state` per the freedesktop.org Base
+Directory spec.
 
 One small file is read here, once: the desktop's ``user-dirs.dirs``, which says
 where Downloads is (`user_dirs`). Nothing is ever written; every constant is just
@@ -27,6 +28,9 @@ _XDG_CONFIG_HOME: Path = Path(
 )
 _XDG_DATA_HOME: Path = Path(
     os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
+)
+_XDG_STATE_HOME: Path = Path(
+    os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state"
 )
 
 # Application slot under each XDG base dir (config/cache/log dir name + the
@@ -102,6 +106,15 @@ OUTPUT_DIR_DISPLAY: Final[str] = f"~/Downloads/{OUTPUT_DIR_NAME}"
 # the app keeps beside it (drive speeds, setup runs, a run's section times).
 LOG_DIR: Path = OUTPUT_DIR / "logs"
 LOG_PATH: Path = LOG_DIR / "log.txt"
+
+# The log of problems alone, in two places (the owner, 2026-12-27, TASKS R462): the
+# folder the Base Directory spec gives to logs, which nobody empties by hand, and a
+# copy beside the main log. `problem_log.py` keeps the two alike. The same folder holds
+# each run's own small file, where a crash writes its trace (`crash_trace.py`).
+STATE_DIR: Path = _XDG_STATE_HOME / APP_NAME
+PROBLEM_LOG_NAME: Final[str] = "problems.txt"
+PROBLEM_LOG_PATH: Path = STATE_DIR / PROBLEM_LOG_NAME
+PROBLEM_LOG_COPY_PATH: Path = LOG_DIR / PROBLEM_LOG_NAME
 
 # Where older versions kept what is now in the one folder. `old_places` moves the log
 # folder's files at the first start; the clean-up window and the uninstaller remove

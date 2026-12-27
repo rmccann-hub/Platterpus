@@ -37,6 +37,7 @@ from platterpus.paths import (
     CONFIG_PATH,
     CYANRIP_BINARY_DEFAULT,
     LOG_PATH,
+    PROBLEM_LOG_PATH,
 )
 from platterpus.report_types import ComponentInventory
 from platterpus.ui import guide_navigation
@@ -313,6 +314,7 @@ class AboutDialog(CenteredDialog):
             + f"### Paths\n"
             f"- Config: `{CONFIG_PATH}`\n"
             f"- Log: `{LOG_PATH}`\n"
+            f"- Problems and crashes: `{PROBLEM_LOG_PATH}`, with a copy beside the log\n"
             f"- cyanrip binary: `{CYANRIP_BINARY_DEFAULT}`\n\n"
             f"### Project\n"
             f"- [Source & releases]({help_content.REPO_URL})\n"

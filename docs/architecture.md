@@ -710,7 +710,7 @@ comments accurate too — they document *which* mixin owns each concern).
 - **Two audiences, two artifacts (maintainer's call, 2026-07-01).** Platterpus's
   app log lands in exactly two places — *not* redundant — and there is **no**
   standalone `.platterpus.log` sidecar:
-  1. **Global** `~/Downloads/output-platterpus/logs/log.txt` — a `RotatingFileHandler`
+  1. **Global** `~/Downloads/output-platterpus/logs/log.txt` — a `LogFile` (`log_files.py`)
      installed once at startup by `logging_setup.configure_logging`, capturing
      every line since launch across *all* rips and *before any rip starts*. It's
      the cross-session catch-all for **program-level failures** — the only record
@@ -842,7 +842,7 @@ not express:
 Collapsing the first two is how a missing `flac` came to be reported as a corrupt
 FLAC.
 
-#### The three surfaces, and what each is for
+#### The four surfaces, and what each is for
 
 One collector feeds all three. That is the whole design: **two artifacts that
 describe the same event differently is the drift this project keeps paying for.**
@@ -865,6 +865,28 @@ why the level of a failure record matters:** a diagnostic emitted at DEBUG is
 captured, enumerated in the JSON, and *invisible* in the one file most bug reports
 contain. Failure records land at ERROR or WARNING; `tests/test_diagnostics.py`
 asserts the level, not merely that something was logged.
+
+**`problems.txt` — the problems alone, in two places** (`problem_log.py`; the owner,
+2026-12-27, TASKS R462). Every record at WARNING and above, in
+`~/.local/state/platterpus/`, where the XDG specification puts logs, and beside
+`log.txt`. Either file is made again from the other, at the start and while the app
+runs, because people empty Downloads. **A log file is opened again when it is deleted
+under us** (`log_files.LogFile`): until then the records went on into a file with no
+name and vanished. **So what removes a folder of ours for good first calls
+`log_files.let_go`**, or the log puts the folder back after the uninstaller said that
+everything was gone.
+
+What reaches it is only what something logs, and four things used to log nothing
+(`crash_trace.py`): a crash inside a library, a window that stops answering, a stop
+from outside, and an error in an object's clean-up. Each run now holds one small file
+open in the same folder, which `faulthandler` writes into at the moment of a crash, or
+when the window's timer has given no sign of life for 20 seconds; the next start puts
+it in the logs and in Copy diagnostics (the `internal.earlier_run_…` codes). Four rules
+that keep it honest: the file stays open for the whole run; `hard_exit` says *closed* too, since
+`os._exit` skips `atexit`; a file whose lock is held is a run still going; and Qt's
+own sentence is written first, because a trace says which threads ran and only Qt says
+why it stopped (`qt_messages.py`). **What it cannot see:** Qt's sentence when the crash
+comes after Python has begun to shut down; the trace is still there.
 
 **`.platterpus.json` — the per-rip bundle.** Its schema number is
 `rip_report.REPORT_SCHEMA_VERSION` (v16 when this was written; read the constant,
@@ -921,6 +943,8 @@ fix** — and this project has now watched that lesson arrive from five directio
 |---|---|
 | Every failure-prone subsystem records | `tests/test_diagnostics.py::test_every_failure_prone_subsystem_records_a_diagnostic` — requires the module to **both** import the collector *and* name its code, because a label match alone answers "did they name it" and not "did they write it" |
 | Failure records land at a level `log.txt` keeps | `…::test_a_failure_record_lands_at_a_level_the_default_log_file_keeps` |
+| A crash, a freeze, a kill or an error in a clean-up is in both problem logs at the next start | `tests/test_crash_trace.py`, which crashes, freezes or kills a real process each time |
+| Emptying Downloads loses no problem, and an uninstall leaves no log behind | `tests/test_problem_log.py` |
 | Wired codes are known codes | `…::test_every_wired_code_is_a_known_code` |
 | No message says "see the log" without naming it | `tests/test_failure_surfaces.py` |
 | No module hardcodes the log path | same file — with an allowlist that must still *contain* what it excuses |
@@ -1392,7 +1416,9 @@ Downloads is where the desktop says it is (`user_dirs.py`), not a name we assume
 `old_places.py` moves an older version's log there at the first start.
 **Extending it:** a new kind of generated file goes in one of the three, and gets a
 line in `old_files.py` so *Tools → Clean up old files…* can clear it; a file the app
-must not lose goes with the settings, because people empty Downloads. **Not in it,
+must not lose goes with the settings, because people empty Downloads; the one log
+kept for that reason, `problems.txt`, is in the standard state folder as well (§3.7a).
+**Not in it,
 on the owner's word the same day:** the app, its dependencies, the settings and the
 music, each in its usual place or the one the person chose. Nothing may remove the
 music: the uninstaller and the clean-up both ask `user_locations.would_take_music`

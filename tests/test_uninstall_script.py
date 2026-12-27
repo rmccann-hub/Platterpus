@@ -26,6 +26,7 @@ def _env(home: Path, shims: Path | None = None) -> dict[str, str]:
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
         "XDG_DATA_HOME": str(home / ".local" / "share"),
+        "XDG_STATE_HOME": str(home / ".local" / "state"),
     }
     if shims is not None:
         env["PATH"] = f"{shims}:{os.environ.get('PATH', '')}"
@@ -243,7 +244,7 @@ def cli_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     home = _home(tmp_path, output_dir=str(tmp_path / "home" / "Music" / "rips"))
     for key, value in _env(home).items():
-        if key in ("HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"):
+        if key in ("HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME"):
             monkeypatch.setenv(key, value)
     monkeypatch.setattr(uninstall_cli, "UninstallRunner", _QuietRunner)
     monkeypatch.setattr(

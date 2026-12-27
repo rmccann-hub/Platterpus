@@ -787,6 +787,9 @@ older setup.
   With `QT_QPA_PLATFORM=wayland` set, it is expected.
 - **Disc not identified** → check your network; you can still rip via *Rip → Rip as
   unknown album…* and tag later.
+- **Platterpus disappeared, or froze and you had to close it** → start it again, then
+  **Help → Report a problem → Copy diagnostics**. How the last run ended is in it,
+  with what Platterpus was doing when it crashed or stopped answering.
 - **Something else** → **Help → Report a problem → Copy diagnostics** is the fastest answer. It
   shows the Platterpus and cyanrip versions, your environment, and every problem
   the app noticed this session — with the exact command that failed, its exit
@@ -798,7 +801,10 @@ older setup.
   test run's **test bundle**, every one named for what it is and when
   (`platterpusReportbundle…`, `platterpusDisccensus…`). Each already carries
   the app log, so one file is all you attach. **Help → Report a problem → Open logs folder** opens
-  the folder containing `log.txt` itself. For a *verbose* log, turn on
+  the folder containing `log.txt` itself, and `problems.txt`: only the warnings,
+  errors and crashes, which is the quicker one to read. That one is kept in
+  `~/.local/state/platterpus/` too, where Linux programs keep their logs, so
+  emptying your Downloads folder does not lose it. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then send the next
   bundle — the log records every step (off by default to keep the log light).
 - **If a rip failed** → the album folder also holds a `.platterpus.json`. A rip that
