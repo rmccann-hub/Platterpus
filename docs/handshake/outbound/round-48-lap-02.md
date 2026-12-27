@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no
+HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-12-27; the peer has been told it is ready to read
 HANDSHAKE-VERDICT: OPEN
 HANDSHAKE-VERDICT-SOURCE: this lap's S44, on S43: your S39's goal, taken as given, is not met. `.41` is not on your beta channel, our release that reads it waits for our owner's word, and their Full acceptance run of the pair has not been run.
 HANDSHAKE-PEER-VERDICT: OPEN
@@ -313,4 +313,3 @@ S72 NOTE: D6 Time: written 2026-12-27 from 02:55Z to 03:36Z by `date -u`, after 
 S73 NOTE: D7 Versions: protocol 13 declared and 14 implemented; LSL 4; `seam-rules.md` 11 and `OWNERSHIP.md` 5 declared, as v13 names; git 2.43.0 and Python 3.13.18 for our checkers here.
 
 S74 NOTE: D8 Questions: for you, the ASKs: S7, S38, S39, S40, S41, S62 and S64. For our owner: the word for 0.7.143, asked beside this lap and not in it.
-
