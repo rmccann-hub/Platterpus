@@ -28,7 +28,8 @@ CtdbRepairWorker` and, when it lands, records it and says what happened.
    whole album, so an MP3's album ReplayGain stays an album figure), and the
    derived verify, the checksums and the FLAC integrity check run again on what
    is now on disk. Their earlier results are cleared first: they describe files
-   that no longer exist.
+   that no longer exist. That last part is ``main_window_remake``'s, which a cover
+   added after the rip uses too (TASKS R427).
 
 **Why re-derive rather than move the transcode after the repair.** Moving it
 would delay every rip's MP3 by a whole CTDB lookup and decode to serve the rare
@@ -46,17 +47,12 @@ from __future__ import annotations
 import dataclasses
 import logging
 import threading
-from collections.abc import Callable
-from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import QThread
 
-from platterpus import derived_extras, diagnostics, rip_files
-from platterpus.adapters import transcode
+from platterpus import diagnostics
 from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
-from platterpus.adapters.transcode import TranscodeResult, transcode_files
 from platterpus.ctdb.repair_run import differs_from_strongest
 from platterpus.ctdb.repair_types import RepairStatus, failed, refused
 from platterpus.ctdb.repair_wording import (
@@ -70,20 +66,15 @@ from platterpus.ctdb.repair_wording import (
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.ui.failure_text import LOG_POINTER
 from platterpus.ui.main_window_helpers import fidelity_summary
-from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.main_window_remake import REPAIRED_FLAC, RemakeMixin
 from platterpus.work_progress import WorkCounter
 from platterpus.workers import start_worker_thread
 from platterpus.workers.ctdb_repair_worker import CtdbRepairOutcome, CtdbRepairWorker
 
 if TYPE_CHECKING:
     from platterpus.ctdb.verify import CtdbVerifyResult
-    from platterpus.ui.post_rip_record import PostRipRecord
 
 log = logging.getLogger(__name__)
-
-#: How many albums' repair contexts are kept. A repair starts within seconds of
-#: its CTDB check, so a handful is plenty.
-_CONTEXTS_KEPT: Final[int] = 4
 
 #: The diagnostic code and severity for each outcome (``diagnostics.KNOWN_CODES``).
 _DIAGNOSTIC: Final[dict[RepairStatus, tuple[str, str]]] = {
@@ -93,35 +84,7 @@ _DIAGNOSTIC: Final[dict[RepairStatus, tuple[str, str]]] = {
 }
 
 
-@dataclass(frozen=True)
-class CtdbRepairContext:
-    """What a repair needs from the rip it follows, frozen at the rip's finish.
-
-    Read on the GUI thread when the rip finishes, because by the time the CTDB
-    check lands the window may describe another disc and Settings may have
-    changed: the derived format re-made after a repair must be the one this rip
-    made, not the one chosen since.
-    """
-
-    rip_dir: Path
-    rip_log: object | None
-    disc_tracks_hint: int | None
-    transcode_fmt: str
-    mp3_vbr_quality: int
-    flac_verify: bool
-    #: Opus's bitrate and Vorbis's quality as this rip made them (the owner's
-    #: "Do all" of 2026-12-05), so a re-made copy matches the first.
-    opus_bitrate_kbps: int = transcode.OPUS_BITRATE_KBPS_DEFAULT
-    vorbis_quality: int = transcode.VORBIS_QUALITY_DEFAULT
-    #: AAC's bitrate as this rip made it (TASKS R318), for the same reason.
-    aac_bitrate_kbps: int = transcode.AAC_BITRATE_KBPS_DEFAULT
-    #: The image and the de-emphasised copy are made from the FLACs too, so a
-    #: repair makes them again (TASKS R201, R203); None when none was asked.
-    extras_plan: derived_extras.ExtrasPlan | None = None
-    log_file: Path | None = None
-
-
-class CtdbRepairMixin(MainWindowShared):
+class CtdbRepairMixin(RemakeMixin):
     """The window's half of the automatic CTDB repair (TASKS R133).
 
     Its slots (``_ctdb_repair_worker``, ``_ctdb_repair_thread``, ``_ctdb_repair_busy``
@@ -136,15 +99,6 @@ class CtdbRepairMixin(MainWindowShared):
         self._ctdb_repair_busy = False
         self._ctdb_repair_generation = None
         self._ctdb_repair_pending = None
-        self._ctdb_repair_contexts = {}
-
-    # --- frozen at the rip's finish -------------------------------------------
-
-    def _note_ctdb_repair_context(self, context: CtdbRepairContext) -> None:
-        """Keep what a repair of THIS rip would need, under its generation."""
-        self._ctdb_repair_contexts[self._rip_generation] = context
-        for stale in sorted(self._ctdb_repair_contexts)[:-_CONTEXTS_KEPT]:
-            del self._ctdb_repair_contexts[stale]
 
     def _ctdb_repair_enabled(self, generation: int) -> bool:
         """The switch as this rip ran under it: frozen at Start on its record."""
@@ -207,7 +161,7 @@ class CtdbRepairMixin(MainWindowShared):
         ):
             self._release_ctdb_repair_hold(generation)
             return result
-        if generation not in self._ctdb_repair_contexts:
+        if generation not in self._finished_rips:
             # Only a CTDB check the finish handler started can be repaired: it is
             # what records the album folder and the formats. Nothing else starts
             # one in the app, so this is a check run by other means (a test); it
@@ -235,7 +189,7 @@ class CtdbRepairMixin(MainWindowShared):
 
     def _start_ctdb_repair(self, generation: int, result: CtdbVerifyResult) -> None:
         """Start the worker for this album; the CTDB gate stays pending meanwhile."""
-        context = self._ctdb_repair_contexts[generation]
+        context = self._finished_rips[generation]
         record = self._post_rip_record(generation)
         if record is not None:
             # Pending again (the CTDB daemon's own `finally` took it out): the
@@ -337,7 +291,7 @@ class CtdbRepairMixin(MainWindowShared):
                 and result.repair.status is RepairStatus.REPAIRED
             )
             if repaired:
-                self._rerun_after_ctdb_repair(generation)
+                self._rerun_after_masters_changed(generation, REPAIRED_FLAC)
         self._ctdb_repair_busy = False
 
     def _diagnose_ctdb_repair(self, result: CtdbVerifyResult) -> None:
@@ -403,117 +357,6 @@ class CtdbRepairMixin(MainWindowShared):
         text = status + kept.suffix
         self._finished_line = dataclasses.replace(kept, shown=text)
         self._rip_progress.set_status(text)
-
-    def _rerun_after_ctdb_repair(self, generation: int) -> None:
-        """Re-make the derived copies and re-check what is on disk now.
-
-        Only for the album on screen: every launcher below registers against the
-        current rip (``_launch_post_rip_daemon``), so for an album the window has
-        moved on from the copies are left, and that is said in the log.
-        """
-        context = self._ctdb_repair_contexts.get(generation)
-        record = self._post_rip_record(generation)
-        if context is None or record is None:
-            return
-        if generation != self._rip_generation:
-            log.warning(
-                "CTDB repair landed after a newer rip started: the derived copies and "
-                "checksums of %s were not made again from the repaired FLAC",
-                context.rip_dir,
-            )
-            return
-        # These describe files the repair replaced. Cleared, not kept: a stale claim
-        # about a file that no longer exists is not a result.
-        record.checksums = None
-        record.audio_md5 = None
-        record.flac_verify = None
-        rederive: threading.Thread | None = None
-        if context.transcode_fmt:
-            record.transcode = None
-            record.derived_verify = None
-            rederive = self._start_rederive(context)
-            self._start_derived_verify(
-                context.rip_dir, context.transcode_fmt, wait_for=rederive
-            )
-        rederive = self._start_reextras(context, record) or rederive
-        self._start_checksums(context.rip_dir, wait_for=rederive)
-        if context.flac_verify:
-            self._start_flac_verify(context.rip_dir, wait_for=None)
-
-    def _start_rederive(self, context: CtdbRepairContext) -> threading.Thread:
-        """Transcode the whole album again from the repaired FLACs, on a daemon.
-
-        The same function and the same settings as the first transcode
-        (``adapters/transcode.transcode_files``), so the copies are made the same
-        way; its result replaces the first one in the report.
-        """
-        fmt = context.transcode_fmt
-        self._rip_progress.append_log_line(
-            f"ⓘ Making the {fmt.upper()} copies again from the repaired FLAC…"
-        )
-
-        def compute(_still_current: Callable[[], bool]) -> object:
-            paths = list(
-                rip_files.rip_master_files(
-                    context.rip_dir, rip_log=context.rip_log
-                ).files
-            )
-            try:
-                return transcode_files(
-                    paths,
-                    fmt=fmt,
-                    mp3_vbr_quality=context.mp3_vbr_quality,
-                    opus_bitrate_kbps=context.opus_bitrate_kbps,
-                    vorbis_quality=context.vorbis_quality,
-                    aac_bitrate_kbps=context.aac_bitrate_kbps,
-                )
-            except Exception:  # noqa: BLE001 — must never crash the GUI
-                log.exception("re-deriving after the CTDB repair failed unexpectedly")
-                return TranscodeResult(error="failed unexpectedly")
-
-        return self._launch_post_rip_daemon(
-            compute=compute,
-            signal=self.transcode_done,
-            thread_attr="_post_rip_thread",
-        )
-
-    def _start_reextras(
-        self, context: CtdbRepairContext, record: PostRipRecord
-    ) -> threading.Thread | None:
-        """Make the image and the de-emphasised copy again from the repaired FLAC.
-
-        Both hold the audio the repair replaced, so they are made again the way
-        they were first made (`derived_extras.run_extras`); the HDCD answer is
-        asked again too, of the files now on disk. None when neither was asked.
-        Runs on the post-rip thread's slot, after the format copy if there is one
-        (the launcher waits on the thread it replaces).
-        """
-        plan = context.extras_plan
-        if plan is None or not (plan.disc_image or plan.deemphasised_copy):
-            return None
-        record.derived_extras = None
-        self._rip_progress.append_log_line(
-            "ⓘ Making the disc image and copies again from the repaired FLAC…"
-        )
-        before = self._post_rip_thread
-
-        def compute(_still_current: Callable[[], bool]) -> object:
-            if before is not None:
-                before.join()  # the re-made format copy reads the same files
-            paths = list(
-                rip_files.rip_master_files(
-                    context.rip_dir, rip_log=context.rip_log
-                ).files
-            )
-            return derived_extras.run_extras_guarded(
-                plan, paths, context.rip_log, context.log_file
-            )
-
-        return self._launch_post_rip_daemon(
-            compute=compute,
-            signal=self.derived_extras_done,
-            thread_attr="_post_rip_thread",
-        )
 
     # --- closing ----------------------------------------------------------------
 

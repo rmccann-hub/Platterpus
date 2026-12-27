@@ -101,12 +101,13 @@ def test_main_window_button_mnemonics_are_unique(qapp: QApplication) -> None:
         + _mnemonic_letters(controls)
         + _mnemonic_letters(progress)
     )
-    # Every one of the fourteen prominent buttons has a mnemonic… (11 since 0.6.17,
+    # Every one of the fifteen prominent buttons has a mnemonic… (11 since 0.6.17,
     # when "Report bundle" joined the rip pane's output row; 12 since the UX
     # review of 2026-11-17, E1: "Open log" beside a failed rip's banner; 13 since
     # its E2: "Open folder" beside a cancelled rip's banner; 14 since TASKS R49
-    # (2026-12-16): "Stop this trac&k" beside Cancel.)
-    assert len(letters) == 14
+    # (2026-12-16): "Stop this trac&k" beside Cancel; 15 since TASKS R427
+    # (2026-12-27): "&Get the cover" under a rip whose cover never came.)
+    assert len(letters) == 15
     # …they are all distinct…
     assert len(set(letters)) == len(letters)
     # …and none shadows a menu-bar mnemonic.

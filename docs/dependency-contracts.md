@@ -920,6 +920,9 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
     those 20 seconds; when it does not, we stop asking.
   - The certificate is checked in every request.
   - The report's `cover_art` holds `tries`, `failed_tries` and `additional_failed`.
+  - *Get the cover* on a finished rip (TASKS R427, `cover_again_job.py`) is the same
+    request with the same rules and its own 20 seconds; the report then counts
+    both. A back cover or booklet page already in the folder is not asked for.
 
 ## CTDB — CUETools Database (`adapters/ctdb_client.py`)
 

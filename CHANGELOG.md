@@ -19,6 +19,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Tools → Clean up old files… clears what Platterpus no longer needs** (TASKS R446, your request of 2026-12-26). It lists old test runs, files to send, logs, cyanrip's test files and what older versions left behind, each with its size and date, and moves the ones you leave ticked to the Trash. You choose how old: a week, a month, or everything not in use. It never lists your music, your settings, the app or what the app needs. A test run that was never packed into a file to send starts unticked, because its folder is the only copy.
 
+- **A finished rip that got no cover can ask for it again** (TASKS R427). When the Cover Art Archive could not be reached, a line under the finished rip says so, with a **Get the cover** button; before, the album stayed without one unless you ripped it again. The cover goes into every track or into none, the audio is checked to be the same before any track is replaced, and the copies in other formats, the checksums and the report are then made again. If it cannot be fetched or added, nothing is changed and the line says why. Press it before you start another rip or close the app.
+
 ### Changed
 
 - **Everything Platterpus generates is now in one folder, `~/Downloads/output-platterpus/`** (TASKS R442, `PLANNING.md` KDD-54, your request of 2026-12-26): `bundles` holds the files to send, `logs` the app's log and its histories, and `tests` one folder per test run. They were in a hidden folder and in `~/platterpus-rig`. The log moves by itself the first time the new version starts; the rest stays where it is until you clear it with **Tools → Clean up old files…**. If your Downloads folder has another name or place, that one is used. cyanrip's technical record of each rip, which was left loose in your music folder, goes to `logs` too.
@@ -32,6 +34,8 @@ file's *Earlier versions* says. (Design decisions live in
 - **Every message we send the cyanrip fork now lists everything still open on both sides** (TASKS R449, your word of 2026-12-26): where it is, who it is on, what closes it, and whether the other side agrees. Our own tool refuses to send one that leaves an open item out. Nothing in the app changes.
 
 ### Fixed
+
+- **After an automatic CTDB repair, the copies ticked under *Also make* are made again too** (found building TASKS R427). With the de-emphasised copy switched off and no disc image chosen, they were left as they were before the repair.
 
 - **When the disc leaves the drive during a rip, the report now says so** (TASKS R439): that cyanrip stopped because the drive said the disc had changed, and how many lines the disc-reading library printed about reads that brought nothing. Before, those lines were counted as ones Platterpus did not recognise, 492 of them in one test, where a line that is really new would have been lost.
 

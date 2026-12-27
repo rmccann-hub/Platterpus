@@ -93,6 +93,7 @@ from platterpus.adapters.transcode import (
 from platterpus.adapters.transcode import extension_for as transcode_extension_for
 from platterpus.cancel_cause import CancelCause
 from platterpus.classical_tags import ClassicalTags
+from platterpus.cover_again import CoverPlan
 from platterpus.ctdb.decode import decode_flac_to_pcm
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
@@ -132,7 +133,6 @@ from platterpus.sibling_names import eac_log_name
 from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import offset_button_label
-from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
 from platterpus.ui.main_window_helpers import (
     NO_DRIVE_TITLE,
     FinishedLine,
@@ -142,6 +142,7 @@ from platterpus.ui.main_window_helpers import (
     free_album_folder_template,
     known_album_folders,
 )
+from platterpus.ui.main_window_remake import FinishedRip
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.post_rip_record import EacLogRender, PostRipRecord
 from platterpus.ui.unknown_album import (
@@ -2757,6 +2758,38 @@ class RipMixin(MainWindowShared):
             else:
                 post_rip_thread = None
 
+            # What later work on THIS rip would need, frozen now: an automatic CTDB
+            # repair (TASKS R133) and a second try for its cover (R427) both come
+            # later, when the window may show another disc and Settings may have
+            # changed, and the copies re-made then must be the format this rip made.
+            self._note_finished_rip(
+                FinishedRip(
+                    rip_dir=Path(rip_dir),
+                    rip_log=self._last_rip_log,
+                    disc_tracks_hint=(
+                        int(getattr(self, "_current_num_tracks", 0) or 0) or None
+                    ),
+                    transcode_fmt=transcode_fmt,
+                    mp3_vbr_quality=self._config.mp3_vbr_quality,
+                    opus_bitrate_kbps=self._config.opus_bitrate_kbps,
+                    vorbis_quality=self._config.vorbis_quality,
+                    aac_bitrate_kbps=self._config.aac_bitrate_kbps,
+                    extras_plan=extras_plan,
+                    log_file=Path(log_path),
+                    flac_verify=bool(
+                        self._config.verify_flac_after_rip
+                        and not self._backend.self_verifies_encode()
+                    ),
+                    cover_plan=CoverPlan(
+                        mode=self._config.cover_art,
+                        embed=embed,
+                        save_file=save_file,
+                        max_embed_px=self._config.cover_art_max_px,
+                        additional=self._config.save_additional_art,
+                    ),
+                )
+            )
+
             # Opt-in CTDB verify (KDD-14 Phase 1): a second, TOC-keyed
             # verification path alongside AccurateRip. Runs off the GUI thread
             # (network lookup + local FLAC decode), AFTER any post-rip metaflac
@@ -2764,30 +2797,6 @@ class RipMixin(MainWindowShared):
             # mid-rewrite. Works for known and unknown discs (CTDB is keyed by
             # TOC, not MBID).
             if self._config.ctdb_verify_after_rip:
-                # What an automatic CTDB repair of THIS rip would need, frozen now
-                # (TASKS R133): the CTDB answer lands later, when the window may
-                # show another disc and Settings may have changed, and the copies
-                # re-made after a repair must be the format this rip made.
-                self._note_ctdb_repair_context(
-                    CtdbRepairContext(
-                        rip_dir=Path(rip_dir),
-                        rip_log=self._last_rip_log,
-                        disc_tracks_hint=(
-                            int(getattr(self, "_current_num_tracks", 0) or 0) or None
-                        ),
-                        transcode_fmt=transcode_fmt,
-                        mp3_vbr_quality=self._config.mp3_vbr_quality,
-                        opus_bitrate_kbps=self._config.opus_bitrate_kbps,
-                        vorbis_quality=self._config.vorbis_quality,
-                        aac_bitrate_kbps=self._config.aac_bitrate_kbps,
-                        extras_plan=extras_plan,
-                        log_file=Path(log_path),
-                        flac_verify=bool(
-                            self._config.verify_flac_after_rip
-                            and not self._backend.self_verifies_encode()
-                        ),
-                    )
-                )
                 self._start_ctdb_verify(rip_dir, wait_for=post_rip_thread)
 
             # Opt-in (default on) FLAC encode-verify — only for a backend that
@@ -3299,6 +3308,7 @@ class RipMixin(MainWindowShared):
             return
         log.info("%s", message)
         self._rip_progress.append_log_line(message)
+        self._watch_for_cover_again(generation)  # offered again if unanswered (R427)
 
     def _on_lyrics_done(self, generation: int, result: object) -> None:
         """The lyrics step finished (GUI thread): its lines, a summary and each

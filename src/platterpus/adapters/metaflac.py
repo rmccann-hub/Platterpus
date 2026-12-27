@@ -31,6 +31,7 @@ import subprocess
 from pathlib import Path
 
 from platterpus import diagnostics
+from platterpus.killable import KillableJob, was_cancelled
 from platterpus.parsers.metaflac_tags import parse_exported_tags, parse_stream_seconds
 
 log = logging.getLogger(__name__)
@@ -73,11 +74,24 @@ class MetaflacAdapter:
       alone (call `read_tags` + dict update if you want full replace).
     """
 
-    def __init__(self, binary_name: str = "metaflac") -> None:
+    def __init__(
+        self, binary_name: str = "metaflac", job: KillableJob | None = None
+    ) -> None:
         # `binary_name` is what we pass to subprocess; resolution is
         # PATH-based unless the caller passes an absolute path. The
         # config's `metaflac_path` is forwarded here at construction.
         self._binary: str = binary_name
+        # The job whose `cancel()` ends every run this adapter makes, or None
+        # for one nothing needs to stop.
+        self._job: KillableJob | None = job
+
+    def killed_by(self, job: KillableJob) -> MetaflacAdapter:
+        """The same metaflac, with every run made through ``job``.
+
+        For work a closing window must be able to stop (TASKS R427): `subprocess.run`
+        never hands its child out, so nothing could kill it (`killable`).
+        """
+        return MetaflacAdapter(self._binary, job)
 
     def read_tags(self, flac_path: Path) -> dict[str, str]:
         """Return the FLAC's Vorbis comments as a dict.
@@ -174,18 +188,7 @@ class MetaflacAdapter:
         argv: list[str] = [self._binary, *args]
         frozen: tuple[str, ...] = tuple(argv)
         try:
-            proc = subprocess.run(  # noqa: S603 — the resolved metaflac binary plus adapter-built args, a list, no shell
-                argv,
-                capture_output=True,
-                text=True,
-                timeout=_METAFLAC_TIMEOUT_S,
-                # A metaflac that decides to prompt would otherwise block forever in
-                # a GUI process with no terminal — "hung with no explanation" is the
-                # least diagnosable failure there is.
-                stdin=subprocess.DEVNULL,
-                encoding="utf-8",
-                errors="replace",  # a stray non-UTF-8 byte must not raise here
-            )
+            proc = self._spawn(argv)
         except FileNotFoundError as exc:
             return self._fail(
                 f"metaflac binary not found ({self._binary})",
@@ -219,6 +222,9 @@ class MetaflacAdapter:
                 cause=exc,
             )
 
+        if was_cancelled(proc):
+            # We ended it, so metaflac did not fail: nothing for the diagnostics.
+            raise MetaflacError("metaflac was stopped", argv=frozen)
         if proc.returncode != 0:
             merged = diagnostics.bounded_output(
                 (proc.stdout or "") + (proc.stderr or "")
@@ -232,6 +238,23 @@ class MetaflacAdapter:
                 output=merged,
             )
         return proc.stdout or ""
+
+    def _spawn(self, argv: list[str]) -> subprocess.CompletedProcess[str]:
+        """Run ``argv`` to its end: through the job when there is one."""
+        if self._job is not None:  # the same capture, and no stdin, as below
+            return self._job.run(argv, timeout=_METAFLAC_TIMEOUT_S)
+        return subprocess.run(  # noqa: S603 — the resolved metaflac binary plus adapter-built args, a list, no shell
+            argv,
+            capture_output=True,
+            text=True,
+            timeout=_METAFLAC_TIMEOUT_S,
+            # A metaflac that decides to prompt would otherwise block forever in
+            # a GUI process with no terminal — "hung with no explanation" is the
+            # least diagnosable failure there is.
+            stdin=subprocess.DEVNULL,
+            encoding="utf-8",
+            errors="replace",  # a stray non-UTF-8 byte must not raise here
+        )
 
     @staticmethod
     def _fail(

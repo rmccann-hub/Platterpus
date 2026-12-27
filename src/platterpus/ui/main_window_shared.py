@@ -127,9 +127,9 @@ if TYPE_CHECKING:
     from platterpus.ui.drive_picker import DrivePicker
     from platterpus.ui.drive_setup_dialog import DriveSetupDialog
     from platterpus.ui.host_setup_dialog import HostSetupDialog
-    from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
     from platterpus.ui.main_window_disc_return import ParkedDisc
     from platterpus.ui.main_window_helpers import FinishedLine
+    from platterpus.ui.main_window_remake import FinishedRip
 
     # TYPE_CHECKING-only, and it has to be: ``main_window_rip`` imports THIS
     # module at runtime (every mixin inherits the seam), so a real import here
@@ -286,7 +286,6 @@ class MainWindowShared(_SeamBase):
     #: from (recorded with a "closed" outcome if the app closes mid-repair).
     _ctdb_repair_generation: int | None
     _ctdb_repair_pending: CtdbVerifyResult | None
-    _ctdb_repair_contexts: dict[int, CtdbRepairContext]
 
     # In-flight rip bookkeeping.
     _active_rip_params: RipParameters | None
@@ -573,12 +572,17 @@ class MainWindowShared(_SeamBase):
         # Defined in CtdbRepairMixin (main_window_ctdb_repair.py); RipMixin calls
         # them from the finish handler and the CTDB check's landing:
         def _init_ctdb_repair_state(self) -> None: ...
-        def _note_ctdb_repair_context(self, context: CtdbRepairContext) -> None: ...
         def _arm_ctdb_repair(self, generation: int, result: object) -> None: ...
         def _route_ctdb_result(
             self, generation: int, result: object
         ) -> object | None: ...
         def _land_ctdb_repair_on_close(self) -> None: ...
+
+        # RemakeMixin and CoverAgainMixin (main_window_remake.py,
+        # main_window_cover_again.py, TASKS R427); RipMixin calls them from the
+        # finish handler and the cover step's landing:
+        def _note_finished_rip(self, rip: FinishedRip) -> None: ...
+        def _watch_for_cover_again(self, generation: int) -> None: ...
 
         # Defined in UpdateMixin (main_window_update.py). Declared on the seam
         # because it answers "may I raise a dialog right now?" for EVERY surface

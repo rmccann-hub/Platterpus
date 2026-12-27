@@ -60,6 +60,7 @@ from platterpus.ui.drive_picker import DrivePicker
 from platterpus.ui.getting_started_dialog import GettingStartedDialog
 from platterpus.ui.main_window_cache_check import CacheCheckMixin
 from platterpus.ui.main_window_cover import CoverPreviewMixin
+from platterpus.ui.main_window_cover_again import CoverAgainMixin
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairMixin
 from platterpus.ui.main_window_deps import DependencyMixin
 from platterpus.ui.main_window_disc_return import DiscReturnMixin, ParkedDisc
@@ -276,6 +277,7 @@ class MainWindow(
     QMainWindow,
     RipMixin,
     CtdbRepairMixin,
+    CoverAgainMixin,
     WorkTimeMixin,
     UpdateMixin,
     ProvisioningMixin,
@@ -1264,6 +1266,9 @@ class MainWindow(
             self._ctdb_repair_thread, self._ctdb_repair_worker, deadline=deadline
         )
         self._land_ctdb_repair_on_close()
+        # A cover asked for again: ended, and what it did recorded, before the
+        # flush below for the same reason (TASKS R427).
+        self._stop_cover_again(deadline)
         # Now it is safe to disarm: the reader has been dealt with synchronously
         # above, so the timer has nothing left to rescue and must not fire into a
         # torn-down window.

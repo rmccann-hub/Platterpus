@@ -376,7 +376,10 @@ nearest goal, for example "Output format differs from Fast verified".
   **Also save back cover and booklet images** to pull down the extra artwork
   the Cover Art Archive holds for the release and save it beside the album.
   If the connection fails after the rip, the app asks up to three times over a
-  few seconds; the log line and the rip report say how often it asked.
+  few seconds; the log line and the rip report say how often it asked. If it
+  still could not be reached, a line under the finished rip says so, with a
+  **Get the cover** button that asks again: use it before you start another rip.
+  If the cover cannot be fetched or added, none of your files is changed.
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
   **Set cover art from file…** to point at your own image instead.

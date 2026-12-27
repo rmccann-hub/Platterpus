@@ -78,6 +78,7 @@ from platterpus.reconciled_verdict import reconcile_verdict, repaired_tracks
 from platterpus.time_left import Pacer, TimeLeft, line, system_clock_is_24h
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.ui.accessibility import announce
+from platterpus.ui.cover_again_row import CoverAgainRow
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.external_open import open_path_externally
 
@@ -514,6 +515,10 @@ class RipProgress(QWidget):
         self._comparison_label.setVisible(False)
         root.addWidget(self._comparison_label)
 
+        # A finished rip whose cover never came, offered again (TASKS R427).
+        self.cover_again: CoverAgainRow = CoverAgainRow(self)
+        root.addWidget(self.cover_again)
+
         # --- The tabbed body: one scroll surface per tab, never nested --------
         # Everything below the headline goes into tabs. The point is not
         # tidiness, it is that **only one tab is visible at a time**, so the pane
@@ -833,6 +838,7 @@ class RipProgress(QWidget):
         self._read_effort_label.setVisible(False)
         self._comparison_label.clear()
         self._comparison_label.setVisible(False)
+        self.cover_again.clear()
         self._ctdb_label.clear()
         self._ctdb_label.setVisible(False)
         self._ctdb_repair_label.clear()

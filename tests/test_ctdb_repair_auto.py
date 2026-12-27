@@ -69,8 +69,9 @@ from platterpus.killable import KillableJob, was_cancelled
 from platterpus.parsers.rip_log import AccurateRipResult
 from platterpus.rip_report import _ctdb
 from platterpus.ui import main_window_ctdb_repair as repair_mixin
+from platterpus.ui import main_window_remake as remake_mixin
 from platterpus.ui.failure_text import LOG_POINTER
-from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
+from platterpus.ui.main_window_remake import REPAIRED_FLAC, FinishedRip
 from platterpus.uiscript import record_grading
 from platterpus.workers.ctdb_repair_worker import CtdbRepairOutcome, CtdbRepairWorker
 
@@ -507,8 +508,8 @@ def repair_window(qapp: object):  # type: ignore[no-untyped-def]
         window.deleteLater()
 
 
-def _context(disc: _Disc, *, flac_verify: bool = True) -> CtdbRepairContext:
-    return CtdbRepairContext(
+def _context(disc: _Disc, *, flac_verify: bool = True) -> FinishedRip:
+    return FinishedRip(
         rip_dir=disc.paths[0].parent,
         rip_log=_plain_log(),
         disc_tracks_hint=3,
@@ -534,7 +535,7 @@ def test_with_the_switch_off_nothing_is_repaired_and_the_user_is_told(
     disc = _Disc(tmp_path, 16, _errors())
     before = disc.snapshot()
     generation = window._rip_generation
-    window._note_ctdb_repair_context(_context(disc))
+    window._note_finished_rip(_context(disc))
     window._arm_ctdb_repair(generation, disc.result)
     assert not window._ctdb_repair_busy, "the switch is off; nothing may hold the move"
     window._on_ctdb_verified(generation, disc.result)
@@ -569,7 +570,7 @@ def test_the_window_repairs_records_the_read_and_reruns_the_checks(
     monkeypatch.setattr(
         window, "_start_flac_verify", lambda *a, **k: reruns.append("flac_verify")
     )
-    window._note_ctdb_repair_context(_context(disc))
+    window._note_finished_rip(_context(disc))
     # The CTDB daemon holds the move before it emits.
     window._arm_ctdb_repair(generation, disc.result)
     assert window._ctdb_repair_busy and not window._post_rip_work_settled()
@@ -644,7 +645,7 @@ def test_a_landed_repair_names_itself_in_the_eac_layout_log_before_the_report(
         original(gen, attribute, value)
 
     monkeypatch.setattr(window, "_record_post_rip_result", _recording)
-    window._note_ctdb_repair_context(_context(disc))
+    window._note_finished_rip(_context(disc))
     window._arm_ctdb_repair(generation, disc.result)
     window._on_ctdb_verified(generation, disc.result)
     _pump_until(qapp, lambda: not window._ctdb_repair_busy)
@@ -701,7 +702,7 @@ def test_a_newer_rip_declines_the_repair_and_says_so_in_the_record(
     window._open_post_rip_record()
     disc = _Disc(tmp_path, 19, _errors())
     generation = window._rip_generation
-    window._note_ctdb_repair_context(_context(disc))
+    window._note_finished_rip(_context(disc))
     window._rip_generation += 1
     window._open_post_rip_record()
     window._arm_ctdb_repair(generation, disc.result)
@@ -727,7 +728,7 @@ def test_the_derived_copies_are_made_again_from_the_repaired_flac(
     disc = _Disc(tmp_path, 20, _errors())
     generation = window._rip_generation
     context = dataclasses.replace(_context(disc), transcode_fmt="mp3")
-    window._note_ctdb_repair_context(context)
+    window._note_finished_rip(context)
     record = window._post_rip_record(generation)
     record.transcode = record.derived_verify = object()
     record.checksums, record.audio_md5, record.flac_verify = {}, {}, object()
@@ -747,7 +748,7 @@ def test_the_derived_copies_are_made_again_from_the_repaired_flac(
         transcoded.append((list(paths), fmt))
         return TranscodeResult(transcoded=len(paths))
 
-    monkeypatch.setattr(repair_mixin, "transcode_files", _fake_transcode)
+    monkeypatch.setattr(remake_mixin, "transcode_files", _fake_transcode)
     calls: list[tuple[str, object]] = []
     monkeypatch.setattr(
         window,
@@ -764,7 +765,7 @@ def test_the_derived_copies_are_made_again_from_the_repaired_flac(
         "_start_flac_verify",
         lambda rip_dir, wait_for: calls.append(("flac_verify", wait_for)),
     )
-    window._rerun_after_ctdb_repair(generation)
+    window._rerun_after_masters_changed(generation, REPAIRED_FLAC)
     assert record.transcode is None and record.derived_verify is None
     assert record.checksums is None and record.audio_md5 is None
     assert record.flac_verify is None

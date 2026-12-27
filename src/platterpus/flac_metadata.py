@@ -87,6 +87,10 @@ class FlacMetadata:
     pictures: tuple[FlacPicture, ...] = ()
     vendor: str = ""
     problem: str = ""
+    #: Where the encoded audio begins: the byte after the last metadata block.
+    #: ``None`` unless every block was read cleanly. What `cover_swap` compares
+    #: from, to say a tag or picture write left the audio alone (TASKS R427).
+    audio_start: int | None = None
 
     def values(self, key: str) -> list[str]:
         """Every value stored under ``key``, in file order.
@@ -223,6 +227,7 @@ def _read(handle: BinaryIO) -> FlacMetadata:
     pictures: list[FlacPicture] = []
     vendor = ""
     problem = ""
+    audio_start: int | None = None
     for _ in range(MAX_BLOCKS):
         header = _read_exact(handle, 4)
         if header is None:
@@ -255,6 +260,7 @@ def _read(handle: BinaryIO) -> FlacMetadata:
             handle.seek(length, 1)
         if is_last:
             problem = ""
+            audio_start = handle.tell()
             break
     else:
         problem = f"more than {MAX_BLOCKS} metadata blocks without a last one"
@@ -264,4 +270,5 @@ def _read(handle: BinaryIO) -> FlacMetadata:
         pictures=tuple(pictures),
         vendor=vendor,
         problem=problem,
+        audio_start=audio_start,
     )
