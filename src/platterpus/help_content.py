@@ -624,9 +624,10 @@ to install it deliberately.
 
 **cyanrip update channel** — *Change cyanrip build…* has an **Offer beta
 (pre-release) cyanrip builds** tick-box under the published list: off means
-stable, the default. Stable builds come from a closed handshake round; beta
-builds are published by the fork for testing and are expected to change
-again. Ordering is by the fork's own release counter rather than by version
+stable, the default. A stable build is one the fork offers to everyone, usually
+after a closed handshake round approved it, but not always: the offer always
+says whether this one is approved. Beta builds are published by the fork for
+testing and are expected to change again. Ordering is by the fork's own release counter rather than by version
 number, because the fork's version string deliberately tracks upstream's
 and cannot be compared.
 

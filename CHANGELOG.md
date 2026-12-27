@@ -24,6 +24,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Our half of the handshake with the cyanrip fork declares version 14 of the shared rules** (TASKS R429), now that both sides have said their checks implement it. Nothing in the app changes.
 
+- **cyanrip `.41` is recorded as published** (TASKS R458): the fork put it on both of its channels on 2026-12-27. Until round 48 approves it, *Check for updates* offers it as **Install it anyway** and says that rips made with it are marked *not yet approved*. Help said that every stable build comes from a closed handshake round; it now says that the offer tells you whether this one is approved.
+
 ## [0.7.143] — 2026-12-27
 
 ### Added

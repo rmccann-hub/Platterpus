@@ -1284,7 +1284,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-09 | Tests live alongside the package, not inside it | in force | — |
 | KDD-10 | License: GPL-3.0-only (decided 2026-05-30) | amended | its own amendment of 2026-07-02: the SPDX `license` field replaced the classifier |
 | KDD-11 | Rip log: EAC-equivalent archival content, weaker integrity | amended | KDD-18 (cyanrip's log, signed `Log FUN512:`); KDD-28 refines its "weaker integrity" |
-| KDD-12 | AccurateRip + CTDB scope, corrected from the brief | amended | KDD-51: CTDB submission is in scope; its own correction of 2026-10-26 |
+| KDD-12 | AccurateRip + CTDB scope, corrected from the brief | amended | KDD-51: CTDB submission is in scope; its own correction of 2026-10-26, answered 2026-12-27 |
 | KDD-13 | EAC bit-perfect settings audit | amended | KDD-18 (its rows corrected for cyanrip), KDD-28, KDD-29; its own flag correction of 2026-08-19 |
 | KDD-14 | CTDB integration: verify (Python), then repair (wrap `ctdb-cli`; shipping TBD) | amended | KDD-47: repair is built natively, superseding Phase 2's `ctdb-cli`; KDD-51: submission is in scope |
 | KDD-15 | Drive setup wizard writes `whipper.conf` (via whipper's own commands) | superseded | KDD-18: the offset is the GUI's own, sent as `-s`, and the old ripper's config file is never written |
@@ -1409,6 +1409,8 @@ The brief lists "AccurateRip submission" and "CTDB verification" as confirmed Li
 The practical takeaway: archival verification on Linux is already solid — AccurateRip is wired through and visible in the GUI. Adding CTDB as a second verification path is post-v1 work whose cost is manageable.
 
 **Correction 2026-10-26 (the EAC parity plan of record, row 14): the AccurateRip-submission bullet is unverified.** It cites no source. It rests on the 2026-05-28 chat log (`ad43679d`), and `git log -S` finds no committed document that gives one; `docs/archive/upstream-modification-investigation.md` (`3710cb0d`) repeats it. AccurateRip's own pages, read 2026-10-26, say less and partly otherwise: its list of compatible programs (`http://www.accuraterip.com/software.htm`) names five, dBpoweramp, Exact Audio Copy, Rip, XLD and Songbook, the last three for the Mac, so "only EAC and dBpoweramp" is wrong as stated; none of the five runs on Linux; and neither page says whether a submission from a program not on the list is refused. Its home page says access is "free for non-commercial usage, commercial usage is restricted to prior agreement". Whether AccurateRip accepts submissions from a program it has not listed is open (TASKS R52); if it does not, that is not ours to change. The CTDB-submission bullet ("likely subject to the same trust-gate") was never checked either, and EAC's CTDB plugin does submit (`output_reference/EAC_flac/eac_baseline_police_classics.log:258`, "has been submitted"). The bullets above stay as written.
+
+**Answered 2026-12-27, from a primary source the cyanrip fork found and we read ourselves.** Asked on 2025-04-13 for a Linux program that can submit, AccurateRip's maintainer (Spoon, the dBpoweramp forum's administrator) replied: *"Only EAC and dbpoweramp can submit to accuraterip."* (`https://forum.dbpoweramp.com/forum/dbpoweramp/cd-ripper/331574-native-linux-program-that-supports-submitting-to-accuraterip-ctdb-or-similar`). AccurateRip's own *3rd Party Access* page (`http://www.accuraterip.com/3rdparty-access.htm`) says access by a third-party program "requires prior agreement" and is "restricted to approved programs". So the bullet was right about who may submit, though it named no source, and the list of five programs is of those that read the database. A submission of ours would need AccurateRip's agreement; it is not something we can build our way to.
 
 ### KDD-13 — EAC bit-perfect settings audit
 
@@ -1977,7 +1979,7 @@ recommendation, which is exactly when the reason has to survive.
 
 | # | Question | Ruling |
 |---|---|---|
-| D1 | May a new cyanrip build reach stable before a round reviews it? | **No.** Beta first; stable only after a round reviews it. Proposed to the fork as v7 release-ordering text. |
+| D1 | May a new cyanrip build reach stable before a round reviews it? | **No.** Beta first; stable only after a round reviews it. Proposed to the fork as v7 release-ordering text. **One exception, 2026-12-27:** `.41` went straight to stable while round 48 was open, on the owner's word that day as the fork records it (`cyanrip@0747e89a`); protocol v8 §6b allows either side to release on any channel. The app says of it that no round has approved it yet, and installs it only when asked. |
 | D2 | Tag-key casing | **Uniform capitals, written by cyanrip**, with both `DISCTOTAL` and `TOTALDISCS`. A tag-format change, so it costs a round; that cost is accepted and the ruling is firm. |
 | D3 | Where "Copy diagnostics…" lives | **Help**, where people look when something is wrong. |
 | D4 | The testing items in Tools | **A Tools → Advanced ▸ submenu.** Uninstall stays visible. |

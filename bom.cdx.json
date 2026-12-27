@@ -585,7 +585,7 @@
         },
         {
           "name": "platterpus:pin-under-review",
-          "value": "178ed48 (0.9.4-rc3+platterpus.41, round 48, published: no)"
+          "value": "178ed48 (0.9.4-rc3+platterpus.41, round 48, published: yes)"
         },
         {
           "name": "platterpus:test-pin",
@@ -647,7 +647,7 @@
         },
         {
           "name": "platterpus:published",
-          "value": "no"
+          "value": "yes"
         }
       ]
     },

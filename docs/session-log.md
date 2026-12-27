@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, later still — `.41` is out, on stable, and the records follow
+
+- **Merged.** #698 (R456, the fork's lap 3, our lap 4 held), after one failure of mine: the status block named the held lap in a form its own test refuses. Run the status test after touching that block, not only the lap checks.
+- **The fork published `.41` straight to stable** (`cyanrip@0747e89a`, release 60 on both channels), before round 48 closed, on the owner's word as the fork records it. I had told the owner to put it on beta, and the roadmap page said so too. Both are corrected.
+- **What a stable build that no round has approved does to our users** was asked of our own code with the fork's manifest, not reasoned: `.41` is offered, called not yet approved, and never the default button. One sentence of Help did promise more (R458).
+- **AccurateRip's answer.** The fork found the primary source R52 had lacked since October. Read at the source: only EAC and dBpoweramp may submit. The fork also relays a word of the owner's on it that we have not had ourselves, so it is asked, not acted on.
+- **Left for the owner:** the Full acceptance run of `.41` with 0.7.143; the word to send lap 4; R52's one question.
+
 ## 2026-12-27, after the release — the slower reads mended, and lap 4 written
 
 - **Released.** 0.7.143 at `fee762fc`, 05:57Z, on the owner's word, after `main`'s own run passed on that commit. Six files, attested. The fork's `.41` waits for nothing of ours now.

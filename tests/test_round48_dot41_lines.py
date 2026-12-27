@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """cyanrip `.41`'s new lines, read beside `.40`'s (the fork's round 48 lap 1, S5 to S7).
 
-`.41` is built at `cyanrip@178ed480` and is not published; no drive had printed any of
-these when this was written. **Where each text comes from:** the pre-gap forms are the
+`.41` is built at `cyanrip@178ed480`, published on 2026-12-27 (TASKS R458); no drive had
+printed any of these when this was written. **Where each text comes from:** the pre-gap forms are the
 ones the fork's own rendering test expects (`tests/logrender.c` there, the stretch of
 LSN 145567 to 145568), the stop is `tests/rip_images.py`'s `no_disc_stops_the_read`,
 and the C2 value is `tests/logrender.c:1390`'s. Each reader is also given `.40`'s form,
