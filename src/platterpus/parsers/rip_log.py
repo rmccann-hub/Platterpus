@@ -195,11 +195,14 @@ class RippingInfo:
     gap_detection: str = ""
     cd_r_detected: bool | None = None
     # Whether the drive can change its read speed (cyanrip's "Speed:" banner
-    # line). False = the drive reported speed as "unchangeable", so cyanrip
-    # ABORTS the rip if handed `-S` — the read-speed ladder must not send it
-    # (real-hardware finding, 2026-07-01: the BDR-209D reports unchangeable).
-    # True = a speed was set or reported "changeable"; None = unknown/legacy log.
+    # line). False = the drive reported speed as "unchangeable", or refused the
+    # one it was asked for. True = reported "changeable". None = not said: no
+    # line, a drive not asked, or `8x`, which says what was ASKED and that no
+    # error came back; the BDR-209D answers so and reads as before (R456).
     speed_changeable: bool | None = None
+    # That line's value as printed, screened, "" with no line. The ladder's lock
+    # reads it (`read_speed_lock`), and the report carries it (schema v61).
+    speed_line: str = ""
     # The read speed the drive DECLARES (GET PERFORMANCE), from `.36`'s
     # `Drive speed:` line under `Speed:` (the fork's round 42 lap 1 S29, accepted
     # in our lap 2 S17; TASKS R193). Verbatim, screened, "" with no line. The two

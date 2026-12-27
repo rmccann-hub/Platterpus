@@ -365,9 +365,8 @@ class Config:
     #      quality can only go UP (see read_speed_ladder.py).
     #   "fixed" — always rip at `read_speed` (below), no escalation. This is the
     #      "advanced fixed speed" / "disable the ladder" option.
-    # NOTE: whether the drive honours `-S` at all is hardware-gated (the tested
-    # BDR-209D is unverified); if it's ignored the ladder degrades to plain
-    # re-reads at the drive's speed — no regression.
+    # NOTE: a drive may take a speed and ignore it (the BDR-209D does). The ladder
+    # sees that from one slower pass and goes on to `-Z` (`read_speed_lock`).
     read_speed_mode: str = "auto_ladder"
     # The fixed drive read speed (cyanrip's `-S N`) when read_speed_mode ==
     # "fixed". 0 = let the drive pick its maximum (also the ladder's first rung).

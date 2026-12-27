@@ -24,6 +24,7 @@ import hashlib
 import logging
 import math
 import re
+import statistics
 import subprocess
 import threading
 import time
@@ -81,6 +82,8 @@ from platterpus.read_speed_ladder import (
     recovery_secure_rerip_ceiling,
     unstable_tracks,
 )
+from platterpus.read_speed_lock import OPEN as SPEED_LOCK_OPEN
+from platterpus.read_speed_lock import SpeedLock, clean_track_speeds, judge_speed_lock
 from platterpus.record_embed import (
     DESCRIBES_ALBUM,
     DESCRIBES_SECURING,
@@ -1141,10 +1144,10 @@ class RipWorker(QObject):
         # GUI reads this at finish for the report + results-pane caveat. Empty on
         # a clean disc.
         self._last_unstable_tracks: list[int] = []
-        # Set true once a pass's log reveals the drive can't change read speed
-        # (cyanrip aborts on `-S` for such a drive). Once locked, the ladder
-        # escalates via `-Z` only and never sends `-S` again this rip.
-        self._speed_locked: bool = False
+        # Closed once a pass shows that asking for a speed is unsafe, was refused
+        # or changed nothing (`read_speed_lock`). Once closed it stays closed: the
+        # ladder escalates via `-Z` only and sends no `-S` again this rip.
+        self._speed_lock: SpeedLock = SPEED_LOCK_OPEN
         # Per-track auto-fix history: one dict per unstable track we re-ripped
         # alone with a harder -Z ({track, reripped_z, converged, replaced}). The
         # GUI folds this into the report and results pane. Empty when nothing was
@@ -2093,6 +2096,10 @@ class RipWorker(QObject):
         # ladder must not judge it by that one (see `judge_step_down`).
         logs_seen: set[str] = set()
         log_is_this_passes = False
+        # What the pass before was asked for and how fast its tracks were read,
+        # which this one is held against.
+        speeds_before: dict[int, float] = {}
+        speed_before = 0
         attempt = 0
         while True:
             attempt += 1
@@ -2148,18 +2155,22 @@ class RipWorker(QObject):
             # `_auto_fix_unstable_tracks`), and whatever it can't rescue is flagged
             # via the report's `unstable_tracks`.
             self._last_unstable_tracks = unstable_tracks(parsed_log)
-            # Learn from this pass's log whether the drive can change read speed.
-            # If it CAN'T, cyanrip aborts the whole rip when handed `-S`, so the
-            # ladder must never send it — we lock the speed and escalate via `-Z`
-            # only (real-hardware finding, 2026-07-01). Pass 1 always runs at max
-            # (no `-S`), so an unchangeable drive is detected before any `-S` is
-            # ever sent — the abort can't happen.
-            # Locked unless the log says the speed CAN change: an unknown answer
-            # locks too (round 36 lap 15 S5, TASKS R95), since a build that
-            # aborts on a refused `-S` may print a wording we read as None.
-            info = getattr(parsed_log, "ripping_info", None)
-            if getattr(info, "speed_changeable", None) is not True:
-                self._speed_locked = True
+            # May the next pass be asked for a slower speed, and did this one slow
+            # down (`read_speed_lock`)? Pass 1 always runs at max (no `-S`), so a
+            # drive or a build that cannot take a speed is known before one is sent
+            # (real-hardware finding, 2026-07-01). A closed lock is never reopened:
+            # the next pass sends no speed, and its log would read as free to ask.
+            slowed: bool | None = None
+            if not self._speed_lock.locked:
+                self._speed_lock = judge_speed_lock(
+                    parsed_log,
+                    asked_speed=speed,
+                    before=speeds_before,
+                    asked_before=speed_before,
+                )
+                slowed = self._speed_lock.slowed
+            speeds_now = clean_track_speeds(parsed_log)
+            speeds_before, speed_before = speeds_now, speed
             # "Clean" means the pass completed (exit 0) and read without
             # unrecoverable errors. It deliberately does NOT fold in read
             # instability: an unstable track is handled separately (auto-fix, then
@@ -2170,7 +2181,19 @@ class RipWorker(QObject):
             # (review-confirmed bug).
             clean = success and not had_read_errors
             self._speed_attempts.append(
-                SpeedAttempt(attempt, speed, secure_rerip, clean=clean)
+                SpeedAttempt(
+                    attempt,
+                    speed,
+                    secure_rerip,
+                    clean=clean,
+                    measured_x=(
+                        round(statistics.median(speeds_now.values()), 2)
+                        if speeds_now
+                        else None
+                    ),
+                    slowed=slowed,
+                    speed_lock=self._speed_lock.reason,
+                )
             )
             # Escalate only in auto_ladder mode, only on a pass that FINISHED with
             # unrecoverable read errors, and only while the ladder + hard cap
@@ -2203,7 +2226,8 @@ class RipWorker(QObject):
             step = next_step(
                 current_speed=speed,
                 current_secure_rerip=secure_rerip,
-                speed_locked=self._speed_locked,
+                speed_locked=self._speed_lock.locked,
+                lock_reason=self._speed_lock.reason,
                 # The user's -Z is the ceiling when they set one — the ladder never
                 # escalates beyond the number they picked. When they left it at 0
                 # (no secure re-rip requested), the read-error recovery still needs

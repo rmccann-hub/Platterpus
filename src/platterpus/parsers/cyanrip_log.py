@@ -403,10 +403,11 @@ _ACCURATERIP_DISC_STATUS = re.compile(r"^AccurateRip:\s+(?P<value>\S(?:.*\S)?)\s
 #
 # **If upstream's wording ever arrives** (`Speed:          default`, no
 # parenthetical), `_take_speed_cap` reads neither word and leaves
-# `speed_changeable` at None, "not determined". The speed lock is then ENGAGED:
-# `rip_worker` locks on anything but True (TASKS R95), so no `-S` reaches a drive
-# that may refuse it and abort the pass (`Device does not support changing
-# speeds!`, their P5). Pinned by `tests/test_cyanrip_rc3_readiness.py`.
+# `speed_changeable` at None, "not determined". The speed lock is then ENGAGED
+# (`read_speed_lock`, TASKS R95), so no `-S` reaches a drive that may refuse it and
+# abort the pass (`Device does not support changing speeds!`, their P5). Pinned by
+# `tests/test_cyanrip_rc3_readiness.py`. The fork's `.28` and later do not abort,
+# and their `default (drive not asked …)` leaves the lock open (R456).
 _SPEED_CAP = re.compile(r"^Speed:\s+(?P<text>\S(?:.*\S)?|[^\S\n])\s*$")
 # `.36`'s `Drive speed:` line, under `Speed:` (the fork's round 42 lap 1 S29,
 # accepted in our lap 2 S17; TASKS R193): what the drive DECLARES through GET
@@ -2153,6 +2154,7 @@ class _Disc:
     overread_lead_out: bool | None = None
     overread_mode: str = ""
     speed_changeable: bool | None = None
+    speed_line: str = ""
     drive_speed_declared: str = ""
     drive_speed_low_x: float | None = None
     drive_speed_high_x: float | None = None
@@ -2874,7 +2876,13 @@ def _take_accuraterip_disc_status(disc: _Disc, match: re.Match[str]) -> bool:
 
 
 def _take_speed_cap(disc: _Disc, match: re.Match[str]) -> bool:
-    """Whether the drive lets us change read speed (cyanrip ABORTS on `-S` if not)."""
+    """The `Speed:` line as printed, and whether the drive can change its speed.
+
+    `8x` alone is a request that no error came back from, so it answers neither
+    way (TASKS R456; the fork's round 48 lap 3 S17): it was read as a yes until
+    0.7.144, on a drive that takes every speed and changes nothing.
+    """
+    disc.speed_line = inbound_text.screen_line(match.group("text")).text.strip()
     text = match.group("text").lower()
     # "unchangeable" contains "changeable", so test the negative first.
     if "unchangeable" in text:
@@ -2883,7 +2891,7 @@ def _take_speed_cap(disc: _Disc, match: re.Match[str]) -> bool:
     # S8); `default (disc image, 8x not applied)` names no drive, so stays None.
     elif "failed" in text:
         disc.speed_changeable = False
-    elif "changeable" in text or (text and text[0].isdigit()):
+    elif "changeable" in text:
         disc.speed_changeable = True
     return True
 
@@ -5313,6 +5321,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
             read_offset_correction=disc.read_offset,
             overread_lead_out=disc.overread_lead_out,
             speed_changeable=disc.speed_changeable,
+            speed_line=disc.speed_line,
             drive_speed_declared=disc.drive_speed_declared,
             drive_speed_low_x=disc.drive_speed_low_x,
             drive_speed_high_x=disc.drive_speed_high_x,

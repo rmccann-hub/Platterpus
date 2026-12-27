@@ -92,6 +92,8 @@ class RipBlock(TypedDict):
     gap_detection: str | None
     cd_r_detected: bool | None
     speed_changeable: bool | None
+    #: v61 (R456): the `Speed:` line as printed: what was asked, not what happened.
+    speed_line: str | None
     c2_pointers: bool | None
     #: v46: what the `C2 errors:` line says the capabilities page declares
     #: (`c2_declaration.C2_DECLARED_STATES`) and the ripper's parenthetical.
@@ -1062,6 +1064,12 @@ class SpeedPassBlock(TypedDict):
     speed_label: str
     secure_rerip_matches: int
     clean: bool
+    #: v61 (R456): the middle of the clean tracks' `Extraction speed:`; `speed` is
+    #: what was asked for. None where the ripper prints no such line.
+    measured_speed_x: float | None
+    #: v61: whether it read more slowly than the pass before, by those speeds. None:
+    #: no speed was asked for, or there was nothing to compare. Never from `speed`.
+    slowed_down: bool | None
 
 
 class ChaseAttemptBlock(TypedDict):
@@ -1194,6 +1202,9 @@ class ReportReadSpeedBlock(TypedDict, total=False):
     final_speed: int
     final_speed_label: str
     final_secure_rerip_matches: int
+    #: v61 (R456): why the ladder stopped asking for slower passes
+    #: (`read_speed_lock`); null while it was free to ask.
+    speed_lock_reason: str | None
     escalated: bool
     unresolved: bool
     unstable_tracks: list[int]

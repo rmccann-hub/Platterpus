@@ -1097,7 +1097,15 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      left open, all of the stretch or less; else null). `rip.c2_declared` reads
 #      `.41`'s `CD Read feature` wording as `declared_supported`, that phrase its
 #      reason. Additions only.
-REPORT_SCHEMA_VERSION: int = 60
+# v61 (2026-12-27, after 0.7.143 shipped v60; TASKS R456): `rip.speed_line`, the
+#      `Speed:` line as printed, and `rip.speed_changeable` is null where that line
+#      is a speed alone (`8x`): it says what was asked and that no error came back,
+#      and it read as true until now. `read_speed.speed_lock_reason`, why the ladder
+#      stopped asking for slower passes (null while it was free to); and in each
+#      `read_speed.attempts` row `measured_speed_x`, the middle of the clean tracks'
+#      `Extraction speed:` beside the `speed` asked for, and `slowed_down`, whether
+#      that fell from the pass before (null: not asked, or nothing to compare).
+REPORT_SCHEMA_VERSION: int = 61
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -2751,11 +2759,11 @@ def _rip_block(
         "overread_lead_out": getattr(info, "overread_lead_out", None),
         "gap_detection": getattr(info, "gap_detection", "") or None,
         "cd_r_detected": getattr(info, "cd_r_detected", None),
-        # Whether the drive reports it can change read speed. False means
-        # cyanrip's `-S` aborts the rip, so the ladder escalates via `-Z`
-        # only (the BDR-209D is speed-locked — real-hardware finding). None
-        # when the log didn't say (older cyanrip / legacy-format logs).
+        # Whether the drive reports it can change read speed. False: it said it
+        # cannot, or refused the speed it was asked for. None when the log didn't
+        # say, a speed alone (`8x`) included, which is a request (v61).
         "speed_changeable": getattr(info, "speed_changeable", None),
+        "speed_line": getattr(info, "speed_line", "") or None,
         # v11: three facts that reach the human-readable EAC-layout log and were
         # absent from the machine record, so an automated consumer could not see
         # what the rip actually did. `c2_pointers` is the field the fork's §2.5

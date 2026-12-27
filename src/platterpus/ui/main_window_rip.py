@@ -5604,19 +5604,25 @@ class RipMixin(MainWindowShared):
             return  # clean single-pass rip — no clutter
         if escalated:
             final = summary.get("final_speed_label", "?")
+            # Slower only where a pass measured slower, or could not be compared; a
+            # drive that refuses or ignores the speed was read again, not slower
+            # (TASKS R456), and the person is told which.
+            held = summary.get("speed_lock_reason")
+            if held:
+                how = f"being read again without slowing down ({held})"
+                needed = f"was read again without slowing down ({held})"
+            else:
+                how = f"slowing to {final}"
+                needed = f"needed a slower re-read (down to {final})"
             if summary.get("unresolved"):
                 message = (
-                    "⚠ Read-speed ladder: the disc still had read errors after "
-                    f"slowing to {final} — some tracks may not be bit-perfect "
-                    "(see the report)."
+                    f"⚠ Read-speed ladder: the disc still had read errors after {how} "
+                    "— some tracks may not be bit-perfect (see the report)."
                 )
                 log.warning("%s", message)
                 self._rip_progress.set_status(message)
             else:
-                message = (
-                    "Read-speed ladder: the disc needed a slower re-read (down to "
-                    f"{final}); it then read clean."
-                )
+                message = f"Read-speed ladder: the disc {needed}; it then read clean."
                 log.info("%s", message)
             self._rip_progress.append_log_line(message)
         consistent = [n for n in fixed if n not in verified]

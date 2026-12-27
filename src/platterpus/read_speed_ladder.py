@@ -39,10 +39,12 @@ Bazzite + Pioneer BDR-209D validation before this is treated as authoritative):*
   (b) whether cyanrip can re-rip a *subset* of tracks at a new speed, or the whole
       disc must re-run (today we re-run the whole disc — safe, if slower — which
       is exactly why (a)'s instability is flagged rather than auto-re-ripped);
-  (c) RESOLVED on hardware (2026-07-01): the BDR-209D reports speed as
-      "unchangeable" and cyanrip ABORTS on ``-S`` there — so once the banner
-      reports speed_changeable=False the ladder degrades to plain re-reads and
-      never sends a speed again.
+  (c) RESOLVED on hardware (2026-07-01), and again on 2026-12-26: the BDR-209D
+      reported its speed as "unchangeable", and cyanrip aborted on ``-S`` there.
+      From the fork's ``.28`` nothing aborts, and the same drive takes the request
+      and ignores it. :mod:`platterpus.read_speed_lock` decides after each pass
+      whether a speed may be sent and whether the last one did anything; once it
+      says no, the ladder sends none again and only raises ``-Z`` (TASKS R456).
 """
 
 from __future__ import annotations
@@ -154,6 +156,15 @@ class SpeedAttempt:
     speed: int  # 0 = drive default/max
     secure_rerip_matches: int
     clean: bool
+    #: The middle of the clean tracks' own `Extraction speed:`, what the drive did
+    #: beside `speed`, what it was asked for; None where the ripper prints none.
+    measured_x: float | None = None
+    #: Whether it read more slowly than the pass before, by those speeds; None where
+    #: no speed was asked for or nothing could be compared.
+    slowed: bool | None = None
+    #: Why no slower pass was asked for after this one (`read_speed_lock`); "" while
+    #: the ladder was free to ask.
+    speed_lock: str = ""
 
 
 def next_step(
@@ -163,6 +174,7 @@ def next_step(
     ladder: tuple[int, ...] = DEFAULT_LADDER,
     max_secure_rerip: int = MAX_SECURE_REREP,
     speed_locked: bool = False,
+    lock_reason: str = "drive can't change speed",
 ) -> LadderStep | None:
     """Given the pass that just failed, return the next attempt — or None to stop.
 
@@ -173,11 +185,10 @@ def next_step(
     unknown current speed is treated as the top rung so escalation still makes
     progress.
 
-    ``speed_locked`` (real-hardware finding, 2026-07-01): when the drive can't
-    change read speed, cyanrip **aborts** the rip if handed ``-S`` — so the speed
-    rungs are not just ineffective, they're dangerous. When set, we skip the speed
-    ladder entirely and escalate ONLY ``-Z`` at the current (max) speed, so ``-S``
-    is never sent. This keeps the sole working lever on such a drive.
+    ``speed_locked`` (:mod:`platterpus.read_speed_lock`): asking for a speed is
+    unsafe, was refused, or changed nothing. We then skip the speed rungs and
+    escalate ONLY ``-Z``, with no ``-S`` at all, the one lever left on such a drive.
+    ``lock_reason`` is said to the person, so they can see why nothing got slower.
     """
     try:
         if not ladder:
@@ -203,15 +214,15 @@ def next_step(
                     ),
                 )
         # At the floor speed (or a speed-locked drive): escalate -Z instead of
-        # going slower. Stay at the current speed — for a locked drive that's max
-        # (0), since we must never emit an -S value cyanrip would reject.
-        step_speed = current_speed if speed_locked else floor
+        # going slower. A locked drive is sent no speed at all (0): it was refused
+        # or ignored, so repeating it would only make the log claim it again.
+        step_speed = 0 if speed_locked else floor
         next_z = max(current_secure_rerip + 1, _Z_FLOOR)
         if next_z <= max_secure_rerip:
             # `-Z N` is satisfied by N+1 identical passes, so that is the number
             # the reason names; it said "{N} passes agree" until 2026-09-28.
             reason = (
-                "drive can't change speed — re-reading until "
+                f"{lock_reason} — re-reading until "
                 f"{next_z + 1} passes are identical (-Z {next_z})"
                 if speed_locked
                 else f"still failing at {_speed_label(floor)} — re-reading until "
@@ -429,12 +440,19 @@ def attempts_to_report(
                     speed_label=_speed_label(a.speed),
                     secure_rerip_matches=a.secure_rerip_matches,
                     clean=a.clean,
+                    measured_speed_x=a.measured_x,
+                    slowed_down=a.slowed,
                 )
                 for a in attempts
             ],
             "final_speed": last.speed,
             "final_speed_label": _speed_label(last.speed),
             "final_secure_rerip_matches": last.secure_rerip_matches,
+            # v61 (R456): why the ladder stopped asking for slower passes; null
+            # while it was free to ask.
+            "speed_lock_reason": next(
+                (a.speed_lock for a in attempts if a.speed_lock), None
+            ),
             # Did we ever have to step down / re-read harder than the first pass?
             "escalated": len(attempts) > 1,
             # The honest flag: the disc never read clean at the floor, OR a track

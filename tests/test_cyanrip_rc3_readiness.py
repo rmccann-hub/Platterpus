@@ -817,7 +817,8 @@ def test_ctdb_names_the_data_track_rather_than_a_partial_rip(tmp_path: object) -
         # cyanrip@aa45b975:src/cyanrip_log.c:922-926.
         ("default (unchangeable)", False),
         ("default (changeable)", True),
-        ("8x", True),
+        # What was asked for, with no error: not an answer (TASKS R456).
+        ("8x", None),
         # Upstream rc3's wording, which the fork did NOT take (their §3): not
         # determined. From 2026-10-29 the speed lock engages on that too (TASKS
         # R95; `tests/test_rip_worker.py`).
@@ -840,20 +841,24 @@ def test_the_speed_line_comment_states_the_lock_the_worker_applies() -> None:
     TASKS R119 (finding 8 of the 2026-11-03 Full run): the comment above
     `_SPEED_CAP` said an undetermined answer left the speed lock off, while the
     worker had locked on anything but True since R95. A comment is where the next
-    reader learns the rule, so it is held to the code it describes: the worker's
-    condition is read from its source (the floor: it must be found), and the
-    comment must say the lock engages and must not say the old claim.
+    reader learns the rule, so it is held to the code it describes: the lock is
+    asked (`read_speed_lock`, R456) for the wording the comment names, and for
+    `.28`'s, and the comment must say what it answered and not the old claim.
     """
     from pathlib import Path
 
     import platterpus
+    from platterpus.read_speed_lock import judge_speed_lock
 
+    def locked(value: str) -> bool:
+        parsed = parse_cyanrip_log(f"cyanrip 0.9.4\nSpeed:          {value}\n")
+        return judge_speed_lock(parsed, asked_speed=0, before={}).locked
+
+    assert locked("default") is True
+    assert locked("default (drive not asked whether it can change speed)") is False
     src = Path(platterpus.__file__).resolve().parent
     worker = (src / "workers" / "rip_worker.py").read_text(encoding="utf-8")
-    assert 'getattr(info, "speed_changeable", None) is not True' in worker, (
-        "the worker's speed-lock condition moved; re-read the comment above "
-        "_SPEED_CAP against it"
-    )
+    assert "judge_speed_lock(" in worker, "the worker no longer asks this lock"
     lines = (src / "parsers" / "cyanrip_log.py").read_text(encoding="utf-8")
     before = lines.split("\n_SPEED_CAP = ", 1)[0].splitlines()
     comment: list[str] = []
@@ -864,6 +869,7 @@ def test_the_speed_line_comment_states_the_lock_the_worker_applies() -> None:
     block = " ".join(comment)
     assert len(comment) >= 5, block  # the comment block was found
     assert "The speed lock is then ENGAGED" in block, block
+    assert "(drive not asked …)` leaves the lock open" in block, block
     assert "NOT engaged" not in block, block
     assert "locks only on False" not in block, block
 
