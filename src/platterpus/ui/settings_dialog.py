@@ -810,8 +810,9 @@ class SettingsDialog(CenteredDialog):
         self._read_speed_mode_combo.setToolTip(
             "Adaptive ladder (recommended): start at the drive's top speed and, "
             "only if a disc reads with errors, re-rip it a rung slower "
-            "(max → 8× → 4× → 2×) and then re-read harder. Quality only ever "
-            "goes up. Fixed speed disables the ladder and always rips at the "
+            "(max → 8× → 4× → 2×) and then re-read harder. A drive that refuses "
+            "or ignores a slower speed is re-read harder straight away. Quality "
+            "only ever goes up. Fixed speed disables the ladder and always rips at the "
             "speed below (advanced; some drives read marginal discs better slow)."
         )
         form.addRow("Read speed:", self._read_speed_mode_combo)

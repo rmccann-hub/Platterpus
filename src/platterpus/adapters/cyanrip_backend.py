@@ -315,10 +315,10 @@ class CyanripImpl(RipBackend):
         # a positive speed is requested (> 0); 0 means "let the drive pick" (its
         # maximum), so the default fast rip omits `-S` entirely. The adaptive
         # ladder (read_speed_ladder.py) feeds progressively slower values here on
-        # a re-rip of a marginal disc. Hardware finding (2026-07-01, BDR-209D):
-        # a drive that reports its speed as "unchangeable" makes cyanrip ABORT
-        # the rip on `-S` (EINVAL) — so the worker/ladder never send a speed
-        # once the log banner reports speed_changeable=False.
+        # a re-rip of a marginal disc. Up to the fork's `.27` a drive that refused
+        # `-S` made cyanrip ABORT the rip (EINVAL; the BDR-209D, 2026-07-01), so the
+        # ladder sends one only where the log shows that it is safe, and stops once
+        # a pass shows it did nothing (`read_speed_lock`, TASKS R456).
         if read_speed > 0:
             argv += ["-S", str(read_speed)]
         # `-l <comma-list>`: rip ONLY these (1-based) track numbers. Used by the

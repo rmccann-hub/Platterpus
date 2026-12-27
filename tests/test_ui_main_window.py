@@ -1190,6 +1190,16 @@ def test_a_finished_rip_teaches_the_drive_its_speed_but_a_uniform_rip_does_not(
     profile = window._drive_profiles.get(_PIONEER_FP)
     assert profile is not None and profile.read_rate is None, "a failed rip taught"
 
+    # A disc the ladder read again: the log is its last pass's, at 2x (TASKS R456).
+    from platterpus.read_speed_ladder import SpeedAttempt
+
+    first = SpeedAttempt(1, 0, 0, clean=False)
+    window._last_speed_attempts = [first, SpeedAttempt(2, 2, 0, clean=True)]
+    window._learn_read_rate(rip_log, success=True)
+    profile = window._drive_profiles.get(_PIONEER_FP)
+    assert profile is not None and profile.read_rate is None, "a slow pass taught"
+
+    window._last_speed_attempts = [first]
     window._learn_read_rate(rip_log, success=True)
     profile = window._drive_profiles.get(_PIONEER_FP)
     assert profile is not None and profile.read_rate is not None
@@ -7878,6 +7888,29 @@ def test_read_speed_summary_loud_when_unresolved(teardown_threads) -> None:
     window._append_read_speed_summary()
     assert any("still had read errors" in line for line in lines)
     assert "still had read errors" in window._rip_progress._status_label.text()
+
+
+@pytest.mark.parametrize("clean", [True, False])
+def test_read_speed_summary_never_says_slower_of_a_drive_that_was_not(
+    teardown_threads, clean: bool
+) -> None:
+    """TASKS R456: the disc was read again, and not slower, and the window says both."""
+    from platterpus.read_speed_ladder import SpeedAttempt
+
+    window = teardown_threads()
+    lines: list[str] = []
+    window._rip_progress.append_log_line = lines.append  # type: ignore[method-assign]
+    held = "asked for 8×, and the drive read no slower (3.0× before, 3.0× now)"
+    window._last_speed_attempts = [
+        SpeedAttempt(1, 0, 0, clean=False),
+        SpeedAttempt(2, 8, 0, clean=False, slowed=False, speed_lock=held),
+        SpeedAttempt(3, 0, 2, clean=clean, speed_lock=held),
+    ]
+    window._append_read_speed_summary()
+    said = [line for line in lines if "Read-speed ladder" in line]
+    assert len(said) == 1 and f"without slowing down ({held})" in said[0], lines
+    assert "slower re-read" not in said[0] and "slowing to" not in said[0]
+    assert ("still had read errors" in said[0]) is not clean
 
 
 def test_read_speed_summary_silent_on_clean_single_pass(teardown_threads) -> None:

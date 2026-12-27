@@ -611,7 +611,9 @@ class DriveMixin(MainWindowShared):
         extraction times hold every read of a track, which would make the drive
         look several times slower. A failed rip teaches nothing; a cancelled one
         teaches the tracks it finished, as its log records them, less any track
-        paranoia skipped on (`read_rate.struggled`, TASKS R63).
+        paranoia skipped on (`read_rate.struggled`, TASKS R63). A disc the ladder
+        read again teaches nothing either: the log is its last pass's, read slower
+        or with `-Z` (TASKS R456).
         """
         from dataclasses import replace
 
@@ -622,6 +624,14 @@ class DriveMixin(MainWindowShared):
             if params is None or not success and not self._rip_cancelled:
                 return
             if params.secure_rerip_matches > 0 and not params.secure_rerip_dynamic:
+                return
+            passes = len(getattr(self, "_last_speed_attempts", ()) or ())
+            if passes > 1:
+                log.info(
+                    "drive reading speed: nothing learned from a disc read %d times "
+                    "over; its last pass is not how fast this drive reads",
+                    passes,
+                )
                 return
             tracks = getattr(rip_log, "tracks", ()) or ()
             sample = read_rate.first_pass_sample(tracks)

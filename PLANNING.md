@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (235):
+**`src/platterpus/`, the top level** (236):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -159,7 +159,7 @@ Platterpus/
 `option_labels.py`, `other_reads.py`, `output_writable.py`, `overwrite_answers.py`,
 `paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
 `pregap_reread.py`, `pregap_search.py`, `read_offset_check.py`, `read_rate.py`,
-`read_speed_ladder.py`, `reader_release.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
+`read_speed_ladder.py`, `read_speed_lock.py`, `reader_release.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
 `record_drive_declared.py`, `record_embed.py`, `record_encode_failures.py`,
 `record_failed_reads.py`, `record_fate.py`, `record_reads.py`, `record_system.py`,
 `record_track_v11.py`, `record_track_v17.py`, `record_vendor_settings.py`, `redraw_run.py`,
@@ -491,6 +491,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`accuraterip_line.py`** (2026-12-23, TASKS R417) — one AccurateRip result as one line of the re-read record, its confidence given once. The rip's sidecar and the block rebuilt from a report both use it. Pure.
 - **`accuraterip_standing.py`** — what AccurateRip can say about a disc, read off the lookup's own disc-level answer: in its database (even with every track failing), not in it, the lookup failed, or not determined. The securing pass reads it to decide the second read of a disc nothing outside the drive vouched for (the owner's word of 2026-10-20), and it holds the one wording for each answer. Pure, never raises.
 - **`read_speed_ladder.py`** — the pure decision logic for the adaptive read-speed ladder: start fast, slow down / re-read harder (down to cyanrip `-Z`) only when a disc needs it — quality only goes up. No Qt, no subprocess, never raises.
+- **`read_speed_lock.py`** — after each of those passes, whether a slower speed may be asked for at all and whether the last one did anything, read off the tracks' own `Extraction speed:` and never off the `Speed:` line, which says what was asked (TASKS R456). Pure, never raises.
 - **`ladder_trigger.py`** — the one predicate for whether a pass steps the ladder down (`judge_step_down`), and the sentence saying which condition refused. cyanrip exits 1 whenever the drive failed a read, so the old gate on exit 0 ended the ladder on the one pass it exists for (the fork's round 30 lap 9 S27). A pass now steps when Platterpus did not stop it, cyanrip exited 0 or 1, the log is the pass's own, no encode failed, it finished every requested track (`why_pass_incomplete`: the `Rip completed:` footer, then our own track blocks, with stock cyanrip's finish report as the fallback), and the drive failed a read, with `.20`'s paranoia skips taken out (`RipLog.drive_read_errors`). Pure, never raises; `tests/test_ladder_trigger.py` and the ladder tests in `tests/test_rip_worker.py`, which start from the filed 2026-10-04 log.
 - **`securing_pass.py`** — whether the securing pass (the targeted `-Z` re-read of the tracks AccurateRip did not confirm, or of a ladder's unstable tracks) runs after the album pass, over which tracks, and why not. `why_no_securing_pass` is the gate: a clean exit 0 that Platterpus did not stop passes on cyanrip's word, as it always did; every other case, exit 1 included, is `ladder_trigger.why_pass_unfinished`'s to answer, so an exit-1 pass is secured only when its log shows it finished (ruling C1, KDD-41). `plan_securing_pass` turns that answer into the tracks, the trigger and the `-Z`, and records a refusal as `skipped_reason: album_pass_unfinished`. Pure, never raises; the worker runs the plan.
 - **`rip_pass_exit.py`** — which pass of a rip an exit status describes, said the same way by every reader. Since schema v31 the report's `ripper_exit_code` is the album pass's and `securing_pass_started` / `securing_pass_exit_code` carry the securing pass's; `PassExits.phrase()` is the one sentence (`album pass exit 1; securing pass exit 0`) the status line, the audit, the rig check and the script runner quote, and an older report with no per-pass record keeps its plain `ripper exit N`. Pure, never raises.

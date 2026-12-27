@@ -1264,6 +1264,10 @@ def test_cli_refuses_an_eac_log(tmp_path: Path, capsys) -> None:
 
 
 def test_schema_version_is_27() -> None:
+    # v61 (TASKS R456): `rip.speed_line`; `read_speed.speed_lock_reason`, and each
+    # attempt's `measured_speed_x` and `slowed_down`. `rip.speed_changeable` is null
+    # for a speed alone.
+    #
     # v27 added `environment.dependencies_measured_at`: when the dependency
     # versions were measured, since a long session's can be hours old.
     #
@@ -1477,7 +1481,7 @@ def test_schema_version_is_27() -> None:
     # v60 (2026-12-26, TASKS R439) added `rip.media_change`, the disc that leaves the
     # drive under a rip (`tests/test_media_change.py`). Additions only; v59 shipped
     # in 0.7.142.
-    assert REPORT_SCHEMA_VERSION == 60
+    assert REPORT_SCHEMA_VERSION == 61
 
 
 def _issue_codes(report: dict) -> set[str]:

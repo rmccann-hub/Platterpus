@@ -840,8 +840,12 @@ def test_speed_changeable_parsed_from_banner() -> None:
     )
     assert changeable.ripping_info.speed_changeable is True
 
+    # A speed alone is what was ASKED, with no error: the BDR-209D answers so and
+    # reads as fast as before (TASKS R456). Read as a yes until 0.7.144.
     a_set_speed = parse_cyanrip_log("cyanrip 0.9.3 (release)\nSpeed:          8x\n")
-    assert a_set_speed.ripping_info.speed_changeable is True
+    assert a_set_speed.ripping_info.speed_changeable is None
+    assert a_set_speed.ripping_info.speed_line == "8x"
+    assert unchangeable.ripping_info.speed_line == "default (unchangeable)"
 
     # Absent Speed line (or a legacy-format log) → unknown, not a false negative.
     absent = parse_cyanrip_log("cyanrip 0.9.3 (release)\nOffset:  +667 samples\n")
@@ -2833,12 +2837,12 @@ def test_c2_is_FALSE_for_every_way_the_drive_can_say_no() -> None:
         assert disc.c2_pointers is False, text
 
 
-def test_speed_is_changeable_when_the_row_names_a_number() -> None:
-    """`"changeable" in text or (text and text[0].isdigit())` — the mutant needs both.
+def test_a_speed_alone_is_not_an_answer_to_whether_it_can_change() -> None:
+    """`48x` says what was asked and that no error came back, not that it can change.
 
-    cyanrip aborts on `-S` when the drive cannot change speed, so this decides
-    whether we may pass the flag at all. A row that reports a bare speed number is
-    the evidence that it can, and `and` throws that half away.
+    It was read as a yes until 0.7.144, on a drive that takes every speed and changes
+    nothing (TASKS R456; the fork's round 48 lap 3 S17). The word `changeable` is the
+    only yes, and `unchangeable`, which contains it, is a no.
     """
     from platterpus.parsers.cyanrip_log import _SPEED_CAP, _Disc, _take_speed_cap
 
@@ -2847,7 +2851,7 @@ def test_speed_is_changeable_when_the_row_names_a_number() -> None:
     for text, expected in (
         ("changeable", True),
         ("4x, changeable", True),
-        ("48", True),
+        ("48", None),
         ("default (unchangeable)", False),
         ("unchangeable", False),
     ):

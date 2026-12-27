@@ -509,17 +509,19 @@ def test_auto_ladder_speed_locked_drive_escalates_z_never_sends_S(
         # speed, so asking again is futile.
         ("default (setting 8x failed)", True),
         # Answers we read as "not determined" lock too (TASKS R95, our round 36
-        # lap 15 S5): upstream rc3's bare `default`, and the wording the fork's
-        # round 36 lap 12 S11 proposed for a drive not asked.
+        # lap 15 S5): upstream rc3's bare `default`, which a build that aborts on
+        # a refused `-S` may print.
         ("default", True),
-        ("default (drive not asked whether it can change speed)", True),
         ("default (disc image, 8x not applied)", True),
-        # The control: a drive that says it can change speed is sent `-S`, so
-        # the rows above cannot pass because the ladder never sends it.
+        # The controls: these are sent `-S`, so the rows above cannot pass because
+        # the ladder never sends it. The second is what every build from `.28`
+        # prints on a first pass, and those read on after a refusal. It locked the
+        # ladder on every drive until 0.7.144 (R456, the fork's round 48 lap 3 S19).
         ("default (changeable)", False),
+        ("default (drive not asked whether it can change speed)", False),
     ],
 )
-def test_the_speed_lock_engages_unless_the_log_says_the_speed_can_change(
+def test_the_speed_lock_engages_unless_a_speed_may_be_asked_for(
     qapp: QApplication, tmp_path: Path, speed: str, locked: bool
 ) -> None:
     backend = _per_pass_backend(tmp_path, [(_stock_log(errors=3, speed=speed), 1)])
@@ -593,8 +595,35 @@ def _filed_full_run(
     return text
 
 
+#: The three drives a request for a slower speed can meet (TASKS R456).
+_OBEYS, _IGNORES, _REFUSES = "obeys", "ignores", "refuses"
+
+
+def _as_the_drive_read_it(text: str, call: dict[str, object], drive: str) -> str:
+    """``text`` as cyanrip writes it for a pass that was sent this call's `-S`.
+
+    A log says `Speed:          8x` where the request met no error and `default
+    (setting 8x failed)` where it did (``cyanrip@178ed480:src/drive_caps.c:168-180``),
+    and never what the drive then did. That is in each track's own `Extraction
+    speed:`: at the speed asked for on a drive that obeys, unchanged on the others.
+    """
+    asked = call["read_speed"]
+    if not asked:
+        return text
+    line = f"default (setting {asked}x failed)" if drive == _REFUSES else f"{asked}x"
+    text = re.sub(r"(?m)^Speed:( +)\S.*$", rf"Speed:\g<1>{line}", text)
+    if drive != _OBEYS:
+        return text
+    share = float(str(asked)) / 40.0  # against a first pass at the drive's own 40x
+    return re.sub(
+        r"(?m)^(    Extraction speed:  )(\d+\.\d)x$",
+        lambda m: f"{m[1]}{float(m[2]) * share:.3f}x",
+        text,
+    )
+
+
 def _per_pass_backend(
-    tmp_path: Path, passes: list[tuple[str | None, int]]
+    tmp_path: Path, passes: list[tuple[str | None, int]], *, drive: str = _OBEYS
 ) -> _FakeBackend:
     """A ripper that writes pass N's log and exits with pass N's code.
 
@@ -602,15 +631,17 @@ def _per_pass_backend(
     which is a pass that failed before cyanrip opened its log. The last entry
     repeats. Every written log carries its pass number in the finish line, as a
     real one carries its own timestamps, so no two passes write the same bytes.
+    ``drive`` is what the drive does with a speed it is asked for.
     """
     album = tmp_path / "Album"
     album.mkdir(parents=True, exist_ok=True)
     backend = _FakeBackend(handle=_FakeHandle(lines=["ripping"], exit_code=0))
 
-    def side_effect(_call: dict[str, object]) -> None:
+    def side_effect(call: dict[str, object]) -> None:
         n = len(backend.rip_calls)
         text, code = passes[min(n, len(passes)) - 1]
         if text is not None:
+            text = _as_the_drive_read_it(text, call, drive)
             anchor = "Ripping finished at 2026-10-04T15:06:22-04:00"
             stamped = (
                 text.replace(anchor, f"{anchor} (pass {n})")
@@ -821,6 +852,74 @@ def test_a_disc_the_drive_never_reads_cleanly_stops_at_the_ladder_floor(
     report = attempts_to_report(worker.speed_attempts)
     assert report is not None
     assert report["unresolved"] is True and report["escalated"] is True
+    # What each pass did, read off its tracks and not off what it was asked for.
+    assert [row["slowed_down"] for row in report["attempts"][:4]] == [
+        None,
+        True,
+        True,
+        True,
+    ]
+    assert report["speed_lock_reason"] is None
+
+
+#: `.28` and later, on a pass that was sent no speed (TASKS R456).
+_NOT_ASKED = "default (drive not asked whether it can change speed)"
+
+
+def _damaged_disc_on_dot28(first_line: str = _NOT_ASKED) -> str:
+    """The filed full run with a track the drive failed, under `.28`'s speed line."""
+    text = _filed_full_run(track18="read with errors.", ripping_errors="3")
+    return _rewrite(
+        text,
+        "Speed:          default (unchangeable)\n",
+        f"Speed:          {first_line}\n",
+    )
+
+
+@pytest.mark.parametrize(
+    ("drive", "sent", "reason"),
+    [
+        # EAC's *Allow speed reduction*: 8x, 4x, 2x, then re-read until it agrees.
+        (_OBEYS, [(0, 0), (8, 0), (4, 0), (2, 0), (2, 2), (2, 3)], None),
+        # The owner's BDR-209D: one pass shows it took no notice, and the two more
+        # it would have cost are not read. No speed is sent again.
+        (
+            _IGNORES,
+            [(0, 0), (8, 0), (0, 2), (0, 3)],
+            "asked for 8×, and the drive read no slower (1.2× before, 1.2× now)",
+        ),
+        (_REFUSES, [(0, 0), (8, 0), (0, 2), (0, 3)], "drive refused 8×"),
+    ],
+)
+def test_a_disc_with_read_errors_is_read_slower_on_a_drive_that_obeys(
+    qapp: QApplication,
+    tmp_path: Path,
+    drive: str,
+    sent: list[tuple[int, int]],
+    reason: str | None,
+) -> None:
+    """THE defect (the fork's round 48 lap 3 S19): from `.28` no slower pass ran."""
+    from platterpus.read_speed_ladder import attempts_to_report
+
+    backend = _per_pass_backend(tmp_path, [(_damaged_disc_on_dot28(), 1)], drive=drive)
+    worker = RipWorker(backend, _params(tmp_path, read_speed_mode="auto_ladder"))
+    lines: list[str] = []
+    worker.log_line.connect(lines.append)
+
+    worker.start_rip()
+
+    assert [
+        (call["read_speed"], call["secure_rerip_matches"]) for call in backend.rip_calls
+    ] == sent
+    report = attempts_to_report(worker.speed_attempts)
+    assert report is not None
+    assert report["speed_lock_reason"] == reason
+    assert report["attempts"][1]["slowed_down"] is (drive == _OBEYS)
+    # The person is told why nothing got slower, in the rip's own log pane.
+    said = [line for line in lines if "[read-speed ladder]" in line]
+    assert len(said) == len(sent) - 1, said
+    if reason is not None:
+        assert reason in said[1], said
 
 
 # --- The securing pass after a pass the drive could not read cleanly ---------
@@ -868,6 +967,7 @@ def _album_then_securing_backend(
         n = len(album_calls)
         text, code = album_passes[min(n, len(album_passes)) - 1]
         if text is not None:
+            text = _as_the_drive_read_it(text, call, _OBEYS)
             # Each pass's own bytes, as `_per_pass_backend` stamps them.
             anchor = "Ripping finished at 2026-10-04T15:06:22-04:00"
             stamped = (
