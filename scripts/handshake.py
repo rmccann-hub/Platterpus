@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Emit our outbound handshake file, and validate cyanrip's inbound one.
 
-The handshake (``docs/cyanrip-handshake.md``) is bidirectional: two files per
-round, two verifications, and no release from either side until both are in.
-Until now that was **prose**, and this project's own rule is that *a rule
+The handshake (``docs/cyanrip-handshake.md``) is bidirectional: a round is a run of
+laps, each side's own declaration, and it closes when both newest declarations are
+``GO`` (``docs/handshake-protocol.md`` §5b). Before this script that was **prose**, and this project's own rule is that *a rule
 nothing executes is not a rule* (``docs/testing.md`` §5.m). Twice a round has
 come back missing a required section, and both times it was noticed by luck.
 
@@ -20,16 +20,17 @@ So this script makes the protocol executable in both directions:
   back, and **what our verification decided** — read off ``docs/handshake/``.
 
 Neither direction is optional and neither is the default: a round is open until
-both files exist *and* our verification file **declares GO**. The verdict, not
-the file's existence, is what closes a round — round 7's verification is a
+both sides **declare GO**. The verdict, not a file's existence, is what closes a round — round 7's verification is a
 deliberate mid-round ``**HOLD**`` and a presence-only check reported it CLOSED,
 which would have let a release through with the round open.
 
 Usage::
 
-    python scripts/handshake.py --emit 5                 # start round 5 outbound
-    python scripts/handshake.py --check docs/handshake/inbound/round-4.md
+    python scripts/handshake.py --emit 48                # a skeleton lap of ours
+    python scripts/handshake.py --check docs/handshake/inbound/round-48-lap-01.md
     python scripts/handshake.py --status
+    python scripts/handshake.py --announce <lap> --peer <clone>   # send it
+    python scripts/handshake.py --help                   # every other flag
 """
 
 from __future__ import annotations
@@ -1931,7 +1932,18 @@ def _fenced_lines(lines: list[str]) -> list[bool]:
 #: ``seam-rules.md`` and ``OWNERSHIP.md``. The fork's round 46 lap 1 S26 says
 #: theirs implements it, and our round 46 lap 2 says ours does; declaring 13 then
 #: follows from round 46's later laps (:data:`DECLARED_PROTOCOL`).
-PROTOCOL_VERSION: int = 13
+#:
+#: **14 from 2026-12-27** (v14 §22, TASKS R429). Its two rows were implemented before
+#: the number moved: C52 and C53, two `GO`s on two builds, by :func:`two_builds_problem`
+#: from round 47. Its precondition holds: ``docs/handshake-protocol.md`` here and
+#: ``docs/handshake/PROTOCOL.md`` at the fork's ``14753562`` are byte for byte the same,
+#: and their round 48 lap 1 S2 says theirs implements it. The number was moved only
+#: once every row of §8 had been fed to this gate as a pair, a round that closes and
+#: the same round with the row's one difference
+#: (``tests/test_every_row_changes_the_gates_answer.py``), which found that C29 was
+#: asked by ``--check`` and never where a round closes. Our round 48 lap 2 says ours
+#: implements 14; :data:`DECLARED_PROTOCOL` stays 13 in it (v14 §22).
+PROTOCOL_VERSION: int = 14
 
 #: The protocol version OUR laps declare, which may trail :data:`PROTOCOL_VERSION`.
 #:
@@ -1983,6 +1995,12 @@ PROTOCOL_VERSION: int = 13
 #: **13 from 2026-12-16.** v13 §21: our round 46 lap 2 S17 said our gate implements
 #: 13, the fork's lap 3 S16 read it (`PROTOCOL_VERSION`) and declares 13, so our
 #: lap 4 declares 13.
+#:
+#: **Still 13 on 2026-12-27, with the gate at 14.** v14 §22: neither side declares 14
+#: until both have said, in a lap, that their gate implements it. The fork said it in
+#: round 48 lap 1 S2; our lap 2 says it and declares 13; their lap 3 is the first to
+#: declare 14, and :func:`protocol_to_declare` then gives 14 for our next lap. This
+#: moves to 14 in that commit.
 DECLARED_PROTOCOL: int = 13
 
 #: Sentinel for a field declared more than once with conflicting values. A real
@@ -3087,8 +3105,13 @@ def protocol_to_declare(round_number: int) -> int:
 C29_FROM_ROUND: Final[int] = 25
 
 
-def c29_problem(path: Path, text: str) -> str | None:
+def c29_problem(
+    path: Path, text: str, record: Iterable[Path] | None = None
+) -> str | None:
     """Row C29: why this file declares less than an earlier lap of its round, or None.
+
+    ``record`` is the round's files, where the caller has them: ``_grade_round`` passes
+    the ones it is grading. Without it the round's files are read from the record.
 
     **The FILE is refused, not the round.** That is the reading we proposed in our
     round 32 lap 6: a lap that under-declares is not graded, and the round can still
@@ -3107,7 +3130,7 @@ def c29_problem(path: Path, text: str) -> str | None:
         return None
     lap = _declared_lap(path, wire_fields(text), number)
     highest: tuple[int, str] | None = None
-    for other in _record_files(number):
+    for other in _record_files(number) if record is None else record:
         other_text = _safe_read(other)
         other_lap = _declared_lap(other, wire_fields(other_text), number)
         version = declared_protocol(other_text)
@@ -4554,6 +4577,31 @@ def _grade_round(
         two_builds = two_builds_problem(ours[-1], back[-1], num)
         if two_builds:
             their_blockers.append(two_builds)
+    # ROW C29 ON THE PATH THAT DECIDES A CLOSE (2026-12-27). Until then only `--check`
+    # asked it, so a round closed on a lap declaring 13 after one declaring 14. The FILE
+    # is refused, not the round: a later lap declaring enough can still close it. Found
+    # by feeding each row's case to the gate, which the fork asked for in its round 48
+    # lap 1 S3 (`tests/test_every_row_changes_the_gates_answer.py`).
+    # ROW C28 is named here too: a reasonless WITHDRAWN never ended a round, and the
+    # refusal said only that the verdict was not GO.
+    for newest, blockers in (
+        (ours[-1] if ours else None, our_blockers),
+        (back[-1] if back else None, their_blockers),
+    ):
+        if newest is None:
+            continue
+        newest_text = _safe_read(newest)
+        under_declared = c29_problem(newest, newest_text, [*sent, *back, *done])
+        if under_declared is not None:
+            blockers.append(under_declared)
+        if (
+            wire_verdict(newest_text) == WITHDRAWN
+            and _declares(wire_fields(newest_text), WITHDRAWN_REASON_FIELD) is not None
+        ):
+            blockers.append(
+                f"declares WITHDRAWN with no {WITHDRAWN_REASON_FIELD}, so it ends "
+                "nothing (row C28)"
+            )
     both_go = (
         verdict == "GO"
         and theirs == "GO"
