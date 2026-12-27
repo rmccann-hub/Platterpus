@@ -134,7 +134,18 @@ def test_a_truncated_tag_block_is_not_a_clean_read(tmp_path: Path) -> None:
 def test_a_file_that_never_flags_its_last_block_is_a_problem(tmp_path: Path) -> None:
     path = tmp_path / "t.flac"
     path.write_bytes(b"fLaC" + _block(0, bytes(34), last=False))
-    assert "ends before its last metadata block" in read_flac_metadata(path).problem
+    meta = read_flac_metadata(path)
+    assert "ends before its last metadata block" in meta.problem
+    assert meta.audio_start is None  # nobody may compare audio from a guess (R427)
+
+
+def test_it_says_where_the_audio_begins(tmp_path: Path) -> None:
+    """After the last block, whichever that is, and past any ID3 tag before them."""
+    for name, pictures, id3 in (("a", None, False), ("b", [picture_payload()], True)):
+        path = build_flac(tmp_path / f"{name}.flac", ["TITLE=x"], pictures, id3=id3)
+        header = path.read_bytes()
+        path.write_bytes(header + b"the audio")
+        assert read_flac_metadata(path).audio_start == len(header)
 
 
 @settings(max_examples=300, suppress_health_check=[HealthCheck.too_slow])

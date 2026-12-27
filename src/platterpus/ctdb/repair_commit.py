@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import os
 import shutil
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from platterpus import sibling_names
@@ -69,9 +69,13 @@ def _copy_kept(path: Path, backup: Path) -> None:
         raise CommitRefused(f"the copy of {path.name} did not match it", failure=True)
 
 
-def keep_original(path: Path) -> Path:
-    """Keep the original under the backup name; refuse to overwrite an earlier one."""
-    backup = backup_path(path)
+def keep_original(path: Path, backup: Path | None = None) -> Path:
+    """Keep the original under the backup name; refuse to overwrite an earlier one.
+
+    ``backup`` is the repair's own name for it unless the caller has another.
+    """
+    if backup is None:
+        backup = backup_path(path)
     if backup.exists():
         raise CommitRefused(
             f"{backup.name} is already there from an earlier repair; it is not "
@@ -84,17 +88,22 @@ def keep_original(path: Path) -> Path:
     return backup
 
 
-def commit(pairs: Sequence[tuple[Path, Path]]) -> dict[Path, Path]:
+def commit(
+    pairs: Sequence[tuple[Path, Path]],
+    kept_as: Callable[[Path], Path] = backup_path,
+) -> dict[Path, Path]:
     """Keep every original, then rename each ``(original, new)`` in; all or nothing.
 
     Returns ``{original path: where it was kept}``. Raises :class:`CommitRefused`
-    with the album left as it was.
+    with the album left as it was. ``kept_as`` says where each original is kept:
+    a repair keeps it for good beside the track; a cover added later
+    (``cover_swap``, TASKS R427) only until every track has been replaced.
     """
     kept: dict[Path, Path] = {}
     replaced: list[Path] = []
     try:
         for path, _new in pairs:
-            kept[path] = keep_original(path)
+            kept[path] = keep_original(path, kept_as(path))
         for path, new in pairs:
             os.replace(new, path)
             replaced.append(path)

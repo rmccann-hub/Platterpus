@@ -430,11 +430,21 @@ def _manifest_images(raw: bytes) -> list[dict[str, object]]:
     return [img for img in images if isinstance(img, dict)]
 
 
+def picture_there(folder: Path, stem: str) -> Path | None:
+    """The picture named ``stem`` (``cover``, ``back``…) already in ``folder``, or None."""
+    for extension in (".jpg", ".png", ".gif"):
+        path = folder / f"{stem}{extension}"
+        if path.exists():
+            return path
+    return None
+
+
 def save_additional_covers(
     rip_dir: Path,
     release_id: str,
     fetcher: Fetcher | None = None,
     retry: CoverRetry | None = None,
+    keep_existing: bool = False,
 ) -> list[str]:
     """Save the release's BACK cover and BOOKLET scans into ``rip_dir``.
 
@@ -446,6 +456,9 @@ def save_additional_covers(
     failure). Best-effort and **never raises** — extra art is a bonus. With
     ``retry``, a request that failed on the network is asked again, and
     ``retry.not_fetched()`` afterwards says what we got no answer about.
+    ``keep_existing`` leaves a picture already in the folder alone and does not
+    fetch it: the second time round (R427) it is one the first try saved, or one
+    the person put there.
     """
     mbid = (release_id or "").strip()
     if not mbid:
@@ -486,6 +499,9 @@ def save_additional_covers(
             booklet_n += 1
             stem = f"booklet-{booklet_n:02d}"
         else:
+            continue
+        if keep_existing and picture_there(rip_dir, stem) is not None:
+            have_back = have_back or stem == "back"
             continue
         if fetches >= MAX_EXTRA_IMAGES:
             log.warning(
@@ -640,31 +656,19 @@ def plan_actions(
     return (embed, save_file)
 
 
-def apply_cover_art(
-    rip_dir: Path,
+def fetch_for_rip(
     release_id: str,
-    embed: bool,
-    save_file: bool,
-    metaflac: MetaflacAdapter,
+    *,
+    mode: str,
     fetcher: Fetcher | None = None,
-    mode: str = "",
-    rip_log: object | None = None,
-    max_embed_px: int = 0,
     retry: CoverRetry | None = None,
-) -> CoverArtResult:
-    """Fetch the front cover and embed/save it in `rip_dir`'s FLACs.
+) -> tuple[bytes | None, CoverArtResult]:
+    """Fetch a rip's front cover, and say what came of it. Writes no file.
 
-    Returns a :class:`CoverArtResult` — a structured outcome the rip report
-    serializes, whose ``message`` is the one-line human summary for the log view
-    (this runs after the rip, so the status line already shows the fidelity
-    verdict — this goes to the log instead). ``mode`` is the Config.cover_art
-    value, recorded so the report knows art was *requested*. ``rip_log`` is this
-    rip's already-parsed log when the caller has one; it scopes the embed to the
-    files THIS rip wrote (see :func:`_tracks_to_embed_in`). ``max_embed_px`` is
-    Settings' limit on the embedded copy (0: none; R210). ``retry`` asks again
-    when the connection failed (R425); without it, once. Never raises:
-    per-file embed failures are logged and counted, everything else degrades to
-    a populated result.
+    The half of :func:`apply_cover_art` that asks, on its own because a cover asked
+    for again after the rip (``cover_again``, TASKS R427) needs the same request,
+    the same reasons and the same record, and puts the picture in another way.
+    Without a picture the result is complete, ``message`` included. Never raises.
     """
     result = CoverArtResult(mode=mode, release_id=(release_id or "").strip())
     data, reason, detail = _fetch_front_cover_detailed(
@@ -711,15 +715,47 @@ def apply_cover_art(
             + ("; then ".join(result.failed_tries) or detail or "no further detail"),
             where="adapters.cover_art.fetch_and_apply",
         )
-        return result
+        return None, result
 
     result.found = True
     result.reason = "ok"
     result.bytes = len(data)
+    result.format = (image_extension(data) or ".jpg").lstrip(".")
+    return data, result
+
+
+def apply_cover_art(
+    rip_dir: Path,
+    release_id: str,
+    embed: bool,
+    save_file: bool,
+    metaflac: MetaflacAdapter,
+    fetcher: Fetcher | None = None,
+    mode: str = "",
+    rip_log: object | None = None,
+    max_embed_px: int = 0,
+    retry: CoverRetry | None = None,
+) -> CoverArtResult:
+    """Fetch the front cover and embed/save it in `rip_dir`'s FLACs.
+
+    Returns a :class:`CoverArtResult` — a structured outcome the rip report
+    serializes, whose ``message`` is the one-line human summary for the log view
+    (this runs after the rip, so the status line already shows the fidelity
+    verdict — this goes to the log instead). ``mode`` is the Config.cover_art
+    value, recorded so the report knows art was *requested*. ``rip_log`` is this
+    rip's already-parsed log when the caller has one; it scopes the embed to the
+    files THIS rip wrote (see :func:`_tracks_to_embed_in`). ``max_embed_px`` is
+    Settings' limit on the embedded copy (0: none; R210). ``retry`` asks again
+    when the connection failed (R425); without it, once. Never raises:
+    per-file embed failures are logged and counted, everything else degrades to
+    a populated result.
+    """
+    data, result = fetch_for_rip(release_id, mode=mode, fetcher=fetcher, retry=retry)
+    if data is None:
+        return result
     # metaflac imports from a file, so the image always lands on disk
     # first; when only embedding was requested it's removed afterwards.
-    extension = image_extension(data) or ".jpg"
-    result.format = extension.lstrip(".")
+    extension = f".{result.format}"
     image_path = rip_dir / _image_name(extension, save_file=save_file)
     try:
         image_path.write_bytes(data)

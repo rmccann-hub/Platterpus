@@ -7,6 +7,8 @@ they're hermetic and don't require a real metaflac install.
 from __future__ import annotations
 
 import subprocess
+import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -16,6 +18,7 @@ import pytest
 from platterpus import diagnostics
 from platterpus.adapters import metaflac as metaflac_module
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
+from platterpus.killable import KillableJob
 
 
 def _ok(stdout: str = "") -> Any:
@@ -328,3 +331,38 @@ def test_stdin_is_never_inherited(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(metaflac_module.subprocess, "run", fake_run)
     MetaflacAdapter().read_tags(Path("/x/t.flac"))
     assert seen[0]["stdin"] is subprocess.DEVNULL
+
+
+def test_a_metaflac_we_stopped_did_not_fail(tmp_path: Path) -> None:
+    """`killed_by` (TASKS R427): the job's cancel ends the run, the caller is told,
+    and the diagnostics do not blame metaflac for it."""
+    script = tmp_path / "metaflac"
+    script.write_text("#!/bin/sh\nexec sleep 60\n")
+    script.chmod(0o755)
+    diagnostics.clear()
+    job = KillableJob("test metaflac")
+    adapter = MetaflacAdapter(str(script)).killed_by(job)
+    timer = threading.Timer(0.2, job.cancel)
+    timer.start()
+    began = time.monotonic()
+    with pytest.raises(MetaflacError, match="metaflac was stopped"):
+        adapter.read_tags(tmp_path / "t.flac")
+    timer.join()
+    assert time.monotonic() - began < 10
+    assert diagnostics.default_log().count() == 0
+
+
+def test_one_run_through_a_job_is_the_same_run(tmp_path: Path) -> None:
+    """Its output is read and its failure recorded as without one."""
+    script = tmp_path / "metaflac"
+    script.write_text("#!/bin/sh\necho TITLE=x\nexit 0\n")
+    script.chmod(0o755)
+    adapter = MetaflacAdapter(str(script)).killed_by(KillableJob("test metaflac"))
+    assert adapter.read_tags(tmp_path / "t.flac") == {"TITLE": "x"}
+    script.write_text("#!/bin/sh\necho no such block >&2\nexit 3\n")
+    diagnostics.clear()
+    with pytest.raises(MetaflacError) as caught:
+        adapter.read_tags(tmp_path / "t.flac")
+    assert caught.value.exit_code == 3 and "no such block" in caught.value.output
+    assert diagnostics.default_log().count() == 1
+    diagnostics.clear()

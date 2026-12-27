@@ -241,13 +241,30 @@ Worker mechanics, all demonstrated in `workers/`:
   repair changes is then checked again: the derived copies are made again from
   the repaired FLAC and the derived verify, checksums and FLAC integrity re-run,
   with their earlier results cleared, since they describe files that no longer
-  exist.
+  exist (`ui/main_window_remake.py`, one place for both writers).
+  **A cover asked for again after the rip** (2026-12-27, TASKS R427;
+  `cover_again_job.py`, `ui/main_window_cover_again.py`) writes the master too, and
+  stays on the after-rip daemon, because everything that waits for the rip's work
+  already waits for that thread. It keeps the same promises another way: one
+  `KillableJob`, hidden candidates, renames with no child to kill, the outcome kept
+  on the job. `closeEvent` cancels it and waits, bounded, only if it is already
+  writing (`CoverAgainJob.writing`); a request still in flight has touched nothing
+  and may die with the process. And **a thread that is over is not an answer that
+  has landed**: its queued signal comes a moment later. So every after-rip step
+  sends one more signal as the last thing it does, `post_rip_step_landed`, queued
+  behind its answer, and "the rip's work is over" means that this one has arrived
+  (`_post_rip_step_busy`, TASKS R455). Asked of the thread alone, the file to send
+  could be packed from the folder the album had just left. A new after-rip step goes
+  through `_launch_post_rip_daemon` and into `_POST_RIP_STEPS`, and has both.
 - **Clean up deterministically:** `workers.start_worker_thread` wires it:
-  `worker.finished → thread.quit`, `thread.finished → thread.deleteLater`, and the
-  worker owned by your reference alone. Do not add `worker.finished →
-  worker.deleteLater` to that: it is a second owner, and dropping your reference
-  while the thread ends then destroys the worker twice at once, a crash (TASKS R443;
-  the install window has both and waits for the thread first).
+  `worker.finished → thread.quit`, `thread.finished → thread.deleteLater`, and a hold
+  on the worker until its thread is over, so you may drop your own reference as soon
+  as you hear `finished`. Without that hold the ending thread destroys the worker
+  itself, which can freeze the window for good (TASKS R444, `workers._let_go`). Do
+  not add `worker.finished → worker.deleteLater` to that: it is a second owner, and
+  dropping your reference while the thread ends then destroys the worker twice at
+  once, a crash (TASKS R443; the install window has both and waits for the thread
+  first).
   **Join/stop threads before the window closes**
   (`closeEvent`) — destroying a running `QThread` aborts the whole app.
   (This bit us: closing the drive-setup dialog mid-detection killed the
@@ -613,18 +630,20 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Tools → *Run tests…*: opens the window, starts the chosen test as a session, opens a script in the console (TASKS R188) | `main_window_run_tests.py` (`RunTestsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
-| The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told, the re-runs after it (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
+| The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
+| A finished rip whose cover never came: when it is offered again, the job behind *Get the cover*, what is recorded of it (TASKS R427) | `main_window_cover_again.py` (`CoverAgainMixin`) |
+| When a finished rip's FLACs were replaced: the copies, the checksums and the checks made again. Both mixins above build on it, so the class list has no line for it (TASKS R133, R427) | `main_window_remake.py` (`RemakeMixin`) |
 | The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |
 | A finished rip's SATA link check: the kernel's link errors about the drive during the rip's own window, read on a post-rip daemon and written into that album's report (`kernel_link`) and EAC-layout log (a `SATA link` line); the reading and the words are `kernel_link.py` (TASKS R254) | `main_window_kernel_link.py` (`KernelLinkMixin`) |
 | The disc panel's front cover before the rip: what to show for the release and file on screen, loaded off the GUI thread, a late one dropped (TASKS R350) | `main_window_cover.py` (`CoverPreviewMixin`) |
 | The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, CoverAgainMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
 (copied from `ui/main_window.py` on 2026-12-27; the class line there is the authority)
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, and `TrayPollMixin` on 2026-12-27; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, and `TrayPollMixin`, `CoverAgainMixin` and `RemakeMixin` on 2026-12-27; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 
@@ -1849,8 +1868,8 @@ under `derived_extras` with no further wiring, and the log view shows its line. 
 rules: write into a **subfolder** of the album (`Disc image/`, `De-emphasised/`),
 never beside the tracks, because the steps that fall back to a folder scan read the
 album folder's own `*.flac` and would take a copy for a track; and if it is made
-from the audio, add it to `main_window_ctdb_repair._start_reextras` too, since a
-CTDB repair rewrites the FLACs it was made from.
+from the FLACs, add it to `main_window_remake._start_reextras` too, since a
+CTDB repair or a cover added later replaces the FLACs it was made from.
 
 ### Add a dependency
 Register it in `deps/registry.py` with its probe and install tiers. Mark it

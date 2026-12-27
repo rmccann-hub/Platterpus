@@ -19,6 +19,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **Tools → Clean up old files… clears what Platterpus no longer needs** (TASKS R446, your request of 2026-12-26). It lists old test runs, files to send, logs, cyanrip's test files and what older versions left behind, each with its size and date, and moves the ones you leave ticked to the Trash. You choose how old: a week, a month, or everything not in use. It never lists your music, your settings, the app or what the app needs. A test run that was never packed into a file to send starts unticked, because its folder is the only copy.
 
+- **A finished rip that got no cover can ask for it again** (TASKS R427). When the Cover Art Archive could not be reached, a line under the finished rip says so, with a **Get the cover** button; before, the album stayed without one unless you ripped it again. The cover goes into every track or into none, the audio is checked to be the same before any track is replaced, and the copies in other formats, the checksums and the report are then made again. If it cannot be fetched or added, nothing is changed and the line says why. Press it before you start another rip or close the app.
+
 ### Changed
 
 - **Everything Platterpus generates is now in one folder, `~/Downloads/output-platterpus/`** (TASKS R442, `PLANNING.md` KDD-54, your request of 2026-12-26): `bundles` holds the files to send, `logs` the app's log and its histories, and `tests` one folder per test run. They were in a hidden folder and in `~/platterpus-rig`. The log moves by itself the first time the new version starts; the rest stays where it is until you clear it with **Tools → Clean up old files…**. If your Downloads folder has another name or place, that one is used. cyanrip's technical record of each rip, which was left loose in your music folder, goes to `logs` too.
@@ -35,6 +37,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **The file to send always holds the album's own records** (TASKS R455). With a library folder set, Platterpus could pack that file in the moment between the album's move and hearing where it had gone, and it then held no log, report or cue sheet. It now waits until every step after a rip has reported back. The check of the drive's cable is one of those steps now: before, its answer could come after the album had moved and the file was packed.
+
+- **After an automatic CTDB repair, the report no longer keeps the checksums of the files it replaced** (TASKS R455), when another rip had already started or Platterpus was closing. They were measured again only when neither was so.
+
 - **A drive that stops answering can no longer freeze the window** (TASKS R428). Every 2.5 seconds Platterpus asks the drive whether a disc is in, and it used to wait for the answer with the whole window. That answer normally takes milliseconds, but Linux can hold it back for as long as it is recovering a failing cable, or while another program is using the drive. The question is now asked in the background. If the drive does not answer, the window goes on working and checks whether the drive is still there. **Force stop** also no longer counts Platterpus itself among the programs to stop.
 
 - **After Cancel, the window says what will really happen** (TASKS R454). It promised a force-stop in 5 seconds, which has not been true since 0.7.137: Platterpus lets the drive finish the read in progress, which can take a minute or two on a damaged disc, and steps in only after two minutes. It now says that, and what **Force stop** does. The User Guide and the README are corrected too: *Clean up old files…* is in the guide's list of the Tools menu, temporary files a crash left behind are deleted and not put in the Trash, and the README no longer calls track 9's gap undecided.
@@ -43,7 +49,11 @@ file's *Earlier versions* says. (Design decisions live in
 
 - **A lap that ends a round can no longer declare an older protocol than an earlier lap of the round did** (contributor-facing; TASKS R453). `scripts/handshake.py --check` refused such a lap, and the gate that decides whether the round is closed did not look. Every one of the 54 rows of the shared table is now fed to that gate as a round that closes and as the same round with the row's one difference, and a row whose answer does not change fails the tests.
 
+- **After an automatic CTDB repair, the copies ticked under *Also make* are made again too** (found building TASKS R427). With the de-emphasised copy switched off and no disc image chosen, they were left as they were before the repair.
+
 - **When the disc leaves the drive during a rip, the report now says so** (TASKS R439): that cyanrip stopped because the drive said the disc had changed, and how many lines the disc-reading library printed about reads that brought nothing. Before, those lines were counted as ones Platterpus did not recognise, 492 of them in one test, where a line that is really new would have been lost.
+
+- **The window could freeze for good, very rarely, when one background job ended just as the next one started** (TASKS R444). Nobody has reported it; a test that ends and starts jobs back to back found it. The background part could be left to delete its own worker, and it and the window then waited for each other. Workers are now always deleted by the window's own thread, after the job is truly over.
 
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
 

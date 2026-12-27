@@ -10448,6 +10448,7 @@ def test_a_crashed_post_rip_check_is_recorded_not_lost(
     )
     thread.join(timeout=10)
     assert not thread.is_alive()
+    QApplication.processEvents()  # its last word, which a crash does not skip
 
     # Still "settled" — nothing is touching the files, which is what that gate is
     # for — but the crash is no longer invisible to the code that reads it.
@@ -13959,6 +13960,79 @@ def test_the_bundle_does_not_race_the_library_move_of_the_folder_it_reads(
     window._pending_library_move = None
     window._poll_evidence_bundle()
     assert built, "the bundle never sealed once the move cleared"
+
+
+def test_the_file_to_send_waits_until_the_window_knows_where_the_album_went(
+    qapp: QApplication, teardown_threads: Any, tmp_path: Path
+) -> None:
+    """The mover's thread is over, and its answer is still queued (TASKS R455).
+
+    The gate asked the thread alone, so a poll in that moment read the album at the
+    folder it had just left, and the file to send held no log, report or cue. The
+    move is a real one on a real thread; only the event loop is held back.
+    """
+    from platterpus.library_move import move_album_folder
+
+    window = teardown_threads()
+    window._last_rip_log = RipLog(tracks=[TrackResult(number=1)])
+    window._current_num_tracks = 1
+    pending = _armed_bundle(window, tmp_path)
+    assert pending is not None
+    window._last_rip_log_file = pending.album_dir / "album.log"
+
+    built: list[Any] = []
+    window._launch_evidence_bundle = lambda p, f: built.append((p, f))  # type: ignore[method-assign]
+
+    mover = window._launch_post_rip_daemon(
+        compute=lambda _current: move_album_folder(
+            pending.album_dir, tmp_path / "library"
+        ),
+        signal=window.library_move_done,
+        thread_attr="_library_move_thread",
+    )
+    mover.join(timeout=10)
+    assert not mover.is_alive() and not pending.album_dir.exists()
+
+    window._poll_evidence_bundle()
+    assert not built, "packed from the folder the album had just left"
+    assert "library_move" in window._post_rip_still_running()
+
+    QApplication.processEvents()  # the move's answer, then the step's last word
+    window._poll_evidence_bundle()
+    assert [p.album_dir for p, _facts in built] == [tmp_path / "library" / "album"]
+
+
+def test_the_sata_link_check_is_waited_for_like_every_other_step(
+    qapp: QApplication, teardown_threads: Any, tmp_path: Path
+) -> None:
+    """Its answer writes the report and the EAC-layout log again (TASKS R455).
+
+    It was in neither list of steps, so the album could move, and the file to send
+    be packed, while the check ran; what it wrote then came too late for both.
+    """
+    window = teardown_threads()
+    window._last_rip_log = RipLog(tracks=[TrackResult(number=1)])
+    window._current_num_tracks = 1
+    assert _armed_bundle(window, tmp_path) is not None
+    built: list[Any] = []
+    window._launch_evidence_bundle = lambda p, f: built.append((p, f))  # type: ignore[method-assign]
+
+    release = threading.Event()
+    checking = window._launch_post_rip_daemon(
+        compute=lambda _current: release.wait(10) and None,
+        signal=window.kernel_link_checked,
+        thread_attr="_kernel_link_thread",
+    )
+    try:
+        window._poll_evidence_bundle()
+        assert not built and not window._post_rip_work_settled()
+        assert "kernel_link" in window._post_rip_still_running()
+    finally:
+        release.set()
+        checking.join(timeout=10)
+    QApplication.processEvents()
+    window._poll_evidence_bundle()
+    assert built, "the file to send was never packed once the check was over"
 
 
 def test_the_bundle_follows_the_album_folder_to_its_new_home(

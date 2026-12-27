@@ -191,9 +191,15 @@ tiers. "I added a happy-path test" is not done.
     was told to quit before its loop began (a quick job on a busy machine) the GUI
     thread and the ending one destroyed one worker at once. **Clear the references
     after `thread.wait()` returns**, which is after the deletions; or give the worker
-    one owner, as `workers.start_worker_thread` does, with no `deleteLater` on it
-    (about 120,000 such endings that day without a crash or a hang; with extra Python
-    slots run on the ending thread some runs hung, TASKS R444).
+    one owner, as `workers.start_worker_thread` does, with no `deleteLater` on it.
+  - **And a worker whose owner has let go is destroyed by whoever still holds it
+    (2026-12-27, TASKS R444).** That was its own thread, coming back from the
+    worker's method: it held Qt's lock and wanted Python's, while the GUI thread,
+    starting the next job, held Python's and wanted Qt's. A frozen window, about once
+    in many thousands. `start_worker_thread` now keeps the worker until the thread is
+    over. About 120,000 endings had passed without it: the test's worker returned the
+    instant it signalled, and only a pause there (or `gdb`'s native stacks, which
+    Python's own cannot replace) showed it.
     0/25 clean runs had said the first fix was whole. Asking *which thread destroyed
     the object*, with two short holds that force the order, says it every time.
   - **Suppress first-run offers before pumping events.** `processEvents()` will

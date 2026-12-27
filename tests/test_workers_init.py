@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
+import weakref
 
 import pytest
 from PySide6.QtCore import QObject, QThread, Signal
@@ -171,6 +173,51 @@ def test_extra_quit_signal_also_stops_the_thread(
     start_worker_thread(worker, thread, on_started, also_quit_on=[worker.failed])
 
     assert process_until(lambda: thread_has_stopped(thread))
+
+
+def test_a_worker_is_never_destroyed_on_its_own_thread(
+    qapp: QApplication, process_until
+) -> None:
+    """Its owner drops it on ``finished``; the thread is still inside its method.
+
+    Destroying it there takes Qt's lock and then wants Python's, while the GUI
+    thread, starting the next job, holds Python's and wants Qt's: a frozen window
+    (TASKS R444). Here the method lingers after its last signal, which makes the
+    moment every run instead of one in many thousands.
+    """
+
+    class _Lingers(QObject):
+        finished = Signal()
+
+        def run(self) -> None:
+            self.finished.emit()
+            time.sleep(0.2)
+
+    class _Owner(QObject):
+        def __init__(self) -> None:
+            super().__init__()
+            self.worker: _Lingers | None = _Lingers()
+            self.thread_: QThread | None = QThread()
+
+        def drop(self) -> None:
+            self.worker = None
+            self.thread_ = None
+
+    owner = _Owner()
+    assert owner.worker is not None and owner.thread_ is not None
+    destroyed_on: list[threading.Thread] = []
+    weakref.finalize(
+        owner.worker, lambda: destroyed_on.append(threading.current_thread())
+    )
+    owner.worker.finished.connect(owner.drop)
+    key = id(owner.worker)
+    start_worker_thread(owner.worker, owner.thread_, owner.worker.run)
+    assert key in workers._RUNNING
+
+    assert process_until(lambda: bool(destroyed_on))
+    assert owner.worker is None, "the owner never heard that the work was over"
+    assert destroyed_on == [threading.main_thread()]
+    assert key not in workers._RUNNING, "the finished worker is kept for good"
 
 
 # --- Shared shutdown budget ---------------------------------------------------

@@ -38,6 +38,15 @@ DEFAULT_STOP_WAIT_MS: int = 4_000
 WORKER_SHUTDOWN_BUDGET_MS: int = 10_000
 
 
+#: How long the GUI thread waits for a thread that has already said it ended. Only
+#: its last clean-up is left by then, so this is a limit, not a wait anyone sees.
+_THREAD_END_WAIT_MS: int = 2_000
+
+#: Every worker `start_worker_thread` started, with its thread, until that thread is
+#: truly over (:func:`_let_go`). The caller's own references do not last that long.
+_RUNNING: dict[int, tuple[QObject, QThread]] = {}
+
+
 class ShutdownDeadline:
     """A shared wall-clock budget for stopping several workers in sequence.
 
@@ -238,6 +247,37 @@ def stop_thread(
         log.exception("stop_thread failed; ignored")
 
 
+def _let_go(key: int) -> None:
+    """Drop our hold on a worker whose thread has ended. GUI thread only.
+
+    **A worker must be destroyed here, never on its own thread (TASKS R444).** Its
+    owner drops its reference as soon as ``finished`` arrives, while the thread is
+    still coming back from the worker's method. That call then held the last
+    reference, so the worker was destroyed over there: Qt holds one of its own
+    locks while it does that, and needs Python's lock to finish. If this thread
+    started another job at that moment it held Python's lock and wanted Qt's, and
+    each waited for the other for good: a frozen window (its native stacks were
+    read on 2026-12-27, in a test that ends and starts threads back to back).
+
+    ``QThread.finished`` comes just before the end, so the rest is waited for.
+    """
+    held = _RUNNING.get(key)
+    if held is None:
+        return
+    thread = held[1]
+    try:
+        if not thread.wait(_THREAD_END_WAIT_MS):
+            log.warning(
+                "a worker thread did not end within %d ms of saying it had; "
+                "keeping it and its worker",
+                _THREAD_END_WAIT_MS,
+            )
+            return
+    except RuntimeError:
+        log.debug("a worker thread was already deleted; nothing to wait for")
+    del _RUNNING[key]
+
+
 def start_worker_thread(
     worker: QObject,
     thread: QThread,
@@ -259,6 +299,9 @@ def start_worker_thread(
     connected first, so they run before the thread quits. `also_quit_on` lists
     any *extra* worker signals that should also stop the thread (e.g. a separate
     `failed` signal on workers that report success and failure distinctly).
+
+    The worker and its thread are kept here until the thread is over, so a caller
+    may drop its own references whenever it likes (:func:`_let_go`).
 
     This intentionally does NOT cover the persistent MusicBrainz worker (which
     lives for the window's lifetime and is never torn down per-call).
@@ -283,6 +326,10 @@ def start_worker_thread(
     worker.finished.connect(thread.quit)  # type: ignore[attr-defined]
     for signal in also_quit_on:
         signal.connect(thread.quit)
+    key = id(worker)
+    _RUNNING[key] = (worker, thread)
+    # Before `deleteLater`, so the thread is still there to be waited for.
+    thread.finished.connect(lambda: _let_go(key))
     thread.finished.connect(thread.deleteLater)
     thread.started.connect(on_started)
     thread.start()

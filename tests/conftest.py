@@ -1035,6 +1035,7 @@ def stop_window_threads(window: object) -> None:
         "_derived_verify_thread",
         "_checksums_thread",
         "_comparison_thread",
+        "_kernel_link_thread",
         "_library_move_thread",
         "_eject_thread",
         "_drive_look_thread",
@@ -1043,6 +1044,7 @@ def stop_window_threads(window: object) -> None:
         "_tag_view_thread",
         "_ctdb_meta_thread",
         "_ctdb_cover_thread",
+        "_cover_again_look_thread",
     ):
         worker = getattr(window, name, None)
         if worker is None or not callable(getattr(worker, "is_alive", None)):

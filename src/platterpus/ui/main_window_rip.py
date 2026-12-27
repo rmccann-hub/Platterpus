@@ -94,6 +94,7 @@ from platterpus.adapters.transcode import (
 from platterpus.adapters.transcode import extension_for as transcode_extension_for
 from platterpus.cancel_cause import CancelCause
 from platterpus.classical_tags import ClassicalTags
+from platterpus.cover_again import CoverPlan
 from platterpus.ctdb.decode import decode_flac_to_pcm
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
@@ -134,7 +135,6 @@ from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
 from platterpus.tray_reading import once_closed
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import offset_button_label
-from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
 from platterpus.ui.main_window_helpers import (
     NO_DRIVE_TITLE,
     FinishedLine,
@@ -144,6 +144,7 @@ from platterpus.ui.main_window_helpers import (
     free_album_folder_template,
     known_album_folders,
 )
+from platterpus.ui.main_window_remake import FinishedRip
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.post_rip_record import EacLogRender, PostRipRecord
 from platterpus.ui.unknown_album import (
@@ -215,6 +216,20 @@ _CHECKSUM_SETTLE_TIMEOUT_S: float = 120.0
 # race there would drop one of the two failures we are adding the record to
 # capture. Held only for a dict write, so contention is nil.
 _POST_RIP_FAILURE_LOCK: threading.Lock = threading.Lock()
+
+#: Every step that may still touch a finished rip's files or its records, by the
+#: attribute its thread is kept in. One list, read by "is it all over?" and by "what
+#: is still running?", so the two cannot differ. The SATA link's check is one: it
+#: writes the report and the EAC-layout log again when it lands (TASKS R455).
+_POST_RIP_STEPS: Final[tuple[str, ...]] = (
+    "_post_rip_thread",
+    "_ctdb_thread",
+    "_flac_verify_thread",
+    "_derived_verify_thread",
+    "_checksums_thread",
+    "_comparison_thread",
+    "_kernel_link_thread",
+)
 
 
 class OffGuiThreadWidgetRead(RuntimeError):
@@ -2767,6 +2782,38 @@ class RipMixin(MainWindowShared):
             else:
                 post_rip_thread = None
 
+            # What later work on THIS rip would need, frozen now: an automatic CTDB
+            # repair (TASKS R133) and a second try for its cover (R427) both come
+            # later, when the window may show another disc and Settings may have
+            # changed, and the copies re-made then must be the format this rip made.
+            self._note_finished_rip(
+                FinishedRip(
+                    rip_dir=Path(rip_dir),
+                    rip_log=self._last_rip_log,
+                    disc_tracks_hint=(
+                        int(getattr(self, "_current_num_tracks", 0) or 0) or None
+                    ),
+                    transcode_fmt=transcode_fmt,
+                    mp3_vbr_quality=self._config.mp3_vbr_quality,
+                    opus_bitrate_kbps=self._config.opus_bitrate_kbps,
+                    vorbis_quality=self._config.vorbis_quality,
+                    aac_bitrate_kbps=self._config.aac_bitrate_kbps,
+                    extras_plan=extras_plan,
+                    log_file=Path(log_path),
+                    flac_verify=bool(
+                        self._config.verify_flac_after_rip
+                        and not self._backend.self_verifies_encode()
+                    ),
+                    cover_plan=CoverPlan(
+                        mode=self._config.cover_art,
+                        embed=embed,
+                        save_file=save_file,
+                        max_embed_px=self._config.cover_art_max_px,
+                        additional=self._config.save_additional_art,
+                    ),
+                )
+            )
+
             # Opt-in CTDB verify (KDD-14 Phase 1): a second, TOC-keyed
             # verification path alongside AccurateRip. Runs off the GUI thread
             # (network lookup + local FLAC decode), AFTER any post-rip metaflac
@@ -2774,30 +2821,6 @@ class RipMixin(MainWindowShared):
             # mid-rewrite. Works for known and unknown discs (CTDB is keyed by
             # TOC, not MBID).
             if self._config.ctdb_verify_after_rip:
-                # What an automatic CTDB repair of THIS rip would need, frozen now
-                # (TASKS R133): the CTDB answer lands later, when the window may
-                # show another disc and Settings may have changed, and the copies
-                # re-made after a repair must be the format this rip made.
-                self._note_ctdb_repair_context(
-                    CtdbRepairContext(
-                        rip_dir=Path(rip_dir),
-                        rip_log=self._last_rip_log,
-                        disc_tracks_hint=(
-                            int(getattr(self, "_current_num_tracks", 0) or 0) or None
-                        ),
-                        transcode_fmt=transcode_fmt,
-                        mp3_vbr_quality=self._config.mp3_vbr_quality,
-                        opus_bitrate_kbps=self._config.opus_bitrate_kbps,
-                        vorbis_quality=self._config.vorbis_quality,
-                        aac_bitrate_kbps=self._config.aac_bitrate_kbps,
-                        extras_plan=extras_plan,
-                        log_file=Path(log_path),
-                        flac_verify=bool(
-                            self._config.verify_flac_after_rip
-                            and not self._backend.self_verifies_encode()
-                        ),
-                    )
-                )
                 self._start_ctdb_verify(rip_dir, wait_for=post_rip_thread)
 
             # Opt-in (default on) FLAC encode-verify — only for a backend that
@@ -3286,7 +3309,15 @@ class RipMixin(MainWindowShared):
             fetch_lyrics,
             transcode_fmt or "no",
         )
-        thread = threading.Thread(target=work, daemon=True)
+
+        def work_and_say_so() -> None:
+            try:
+                work()
+            finally:
+                self._post_rip_step_ended("_post_rip_thread")
+
+        thread = threading.Thread(target=work_and_say_so, daemon=True)
+        self._post_rip_step_started("_post_rip_thread")
         self._post_rip_thread = thread
         thread.start()
 
@@ -3309,6 +3340,7 @@ class RipMixin(MainWindowShared):
             return
         log.info("%s", message)
         self._rip_progress.append_log_line(message)
+        self._watch_for_cover_again(generation)  # offered again if unanswered (R427)
 
     def _on_lyrics_done(self, generation: int, result: object) -> None:
         """The lyrics step finished (GUI thread): its lines, a summary and each
@@ -3489,6 +3521,7 @@ class RipMixin(MainWindowShared):
                 # from one still working.
                 if gate is not None and record is not None:
                     record.pending.discard(gate)
+                self._post_rip_step_ended(thread_attr)
 
         def _run() -> None:
             try:
@@ -3523,9 +3556,45 @@ class RipMixin(MainWindowShared):
                 pass
 
         thread = threading.Thread(target=runner, daemon=True)
+        self._post_rip_step_started(thread_attr)
         setattr(self, thread_attr, thread)
         thread.start()
         return thread
+
+    # --- Whether a step's answer has LANDED, not only whether its thread is over -
+
+    def _post_rip_step_started(self, step: str) -> None:
+        """Count a post-rip step as under way (GUI thread, before its thread runs).
+
+        ``step`` is the attribute its thread is kept under.
+        """
+        self._post_rip_landing[step] = self._post_rip_landing.get(step, 0) + 1
+
+    def _post_rip_step_ended(self, step: str) -> None:
+        """Say a step is over (its own thread, as the last thing it does).
+
+        A thread ends a moment before the window hears its answer: the answer is
+        queued, and the window may be busy. A poll that asked only the thread could
+        therefore pack or move an album between the two (TASKS R455): the library
+        move had ended and the record still named the folder it left. This signal is
+        queued behind the answer, from the same thread to the same window, so Qt
+        delivers it after, and by then the answer has been dealt with.
+        """
+        try:
+            self.post_rip_step_landed.emit(step)
+        except RuntimeError:  # the window is gone, and with it whoever would ask
+            pass
+
+    def _on_post_rip_step_landed(self, step: str) -> None:
+        """A step's answer has been dealt with (GUI thread, queued)."""
+        self._post_rip_landing[step] = max(0, self._post_rip_landing.get(step, 0) - 1)
+
+    def _post_rip_step_busy(self, step: str) -> bool:
+        """True while a step's thread runs or its answer has not landed."""
+        thread = getattr(self, step, None)
+        if thread is not None and thread.is_alive():
+            return True
+        return self._post_rip_landing.get(step, 0) > 0
 
     def _record_post_rip_failure(self, step: str, detail: str) -> None:
         """Record that a post-rip daemon died instead of producing a result.
@@ -3824,8 +3893,7 @@ class RipMixin(MainWindowShared):
             return False
         if self._pending_library_move is not None:
             return False
-        mover = getattr(self, "_library_move_thread", None)
-        return not (mover is not None and mover.is_alive())
+        return not self._post_rip_step_busy("_library_move_thread")
 
     def _album_dir_at_bundle_time(
         self, pending: _PendingBundle, facts: dict[str, str]
@@ -3881,28 +3949,22 @@ class RipMixin(MainWindowShared):
         return ", ".join(steps)
 
     def _post_rip_steps_running(self) -> list[str]:
-        """Names of the post-rip threads that are still alive.
+        """Names of the post-rip steps still running, or not yet heard from.
 
-        Derived from the same attribute list :meth:`_post_rip_work_settled` walks,
+        Derived from the same list :meth:`_post_rip_work_settled` walks,
         so the manifest can say *which* step it gave up on instead of "something".
         A bound that cannot say what it hit is a bound nobody can act on.
         """
         alive: list[str] = []
         for attr in (
-            "_post_rip_thread",
-            "_ctdb_thread",
-            "_flac_verify_thread",
-            "_derived_verify_thread",
-            "_checksums_thread",
-            "_comparison_thread",
+            *_POST_RIP_STEPS,
             # Not in `_post_rip_work_settled`'s list — the move is *launched*
             # after that predicate goes True — but it IS one of the things
             # `_album_folder_settled` waits for, so a bound that hit the move must
             # be able to say so.
             "_library_move_thread",
         ):
-            thread = getattr(self, attr, None)
-            if thread is not None and thread.is_alive():
+            if self._post_rip_step_busy(attr):
                 alive.append(attr.strip("_").removesuffix("_thread"))
         # A QThread worker, not a daemon, so it is asked by its own flag: the same
         # one `_post_rip_work_settled` reads, so the two cannot disagree.
@@ -4270,13 +4332,11 @@ class RipMixin(MainWindowShared):
         self._library_move_timer.start()
 
     def _post_rip_work_settled(self) -> bool:
-        """True when every post-rip worker is done and no report write pends.
+        """True when every post-rip step is over, heard from, and written down.
 
-        The settlement gate for the library move: all the daemon threads the
-        finish handler may have spawned (tag/cover/transcode, CTDB, FLAC
-        verify, derived verify, checksums, the comparison scan) plus the
-        debounced report timer. ``getattr`` with a default because the thread
-        attributes only exist once their first launch happened this session.
+        The settlement gate for the library move: every step the finish handler
+        may have started (:data:`_POST_RIP_STEPS`), its answer landed on this
+        thread (:meth:`_post_rip_step_ended`), and the debounced report timer.
 
         Deliberately answers "is anything still touching the files?", NOT "did
         every check pass" — a check that *crashed* is finished, and blocking the
@@ -4284,17 +4344,8 @@ class RipMixin(MainWindowShared):
         must not do is pass unmentioned, so the caller reads
         :meth:`_post_rip_failure_summary` before it moves anything.
         """
-        for attr in (
-            "_post_rip_thread",
-            "_ctdb_thread",
-            "_flac_verify_thread",
-            "_derived_verify_thread",
-            "_checksums_thread",
-            "_comparison_thread",
-        ):
-            thread = getattr(self, attr, None)
-            if thread is not None and thread.is_alive():
-                return False
+        if any(self._post_rip_step_busy(step) for step in _POST_RIP_STEPS):
+            return False
         # The automatic CTDB repair REWRITES the album's files (TASKS R133): from
         # the moment one may start until its re-runs are launched, nothing settles.
         if getattr(self, "_ctdb_repair_busy", False):
