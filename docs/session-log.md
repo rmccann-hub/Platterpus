@@ -18,7 +18,8 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Our own reading of that text (`scripts/lap_form.py`)**, not a copy of theirs: every field, heading, key and limit comes from the text's own tables. Held against the fork's on three real laps before anything was built on it; they refused the same things.
 - **`--emit` writes in the form and `--check` holds a lap to it.** A lap names the commit of the fork's checker that read it, and that checker is the one run: their branch may move on while a lap is held, their tools may not.
 - **The fork was right about us twice.** Our list of terms named an option of theirs by a letter it retired in October, `-j`; so did 30 other lines of our documents and help, now corrected. And the pre-emphasised disc had no row of its own (R464).
-- **Not done.** No lap has gone in this form yet, and the text lands in both trees only with version 15.
+- **Our lap 6 is written in the form, and held for the owner's word.** It accepts the form whole and version 15 with one paragraph added to S-21, since S-21 as drafted would have been untrue of R462's second log. It passes our checks and the fork's.
+- **Not done.** The lap is not sent; the text lands in both trees only with version 15; and nothing of ours looks for a retired spelling of the fork's options in our documents, which is how `-j` stayed.
 
 ## 2026-12-27, late afternoon — one way for both sides to test, lay out and word a lap
 
