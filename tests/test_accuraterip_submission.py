@@ -31,6 +31,7 @@ from platterpus.accuraterip_submission import (
     VALUE_MISSING,
     accuraterip_submission_block,
 )
+from platterpus.adapters.accuraterip_db import ACCURATERIP_HOST
 from platterpus.config import Config
 from platterpus.ctdb.submission_eligibility import (
     NOT_DETERMINED,
@@ -234,6 +235,9 @@ def test_never_raises_and_never_says_sent(report: object) -> None:
 
 # --- nothing sends it ---------------------------------------------------------
 
+#: AccurateRip's address as the one reader of it spells it, with or without `www.`.
+_AR_DOMAIN: Final[str] = ACCURATERIP_HOST.removeprefix("www.").lower()
+
 
 def _imports(path: Path) -> set[str]:
     names: set[str] = set()
@@ -265,7 +269,7 @@ def test_nothing_that_knows_accuraterips_address_sends_it_a_body() -> None:
     knowing = [
         path
         for path in sorted(_SRC.rglob("*.py"))
-        if "accuraterip.com" in path.read_text(encoding="utf-8")
+        if _AR_DOMAIN in path.read_text(encoding="utf-8").lower()
     ]
     assert _SRC / "adapters" / "accuraterip_db.py" in knowing, "the reader is found"
     for path in knowing:
