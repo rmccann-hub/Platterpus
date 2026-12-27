@@ -1129,6 +1129,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "derived_extras.py": 334,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
     # **306 -> 371** (2026-12-21, TASKS R404, KDD-53): `run` catches what no step expected (a `PermissionError` on the binary escaped and the window waited for good), records it with its traceback and emits `finished` once, in the exception's own words, with the declarations read before it; the run's own contract, so it stays in the run's module.
+    "workers/__init__.py": 335,  # 2026-12-27 (TASKS R444): +47, a worker is held until its thread is over (`_let_go`), half of it the reason. One job still: the life of a worker's thread, started, held, stopped or abandoned.
     "workers/drive_setup_worker.py": 371,
     # 2026-12-21 (TASKS R404, KDD-53): crossed 300 at 305 when the report learned
     # to name drive setup's kept raw record and the menu that opens its folder
