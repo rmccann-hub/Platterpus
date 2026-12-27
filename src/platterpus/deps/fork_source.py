@@ -60,7 +60,7 @@ UPSTREAM_REPO_URL: Final[str] = "https://github.com/cyanreg/cyanrip"
 #: unverified work.
 FORK_BRANCH: Final[str] = "platterpus-fork"
 
-#: The handshake-verified commit: currently ``51cc789``, round 29's approval
+#: The handshake-verified commit, the build the newest closed round approved
 #: (the history below starts at round 6's release **r2**). Short form
 #: because that is what ``git rev-parse --short HEAD`` bakes into the banner, and
 #: matching the two by eye is part of verifying an install.
@@ -1395,7 +1395,17 @@ FORK_RELEASE_4_COMMIT: Final[str] = "5bc654d"
 #: Published on beta at `release_seq` 58 on 2026-12-23. Their lap 3 S6 regenerated
 #: the contract from the same sources, seven failure messages longer: filed as
 #: `round-47-lap-03-provider-contract-g9ff2d13.md`.
-PIN_UNDER_REVIEW: Final[str] = "9559c6f"
+#: **Moved `9559c6f` -> `178ed48` on 2026-12-27, round 48**: the fork's lap 1
+#: (`docs/handshake/inbound/round-48-lap-01.md`, its `HANDSHAKE-VERDICT-SOURCE`
+#: and S4) names `.41` built at `178ed48`, the build round 48 reviews under their
+#: owner's override of R8 point 3. It is NOT published: it goes on beta at that
+#: commit once a release of ours reads its wordings and names it (their S9), so
+#: :data:`PIN_UNDER_REVIEW_IS_PUBLISHED` is False and it has no release row, as
+#: for `.40` on 2026-12-23. `meson.build` line 21 there declares the version. Its
+#: `PROVIDER-CONTRACT.md` (built at `gb5be292`, whose `src/` and `meson.build`
+#: equal `178ed480`'s) is filed as `round-48-lap-01-provider-contract-gb5be292.md`,
+#: beside its `.json`. **`FORK_PIN` stays `9559c6f` until round 48 closes.**
+PIN_UNDER_REVIEW: Final[str] = "178ed48"
 
 #: The ``meson setup`` options the fork's manifest names for
 #: :data:`PIN_UNDER_REVIEW` (the manifest's ``build`` line for its channel row),
@@ -1409,7 +1419,9 @@ PIN_UNDER_REVIEW: Final[str] = "9559c6f"
 #: `-Ddeclare_released=true`, so the wizard builds it the one way it builds `.38`.
 #: Its beta row at `8ece7925` (2026-12-17) names the same options. For `.40`
 #: (`9559c6f`, from 2026-12-23), with no row yet: the fork's round 47 lap 1 S4
-#: proved its `git archive` build "declared released", the same option.
+#: proved its `git archive` build "declared released", the same option. For `.41`
+#: (`178ed48`, from 2026-12-27), with no row yet: their round 48 lap 1 S4 says the
+#: same of its build.
 PIN_UNDER_REVIEW_MESON_OPTIONS: Final[tuple[str, ...]] = ("-Ddeclare_released=true",)
 
 #: The round :data:`PIN_UNDER_REVIEW` belongs to. **Stated, like
@@ -1484,7 +1496,8 @@ PIN_UNDER_REVIEW_MESON_OPTIONS: Final[tuple[str, ...]] = ("-Ddeclare_released=tr
 #: their S44 and S45 and not published (their lap 3 S2), the build the round
 #: closes on (their lap 1's override of R8 point 3).
 #: **47 from 2026-12-23**: their lap 1 opens round 47 on `.39` and reviews `.40`.
-PIN_UNDER_REVIEW_ROUND: Final[int] = 47
+#: **48 from 2026-12-27**: their lap 1 opens round 48 on `.40` and reviews `.41`.
+PIN_UNDER_REVIEW_ROUND: Final[int] = 48
 
 #: Whether the fork has PUBLISHED :data:`PIN_UNDER_REVIEW` as a numbered release.
 #:
@@ -1548,7 +1561,12 @@ PIN_UNDER_REVIEW_ROUND: Final[int] = 47
 #: too, and since R389 the run places the build by the manifest it read instead.
 #: **`True` from 2026-12-24** (TASKS R423): their `2bba2576` published it on beta at
 #: `release_seq` 58 on 2026-12-23, and its row is in :data:`FORK_RELEASE_SEQ_BY_PIN`.
-PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = True
+#:
+#: **`False` for `.41` from 2026-12-27**: their manifest at `14753562` resolves both
+#: channels to `.40` (`release_seq` 59), and `.41` goes on beta after a release of
+#: ours that names it (their round 48 lap 1 S9). When they publish it, this flips
+#: with its row.
+PIN_UNDER_REVIEW_IS_PUBLISHED: Final[bool] = False
 
 #: The fork's **test pin** — a build designated to gather the hardware evidence a
 #: close requires, which is *not* a release and never moves :data:`FORK_PIN`.
@@ -2026,6 +2044,8 @@ BUILD_TAGS_ACCEPTING_CONSUMER_FLAG: Final[frozenset[str]] = frozenset(
         "platterpus-fork-gb01dfff",
         # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
         "platterpus-fork-g9559c6f",
+        # `.41`, round 48's build under review from 2026-12-27, not published: its `PROVIDER-CONTRACT.md` at `178ed480` (built at `gb5be292`, same `src/` and `meson.build`) carries `--consumer` (line 59) in P1.
+        "platterpus-fork-g178ed48",
         # **SUPERSEDED PRODUCTION PINS STAY, and this one nearly did not.**
         # `ddf7ac3` was in this set only by way of `FORK_EXPECTED_BUILD_TAG`, so
         # rolling the pin forward at round 14's close removed it — silently, and
@@ -2381,6 +2401,8 @@ BUILD_TAGS_ACCEPTING_PREFER_DISC_ISRC: Final[frozenset[str]] = frozenset(
         "platterpus-fork-gb01dfff",
         # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
         "platterpus-fork-g9559c6f",
+        # `.41`, round 48's build under review from 2026-12-27, not published: its `PROVIDER-CONTRACT.md` at `178ed480` (built at `gb5be292`, same `src/` and `meson.build`) carries `--prefer-disc-isrc` (line 61) in P1.
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2443,6 +2465,8 @@ BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH: Final[frozenset[str]] = frozenset
         "platterpus-fork-gb01dfff",
         # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
         "platterpus-fork-g9559c6f",
+        # `.41`, round 48's build under review from 2026-12-27, not published: its `PROVIDER-CONTRACT.md` at `178ed480` (built at `gb5be292`, same `src/` and `meson.build`) carries `--prefer-accuraterip-match` (line 62) in P1.
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2455,7 +2479,8 @@ def accepts_prefer_accuraterip_match(build_tag: str) -> bool:
     (``3f288fb``), ``.29`` (``8d2ca72``), ``.30`` (``5cc1c6b``), ``.31``
     (``e531a33``), ``.32`` (``edb73dd``), ``.33`` (``13bec0a``), ``.34``
     (``fb28088``), ``.35`` (``1280aa4``), ``.36`` (``ed95bf2``), ``.37``
-    (``a815ed3``), ``.38`` (``6366c07``), ``.39`` (``b01dfff``) and ``.40`` (``9559c6f``) today.
+    (``a815ed3``), ``.38`` (``6366c07``), ``.39`` (``b01dfff``), ``.40`` (``9559c6f``) and
+    ``.41`` (``178ed48``) today.
     """
     tag = (build_tag or "").strip().casefold()
     if tag.endswith("-dirty"):
@@ -2506,6 +2531,8 @@ BUILD_TAGS_ACCEPTING_REREAD_TIME_LIMIT: Final[frozenset[str]] = frozenset(
         "platterpus-fork-gb01dfff",
         # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
         "platterpus-fork-g9559c6f",
+        # `.41`, round 48's build under review from 2026-12-27, not published: its `PROVIDER-CONTRACT.md` at `178ed480` (built at `gb5be292`, same `src/` and `meson.build`) carries `--reread-time-limit` (line 63) in P1.
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2518,7 +2545,8 @@ def accepts_reread_time_limit(build_tag: str) -> bool:
     ``.29`` (``8d2ca72``), ``.30`` (``5cc1c6b``), ``.31`` (``e531a33``),
     ``.32`` (``edb73dd``), ``.33`` (``13bec0a``), ``.34`` (``fb28088``) and
     ``.35`` (``1280aa4``), ``.36`` (``ed95bf2``), ``.37`` (``a815ed3``), ``.38``
-    (``6366c07``), ``.39`` (``b01dfff``) and ``.40`` (``9559c6f``) today.
+    (``6366c07``), ``.39`` (``b01dfff``), ``.40`` (``9559c6f``) and
+    ``.41`` (``178ed48``) today.
     """
     tag = (build_tag or "").strip().casefold()
     if tag.endswith("-dirty"):
@@ -2566,6 +2594,8 @@ BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP: Final[frozenset[str]] = frozenset
         "platterpus-fork-gb01dfff",
         # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
         "platterpus-fork-g9559c6f",
+        # `.41`, round 48's build under review from 2026-12-27, not published: its `PROVIDER-CONTRACT.md` at `178ed480` (built at `gb5be292`, same `src/` and `meson.build`) carries `--reread-until-accuraterip` (line 64) in P1.
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2577,7 +2607,8 @@ def accepts_reread_until_accuraterip(build_tag: str) -> bool:
     as :func:`accepts_reread_time_limit`. True for ``.31`` (``e531a33``),
     ``.32`` (``edb73dd``), ``.33`` (``13bec0a``), ``.34`` (``fb28088``) and
     ``.35`` (``1280aa4``), ``.36`` (``ed95bf2``), ``.37`` (``a815ed3``), ``.38``
-    (``6366c07``), ``.39`` (``b01dfff``) and ``.40`` (``9559c6f``) today.
+    (``6366c07``), ``.39`` (``b01dfff``), ``.40`` (``9559c6f``) and
+    ``.41`` (``178ed48``) today.
     """
     tag = (build_tag or "").strip().casefold()
     if tag.endswith("-dirty"):
@@ -2609,7 +2640,9 @@ def accepts_reread_until_accuraterip(build_tag: str) -> bool:
 #: ``round-46-lap-03-provider-contract-g8e710b4.md``, ``GEN_OPT_ONE`` at
 #: ``cyanrip@b01dfff0:src/cyanrip_main.c:4792``) and ``.40`` (``9559c6f``, round
 #: 47's build under review, P1 line 94 of ``round-47-lap-01-provider-contract-g4a7b8a6.md``,
-#: ``GEN_OPT_ONE`` at ``cyanrip@9559c6fd:src/cyanrip_main.c:4799``).
+#: ``GEN_OPT_ONE`` at ``cyanrip@9559c6fd:src/cyanrip_main.c:4799``). ``.41``
+#: (``178ed48``, round 48's build under review) refuses too: P1 line 94 of
+#: ``round-48-lap-01-provider-contract-gb5be292.md``, ``cyanrip@178ed480:src/cyanrip_main.c:4835``.
 BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING: Final[frozenset[str]] = frozenset(
     {
         "platterpus-fork-ged95bf2",
@@ -2617,6 +2650,7 @@ BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING: Final[frozenset[str]] = frozenset(
         "platterpus-fork-g6366c07",
         "platterpus-fork-gb01dfff",
         "platterpus-fork-g9559c6f",
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2632,13 +2666,16 @@ BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING: Final[frozenset[str]] = frozenset(
 #: ``round-46-lap-03-provider-contract-g8e710b4.md``; ``GEN_OPT_ONE`` at
 #: ``cyanrip@b01dfff0:src/cyanrip_main.c:4738``) and ``.40`` (``9559c6f``, P1 line 68
 #: of ``round-47-lap-01-provider-contract-g4a7b8a6.md``; ``GEN_OPT_ONE`` at
-#: ``cyanrip@9559c6fd:src/cyanrip_main.c:4745``).
+#: ``cyanrip@9559c6fd:src/cyanrip_main.c:4745``). ``.41`` (``178ed48``) lists it at P1
+#: line 68 of ``round-48-lap-01-provider-contract-gb5be292.md``
+#: (``cyanrip@178ed480:src/cyanrip_main.c:4781``).
 BUILD_TAGS_ACCEPTING_LOCK_TRAY: Final[frozenset[str]] = frozenset(
     {
         "platterpus-fork-ga815ed3",
         "platterpus-fork-g6366c07",
         "platterpus-fork-gb01dfff",
         "platterpus-fork-g9559c6f",
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2654,13 +2691,17 @@ BUILD_TAGS_ACCEPTING_LOCK_TRAY: Final[frozenset[str]] = frozenset(
 #: ``cyanrip@b01dfff0:src/cyanrip_main.c:4736``, refused without ``--diagnostics``
 #: at ``:4990``) and ``.40`` (``9559c6f``, P1 line 67 of
 #: ``round-47-lap-01-provider-contract-g4a7b8a6.md``; ``GEN_OPT_ONE`` at
-#: ``cyanrip@9559c6fd:src/cyanrip_main.c:4743``, refused at ``:4997``).
+#: ``cyanrip@9559c6fd:src/cyanrip_main.c:4743``, refused at ``:4997``). ``.41``
+#: (``178ed48``) lists it at P1 line 67 of
+#: ``round-48-lap-01-provider-contract-gb5be292.md``
+#: (``cyanrip@178ed480:src/cyanrip_main.c:4779``, refused at ``:5033``).
 BUILD_TAGS_ACCEPTING_READ_C2: Final[frozenset[str]] = frozenset(
     {
         "platterpus-fork-ga815ed3",
         "platterpus-fork-g6366c07",
         "platterpus-fork-gb01dfff",
         "platterpus-fork-g9559c6f",
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2675,9 +2716,16 @@ BUILD_TAGS_ACCEPTING_READ_C2: Final[frozenset[str]] = frozenset(
 #: (``b01dfff``) lists it at P1 line 58 of
 #: ``round-46-lap-03-provider-contract-g8e710b4.md`` (``GEN_OPT_ONE`` at
 #: ``cyanrip@b01dfff0:src/cyanrip_main.c:4711``), and ``.40`` (``9559c6f``) at P1 line
-#: 58 of ``round-47-lap-01-provider-contract-g4a7b8a6.md`` (``:4718``).
+#: 58 of ``round-47-lap-01-provider-contract-g4a7b8a6.md`` (``:4718``). ``.41``
+#: (``178ed48``): line 58 of ``round-48-lap-01-provider-contract-gb5be292.md``
+#: (``cyanrip@178ed480:src/cyanrip_main.c:4754``).
 BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM: Final[frozenset[str]] = frozenset(
-    {"platterpus-fork-g6366c07", "platterpus-fork-gb01dfff", "platterpus-fork-g9559c6f"}
+    {
+        "platterpus-fork-g6366c07",
+        "platterpus-fork-gb01dfff",
+        "platterpus-fork-g9559c6f",
+        "platterpus-fork-g178ed48",
+    }
 )
 
 
@@ -2690,9 +2738,16 @@ BUILD_TAGS_ACCEPTING_MEASURE_ACCURATE_STREAM: Final[frozenset[str]] = frozenset(
 #: (``b01dfff``) lists it at P1 line 69 of
 #: ``round-46-lap-03-provider-contract-g8e710b4.md`` (``GEN_OPT_ONE`` at
 #: ``cyanrip@b01dfff0:src/cyanrip_main.c:4740``), and ``.40`` (``9559c6f``) at P1 line
-#: 69 of ``round-47-lap-01-provider-contract-g4a7b8a6.md`` (``:4747``).
+#: 69 of ``round-47-lap-01-provider-contract-g4a7b8a6.md`` (``:4747``). ``.41``
+#: (``178ed48``): line 69 of ``round-48-lap-01-provider-contract-gb5be292.md``
+#: (``cyanrip@178ed480:src/cyanrip_main.c:4783``).
 BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT: Final[frozenset[str]] = frozenset(
-    {"platterpus-fork-g6366c07", "platterpus-fork-gb01dfff", "platterpus-fork-g9559c6f"}
+    {
+        "platterpus-fork-g6366c07",
+        "platterpus-fork-gb01dfff",
+        "platterpus-fork-g9559c6f",
+        "platterpus-fork-g178ed48",
+    }
 )
 
 
@@ -2706,9 +2761,11 @@ BUILD_TAGS_ACCEPTING_STOP_DISC_AT_EXIT: Final[frozenset[str]] = frozenset(
 #: build is sent nothing, and the control says why it is greyed out. ``.40``
 #: (``9559c6f``) lists it at P1 line 71 of
 #: ``round-47-lap-01-provider-contract-g4a7b8a6.md`` (``GEN_OPT_ONE`` at
-#: ``cyanrip@9559c6fd:src/cyanrip_main.c:4751``).
+#: ``cyanrip@9559c6fd:src/cyanrip_main.c:4751``), and ``.41`` (``178ed48``) at P1 line
+#: 71 of ``round-48-lap-01-provider-contract-gb5be292.md``
+#: (``cyanrip@178ed480:src/cyanrip_main.c:4787``).
 BUILD_TAGS_ACCEPTING_STOP_TRACK_FILE: Final[frozenset[str]] = frozenset(
-    {"platterpus-fork-gb01dfff", "platterpus-fork-g9559c6f"}
+    {"platterpus-fork-gb01dfff", "platterpus-fork-g9559c6f", "platterpus-fork-g178ed48"}
 )
 
 
@@ -2820,6 +2877,8 @@ BUILD_TAGS_BOUNDING_OVERREAD: Final[frozenset[str]] = frozenset(
         "platterpus-fork-gb01dfff",
         # `.40`, round 47's build under review from 2026-12-23, on beta since that day: its `PROVIDER-CONTRACT.md` at `9559c6fd` (built at `g4a7b8a6`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@9559c6fd:src/cyanrip_main.c:1778`) in P1.
         "platterpus-fork-g9559c6f",
+        # `.41`, round 48's build under review from 2026-12-27, not published: its `PROVIDER-CONTRACT.md` at `178ed480` (built at `gb5be292`, same `src/` and `meson.build`) carries `-O`, bounded (line 75; `crip_read_frame_beyond_disc` at `cyanrip@178ed480:src/cyanrip_main.c:1795`) in P1.
+        "platterpus-fork-g178ed48",
     }
 )
 
@@ -2926,8 +2985,13 @@ def bounds_overread(build_tag: str) -> bool | None:
 #: * ``.40`` ``9559c6f``: ``cyanrip@9559c6fd:src/cyanrip_main.c:3454``, the row
 #:   ``src/cyanrip_log.c:1229``, read 2026-12-23: ``cyanrip_rip_track``,
 #:   ``cyanrip_log_track_end`` and ``src/spool.h`` are ``.39``'s byte for byte.
+#: * ``.41`` ``178ed48``: ``cyanrip@178ed480:src/cyanrip_main.c:3490``, the row
+#:   ``src/cyanrip_log.c:1265``, read 2026-12-27: ``cyanrip_rip_track`` is ``.40``'s
+#:   with one addition, the stop at a read answered with no disc present
+#:   (``:3211-3220``), which ends the rip; ``cyanrip_log_track_end`` and
+#:   ``src/spool.h`` are ``.40``'s byte for byte.
 AR_GUIDED_CONVERGENCE_BUILDS: Final[frozenset[int]] = frozenset(
-    {31, 32, 33, 34, 35, 36, 37, 38, 39, 40}
+    {31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41}
 )
 
 #: **Fork builds whose log prints an ``Other read:`` line for EVERY ``-Z`` read
@@ -2976,8 +3040,11 @@ AR_GUIDED_CONVERGENCE_BUILDS: Final[frozenset[int]] = frozenset(
 #: ``.40`` ``9559c6f``: ``crip_keep_reads`` at ``cyanrip@9559c6fd:src/cyanrip_main.c:2548``
 #: (``.39``'s byte for byte), called at ``:3834``; the kept-read rows at
 #: ``src/cyanrip_log.c:1251``, read 2026-12-23.
+#: ``.41`` ``178ed48``: ``crip_keep_reads`` at ``cyanrip@178ed480:src/cyanrip_main.c:2573``
+#: (``.40``'s byte for byte), called at ``:3870``; the kept-read rows at
+#: ``src/cyanrip_log.c:1287``, read 2026-12-27.
 OTHER_READS_COMPLETE_BUILDS: Final[frozenset[int]] = frozenset(
-    {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40}
+    {30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41}
 )
 
 
@@ -3008,7 +3075,7 @@ NEXT_VERSION_UNDER_REVIEW: Final[str] = "0.9.4-rc1+platterpus.4"
 #: :data:`FORK_PIN` in full.
 FORK_PIN_FULL: Final[str] = "9559c6fd15f1206bf99830568ed4a35cdf476d5d"
 #: :data:`PIN_UNDER_REVIEW` in full.
-PIN_UNDER_REVIEW_FULL: Final[str] = "9559c6fd15f1206bf99830568ed4a35cdf476d5d"
+PIN_UNDER_REVIEW_FULL: Final[str] = "178ed480f22b92a09323575e768f822a21dd1305"
 #: :data:`FORK_TEST_PIN` in full.
 FORK_TEST_PIN_FULL: Final[str] = "3952c03a397790b7c6bd4ae07a5a01c0a5d65e77"
 
@@ -3624,7 +3691,10 @@ UNDER_REVIEW_TARGET: Final[ForkTarget] = ForkTarget(
     # `meson.build` line 21 there declares and their lap 1 S4 states. Published
     # 2026-12-23: their manifest's beta entry at `2bba2576` names the same commit
     # and version (TASKS R423).
-    version="0.9.4-rc3+platterpus.40",
+    # **Round 48's build under review from 2026-12-27, `.41`**: not published, so no
+    # manifest entry; `commit` `178ed480`, `version` `0.9.4-rc3+platterpus.41`, as
+    # `meson.build` line 21 there declares and their lap 1 S4 states.
+    version="0.9.4-rc3+platterpus.41",
     # **DERIVED, NOT ASSERTED.** This sentence used to read "round 14 is the round
     # that would [approve it], and it is open" — a hard-coded claim about round
     # state, which went false the moment round 14 closed and `PIN_UNDER_REVIEW`

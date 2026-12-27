@@ -63,20 +63,37 @@ def _with_reread(line: str) -> str:
     return text.replace(_GOLDEN_LINE + "\n", _GOLDEN_LINE + "\n" + line + "\n")
 
 
+def _open(lsn: int, reads: int, crc_failed: int, other_sector: int) -> PregapReread:
+    """One sector read again and left undecided: that sector is what is still open."""
+    return PregapReread(
+        lsn,
+        reads,
+        crc_failed,
+        other_sector,
+        pregap_reread.UNDECIDED,
+        lsn_to=lsn,
+        undecided_from=lsn,
+        undecided_to=lsn,
+    )
+
+
 # --- every shape the source can print ------------------------------------------
 
 _SHAPES: Final[list[tuple[str, PregapReread]]] = [
     (
         _DECIDED % (16_906, 3, 2, 0),
-        PregapReread(16_906, 3, 2, 0, pregap_reread.DECIDED),
+        PregapReread(16_906, 3, 2, 0, pregap_reread.DECIDED, lsn_to=16_906),
     ),
     (
         _UNDECIDED % (145_567, 207, 207, 0),
-        PregapReread(145_567, 207, 207, 0, pregap_reread.UNDECIDED),
+        _open(145_567, 207, 207, 0),
     ),
-    (_REFUSED % (377, 1, 0, 0), PregapReread(377, 1, 0, 0, pregap_reread.REFUSED)),
+    (
+        _REFUSED % (377, 1, 0, 0),
+        PregapReread(377, 1, 0, 0, pregap_reread.REFUSED, lsn_to=377),
+    ),
     # A negative LSN (`%i`), read rather than refused.
-    (_UNDECIDED % (-1, 5, 4, 1), PregapReread(-1, 5, 4, 1, pregap_reread.UNDECIDED)),
+    (_UNDECIDED % (-1, 5, 4, 1), _open(-1, 5, 4, 1)),
 ]
 
 

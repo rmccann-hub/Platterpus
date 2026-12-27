@@ -30,6 +30,19 @@ search's own retries, and prints what those reads saw directly below
   on repaired frames, not on one that passed, so it is an outcome of its own with
   its count (:attr:`PregapReread.one_bit_reads`), never folded into ``decided it``.
 
+**From** ``.41`` **it reads a stretch, not one sector alone** (their US-82, round 48
+lap 1 S5; our R452): where the search leaves two to four sectors undecided, those are
+read again too, and every form above says ``LSN 21078 to 21079`` where it said ``LSN
+21078`` (``cyanrip@178ed480:src/cyanrip_log.c``, ``pregap_lsn_to``). One sector's line
+is ``.40``'s to the letter. A stretch adds a fifth ending, where the raw reads settled
+some of it and not where the pre-gap starts::
+
+    left LSN 21079 undecided        left LSN 21079 to 21080 undecided
+
+It is :data:`UNDECIDED` too, because the pre-gap is not known, and
+:attr:`PregapReread.undecided_from` and ``undecided_to`` name what is left: the whole
+stretch after ``left it undecided``, less after this one.
+
 Until ``.40`` only a track block carried it, so a track not ripped had no record of
 its re-read (their round 45 lap 9 S9); ``.40``'s disc-level ``Pregap re-reads:``
 block gives every track's, word for word after ``track N: ``
@@ -76,16 +89,18 @@ _OUTCOMES: Final[dict[str, str]] = {
 }
 
 #: The line's value exactly as the fork's source prints it: an LSN (``%i``, so a
-#: sign is read rather than refused), three non-negative ``%i`` counts, then one
-#: of the outcomes, ``.40``'s with a fourth count. Every number is bounded to nine digits, so the pattern
+#: sign is read rather than refused) or, from ``.41``, a stretch of them, three
+#: non-negative ``%i`` counts, then one of the outcomes, ``.40``'s with a fourth
+#: count and ``.41``'s with the sectors still open. Every number is bounded to nine digits, so the pattern
 #: is linear on any input. Applied with ``fullmatch`` to a value capped in
 #: length.
 _VALUE: Final[re.Pattern[str]] = re.compile(
-    r"raw P-W of LSN (?P<lsn>-?\d{1,9}): "
+    r"raw P-W of LSN (?P<lsn>-?\d{1,9})(?: to (?P<lsn_to>-?\d{1,9}))?: "
     r"(?P<reads>\d{1,9}) reads; "
     r"(?P<crc_failed>\d{1,9}) failed the CRC; "
     r"(?P<other_sector>\d{1,9}) frames were another sector's; "
     r"(?:(?P<outcome>decided it|left it undecided|ended by a read the drive refused)"
+    r"|left LSN (?P<still_from>-?\d{1,9})(?: to (?P<still_to>-?\d{1,9}))? undecided"
     r"|decided it from (?P<one_bit>\d{1,9}) failed reads, "
     r"each one bit from passing the CRC)"
 )
@@ -120,12 +135,15 @@ class PregapReread:
     set; otherwise it holds the line's value (bounded, screened) and every
     other field is ``None``, because a count we did not read is not a zero.
 
-    ``lsn`` is the one sector the formatted-Q search left undecided; ``reads``
-    how many raw P-W reads were made of it; ``crc_failed`` how many of those
+    ``lsn`` is the sector the formatted-Q search left undecided, the first of them
+    where ``.41`` read a stretch, and ``lsn_to`` the last, equal to ``lsn`` for one;
+    ``reads`` how many raw P-W reads were made of them; ``crc_failed`` how many of those
     failed the Q CRC; ``other_sector`` how many frames passed it and named
     another sector; ``outcome`` one of :data:`DECIDED`, :data:`UNDECIDED`,
     :data:`REFUSED` or :data:`DECIDED_ONE_BIT`, and ``one_bit_reads`` that last
     one's count of failing reads one bit from passing (``None`` for every other).
+    ``undecided_from`` and ``undecided_to`` are the first and last sector the line
+    says are still open, both ``None`` unless ``outcome`` is :data:`UNDECIDED`.
     """
 
     lsn: int | None = None
@@ -135,6 +153,9 @@ class PregapReread:
     outcome: str | None = None
     unrecognised: str = ""
     one_bit_reads: int | None = None
+    lsn_to: int | None = None
+    undecided_from: int | None = None
+    undecided_to: int | None = None
 
     @property
     def state(self) -> str:
@@ -158,6 +179,11 @@ class PregapRereadBlock(TypedDict):
     outcome: str | None
     #: v58: ``decided_one_bit``'s count; ``None`` for every other outcome.
     one_bit_reads: int | None
+    #: v60: the last sector read again, equal to ``lsn`` for one; and the first and
+    #: last still open after an ``undecided`` one, null for every other outcome.
+    lsn_to: int | None
+    undecided_from: int | None
+    undecided_to: int | None
     unrecognised: str | None
     summary: str
 
@@ -189,21 +215,37 @@ def read_reread(value: object) -> PregapReread:
         if number is None:  # unreachable with the bounded pattern; kept honest
             return PregapReread(unrecognised=_kept(text))
         numbers[name] = number
-    # Printed by one outcome only, so absent (None) for the others: not unusable.
+    # Printed by some forms only, so absent (None) for the others: not unusable.
     one_bit = present_int_or_none(
         match.group("one_bit"), field="Pregap re-read one-bit reads"
     )
+    lsn_to = present_int_or_none(match.group("lsn_to"), field="Pregap re-read lsn_to")
+    if lsn_to is None:  # one sector: its line names no end
+        lsn_to = numbers["lsn"]
+    still_from = present_int_or_none(
+        match.group("still_from"), field="Pregap re-read still_from"
+    )
+    still_to = present_int_or_none(
+        match.group("still_to"), field="Pregap re-read still_to"
+    )
+    outcome = _OUTCOMES.get(match.group("outcome") or "")
+    if one_bit is not None:
+        outcome = DECIDED_ONE_BIT
+    elif still_from is not None:  # the fifth ending: less of the stretch is open
+        outcome = UNDECIDED
+        still_to = still_from if still_to is None else still_to
+    elif outcome == UNDECIDED:  # all of it still is
+        still_from, still_to = numbers["lsn"], lsn_to
     return PregapReread(
         lsn=numbers["lsn"],
         reads=numbers["reads"],
         crc_failed=numbers["crc_failed"],
         other_sector=numbers["other_sector"],
-        outcome=(
-            DECIDED_ONE_BIT
-            if one_bit is not None
-            else _OUTCOMES.get(match.group("outcome") or "")
-        ),
+        outcome=outcome,
         one_bit_reads=one_bit,
+        lsn_to=lsn_to,
+        undecided_from=still_from,
+        undecided_to=still_to,
     )
 
 
@@ -220,13 +262,40 @@ _OUTCOME_WORDS: Final[dict[str, str]] = {
 }
 
 
+#: The same for a stretch (``.41``), where what is decided is the pre-gap's start.
+_STRETCH_WORDS: Final[dict[str, str]] = {
+    DECIDED: "it decided where the pre-gap starts",
+    UNDECIDED: "it left them undecided",
+    REFUSED: "it ended at a read the drive refused",
+}
+
+
+def _lsns(first: int | None, last: int | None) -> str:
+    """``LSN 21078``, or ``LSN 21078 to 21079`` for more than one sector."""
+    return f"LSN {first}" if last in (None, first) else f"LSN {first} to {last}"
+
+
 def _outcome_words(reread: PregapReread) -> str:
     """How :func:`describe` ends: what the re-read came to."""
+    stretch = reread.lsn_to not in (None, reread.lsn)
     if reread.outcome == DECIDED_ONE_BIT:
-        return (
-            f"no read passed, and {reread.one_bit_reads} failed reads, each one bit "
-            "from passing the CRC, decided the sector"
+        what = "where the pre-gap starts" if stretch else "the sector"
+        # A stretch may have had reads that passed and did not settle its start.
+        lead = (
+            "the reads that passed did not, and" if stretch else "no read passed, and"
         )
+        return (
+            f"{lead} {reread.one_bit_reads} failed reads, each one bit "
+            f"from passing the CRC, decided {what}"
+        )
+    if reread.outcome == UNDECIDED and (
+        reread.undecided_from,
+        reread.undecided_to,
+    ) not in ((None, None), (reread.lsn, reread.lsn_to)):
+        still = _lsns(reread.undecided_from, reread.undecided_to)
+        return f"it settled some of them and left {still} undecided"
+    if stretch:
+        return _STRETCH_WORDS.get(reread.outcome or "", reread.outcome or "")
     return _OUTCOME_WORDS.get(reread.outcome or "", reread.outcome or "")
 
 
@@ -254,7 +323,7 @@ def describe(reread: PregapReread | None) -> str:
         return ""
     return "; ".join(
         (
-            f"a raw P-W re-read of LSN {reread.lsn}: "
+            f"a raw P-W re-read of {_lsns(reread.lsn, reread.lsn_to)}: "
             + _count(reread.reads, "read", "reads"),
             _count(reread.crc_failed, "failed the CRC", "failed the CRC"),
             _count(
@@ -284,6 +353,9 @@ def report_block(reread: object) -> PregapRereadBlock | None:
         other_sector=reread.other_sector,
         outcome=reread.outcome,
         one_bit_reads=reread.one_bit_reads,
+        lsn_to=reread.lsn_to,
+        undecided_from=reread.undecided_from,
+        undecided_to=reread.undecided_to,
         unrecognised=reread.unrecognised or None,
         summary=describe(reread),
     )

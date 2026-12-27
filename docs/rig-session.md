@@ -19,11 +19,27 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 47's run is done; the next one is named by the next round's laps.** Round 47
+**Round 48's run is the next one, and it cannot start yet.** Round 48 opened on
+2026-12-27 and reviews the fork's `.41` (`cyanrip@178ed48`). It closes on one Full
+acceptance run of `.41` with the Platterpus release that reads `.41`'s lines (0.7.143,
+in preparation). Neither is published: `.41` goes on beta once that release is out.
+
+**Three things that run needs from a person** (the fork's round 48 lap 1 S36, agreed in
+our lap 2):
+
+1. **The CD-R of disc ID `PKt4tUZ9zkm_5aEh6ButPQLlNs0-` among its discs**, for the disc
+   MusicBrainz does not know. Its track 2 left two sectors of a gap undecided in two
+   rips, and `.41` is the first build that reads such a stretch again.
+2. **Somebody at the drive for step X7**, to press the drive's own button once while a rip
+   holds the tray. It comes in the run's first one to two hours, and its prompt says when.
+3. **The run left to its end, and its folder left where it is until then.** The run of
+   2026-12-25 lost its folder to the Trash in the night, and all ten of its faults were
+   that.
+
+Round 47's run is done: it
 closed on 2026-12-26 and approved the fork's `.40` (`cyanrip@9559c6f`), on the owner's
 Full acceptance run of `.40` with 0.7.141, from 2026-12-25T15:36Z to its last step at
-2026-12-26T10:16Z over five discs (our evidence `aef5d48c`). No run is asked for now.
-Round 48 opens with the fork's lap 1, which proposes its `.41`. What a round asks of the
+2026-12-26T10:16Z over five discs (our evidence `aef5d48c`). What a round asks of the
 rig is in its newest laps under [`docs/handshake/`](handshake/); `python3 scripts/handshake.py --status` says which
 round is open and what blocks its close.
 
@@ -52,7 +68,7 @@ step says which of the two it is.
 | the script itself | nothing; it runs the steps | `shellcheck` 0.11 finds nothing; a stand-in run (fake AppImage, container and drive, 2026-11-05) took it through a run that stops before its first rip and is retried, three packed runs, the wipe stop, phase 2, the upload (no audio inside, checked by listing it), resume, `perfect` and `restored`; its Pioneer-byte comparison read the owner's real `pioneer-f4.txt` and matched `.30`'s JSON byte for byte | what the stand-in does not: a real AppImage's report, real `sg_turs` on this drive, `systemd-inhibit` on Bazzite. The first real run settles them |
 | tools | nothing; installs | `tests/test_rig_scripts.py` checks every verb and setting the rip scripts use | that `sudo` inside the container asks no password on your machine: the command either runs or asks |
 | drive readings | the drive's own settings and feature list | the command's shape against `sg_raw` and `sg_get_config` 1.46's own help (`-R` opens the drive **read-only**, `-r 256` reads 256 bytes, the output is a hex dump); the 10-byte READ BUFFER command against the SCSI layout | what buffer `0xF4`'s bytes mean on this firmware: a published census's reading, which the Windows step checks (A4 in lap 7) |
-| rips folder | nothing; finds a folder | the setting is a top-level `output_dir` in `config.toml`, default `~/Music/rips` (`config.py:146`, `:63`) | none |
+| rips folder | nothing; finds a folder | the setting is a top-level `output_dir` in `config.toml`, default `~/Music/rips` (`config.py:141`, `paths.py:76`) | none |
 | Runs A, B, D | tracks 3 and 5, early and late, disc left in and reinserted | the script's verbs, labels and folder names (`dm…`) by test | how long a run takes: the first run measures it |
 | Run C | tracks 3 and 5 at the drive's own speed, 4x and 24x | the same, and the folder names (`ds…`) | whether this drive accepts a set speed at all: that is what the run finds out |
 | 2 | track 9's sub-channel, and a second program's table of contents | the READ CD commands' bytes and sizes (the fork's lap 8 S2, S12, S13); `cdrdao read-toc --device` against `cdrdao` 1.2.4's own help | whether the cache flush worked: each pass's time says, and a pass that came from the cache is reported, not counted |

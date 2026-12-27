@@ -108,8 +108,9 @@ class CleanUpDialog(CenteredDialog):
 
         intro = QLabel(
             "Old test runs, files to send and logs, which Platterpus made and no "
-            "longer uses. Ticked ones go to the Trash. Your music, your settings and "
-            "the app itself are never listed.",
+            "longer uses. Ticked ones go to the Trash, except temporary files a crash "
+            "left behind, which are deleted. Your music, your settings and the app "
+            "itself are never listed.",
             self,
         )
         intro.setTextFormat(Qt.TextFormat.PlainText)

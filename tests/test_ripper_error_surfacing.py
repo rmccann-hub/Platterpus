@@ -65,6 +65,9 @@ _FATAL_LINES: tuple[str, ...] = (
     "Stopping after 3 errors!",
     "Aborting rip!",
     "Drive media changed, stopping!",
+    # `.41`'s, the fork's round 48 lap 1 S6 (TASKS R452).
+    "Drive answered a read with no disc present (sense key 2h, ASC 3Ah, ASCQ 02h, "
+    "tray open), stopping!",
     "Insufficient memory for track buffer!",
     "Out of memory!",
     "Fatal error, cannot continue!",

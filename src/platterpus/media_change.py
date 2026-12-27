@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""What cyanrip's log says when the disc leaves the drive under a rip (TASKS R439).
+"""What cyanrip's log says when the disc leaves the drive under a rip (TASKS R439, R452).
 
 **Where it comes from.** The fork's button test of 2026-12-26 pressed the drive's own
 button during a rip of ``.40``
@@ -29,13 +29,22 @@ three refused reads. The lines, all at column 0:
 be tried again. The reads that failed are ``Ripping errors:``' and the paranoia
 block's to state.
 
-From ``.41`` the fork means to stop at the first read refused because the tray is
-open, and to print none of the library's lines for it (its US-83; its round 47 lap 5
-S13). An older log keeps this shape, so both stay readable.
+**From** ``.41`` (its US-83; its round 48 lap 1 S6;
+``cyanrip@178ed480:src/cyanrip_main.c:3214-3220``) a rip ends at the first read the
+drive answers with *medium not present*, sense key 2 and ASC ``3Ah``, and prints none
+of the library's lines for it, but one of its own::
 
-**The states** (:data:`STATES`): ``changed``, ``query_failed`` or ``not_printed``.
-``not_printed`` is what the log says, never "the disc stayed": a log cut short prints
-nothing either.
+    Drive answered a read with no disc present (sense key 2h, ASC 3Ah, ASCQ 02h, tray open), stopping!
+
+``, tray closed`` stands there for ASCQ ``01h`` and nothing for any other
+(``src/drive_caps.c``, ``crip_no_disc_tray``). ``Drive media changed, stopping!`` stays
+for a change the check between frames meets first, so a press of the button ends a rip
+on either line, and an older log keeps the first shape. All are read here.
+
+**The states** (:data:`STATES`): ``changed``, ``no_disc``, ``query_failed`` or
+``not_printed``. ``not_printed`` is what the log says, never "the disc stayed": a log
+cut short prints nothing either. **No line says what opened a tray**, and only
+``no_disc`` says where the tray was.
 
 Pure, Qt-free, never raises: ``tests/test_media_change.py``, with a property test.
 """
@@ -50,17 +59,26 @@ from platterpus import inbound_text
 
 #: cyanrip stopped because the drive said the disc had changed.
 CHANGED: Final[str] = "changed"
+#: ``.41``: cyanrip stopped because the drive answered a read with no disc present.
+NO_DISC: Final[str] = "no_disc"
 #: cyanrip stopped because the drive no longer answered that question.
 QUERY_FAILED: Final[str] = "query_failed"
 #: Neither line is in the log.
 NOT_PRINTED: Final[str] = "not_printed"
-STATES: Final[frozenset[str]] = frozenset({CHANGED, QUERY_FAILED, NOT_PRINTED})
+STATES: Final[frozenset[str]] = frozenset({CHANGED, NO_DISC, QUERY_FAILED, NOT_PRINTED})
+#: The states in which cyanrip itself ended the rip over the disc.
+STOPPED: Final[frozenset[str]] = STATES - {NOT_PRINTED}
 
-#: The report's issue code for a rip that ended on either line.
+#: The report's issue code for a rip that ended on any of the three lines.
 STOPPED_ISSUE: Final[str] = "disc_changed_during_rip"
 
 CHANGED_LINE: Final[re.Pattern[str]] = re.compile(
     r"^Drive media changed, stopping!\s{0,8}$"
+)
+NO_DISC_LINE: Final[re.Pattern[str]] = re.compile(
+    r"^Drive answered a read with no disc present \(sense key 2h, ASC 3Ah, "
+    r"ASCQ (?P<ascq>[0-9A-F]{2})h(?:, tray (?P<tray>open|closed))?\), "
+    r"stopping!\s{0,8}$"
 )
 QUERY_FAILED_LINE: Final[re.Pattern[str]] = re.compile(
     r"^Drive media change query failed \(libcdio error (?P<code>-?[0-9]{1,6})\): "
@@ -81,6 +99,7 @@ SECTOR_SKIPPED_LINE: Final[re.Pattern[str]] = re.compile(
 #: cyanrip contract give it.
 LINES: Final[dict[str, re.Pattern[str]]] = {
     "media_changed": CHANGED_LINE,
+    "media_no_disc": NO_DISC_LINE,
     "media_query_failed": QUERY_FAILED_LINE,
     "rip_error": RIP_ERROR_LINE,
     "read_unreadable": UNREADABLE_LINE,
@@ -93,6 +112,9 @@ class MediaChange:
     """What one log says of a disc that left, and of reads that brought nothing."""
 
     state: str = NOT_PRINTED
+    #: Where ``.41``'s line says the tray was, ``open`` or ``closed``; "" when it does
+    #: not say, or was not printed.
+    tray: str = ""
     #: libcdio's error number from the query-failed line, verbatim; "" otherwise.
     query_error: str = ""
     #: ``Error ripping:``'s reason, screened; "" when the line was not printed.
@@ -107,6 +129,8 @@ def with_line(change: MediaChange, match: re.Match[str]) -> MediaChange:
     """``change`` with what one matched line of :data:`LINES` adds. Never raises."""
     if match.re is CHANGED_LINE:
         return replace(change, state=CHANGED)
+    if match.re is NO_DISC_LINE:
+        return replace(change, state=NO_DISC, tray=match.group("tray") or "")
     if match.re is QUERY_FAILED_LINE:
         return replace(change, state=QUERY_FAILED, query_error=match.group("code"))
     if match.re is RIP_ERROR_LINE:
@@ -122,14 +146,20 @@ def with_line(change: MediaChange, match: re.Match[str]) -> MediaChange:
 class MediaChangeBlock(TypedDict):
     """``rip.media_change`` (schema v60, an addition)."""
 
-    #: ``changed``, ``query_failed`` or ``not_printed``.
+    #: ``changed``, ``no_disc``, ``query_failed`` or ``not_printed``.
     state: str
+    #: ``open`` or ``closed``, as ``.41``'s ``no_disc`` line says; null otherwise.
+    tray: str | None
     #: The error cyanrip ended the rip with, in its words; null when it gave none.
     rip_error: str | None
     #: The reading library's two messages, counted. Messages, not reads.
     unreadable_messages: int
     sector_skipped_messages: int
     sentence: str
+
+
+#: The two places the line can say the tray was.
+_TRAY_SAID: Final[frozenset[str]] = frozenset({"open", "closed"})
 
 
 def _screened(value: str) -> str:
@@ -164,6 +194,15 @@ def _sentence(change: MediaChange) -> str:
             "changed, which is how a drive answers once its tray has opened. The line "
             "does not say what opened it." + messages
         )
+    if change.state == NO_DISC:
+        where = f", with its tray {change.tray}" if change.tray in _TRAY_SAID else ""
+        opened = (
+            " The line does not say what opened it." if change.tray == "open" else ""
+        )
+        return (
+            "cyanrip stopped the rip because the drive answered a read by saying that "
+            f"it held no disc{where}." + opened + messages
+        )
     if change.state == QUERY_FAILED:
         return (
             "cyanrip stopped the rip because the drive no longer answered when it was "
@@ -180,6 +219,7 @@ def report_block(change: object) -> MediaChangeBlock:
         known = MediaChange()
     return {
         "state": known.state,
+        "tray": known.tray if known.tray in _TRAY_SAID else None,
         "rip_error": known.rip_error or None,
         "unreadable_messages": _count(known.unreadable_messages),
         "sector_skipped_messages": _count(known.sector_skipped_messages),
@@ -193,7 +233,7 @@ def findings(block: object) -> list[tuple[str, str]]:
     The library's messages alone raise nothing: ``Ripping errors:`` already judges
     reads that failed, and a second word for them would count one fault twice.
     """
-    if not isinstance(block, dict) or block.get("state") not in (CHANGED, QUERY_FAILED):
+    if not isinstance(block, dict) or block.get("state") not in STOPPED:
         return []
     sentence = block.get("sentence")
     return [(STOPPED_ISSUE, sentence if isinstance(sentence, str) else "")]

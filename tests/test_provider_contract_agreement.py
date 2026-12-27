@@ -515,6 +515,18 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "literal to match and P2a does not reconstruct it; verified against the "
         "committed logs instead, where both spellings appear"
     ),
+    "names_shortened_component": (
+        "the rows under `Names shortened:` name the shortened thing through `%s` "
+        "(cyanrip@178ed480:src/cyanrip_main.c, below :4176), and our pattern admits "
+        "the four names it can be: `folder`, `track N, <format>`, `cue sheet`, `log`"
+    ),
+    "media_no_disc": (
+        "`.41` prints what follows the ASCQ through `%s`, and it is one of exactly three "
+        "things: `, tray open`, `, tray closed` or nothing "
+        "(cyanrip@178ed480:src/cyanrip_main.c:3214). Our pattern admits those three "
+        "alone, so the word this test puts in place of `%s` is rightly refused; "
+        "`tests/test_round48_dot41_lines.py` reads the line with each of them"
+    ),
     # `.40`'s `Lock at exit:` and `Pregap re-reads:` sat here on 2026-12-23 until its
     # own contract was merged beside them the same day
     # (`round-47-lap-01-provider-contract-g4a7b8a6.md`), which publishes both.

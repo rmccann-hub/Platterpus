@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, night — round 48 opens, `.41` is read, and every document is checked
+
+- **Asked.** *"Lap 1 is out"*, then *"check all from documentation, update all including your lap and the documents like readme and such, and the roadmap, then release lap 2 when fully complete, if you need answers ask me"*. That is the word for our round 48 lap 2, and for nothing else: 0.7.143 has none.
+- **Filed.** The fork's round 48 lap 1 and `.41`'s contract, byte for byte. `178ed48` is the build under test, not published.
+- **Built.** `.41`'s three new lines read in both forms (R452). One reader was ours alone to find: the tray step of the Full acceptance run looked for the old words only.
+- **The harder question.** The fork asked its gate whether each row's case changes its answer, and six rows failed. Ours did worse: nine rows had tests that never asked the gate. All 54 are fed now, and one real fault was behind them, C29 (R453). Graduated to `testing.md` §5.bo.
+- **The documents.** Three reviewers read them against the code, and each finding was checked before it was applied (R454). The one that mattered was on the screen: after Cancel the window promised a force-stop in 5 seconds that nothing has done since R357. The one that would have cost the fork was in our contract to it: which lines only the fork prints had been set against a sample of logs, and was wrong both ways, thirteen left out and two too many. It is held to both sources' own strings now.
+- **A test that failed on a busy machine.** `test_nothing_follows_the_drive_while_something_of_ours_uses_it` started the look for the drive before it said the drive was in use, and a fast look landed first. The test now holds the look; the program was right.
+
 ## 2026-12-27 — waiting for the fork's round 48 lap 1, and preparing what does not depend on it
 
 - **Asked.** *"wait for lap 1. if there is anything to do to prepare, do it now"*, and later whether a *"massive all once test"* is still needed. The answer given: not now. Round 48 needs one Full acceptance run when `.41` and 0.7.143 are out, and the 0.8.1 rule one more on another computer with another distribution.

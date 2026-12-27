@@ -35,6 +35,7 @@ from platterpus.workers.rip_worker import RipParameters, RipWorker
 
 _LOCKED = ("cyanrip", "-N", "-d", "/dev/sr0", "--lock-tray", "-l", "1-3")
 _BUSY = "eject: unable to eject: Device or resource busy"
+_CHANGED: str = le.MEDIA_CHANGED_WORDS
 #: cyanrip's banner row when the lock held, and (TASKS R267) the row every one of
 #: the 445 rips of the owner's Full acceptance run of 2026-12-04 printed, as the
 #: fork's round 44 lap 7 S7 quotes it and the filed run shows.
@@ -104,14 +105,14 @@ def test_a_media_change_is_a_press_the_drive_reported_not_nobody_pressing() -> N
     """R397, the 2026-12-19 run: nobody clicked, cyanrip stopped on the drive's
     media change, and the app read the tray open 2 s after the rip ended."""
     words = le.press_words(
-        False, 120, tray_open=False, changed=True, opened_after_s=2.2
+        False, 120, tray_open=False, stopped=_CHANGED, opened_after_s=2.2
     )
     assert words.startswith("a press reached the drive under the lock")
     assert f"('{le.MEDIA_CHANGED_WORDS}')" in words
     assert "nobody clicked the console's button" in words
     assert "the tray was first read open 2 s after the rip ended" in words
     assert "is not determined" in words and "not measured" not in words
-    shut = le.press_words(True, 120, tray_open=False, changed=True)
+    shut = le.press_words(True, 120, tray_open=False, stopped=_CHANGED)
     assert shut.endswith(ler.NOT_DETERMINED)
     assert "you said you pressed it" in shut
 
@@ -122,7 +123,7 @@ def test_a_media_change_without_the_tray_shown_open_names_no_press() -> None:
     what the drive reported and that its cause is not shown, never that a press
     reached the drive."""
     for answered in (True, False):
-        words = le.press_words(answered, 120, tray_open=False, changed=True)
+        words = le.press_words(answered, 120, tray_open=False, stopped=_CHANGED)
         assert "a press reached the drive" not in words, words
         assert words.startswith("cyanrip stopped the rip on the drive's media-change")
         assert f"('{le.MEDIA_CHANGED_WORDS}')" in words
@@ -131,17 +132,53 @@ def test_a_media_change_without_the_tray_shown_open_names_no_press() -> None:
 
 
 def test_cyanrip_s_media_change_stop_is_found_in_its_output() -> None:
-    assert le.media_changed(["Ripping track 1", "", "Drive media changed, stopping!"])
-    assert le.media_changed(["Drive media changed, stopping!\n"])
-    assert not le.media_changed(["Drive media change query failed (libcdio error -2)"])
-    assert not le.media_changed(["said: Drive media changed, stopping!"])
-    assert not le.media_changed([None, 7, b"Drive media changed"])
+    found = le.disc_stop_line
+    assert found(["Ripping track 1", "", "Drive media changed, stopping!"]) == _CHANGED
+    assert found(["Drive media changed, stopping!\n"]) == _CHANGED
+    assert not found(["Drive media change query failed (libcdio error -2)"])
+    assert not found(["said: Drive media changed, stopping!"])
+    assert not found([None, 7, b"Drive media changed"])
+
+
+#: `.41`'s line for a read that met no disc (the fork's round 48 lap 1 S6), with what
+#: `crip_no_disc_tray` puts after each ASCQ (`cyanrip@178ed480:src/drive_caps.c`).
+_NO_DISC: str = (
+    "Drive answered a read with no disc present (sense key 2h, ASC 3Ah, ASCQ {}), "
+    "stopping!"
+)
+_NO_DISC_OPEN: str = _NO_DISC.format("02h, tray open")
+
+
+@pytest.mark.parametrize("ascq", ["02h, tray open", "01h, tray closed", "00h"])
+def test_dot41_s_no_disc_stop_is_found_too(ascq: str) -> None:
+    """R452, their S8: this step looked for the old words alone, so on `.41` a press
+    read as *the rip reported no media change* beside a tray it saw open."""
+    line = _NO_DISC.format(ascq)
+    assert le.disc_stop_line(["Ripping track 1", f"{line}\n"]) == line
+    assert le.disc_stop_line([f"said: {line}"]) == ""
+
+
+def test_the_drive_s_own_tray_open_in_dot41_s_line_shows_the_press() -> None:
+    """The line carries the drive's word that its tray is open, which the media-change
+    line never did, so it shows the press with no other evidence; `tray closed` and a
+    bare ASCQ do not."""
+    words = le.press_words(True, 120, tray_open=False, stopped=_NO_DISC_OPEN)
+    assert words.startswith(
+        "a press reached the drive under the lock: cyanrip stopped the rip on the "
+        "drive's answer to a read"
+    )
+    assert f"('{_NO_DISC_OPEN}')" in words
+    for ascq in ("01h, tray closed", "00h"):
+        line = _NO_DISC.format(ascq)
+        words = le.press_words(True, 120, tray_open=False, stopped=line)
+        assert "a press reached the drive" not in words, words
+        assert "what made the drive report it is not shown" in words
 
 
 @given(st.lists(st.one_of(st.text(), st.none(), st.integers(), st.binary())))
 @settings(max_examples=200, deadline=None)
 def test_reading_any_output_for_a_media_change_never_raises(lines: list[Any]) -> None:
-    assert le.media_changed(lines) in (True, False)
+    assert isinstance(le.disc_stop_line(lines), str)
 
 
 def test_the_time_box_is_bounded() -> None:
@@ -629,6 +666,7 @@ def _press_under_a_record(
     records: tuple[Path, ...],
     *,
     stop_on_media_change: bool = True,
+    stop_line: str = _CHANGED,
     read_open_after: bool = True,
     exit_lock: str = "",
 ) -> tuple[Outcome, str]:
@@ -647,7 +685,7 @@ def _press_under_a_record(
 
     def drive(tick: int) -> None:
         if tick == 4 and stop_on_media_change:
-            worker._stdout_lines += [le.MEDIA_CHANGED_WORDS]
+            worker._stdout_lines += [stop_line]
         if tick == 4 and exit_lock:  # `.40`'s closing block, before the rip ends
             worker._stdout_lines += [f"Lock at exit:   {exit_lock}"]
         if win._rip_worker is None and read_open_after:
@@ -712,6 +750,20 @@ def test_dot40_s_lock_at_exit_line_reaches_the_step_s_words(
     assert clause in said and clause not in without
     assert "Lock at exit" not in without
     assert without.split("; the rip then ended")[0] in said
+
+
+def test_dot41_s_no_disc_stop_reaches_the_step_s_words(
+    lockable: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """R452, the fork's round 48 lap 1 S8, through the step itself: `.41` ends the rip
+    on the read that met the open tray, and the step says a press reached the drive,
+    in that line's own words. Until 2026-12-27 it said the rip reported no change."""
+    records = _written(tmp_path, _record(_TRAY_OPEN_READS))
+    _, detail = _press_under_a_record(monkeypatch, records, stop_line=_NO_DISC_OPEN)
+    assert "a press reached the drive under the lock" in detail, detail
+    assert f"('{_NO_DISC_OPEN}')" in detail, detail
+    _, before = _press_under_a_record(monkeypatch, records)
+    assert _NO_DISC_OPEN not in before and f"('{_CHANGED}')" in before, before
 
 
 def test_the_record_alone_says_open_when_the_tray_was_back_before_the_step_looked(
@@ -900,7 +952,8 @@ def test_reading_any_record_never_raises_and_never_says_the_lock_held(
         # The fork's round 46 lap 11 S10: no branch, pressed or not, says the
         # tray stayed shut or the lock held; nothing in a rip can show either.
         for answered in (False, True):
-            words = le.press_words(answered, 120, opened, changed=changed, record=each)
+            stopped = _CHANGED if changed else ""
+            words = le.press_words(answered, 120, opened, stopped=stopped, record=each)
             assert words and "lock held" not in words, words
             assert "stayed shut" not in words.lower(), words
             # Their lap 13 S8: a press nothing but the person reports is theirs.

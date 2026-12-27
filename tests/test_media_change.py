@@ -146,4 +146,4 @@ def test_a_value_of_another_shape_is_not_printed_never_a_crash(value: object) ->
 
 def test_every_state_has_its_own_sentence() -> None:
     said = {mc.report_block(mc.MediaChange(state=s))["sentence"] for s in mc.STATES}
-    assert len(said) == len(mc.STATES) == 3
+    assert len(said) == len(mc.STATES) == 4

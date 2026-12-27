@@ -1019,8 +1019,8 @@ build tag. The branch is merged forward, never rebased (§1).
 > #115's sub-channel reader, which the fork carries and has extended (§2.2), per-track `Extraction speed:`
 > and `Kept read began:` (§2.3), the `-Z` convergence line (§2.4), and the C2 line's
 > wording (§2.5). The text below is the record of what was asked. **New asks are §7**, and
-> the fork's own upstream items (24 to 33, drafted and not yet filed) are in the fork's
-> upstream issues list, `cyanrip@e665c9b4:docs/upstream/issues-to-file.md`.
+> the fork's own upstream items (40, all filed; below) are in its upstream
+> issues list, `cyanrip@14753562:docs/upstream/issues-to-file.md`.
 >
 > **Brought up to date, 2026-12-24.** Of §2, one ask is left: the encoder options of
 > §2.7, which wait on the owner's rule below. §2.1 to §2.5 are in the fork's `.39`
@@ -1028,9 +1028,10 @@ build tag. The branch is merged forward, never rebased (§1).
 > closed on 2026-12-26 carries them too), and each section says where.
 > §2.6, a low one, the app answers itself by measuring the drive's cache.
 > The colon fix of §2.7 was made by upstream itself. §7's asks are all answered. The
-> fork's list of items for upstream has grown to 40: 1 to 23 are filed, 24 to 40 are
-> not (`cyanrip@dc63bb18:docs/upstream/issues-to-file.md`). **Nothing here is to be
-> sent upstream now:** the owner's rule of 2026-11-03 is to wait until upstream has
+> fork's list of items for upstream has grown to 40, and the owner filed all of them
+> as upstream issue 167: 1 to 23 on 2026-10-16, and 24 to 40 on 2026-12-24 in two
+> comments (`cyanrip@14753562:docs/upstream/issues-to-file.md`). **Nothing more is to
+> be sent upstream now:** the owner's rule of 2026-11-03 is to wait until upstream has
 > taken in what was filed (Part D, *Filed, and the next notes held*). Where a section
 > below gives its route as *Upstream PR*, read it as the advice of 2026-07-31.
 
@@ -2059,7 +2060,7 @@ so this list is handed over as a file and the fork decides what to take; nothing
 handshake statement until a lap carries it. Where the fork already tracks the item, its id
 from the fork's `docs/OPEN-ITEMS.md` is named, read at `cyanrip@e665c9b4`.
 
-**Every ask is answered, and none is open on either side's list** (brought up to date 2026-12-09 from the fork's round 45 lap 9 S17, which found this table still showing F1 to F14, F16 and F17 open months after their round 43 lap 1 answered each, S19 to S34). Each row now carries that answer and the state on 2026-12-09, read from `cyanrip@6366c078` (`.38`) where a row names their code. What was left that day was hardware, theirs to run on a drive: HW-26 (`--lock-tray`, F5), HW-31 (the raw P-W re-read, F2), HW-30 (accurate stream measured, the audit's P3, built in `.38` as their US-73 behind `--measure-accurate-stream`), HW-2 and HW-4; and ours to read, R322. *2026-12-23:* the fork has closed all five, by a run or as not reachable on this rig (`cyanrip@794f06fe:docs/handshake/STATUS.md:11`). On the Full acceptance run of 2026-12-19 the re-read decided track 9's pregap, at 95 frames, in two whole-disc rips and left it undecided in the others, and the tray opened by its own button under a held lock (our R223). R322 is still open. *2026-12-24:* R322 is done, its last part being the C2 result kept in the drive's profile (F10; `src/platterpus/c2_result.py`). Of our side only R223 (F5) has anything left: what the tray does after a killed rip. And `.40`, under test in round 47, decides track 9's pregap (F2; §2.2).
+**Every ask is answered, and none is open on either side's list** (brought up to date 2026-12-09 from the fork's round 45 lap 9 S17, which found this table still showing F1 to F14, F16 and F17 open months after their round 43 lap 1 answered each, S19 to S34). Each row now carries that answer and the state on 2026-12-09, read from `cyanrip@6366c078` (`.38`) where a row names their code. What was left that day was hardware, theirs to run on a drive: HW-26 (`--lock-tray`, F5), HW-31 (the raw P-W re-read, F2), HW-30 (accurate stream measured, the audit's P3, built in `.38` as their US-73 behind `--measure-accurate-stream`), HW-2 and HW-4; and ours to read, R322. *2026-12-23:* the fork has closed all five, by a run or as not reachable on this rig (`cyanrip@794f06fe:docs/handshake/STATUS.md:11`). On the Full acceptance run of 2026-12-19 the re-read decided track 9's pregap, at 95 frames, in two whole-disc rips and left it undecided in the others, and the tray opened by its own button under a held lock (our R223). R322 is still open. *2026-12-24:* R322 is done, its last part being the C2 result kept in the drive's profile (F10; `src/platterpus/c2_result.py`). Of our side only R223 (F5) has anything left: what the tray does after a killed rip. And `.40`, approved on 2026-12-26, decides track 9's pregap (F2; §2.2).
 
 | # | Ask | Why | The fork's id | The fork's answer (their round 43 lap 1) | State, 2026-12-09 |
 |---|---|---|---|---|---|
@@ -2084,7 +2085,7 @@ your side; our cost is none unless it says so. Read at `cyanrip@a06c8de`.
 | F13 | **Move `docs/research/` (three files) into `docs/history/`** | It fixes three broken links in `cyanrip@a06c8de:docs/history/2026-11-04-misreads-and-pregaps.md:11-14`, which point at siblings that are not there, without editing a history file | S29 ACCEPT: `docs/research/` moves under `docs/history/` | **Done**: `cyanrip@6366c078:docs/history/2026-11-04-misreads-and-pregaps.md` and its siblings |
 | F14 | **Consider grouping the 61 `docs/rig-*/` folders under one parent** | 61 of about 89 entries in your `docs/`. The cost is real on both sides (your tools, `SOURCES.tsv`, the evidence manifest keyed by path, and 94 of our files with unpinned citations), so we accept "no"; half the runs moved and half not would be worse than either | S30 FACT (62 folders, 3,547 manifest rows); S31 REFUSE, as we said we would accept | **Closed, refused** |
 | F15 | **`PROPOSAL-operator-seam-automation.md`, byte-identical in both trees: archive it unchanged on both sides in one round, or confirm it stays** (**closed 2026-12-02**: both archived it unchanged in round 44, the fork at `d380d4da`, we in `docs/archive/`) | Its open part became your `upstream/carried-patches.md`; our half is R243 | S33 ACCEPT: both sides archive it unchanged in round 43 | **Closed 2026-12-02**: both archived it unchanged in round 44, the fork at `d380d4da`, we in `docs/archive/` |
-| F16 | **At the next protocol version, move `PROTOCOL.md`'s change history (§10 to §18, about 550 of 1,815 lines) to an appendix**, the §8 conformance table unmoved | Readers of the binding text page through history; shared file, so it rides a version both sides ship | S34 ACCEPT: at the next protocol version, no version cut for it alone | **Done in protocol v11** as *Appendix A. Change history* (`docs/handshake-protocol.md:1312`), the §8 table unmoved |
+| F16 | **At the next protocol version, move `PROTOCOL.md`'s change history (§10 to §18, about 550 of 1,815 lines) to an appendix**, the §8 conformance table unmoved | Readers of the binding text page through history; shared file, so it rides a version both sides ship | S34 ACCEPT: at the next protocol version, no version cut for it alone | **Done in protocol v11** as *Appendix A. Change history* (`docs/handshake-protocol.md:1328`), the §8 table unmoved |
 | F17 | **EAC parity: one authority per row.** Your file keeps the facts the fork owns (what `-r` bounds, accurate stream, CD-R detection, extraction speed) and for rows 6 and 21 cites `OPEN-ITEMS.md` HW-6 and the rig READMEs; we cite your rows by `cyanrip@<sha>` instead of restating them | The two files have drifted on row 6; this goes with F9 | S27 DID, with F9 | **Done**: their rows cite their authorities (HW-1, HW-5, HW-6, R43-1 and the rig READMEs) |
 
 **Already on round 43's list, not repeated here:** our answer to US-21 (we will read
@@ -2100,7 +2101,8 @@ R228), the two proposed seam rules (R229), and the addendum's time (PP-14, our R
 > **The rule.** The owner, 2026-11-03: *"we sent notes before. You can give details for
 > the next notes to send, but we will wait for the old ones to be included"*. The old
 > ones are items 1 to 23, filed on 2026-10-16 as
-> <https://github.com/cyanreg/cyanrip/issues/167>. Until upstream takes them in, nothing
+> <https://github.com/cyanreg/cyanrip/issues/167>, and since 2026-12-24 items 24 to 40,
+> which the owner added there as two comments. Until upstream takes them in, nothing
 > more goes there: no issue, no pull request, and no comment, a test result on pull
 > request #115 included. The owner gave the rule and not a reason; the plain one is
 > that upstream is run by volunteers, and a second batch on top of an unread first one
@@ -2165,12 +2167,13 @@ R228), the two proposed seam rules (R229), and the addendum's time (PP-14, our R
 by the owner, as one issue, <https://github.com/cyanreg/cyanrip/issues/167>. **The
 owner's rule, 2026-11-03:** *"we sent notes before. You can give details for the
 next notes to send, but we will wait for the old ones to be included"*. So nothing
-more is filed until upstream has taken #167's items in; what follows is the next
-batch, ready, and filed by the owner when that happens. Upstream had not replied when
-the page was last read for us, on 2026-10-19 (`TASKS.md` R29). A Platterpus session has
+more is filed until upstream has taken #167's items in. **The owner filed the next batch,
+items 24 to 40, there on 2026-12-24**, as two comments, so nothing drafted is left
+(`cyanrip@14753562:docs/upstream/issues-to-file.md`, its head). Upstream had not replied
+when the page was last read for us, on 2026-10-19 (`TASKS.md` R29). A Platterpus session has
 no access to upstream's tracker, so the owner watches it.
 
-**Ready (the fork's list, items 24 to 28,** generated in the fork's
+**As it was drafted on 2026-11-03 (the fork's list, items 24 to 28,** generated in the fork's
 `cyanrip@239adda:docs/upstream/issues-to-file.md` by `tools/gen-upstream-issues.py`, each with a
 reproduction, read against upstream `master` at `648b1dd` and the fork's fix):
 

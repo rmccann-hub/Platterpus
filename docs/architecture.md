@@ -1411,8 +1411,8 @@ and the Disc census script's closing lines named that one. Every bundle of every
 kind now goes to `paths.SEND_DIR` (`bundles/`, beside the session folders'
 `tests/`), named for what it is and when by `send_folder.bundle_kind`
 (`platterpusDisccensus20261205t161014z.tar.gz`, `platterpusReportbundle…`); the
-closing dialog opens that folder, Help → *Open the folder of files to send*
-opens it at any time, and every rig script's DONE lines name it in the same
+closing dialog opens that folder, Help → *Report a problem* → *Open the folder of
+files to send* opens it at any time, and every rig script's DONE lines name it in the same
 words (`tests/test_send_folder.py`). During a test run a rip's report bundle
 stays in the session's `ripbundles/`: the test bundle carries the same, and a
 Full acceptance run's sixty would bury the one file. Pruning counts each kind on
@@ -1521,7 +1521,7 @@ opens?* If the honest answer is "whatever happened to be running", it is `open()
 
 **And the companion question: is anybody there to answer it?** An unattended
 `--run-script` session drives this same GUI, from under ten minutes (*Quick
-acceptance*) to about 5 to 17 hours (*Full acceptance* at its longest; 11½ to 12½ measured on one disc alone), much of it with nobody watching,
+acceptance*) to about 5 to 17 hours (*Full acceptance* by estimate; 11½ to 12½ measured on one disc alone, 18 h 40 min with every kind of disc on 2026-12-25 to 26), much of it with nobody watching,
 so anything that can raise a dialog must stand down for it — `app.py` does not arm
 the automatic ripper check when a script is in play. A modal in an unattended run
 does not merely annoy: it blocks the batch, and if answered it can change the

@@ -1,0 +1,513 @@
+# Every string in stock cyanrip's source that could be a line of its log: the
+# string literals of upstream's src/ with a space or a colon in them, one row per
+# line, read at cyanrip@b40c1f006a000a8bbd2d7ccc438a17006b9b71a0
+# (the fork repository's `master`, which carries upstream's history) on 2026-12-27.
+# A superset on purpose: some are prompts or keys, and none that a log line needs
+# is left out, macros such as CLOG() and `? :` arguments included.
+# Read by tests/test_dependency_contract_emitted.py, which holds the consumer
+# contract's `(fork-only)` marks against it (TASKS R454).
+# file:line<TAB>string
+accurip.c:26	http://www.accuraterip.com/accuraterip
+accurip.c:119	Disc has no audio tracks, skipping AccuRIP DB!
+accurip.c:137	cyanrip/%s ( https://github.com/cyanreg/cyanrip )
+accurip.c:150	Unable to get AccuRIP DB data: missing entry!
+accurip.c:158	Unable to get AccuRIP DB data: %s%s
+accurip.c:161	Unable to get AccuRIP DB data: %s
+accurip.c:171	Unable to get AccuRIP DB data: %s
+accurip.c:178	Unable to get AccuRIP DB data: missing entry!
+accurip.c:187	Unable to get AccuRIP DB data: missing entry!
+accurip.c:201	AccuRIP DB data error, got unexpected number of bytes!
+acoustid.c:44	https://api.acoustid.org/v2/submit
+acoustid.c:140	AccurateRip disabled
+acoustid.c:142	disc not in the AccurateRip database
+acoustid.c:144	MusicBrainz disabled
+acoustid.c:146	MusicBrainz release given via -R, rather than found by the DiscID
+acoustid.c:154	not every track was ripped
+acoustid.c:156	not every track could be fingerprinted
+acoustid.c:159	not every track was ripped accurately
+acoustid.c:161	not every track has a MusicBrainz recording
+acoustid.c:165	a track's length differs from its MusicBrainz recording's
+acoustid.c:169	no AcoustID user API key given via -k
+acoustid.c:257	cyanrip/%s ( https://github.com/cyanreg/cyanrip )
+acoustid.c:276	AcoustID submission failed: %s
+acoustid.c:294	AcoustID: submitted %i fingerprint%s, pending import
+acoustid.c:303	AcoustID submission failed: %s
+acoustid.c:305	AcoustID submission failed: unexpected reply (HTTP %li)
+acoustid.c:327	submission failed
+acoustid.c:343	AcoustID: %i fingerprint%s saved to tags, not submitted: %s
+coverart.c:27	http://coverartarchive.org/release
+coverart.c:34	Cover art has no packet!
+coverart.c:51	Unable to init lavf context: %s!
+coverart.c:57	Unable to alloc stream!
+coverart.c:70	Couldn't open %s for writing: %s!
+coverart.c:82	Couldn't write header: %s!
+coverart.c:92	Error writing picture packet: %s!
+coverart.c:97	Error writing trailer: %s!
+coverart.c:159	cyanrip/%s ( https://github.com/cyanreg/cyanrip )
+coverart.c:169	Downloading %s cover art...
+coverart.c:177	Unable to get cover art \"%s\": not found!
+coverart.c:186	Unable to get cover art \"%s\": %s%s!
+coverart.c:189	Unable to get cover art \"%s\": %s
+coverart.c:199	Unable to get cover art \"%s\": %s
+coverart.c:209	Unable to get cover art \"%s\": %s
+coverart.c:219	Unable to get cover art \"%s\": %s
+coverart.c:232	data:%s;base64,
+coverart.c:263	Unable to open \"%s\": %s!
+coverart.c:270	Unable to get cover image info: %s!
+coverart.c:300	Error demuxing cover image: %s!
+coverart.c:315	Error demuxing cover image: %s!
+coverart.c:334	http://
+coverart.c:335	https://
+coverart.c:336	ftp://
+coverart.c:337	ftps://
+coverart.c:338	sftp://
+coverart.c:339	tftp://
+coverart.c:340	gopher://
+coverart.c:341	telnet://
+coverart.c:361	Release ID unavailable, cannot search Cover Art DB!
+coverart.c:369	Cover Art DB
+coverart.c:379	Cover Art DB
+cue_writer.c:35	Couldn't open path \"%s\" for writing: %s!
+cue_writer.c:35	Invalid folder name? Try -D <folder>.
+cue_writer.c:89	REM MUSICBRAINZ_ID \"%s\"
+cue_writer.c:90	REM DISCID \"%s\"
+cue_writer.c:102	REM %s \"%s\"
+cue_writer.c:109	CATALOG %s
+cue_writer.c:110	PERFORMER \"%s\"
+cue_writer.c:111	TITLE \"%s\"
+cue_writer.c:126	  TRACK %02d AUDIO
+cue_writer.c:128	    TITLE \"%s\"
+cue_writer.c:129	    PERFORMER \"%s\"
+cue_writer.c:133	    INDEX 00 %s
+cue_writer.c:161	FILE \"%s\" %s
+cue_writer.c:166	  TRACK %02d %s
+cue_writer.c:174	    TITLE \"%s\"
+cue_writer.c:175	    PERFORMER \"%s\"
+cue_writer.c:176	    ISRC %s
+cue_writer.c:192	    FLAGS PRE
+cue_writer.c:195	    INDEX 00 %s
+cue_writer.c:198	    PREGAP %s
+cue_writer.c:199	    INDEX 01 %s
+cue_writer.c:201	    INDEX 00 %s
+cue_writer.c:202	    INDEX 01 %s
+cue_writer.c:204	    INDEX 01 %s
+cyanrip_encode.c:104	\t(supports cover art)
+cyanrip_encode.c:105	\t%s\tfolder: [%s]\textension: %s%s
+cyanrip_encode.c:125	Encoder for %s not compiled in ffmpeg!
+cyanrip_encode.c:146	supports anything
+cyanrip_encode.c:355	time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=0x%
+cyanrip_encode.c:361	Error creating filter source: %s!
+cyanrip_encode.c:372	Error creating filter sink: %s!
+cyanrip_encode.c:386	Error setting filter sample format: %s!
+cyanrip_encode.c:394	Error setting filter channel layout: %s!
+cyanrip_encode.c:403	Error setting filter sample rate: %s!
+cyanrip_encode.c:416	Error setting filter sample format: %s!
+cyanrip_encode.c:422	Error setting filter channel layout: %s!
+cyanrip_encode.c:430	Error setting filter sample rate: %s!
+cyanrip_encode.c:437	Error initializing filter sink: %s!
+cyanrip_encode.c:471	Error parsing filter graph: %s!
+cyanrip_encode.c:477	Error configuring filter graph: %s!
+cyanrip_encode.c:536	Error pushing frame to FIFO: %s!
+cyanrip_encode.c:555	Error filtering frame: %s!
+cyanrip_encode.c:564	Error filtering frame: %s!
+cyanrip_encode.c:576	Error filtering frame: %s!
+cyanrip_encode.c:584	Error filtering frame: %s!
+cyanrip_encode.c:606	Error filtering frame: %s!
+cyanrip_encode.c:633	Error allocating frame!
+cyanrip_encode.c:645	Error allocating frame: %s!
+cyanrip_encode.c:744	Error filtering frame: %s!
+cyanrip_encode.c:757	Album Loudness 
+cyanrip_encode.c:776	Could not alloc swr context!
+cyanrip_encode.c:794	Could not init swr context!
+cyanrip_encode.c:831	Error pushing audio for resampling: %s!
+cyanrip_encode.c:853	Error allocating frame!
+cyanrip_encode.c:868	Error allocating frame: %s!
+cyanrip_encode.c:876	Error pulling resampled audio: %s!
+cyanrip_encode.c:942	Acoustid Fingerprint
+cyanrip_encode.c:949	Couldn't write header: %s!
+cyanrip_encode.c:958	Error writing picture packet: %s!
+cyanrip_encode.c:977	Error while encoding: %s!
+cyanrip_encode.c:999	Error encoding: %s!
+cyanrip_encode.c:1013	Error while encoding: %s!
+cyanrip_encode.c:1030	Error pushing packet to FIFO: %s!
+cyanrip_encode.c:1037	Error writing packet: %s!
+cyanrip_encode.c:1053	Error pushing packet to FIFO: %s!
+cyanrip_encode.c:1067	Error writing to file: %s!
+cyanrip_encode.c:1076	Error writing packet: %s!
+cyanrip_encode.c:1083	Error writing trailer: %s!
+cyanrip_encode.c:1137	Unable to init lavf context: %s!
+cyanrip_encode.c:1143	Unable to alloc stream!
+cyanrip_encode.c:1162	Unable to alloc stream!
+cyanrip_encode.c:1175	Cover (back)
+cyanrip_encode.c:1176	Cover (front)
+cyanrip_encode.c:1190	Codec not found (not compiled in lavc?)!
+cyanrip_encode.c:1199	Unable to init output avctx!
+cyanrip_encode.c:1210	Could not open output codec context!
+cyanrip_encode.c:1217	Couldn't copy codec params!
+cyanrip_encode.c:1224	Couldn't open %s: %s! Invalid folder name? Try -D <folder>.
+cyanrip_log.c:45	    Pregap LSN:  %i (duration: %s)
+cyanrip_log.c:48	    Pregap LSN:  none
+cyanrip_log.c:52	    Prepended:   %i frames of silence
+cyanrip_log.c:53	    Start LSN:   %i
+cyanrip_log.c:55	 (with offset: %i)
+cyanrip_log.c:59	    End LSN:     %i
+cyanrip_log.c:61	 (with offset: %i)
+cyanrip_log.c:66	    Appended:    %i frames of silence
+cyanrip_log.c:76	  Preemphasis:   
+cyanrip_log.c:78	none detected
+cyanrip_log.c:81	 (deemphasis forced)
+cyanrip_log.c:86	present (subcode)
+cyanrip_log.c:88	present (TOC)
+cyanrip_log.c:91	 (deemphasis applied)
+cyanrip_log.c:96	  Properties:
+cyanrip_log.c:99	    Data bytes:  %i (%.2f Mib)
+cyanrip_log.c:102	    Frames:      %u
+cyanrip_log.c:106	  CRC32:         %08X
+cyanrip_log.c:108	  Sector EDC:    none to check
+cyanrip_log.c:110	  Sector EDC:    %i of %i sectors mismatched
+cyanrip_log.c:113	  Sector EDC:    all %i sectors match
+cyanrip_log.c:117	  File(s):
+cyanrip_log.c:131	    Duration:    %s
+cyanrip_log.c:132	    Samples:     %u
+cyanrip_log.c:133	    Frames:      %u
+cyanrip_log.c:134	    Sample peak: %.6f
+cyanrip_log.c:141	  EAC CRC32:     %08X
+cyanrip_log.c:143	 (after %i rips)
+cyanrip_log.c:148	  Accurip:       %s
+cyanrip_log.c:150	disc found in database
+cyanrip_log.c:150	not found
+cyanrip_log.c:152	 (max confidence: %i)
+cyanrip_log.c:160	    Accurip v1:  %08X
+cyanrip_log.c:162	 (accurately ripped, confidence %i)
+cyanrip_log.c:164	 (not found, either a new pressing, or bad rip)
+cyanrip_log.c:168	    Accurip v2:  %08X
+cyanrip_log.c:170	 (accurately ripped, confidence %i)
+cyanrip_log.c:172	 (not found, either a new pressing, or bad rip)
+cyanrip_log.c:179	    Accurip 450: %08X
+cyanrip_log.c:181	 (match found, confidence %i, but a checksum of 0 is meaningless)
+cyanrip_log.c:184	 (matches Accurip DB, confidence %i, track is partially accurately ripped)
+cyanrip_log.c:187	 (not found)
+cyanrip_log.c:194	  Metadata:
+cyanrip_log.c:230	  Embedded cover art:
+cyanrip_log.c:233	  Embedded cover art:
+cyanrip_log.c:233	    %s: %ix%i %s
+cyanrip_log.c:237	  File(s):
+cyanrip_log.c:251	cyanrip %s (%s)
+cyanrip_log.c:255	Drive used:     error retrieving drive info
+cyanrip_log.c:257	Drive used:     %s %s (revision %s)
+cyanrip_log.c:258	System device:  %s
+cyanrip_log.c:260	Device model:   %s
+cyanrip_log.c:261	Offset:         %c%i %s
+cyanrip_log.c:264	Underread:      
+cyanrip_log.c:264	Overread:       
+cyanrip_log.c:269	Underread mode: 
+cyanrip_log.c:269	Overread mode:  
+cyanrip_log.c:270	read in lead-in/lead-out
+cyanrip_log.c:270	fill with silence in lead-in/lead-out
+cyanrip_log.c:272	Speed:          %ix
+cyanrip_log.c:274	Speed:          default
+cyanrip_log.c:275	C2 errors:      %s by drive
+cyanrip_log.c:278	Paranoia level: %s
+cyanrip_log.c:280	Paranoia level: %s
+cyanrip_log.c:282	Paranoia level: %i
+cyanrip_log.c:283	Frame retries:  %i
+cyanrip_log.c:284	HDCD decoding:  %s
+cyanrip_log.c:286	Album Art:      %s
+cyanrip_log.c:291	 (From: 
+cyanrip_log.c:298	Outputs:        
+cyanrip_log.c:302	Disc number:    %s
+cyanrip_log.c:303	Total discs:    %s
+cyanrip_log.c:304	Disc tracks:    %i
+cyanrip_log.c:305	Tracks to rip:  %s
+cyanrip_log.c:315	DiscID:         %s
+cyanrip_log.c:316	Release ID:     %s
+cyanrip_log.c:317	CDDB ID:        %s
+cyanrip_log.c:318	Disc MCN:       %s
+cyanrip_log.c:319	Album:          %s
+cyanrip_log.c:320	Album artist:   %s
+cyanrip_log.c:324	AccurateRip ID: %08x-%08x-%08x
+cyanrip_log.c:326	AccurateRip:    %s
+cyanrip_log.c:327	not found
+cyanrip_log.c:333	AcoustID:       %s
+cyanrip_log.c:334	fingerprinting, submitting accurate rips
+cyanrip_log.c:335	fingerprinting, no user API key to submit with
+cyanrip_log.c:337	AcoustID:       unsupported (built without libchromaprint)
+cyanrip_log.c:340	Total time:     %s
+cyanrip_log.c:350	%Y-%m-%dT%H:%M:%S
+cyanrip_log.c:366	Tracks ripped accurately: %i/%i
+cyanrip_log.c:368	Tracks ripped partially accurately: %i/%i
+cyanrip_log.c:374	Paranoia status counts:
+cyanrip_log.c:380	  FIXUP_DROPPED: 
+cyanrip_log.c:407	Ripping errors: %i
+cyanrip_log.c:408	Ripping finished at %s
+cyanrip_log.c:421	Couldn't open path \"%s\" for writing: %s!
+cyanrip_log.c:421	Invalid folder name? Try -D <folder>.
+cyanrip_main.c:195	No device specified and unable to get default device!
+cyanrip_main.c:203	Unable to open device: %s
+cyanrip_main.c:212	Unable to init cddap context!
+cyanrip_main.c:214	cdio: \"%s\"
+cyanrip_main.c:225	Opening drive...
+cyanrip_main.c:228	Unable to open device!
+cyanrip_main.c:240	cdio error: %s
+cyanrip_main.c:244	Device does not support changing speeds!
+cyanrip_main.c:252	Unable to init paranoia!
+cyanrip_main.c:281	Invalid number of tracks: %i!
+cyanrip_main.c:315	CDIO returned invalid track %i end LSN
+cyanrip_main.c:384	%.2f dB
+cyanrip_main.c:389	%.2f dB
+cyanrip_main.c:395	%.2f LUFS
+cyanrip_main.c:408	%.2f dB
+cyanrip_main.c:413	%.2f dB
+cyanrip_main.c:450	%Y-%m-%dT%H:%M:%S
+cyanrip_main.c:484	cdio error: %s
+cyanrip_main.c:491	Frame read failed!
+cyanrip_main.c:569	Loading data for track %i...
+cyanrip_main.c:576	Stopping, offset finding incomplete!
+cyanrip_main.c:584	Data loaded, searching for offsets...
+cyanrip_main.c:593	Nothing found for track %i%s
+cyanrip_main.c:594	, trying another track
+cyanrip_main.c:598	Offset of %c%i found in track %i%s
+cyanrip_main.c:600	, trying to confirm with another track
+cyanrip_main.c:603	Offset of %c%i confirmed (confidence: %i) in track %i%s
+cyanrip_main.c:605	, trying to confirm with another track
+cyanrip_main.c:607	New offset of %c%i found at track %i, scrapping old offset of %c%i%s
+cyanrip_main.c:610	, trying to confirm with another track
+cyanrip_main.c:621	No track had AccuRip entry, cannot find offset!
+cyanrip_main.c:623	No track was long enough, unable to find drive offset!
+cyanrip_main.c:625	Was not able to find drive offset with a radius of %i frames, trying again with a larger radius...
+cyanrip_main.c:632	Drive offset of %c%i found (confidence: %i)!
+cyanrip_main.c:668	Unable to read track %i subchannel info!
+cyanrip_main.c:703	%s track %i, progress - %0.2f%%
+cyanrip_main.c:742	, ETA - %ih %im
+cyanrip_main.c:745	, ETA - %im
+cyanrip_main.c:748	, ETA - %is
+cyanrip_main.c:752	, errors - %i
+cyanrip_main.c:859	Couldn't open path \"%s\" for writing: %s!
+cyanrip_main.c:859	Invalid folder name? Try -D <folder>.
+cyanrip_main.c:897	Drive media changed, stopping!
+cyanrip_main.c:912	Frame read failed at LSN %i!
+cyanrip_main.c:922	Sector EDC mismatch at LSN %i!
+cyanrip_main.c:930	Stopping, ripping incomplete!
+cyanrip_main.c:940	Error writing to \"%s\": %s!
+cyanrip_main.c:962	Track %i ripped with errors.
+cyanrip_main.c:964	Track %i ripped successfully!
+cyanrip_main.c:970	Error writing to \"%s\": %s!
+cyanrip_main.c:991	Track %i is data, skipping:
+cyanrip_main.c:993	Track %i is data:
+cyanrip_main.c:1031	Error initializing fingerprinting: %s
+cyanrip_main.c:1056	Error in decoding/sending frame: %s
+cyanrip_main.c:1068	Drive media changed, stopping!
+cyanrip_main.c:1099	Stopping, ripping incomplete!
+cyanrip_main.c:1115	Error in decoding/sending frame: %s
+cyanrip_main.c:1125	Ripping and encoding
+cyanrip_main.c:1145	Error in decoding/sending frame: %s
+cyanrip_main.c:1163	Done; (%i out of %i matches for current checksum %08X)
+cyanrip_main.c:1168	Done; (no matches found, but hit repeat limit of %i)
+cyanrip_main.c:1183	Repeating ripping (%i out of %i matches for current checksum %08X)
+cyanrip_main.c:1198	Error in encoding: %s
+cyanrip_main.c:1208	Flushing encoders...
+cyanrip_main.c:1214	Error sending flush signal to encoders: %s
+cyanrip_main.c:1221	Track %i ripped and encoded with errors.
+cyanrip_main.c:1223	Track %i ripped and encoded successfully!
+cyanrip_main.c:1246	Force quitting
+cyanrip_main.c:1249	Trying to quit
+cyanrip_main.c:1301	Gaps:
+cyanrip_main.c:1306	    %i frame gap between lead-in and track 1 pregap, merging into pregap
+cyanrip_main.c:1313	    %i frame unmarked gap between lead-in and track 1, marking as a pregap
+cyanrip_main.c:1328	    %i frame pregap in track %i, 
+cyanrip_main.c:1337	merging into track %i
+cyanrip_main.c:1356	splitting off into a new track, number %i
+cyanrip_main.c:1399	    %i frame discontinuity between tracks %i and %i, 
+cyanrip_main.c:1404	padding track %i
+cyanrip_main.c:1415	    %i frame gap between last track and lead-out, padding track
+cyanrip_main.c:1446	    None signalled
+cyanrip_main.c:1461	Can't init signal handler!
+cyanrip_main.c:1465	{album}{if #releasecomment# > #0# (|releasecomment|)} [{format}]
+cyanrip_main.c:1466	{if #totaldiscs# > #1#|disc|.}{track} - {title}
+cyanrip_main.c:1467	{album}{if #totaldiscs# > #1# CD|disc|}
+cyanrip_main.c:1468	{album}{if #totaldiscs# > #1# CD|disc|}
+cyanrip_main.c:1515	cyanrip %s (%s)
+cyanrip_main.c:1519	Ripping options
+cyanrip_main.c:1521	Set device path (can be a TOC file)
+cyanrip_main.c:1523	CD drive offset in samples
+cyanrip_main.c:1525	Maximum number of retries for frames and repeated rips
+cyanrip_main.c:1527	Rip tracks until checksums match N times (for damaged CDs)
+cyanrip_main.c:1529	Set drive speed
+cyanrip_main.c:1531	Track pregap handling: N=default|drop|merge|track (repeatable)
+cyanrip_main.c:1533	Paranoia level (0..max, or 'none'/'max')
+cyanrip_main.c:1535	Enable overreading into lead-in and lead-out
+cyanrip_main.c:1537	Enable HDCD decoding
+cyanrip_main.c:1539	Force CD deemphasis
+cyanrip_main.c:1541	Disable automatic CD deemphasis
+cyanrip_main.c:1543	Disable ReplayGain tagging
+cyanrip_main.c:1545	Skip data tracks instead of ripping them to raw binaries
+cyanrip_main.c:1547	Output options
+cyanrip_main.c:1549	Comma separated list of output formats ('help' lists all)
+cyanrip_main.c:1551	Bitrate of lossy files in kbps
+cyanrip_main.c:1554	Directory naming scheme
+cyanrip_main.c:1557	Track naming scheme
+cyanrip_main.c:1560	Log file name scheme
+cyanrip_main.c:1563	CUE file name scheme
+cyanrip_main.c:1565	Comma separated list of tracks to rip (default: all)
+cyanrip_main.c:1567	Filename sanitation: simple, os_simple, unicode, os_unicode
+cyanrip_main.c:1569	Metadata options
+cyanrip_main.c:1571	Only print CD and track info
+cyanrip_main.c:1573	Only generate and print a CUE sheet, don't rip
+cyanrip_main.c:1575	Album metadata, key=value:key=value
+cyanrip_main.c:1577	Track metadata as N=key=value:key=value (repeatable)
+cyanrip_main.c:1579	MusicBrainz release: 1-based index or ID string
+cyanrip_main.c:1581	Multi-disc tag: disc/totaldiscs
+cyanrip_main.c:1583	Cover art: title=path (or N=path per-track, repeatable)
+cyanrip_main.c:1585	Disable MusicBrainz lookup
+cyanrip_main.c:1587	Disable AccurateRip database query and validation
+cyanrip_main.c:1589	Disable AcoustID fingerprinting
+cyanrip_main.c:1591	AcoustID user API key, to submit fingerprints of verified rips
+cyanrip_main.c:1593	Disable Cover art DB query and retrieval
+cyanrip_main.c:1595	Cover art max size: 250, 500, 1200, or -1 for original
+cyanrip_main.c:1597	Disable embedding of cover art images
+cyanrip_main.c:1599	Misc. options
+cyanrip_main.c:1601	Eject tray once successfully done
+cyanrip_main.c:1603	Find drive offset (requires a disc with an AccuRip entry)
+cyanrip_main.c:1605	Verify a rip log's FUN512 checksum
+cyanrip_main.c:1625	Log \"%s\" checksum valid.
+cyanrip_main.c:1628	Log \"%s\" checksum mismatch, the file has been modified!
+cyanrip_main.c:1632	Log \"%s\" has data after the checksum, the file has been modified!
+cyanrip_main.c:1636	No FUN512 checksum found in \"%s\"!
+cyanrip_main.c:1640	Couldn't read \"%s\"!
+cyanrip_main.c:1691	Invalid paranoia level %i must be between 0 and %i!
+cyanrip_main.c:1704	Invalid max coverart size %i (must be 250, 500, 1200 or -1)
+cyanrip_main.c:1715	Invalid sanitation method %s
+cyanrip_main.c:1727	Invalid release index %i!
+cyanrip_main.c:1736	Invalid discnumber %i
+cyanrip_main.c:1743	Invalid totaldiscs %i
+cyanrip_main.c:1748	discnumber %i is larger than totaldiscs %i
+cyanrip_main.c:1760	Supported output codecs:
+cyanrip_main.c:1768	Invalid format \"%s\"
+cyanrip_main.c:1773	Duplicated format \"%s\"
+cyanrip_main.c:1788	Duplicated rip idx %i
+cyanrip_main.c:1802	Invalid track idx for pregap: %i
+cyanrip_main.c:1808	Missing pregap action
+cyanrip_main.c:1816	Invalid pregap action %s
+cyanrip_main.c:1848	No cover art location specified for \"%s\"
+cyanrip_main.c:1857	Invalid track idx for cover art: %i
+cyanrip_main.c:1863	Cover art already specified for track idx %i!
+cyanrip_main.c:1874	Cover art \"%s\" already specified!
+cyanrip_main.c:1880	Too many cover arts specified!
+cyanrip_main.c:1890	Directory name scheme must contain {format} with multiple output formats!
+cyanrip_main.c:1895	-J (only generate a CUE sheet) cannot be used with -I (only print info)!
+cyanrip_main.c:1911	Searching for drive offset, enabling AccuRip and disabling MusicBrainz and Cover art fetching...
+cyanrip_main.c:1926	Invalid %s naming scheme \"%s\"!
+cyanrip_main.c:1935	Offset is unset! To continue with an offset of 0, run with -s 0!
+cyanrip_main.c:1950	Unknown disc
+cyanrip_main.c:1992	Unknown track
+cyanrip_main.c:2004	MusicBrainz URL:
+cyanrip_main.c:2051	Error reading album tags: %s
+cyanrip_main.c:2081	Log(s) will be written to:
+cyanrip_main.c:2089	CUE files will be written to:
+cyanrip_main.c:2121	Invalid track number %i, list has %i tracks!
+cyanrip_main.c:2137	Error reading track tags: %s
+cyanrip_main.c:2174	Invalid track number %i, list has %i tracks!
+cyanrip_main.c:2191	Cover art destination(s):
+cyanrip_main.c:2228	WARNING: tracks %i and %i resolve to the same file \"%s\", one will overwrite the other!
+cyanrip_main.c:2239	Tracks:
+cyanrip_main.c:2254	Track %i info:
+cyanrip_main.c:2259	Drive media changed, stopping!
+cyanrip_main.c:2272	Error initializing decoder: %s
+cyanrip_main.c:2281	Error initializing encoder: %s
+cyanrip_main.c:2317	Error encoding: %s
+cyanrip_main.c:2337	Invalid rip index %i, list has %i tracks!
+cyanrip_main.c:2362	Track %i info:
+cyanrip_main.c:2367	Drive media changed, stopping!
+cyanrip_main.c:2401	Error initializing decoder: %s
+cyanrip_main.c:2410	Error initializing encoder: %s
+cyanrip_main.c:2420	Error ripping: %s
+cyanrip_main.c:2455	Error encoding: %s
+discid.c:52	Disc has no audio tracks, skipping DiscID generation!
+discid.c:70	Disc TOC is invalid, skipping DiscID generation!
+discid.c:77	Unable to init SHA for DiscID: %s!
+discid.c:132	https://musicbrainz.org/cdtoc/attach?toc=
+fun512.c:40	I AM A TRAFFIC LIGHT SPECIALIST
+fun512.h:23	Log FUN512: 
+genopt.h:7	AS IS
+genopt.h:38	project name 0.1
+genopt.h:47	Boolean option called unround
+genopt.h:49	Long-only boolean option
+genopt.h:51	Destination file
+genopt.h:62	Output was: %s
+genopt.h:63	Unround was: %i
+genopt.h:98	Program help
+genopt.h:269	Error parsing \"%s\" as a 
+genopt.h:270	argument \"%s\"
+genopt.h:277	Error parsing %s for argument \"%s\": 
+genopt.h:278	not in [%f:%f] range!
+genopt.h:291	Error parsing \"%s\" as a 
+genopt.h:292	argument \"%s\"
+genopt.h:299	Error parsing %s for argument \"%s\": 
+genopt.h:300	not in [%i:%i] range!
+genopt.h:313	Error parsing \"%s\" as a 
+genopt.h:314	argument \"%s\"
+genopt.h:322	Error parsing %s for argument \"%s\": 
+genopt.h:323	not in [%i:%i] range!
+genopt.h:366	Error parsing value for argument \"%s\"
+genopt.h:376	Error parsing value for argument \"%s\"
+genopt.h:386	Error parsing %f for argument \"%s\": 
+genopt.h:387	range [%f:%f]!
+genopt.h:409	 (default: %f)
+genopt.h:414	 (default: %f)
+genopt.h:419	 (default: %i)
+genopt.h:424	 (default: %i)
+genopt.h:429	 (default: %i)
+genopt.h:434	 (default: %i)
+genopt.h:439	 (default: %i)
+genopt.h:444	 (default: %i)
+genopt.h:449	 (default: %s)
+genopt.h:455	 (default: %i/%i)
+genopt.h:462	 (default: %s)
+genopt.h:522	Print this text
+genopt.h:526	Print the version number
+genopt.h:561	Unable to parse command line argument: %s
+genopt.h:567	Programming error, incorrect type for: %s
+genopt.h:578	Missing value for argument \"%s\"
+genopt.h:601	Too many values for argument \"%s\" (at most %i)
+musicbrainz.c:123	Invalid disc number %i, release only has %i CDs
+musicbrainz.c:128	Got empty medium list.
+musicbrainz.c:135	Got empty medium list.
+musicbrainz.c:167	Several of the release's discs could be this one, pick one via -c!
+musicbrainz.c:176	The release lists no discs to take the tracks from!
+musicbrainz.c:179	None of the release's discs has %i tracks, pick one via -c!
+musicbrainz.c:186	The release's disc has %i tracks, this one %i!
+musicbrainz.c:195	Medium has no track list.
+musicbrainz.c:254	recordings artist-credits labels
+musicbrainz.c:272	MusicBrainz query failed: %s
+musicbrainz.c:286	Retrying in %i seconds (attempt %i out of %i)...
+musicbrainz.c:322	Found MusicBrainz release: %s - %s
+musicbrainz.c:337	Release ID %s not found on MusicBrainz!
+musicbrainz.c:344	Using release %s as given, its tracks matched to the disc's in order
+musicbrainz.c:356	 ( https://github.com/cyanreg/cyanrip )
+musicbrainz.c:359	Could not connect to MusicBrainz.
+musicbrainz.c:368	Missing DiscID!
+musicbrainz.c:378	MusicBrainz lookup failed, try again later, or disable it via -N
+musicbrainz.c:396	MusicBrainz lookup failed: DiscID has no associated releases.
+musicbrainz.c:404	MusicBrainz lookup failed: no releases found for DiscID.
+musicbrainz.c:408	Multiple releases found in database for DiscID %s:
+musicbrainz.c:429	    %i (ID: %s): %s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s
+musicbrainz.c:430	unknown id
+musicbrainz.c:431	unknown album
+musicbrainz.c:443	Please specify which release to use by adding the -R argument with an index or ID.
+musicbrainz.c:448	Invalid release index %i specified, only have %i releases!
+musicbrainz.c:466	Release ID %s not found in release list for DiscID %s, looking it up
+musicbrainz.c:487	The disc isn't on MusicBrainz yet, consider attaching it to the release via the following URL%s
+musicbrainz.c:506	MusicBrainz lookup failed, but DiscID has a matching stub, consider verifying the data and creating a release here:
+musicbrainz.c:510	Unable to find release info for this CD, and metadata hasn't been manually added!
+musicbrainz.c:514	Unable to find metadata for this CD, but metadata has been manually specified, continuing.
+musicbrainz.c:520	Please help improve the MusicBrainz DB by submitting the disc info via the following URL:
+musicbrainz.c:529	To continue add metadata via -a or -t, or ignore via -N!
+naming.c:123	Error parsing string: %s!
+naming.c:215	Invalid scheme syntax, unterminated \"{\"!
+naming.c:223	Invalid scheme syntax, \"{\" inside \"{\", tags in conditions are written as |tag|!
+naming.c:235	Invalid scheme syntax, no \"#\"!
+naming.c:249	Invalid scheme syntax, no terminating \"#\"!
+naming.c:265	Invalid condition syntax!
+naming.c:273	Invalid scheme syntax, no terminating \"#\"!
+naming.c:288	Invalid scheme syntax, no terminating \"#\"!
+utils.c:65	file:

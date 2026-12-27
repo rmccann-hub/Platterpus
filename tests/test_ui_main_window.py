@@ -10580,6 +10580,11 @@ def test_cancel_arms_the_rescue_and_records_the_cancellation(
         assert window._force_stop_timer.isActive() is True
         status = window._rip_progress.current_status()
         assert "Cancelling rip" in status and "Force stop" in status
+        # What happens next, not a promise nothing keeps: from R357 until 2026-12-27
+        # this said "force-stopped in 5s", while the rescue waits two minutes for the
+        # read in hand and ejects nothing.
+        assert "force-stopped in" not in status, status
+        assert "finishes the read in progress first" in status, status
     finally:
         window._force_stop_timer.stop()
 

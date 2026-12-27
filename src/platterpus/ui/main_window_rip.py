@@ -1388,12 +1388,15 @@ class RipMixin(MainWindowShared):
         self._force_stop_device = (
             getattr(active, "drive", "") or self._drive_picker.current_device() or ""
         )
-        # The in-container reader can take a moment to stop; set expectations,
-        # and arm the auto force-stop in case it doesn't stop on its own.
-        secs = _FORCE_STOP_COUNTDOWN_MS // 1000
+        # What happens next, as it happens: cyanrip stops once the read in hand
+        # returns (up to 81 s measured on a damaged disc), and only then, or two
+        # minutes on, does the rescue armed below act, without ejecting
+        # (`cancel_rescue.RESCUE_READ_WAIT_S`). Until 2026-12-27 this promised a
+        # force-stop in 5 seconds, which nothing had done since R357.
         self._rip_progress.set_status(
-            f"Cancelling rip… if the drive keeps spinning it'll be "
-            f"force-stopped in {secs}s (or hit Force stop)."
+            "Cancelling rip… the drive finishes the read in progress first, up to a "
+            "minute or two on a damaged disc. Force stop ends it now and opens the "
+            "tray, but the rip's log is then incomplete."
         )
         self._rip_worker.cancel()
         self._rescue_outcome = []  # this cancel's rescue has not answered yet
