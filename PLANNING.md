@@ -102,17 +102,19 @@ Platterpus/
 `script-language.md`, `seam-commands.md`, `seam-rules.md`, `session-log.md`, `test-plan.md`,
 `TEST-VERIFICATION-CHECKLIST.md`, `testing.md`, `ux-design-principles.md`.
 
-**`scripts/`** (43):
+**`scripts/`** (47):
 `build_walkthrough_media.py`, `check.py`, `check_bundled_verifier.py`, `check_commit_subjects.py`,
 `check_test_count.py`, `ctdb_verify.py`, `eac_parity.py`, `emit_bom.py`,
 `emit_dependency_contract.py`, `emit_diagrams.py`, `emit_envelope.py`, `emit_getting_started.py`,
 `emit_rig_scripts.py`, `emit_ripper_inventory.py`, `emit_roadmap.py`, `emit_script_language.py`,
 `evidence_file.py`, `evidence_fixtures.py`, `evidence_manifest.py`, `evidence_move.py`,
 `evidence_names.py`, `evidence_trees.py`, `file_versions.py`, `handshake.py`, `lap_language.py`,
-`lap_lists.py`, `lap_standing.py`, `lap_turn.py`, `mutation_sweep.py`, `next_round_opener.py`,
+`lap_lists.py`, `lap_records.py`, `lap_sections.py`, `lap_standing.py`, `lap_turn.py`,
+`mutation_sweep.py`, `next_round_opener.py`, `peer_reader.py`,
 `pr_steward.py`, `pr_steward_github.py`,
 `preflight.py`, `probe_argv_surface.py`, `refresh_run_estimate.py`, `release_attestation.py`,
-`render_eac_log.py`, `revert_probe.py`, `rip_report.py`, `round_digest.py`, `tree_lock.py`,
+`render_eac_log.py`, `revert_probe.py`, `rip_report.py`, `round_digest.py`, `take_in_lap.py`,
+`tree_lock.py`,
 `update_drive_offsets.py`, `verify_log_surface.py`.
 
 **`build/`** (3):
@@ -1008,6 +1010,10 @@ Also tracked and previously unlisted here (added 2026-09-13): OWNERSHIP.md (the 
 - `scripts/lap_language.py` — CLI: check a handshake lap written in LSL (the fork's lap language)
 - `scripts/lap_standing.py` — holds a lap of ours to saying where everything stands and asking the other side to agree, to update its documents and to enforce the same (R449, R460); every check by name
 - `scripts/lap_lists.py` — compares a lap of ours with both sides' lists as it is sent: what is open, new, finished, or left out by the fork's last lap (R460)
+- `scripts/lap_records.py` — what a lap of ours says of our records: unsettled parity regards, logged closes, their ASKs answered, changed documents, lists read again (R463)
+- `scripts/lap_sections.py` — how a lap of ours is laid out, from the line that sends it to its Diagnostics (R463)
+- `scripts/peer_reader.py` — runs the fork's own lap reader and personal-details check on a lap of ours before it is sent (R463)
+- `scripts/take_in_lap.py` — takes in a lap of the fork's: refuses a held one, files it byte for byte, checks it, says what it asks (R463)
 - `scripts/lap_turn.py` — who released the last lap, and who holds the next, from both sides' published laps
 - `scripts/next_round_opener.py` — holds a closing lap of ours to saying that the next round is the provider's to open
 - `scripts/emit_roadmap.py` — writes TASKS.md's roadmap block and the pending parity list from the R table (R367)

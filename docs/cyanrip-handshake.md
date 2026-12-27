@@ -776,7 +776,7 @@ it was silently enforcing goes with it.
 | state | meaning |
 |---|---|
 | `no — not announced; do not read or act on this lap yet` | the default at `--emit`. A lap is born held. |
-| `yes — released by the operator on <date>` | `handshake.py --announce <lap>` wrote it, **on the operator's word**. |
+| `yes — operator, <date>, "<their words>"` | `handshake.py --announce <lap> --word "<their words>"` wrote it, **on the operator's word**, which it gives. The fork's form, and ours from round 48 lap 6 (§7.7p); until then ours read `yes — released by the operator on <date>`. |
 | *absent* | **not determined** — resolved against the round, never defaulted to yes. |
 
 Four properties, each paid for by a failure already in this file's record:
@@ -1080,6 +1080,8 @@ away.
 
 ### 7.7h A round must be able to end. Round 7 took 37 laps, 10 test pins and 8 pre-releases to produce 0 releases; rounds 5 and 6 took one lap each
 
+*The heading and the text below count round 7 at its lap 37, while it was open. It closed at lap 39 and produced one release, `+platterpus.5` (`docs/seam-rules.md` §5, on its version 6). Left as written, since it is quoted; corrected here on 2026-12-27.*
+
 *Verbatim from `CLAUDE.md` at `f5305a7` (Critical rules, rule #12), moved here when that file was trimmed to its rules and pointers. Inside it, “here” and “this file” mean `CLAUDE.md`, and “above” / “below” mean the neighbouring entries of that section.*
 
 **A round must be able to end. Round 7 took 37 laps, 10 test pins and 8 pre-releases to produce 0 releases; rounds 5 and 6 took one lap each.** Counted, not felt — the fork tabled it and we had the same numbers and had not looked. *Nothing in round 7 was bad work*: it found a memory disclosure into an archival record, four segfaults, a gate that graded a crash as a clean refusal, a subsystem with no way to open it. **The round failed anyway, because it had no closing condition that could not be extended** — the properties that make the work good are exactly the ones that keep it open. Four mechanisms, each with a rule, all adopted from the fork's round-7 convergence proposal and binding on both sides:
@@ -1373,25 +1375,33 @@ the work laps exist for.
 
 **Every lap carries a lot, or something big** (the owner, 2026-12-05: *"every lap should either focus on a a ton a problem or 1 or more major issues"*). A lap is not sent to move one small item. Before writing one, gather everything open that the lap can carry: every answer owed, every finding since the last lap, every NEXT-ROUND item that is ready, and every row of either side's open list that can be decided now. Send it when it settles many items, or at least one major issue (a defect that touches a rip's correctness, a pin, a release or a round's close). A lap that would carry less waits for more, unless the other side is blocked on it. This travels to the fork (Critical rule 12, §7.7k), in the round 45 opening lap.
 
-**Every lap lists every open item, and asks for agreement on each** (the owner, 2026-12-26: *"every lap should check for open items, where they are, who is responcible, and how we close them, and get an agreement from the other side, every time, for all open items"*; and 2026-12-27: *"enforce all on our end (and add anything we can that is not enforced yet) we can, and make sure laps ask they be enforced on the other end as well"*). Seven parts, each under a heading of its own, "## Where everything stands: Landmarks" and so on: **Landmarks** (what was reached, what is next); **Closed** (what finished since our last lap, with `Documents:` and the path of each document changed for it, or *none* and why); **New** (what was found since, already a row of its list); **Pending** (built, waiting to be seen); **Open**, with one ASK that the other side agree to every item or say what it would change; **Documents** (what each side brought up to date and what is still to do), with an ASK that the other side do the same with its own documents and its own list; and **Enforced**, which names every check below and asks the other side whether its own tool refuses its own laps for each. Under Pending and Open each statement says `Where:`, `On:` (us, you, both, neither, our owner, your owner, upstream or GitHub), `Closes when:` and `Agreed:` (*yes* with the lap that says so, *no*, or *asked here*). Items may share a statement where all four answers are the same. Write it from `TASKS.md` and the fork's `docs/OPEN-ITEMS.md`, never from memory.
+**Every lap lists every open item, and asks for agreement on each** (the owner, 2026-12-26: *"every lap should check for open items, where they are, who is responcible, and how we close them, and get an agreement from the other side, every time, for all open items"*; and 2026-12-27: *"enforce all on our end (and add anything we can that is not enforced yet) we can, and make sure laps ask they be enforced on the other end as well"*). Six parts, each under a heading of its own, "## Where everything stands: Landmarks" and so on: **Landmarks** (what was reached, what is next); **Closed** (what finished on either list since our last lap, ours with `Documents:` and the path of each document changed for it, or *none* and why); **New** (what was found since, already a row of its list); **Pending** (built, waiting to be seen); **Open**, with one ASK that the other side agree to every item or say what it would change; and **Documents**, which says *Ours* and *Yours*: each living document of ours changed since our last lap, what is still to do on each side, every check below by name, and one ASK that the other side bring its own documents and list `up to date` and have its own tool `enforce` the same. Under Pending and Open each statement says `Where:`, `On:` (us, you, both, neither, our owner, your owner, upstream or GitHub), `Closes when:` and `Agreed:` (*yes* with the lap that says so, *no*, or *asked here*). Items may share a statement where all four answers are the same. Write it from `TASKS.md` and the fork's `docs/OPEN-ITEMS.md`, never from memory.
 
-**What refuses a lap of ours, by the name the lap calls it** (`CHECKS` in `scripts/lap_standing.py`, which *Enforced* is written from). *New*, *Enforced* and the checks marked † begin with round 48 lap 6; the rest began with round 47 lap 6, which means with round 48 lap 2, lap 6 having been withdrawn unsent.
+**What refuses a lap of ours, by the name the lap calls it** (`CHECKS` in `scripts/lap_standing.py`, which the list under *Documents* is written from). The first two and `agreement` began with round 47 lap 6, which means with round 48 lap 2, lap 6 having been withdrawn unsent; the rest begin with round 48 lap 6 (TASKS R460 and R463).
 
 | Check | Refused unless | Asked by |
 |---|---|---|
 | `every-item` | every row of `TASKS.md` that is not done, and every row of the fork's list, is under Pending or Open, whether it is about parity or not. Until 2026-12-27 a row marked `[?]`, to be decided, was not asked for (R230) | `--announce`; ours again in CI |
 | `four-answers` | each says where, on whom, closes when and agreed | `--check` |
-| `on-whom` † | the party is one of the eight above, by name | `--check` |
-| `a-row-each` † | each statement about an item names one, and each `R` number is a row, so what is found becomes a row before a lap speaks of it | `--announce`; CI |
-| `new` † | each row opened since our last sent lap is under New | `--announce`; CI |
-| `closed` † | each row finished since, or taken out of the table unfinished, is under Closed; and each document named there did change since that lap (`TASKS.md` alone is no answer) | `--announce`; CI |
-| `documents` †, `agreement`, `enforced` † | the part ends in its ASK; *Enforced* names every check | `--check`; the names by `--announce` |
-| `fresh` † | our clone's copy of the fork's branch is the one on GitHub at that moment | `--announce` |
-| `read-back` † | an open row of ours that the fork's last lap left out is named to it | `--announce` |
+| `on-whom` | the party is one of the eight above, by name | `--check` |
+| `a-row-each` | each statement about an item names one, and each `R` number is a row, so what is found becomes a row before a lap speaks of it | `--announce`; CI |
+| `new` | each row opened since our last sent lap is under New | `--announce`; CI |
+| `closed` | each row finished since on either list, or taken out of ours unfinished, is under Closed; and each document named there did change since that lap (`TASKS.md` alone is no answer) | `--announce`; ours in CI |
+| `logged` | each row of ours finished since is in a line added to `CHANGELOG.md` or `docs/session-log.md` | `--announce`; CI |
+| `parity` | each regard of `docs/eac-parity.md` Part F3 graded behind, true of one drive, rig or disc, or not shown yet, is there by the word *row* and its number | `--announce`; CI |
+| `read-again` | from round 49: `TASKS.md` and `docs/eac-parity.md` each say *Read again for round N*. That it was done, no tool can tell | `--announce`; CI |
+| `raised` | each FINDING and ASK of the lap is under Pending or Open by its statement number, so somebody owns it | `--check` |
+| `answered` | each ASK of the fork's newest lap is cited by a statement of ours | `--announce`; CI |
+| `documents` | each living document of ours changed since our last lap is named | `--announce`; CI |
+| `agreement`, `enforced` | each part ends in its ASK, and the second names every check here | `--check`; the names by `--announce` |
+| `fresh` | our clone's copy of the fork's branch is the one on GitHub at that moment | `--announce` |
+| `read-back` | an open row of ours that the fork's last lap left out is named to it | `--announce` |
+| `corrected` | there is a CORRECT for each thing an earlier lap had wrong, or the words *nothing to correct* | `--check` |
+| `sent-by` | the line that sends it gives the day and the owner's own words | `--check`; `--announce --word` |
+| `ending` | Diagnostics, D1 to D8, ends the lap, after a Round summary where it says `GO` | `--check` |
+| `their-reader` | the fork's own language reader and its own check for personal details find nothing in it | `--announce` |
 
 `--announce` runs once, as a lap is sent, because a sent lap is not answerable to what opens after it. `tests/test_lap_lists.py` asks the ones marked CI again of every sent lap, at the commit that sent it, so a lap marked as sent by hand is held to them too. `--emit` writes the section. **What no tool can check** is that an answer is true, that a document's new words are right, or that the other side agrees: the lap that answers ours is the agreement.
-
-**What we offer for the shared rule, S-22**, in place of the words drafted for version 15 of the shared texts, in our round 48 lap 6 (TASKS R460): *"Every lap says where everything stands, under Landmarks, Closed, New, Pending, Open, Documents and Enforced. Every item open on either side's list is under Pending or Open, with where it is, whom it is on by name, what closes it, and whether the other side agrees. What was found since the sender's last lap is under New, and is a row of its list first; what finished since is under Closed, with the documents changed for it. Both lists are read when the lap is sent, from the branches of record, never from memory. Every lap asks the other side to agree to every item, to bring its own documents and list up to date, and to have its own tool refuse a lap of its own for each of these; the answer names the check, or says when there will be one. An item neither side can name a close for is decided or dropped in that round."*
 
 **Round summary in your last lap.** Your last lap of each round, round 33 included, carries a "## Round summary" section before its Diagnostics, short and complete, under these headings:
 1. Timeline: the round's steps, with PR, commit or lap, when, and how long each took.
@@ -1426,6 +1436,44 @@ If a reply needs no handoff, end it with: HANDOFF: none
 ### 7.7o Critical rule #12 as `CLAUDE.md` stated it before the R32 trim — now in the subsections
 
 **One home (R236, 2026-11-25, on the owner's word).** The summary `CLAUDE.md` carried until 2026-11-16 used to be repeated here as one list. Each of its bullets now sits, verbatim and labelled, at the end of the subsection it names, so a rule's 2026-11-16 wording, its full statement and its incident record are read together: the rule's opening line under §7.7; *Each side publishes its half* under §7; full error capture §7.1; the fork identifies itself §7.2; a build tag, and a moving pin, §7.3; §7.7a to §7.7k for the rest, with *a dependency's own flags* beside *both halves* in §7.7c. Nothing was dropped; the whole list is in git at `3e2f194a:CLAUDE.md`.
+
+### 7.7p One practice on both sides (TASKS R463)
+
+**The owner, 2026-12-27:** *"both sides to to align on lap/round testing, formatting, language, etc. so make sure you work through that as well before closing the round"*. So this is settled before round 48 closes: each row below is agreed, or has an owner and a round, before our lap says `GO`. It was made by reading both sides' tools, tests, laps and rules beside each other (ours at `d286a56e`, theirs at `cyanrip@e4ad8670`), and each answer is the one that gives up nothing either side has.
+
+**Already the same, and measured:** the four shared texts, byte for byte; the round digest; what closes a round; the lap language, version 4; the names of the lap files; the one meaning of the word for writing a disc; the eight Diagnostics lines; the seven Round summary headings; the evidence manifest; an evidence branch that is only ever added to. The fork's own two checkers find nothing in seven laps of ours, round 45 lap 12, round 46 laps 10 and 12, round 47 laps 2 and 4 and round 48 laps 2 and 4.
+
+| # | What differed | The one practice | Whose change | State |
+|---|---|---|---|---|
+| 1 | The parts of *Where everything stands*: ours had *New* and *Enforced*, theirs neither | Six: Landmarks, Closed, New, Pending, Open, Documents. The list of checks, and the ask to enforce them, go under Documents | ours: *Enforced* dropped. Theirs: *New* added | ours built |
+| 2 | What each checker refuses | Both refuse a lap for everything either one did: the table in §7.7n. New to ours: `logged`, `parity`, `raised`, `answered`, `documents` by file, their closed rows. New to theirs: `on-whom` by a fixed list of names, `a-row-each`, a document named that did not change, `read-back`, a line left TODO | both | ours built |
+| 3 | When it is asked: ours as the lap is sent and again in CI at the commit that sent it; theirs in CI | Leave both. The questions are the same, and each side's answer is fixed at the sending | neither | agreed by us |
+| 4 | *Since our last lap* is counted from the commit that sent it (ours) or its `HANDSHAKE-FROM-COMMIT` (theirs) | Leave both: neither can miss a change | neither | agreed by us |
+| 5 | The lap language's specification is kept by each side | It becomes the fifth shared text, the same bytes, with its hash named in the protocol | theirs to draft; ours to file | version 15 |
+| 6 | R8 point 3, *a release made during the round is the next round's to review*, was overridden in rounds 45, 46, 47 and 48 | Write the rule as it is done: a round reviews and closes on the build its lap 1 names, though that build is made during the round | theirs to draft | version 15 |
+| 7 | Who may send a lap: the fork has a standing word of 2026-11-03 for a lap that answers, files or announces and moves no pin. Ours waits for the owner each time | The same standing word for both, if the owner gives it. A lap that opens a round, says `GO` or moves a pin still waits | the owner's | asked 2026-12-27 |
+| 8 | The line that marks a lap as sent | Theirs: `yes — operator, <date>, "<their words>"`, or the standing word by its date where one covers the lap | ours | built (`--word`) |
+| 9 | Our `docs/handshake/README.md` said both trees hold the records as edited on 2026-12-19. Theirs holds six of the twelve, as they were sent, so those six still name the owner's home folder in public | Say in the protocol's §5a which records were edited, with both hashes, so neither side's digest looks wrong to the other; and the fork asks the owner whether the word of 2026-12-19 covers its six | ours: corrected. Theirs to draft and ask | ours corrected |
+| 10 | What a failed step in the run that closes a round means | Our classes, declared before the run (`docs/testing.md`, *Acceptance severity*): a failure of the archival kind stops the close unless both laps show it is no fault of the build under test | theirs to draft | version 15 |
+| 11 | Taking in a lap: one command there, from memory here | One command on each side: `scripts/take_in_lap.py` | ours | built |
+| 12 | Nobody ran the other side's own reader before sending | Each side runs the other's on its lap first (`scripts/peer_reader.py`) | both | ours built |
+| 13 | Our language check is run on every lap we file. Theirs is not | The same on both: a lap that was sent malformed is found by the side that files it | theirs | offered |
+| 14 | The headings *Corrections*, *Confirmations*, *Questions* and *Not asking*, required of ours and not used by theirs | No required headings: the language's kinds say each. One thing is still said outright, that there is nothing to correct | ours | built |
+| 15 | Diagnostics and the Round summary were in every lap of both sides and refused by no tool of either | Refused without them, D1 to D8 in every lap and the seven headings in a `GO` lap; and the protocol's §6d says the same as the operator's instruction | both; theirs to draft | ours built |
+| 16 | The handoff block's time: UTC alone in ours | New York's time with UTC beside it, as the owner reads it. The first line is copied from `scripts/lap_turn.py`, on both sides | ours, and the line in `CLAUDE.md` needs the owner's word | asked 2026-12-27 |
+| 17 | Our check for personal details knew a home folder alone. Theirs knows a hostname and a drive's serial too | Theirs is run on each lap of ours before it is sent | ours | built |
+| 18 | The folder names of evidence | Keep both layouts, since a manifest cites them by name. No spaces in a new name | both | agreed by us |
+| 19 | How the reading of a run ends | *Questions, gaps and next time*, theirs since the owner's word of 2026-11-03, *"note everything you question and may be missing, plan to add for next time, or have additional info"*: what we questioned, what may be missing, what to add next time, and what was there that nobody asked for. Each names its file and line, what would settle it and who has it; each that needs work becomes a row | ours | from the next run we read |
+| 20 | The order of a lap's header | One order: READY-TO-READ on line 8, the 40-digit commit in FROM-COMMIT, OPENER in lap 1 alone | theirs to draft | version 15 |
+| 21 | The status block has two fields in theirs that §6c does not name, `STATUS-NEWEST-LAP` and `STATUS-NEWEST-LAP-STATE` | Add both to §6c, and to ours | theirs to draft | version 15 |
+| 22 | The tone of a lap | The owner asked the fork on 2026-10-28 to say things *"with bite in laps"*, and has not asked us | the owner's | asked 2026-12-27 |
+| 23 | Words: two retired names for a build still stand, "test pin" in our `CLAUDE.md` and "production pin" in §6a; *held*, *sent*, *released* and *published* have no shared meaning written down | *Approved build*, *build under test* and *trial build*, as the glossary of terms both projects use has them, and four more in the protocol: **held**, written and not to be read; **sent**, marked with the owner's word, and never changed again; **released**, of an application, never of a lap; **owner**, the one person both sides answer to, whom older texts call operator and maintainer | theirs to draft; `CLAUDE.md` needs the owner's word | version 15 |
+| 24 | Before a round opens, the fork reads its list and its parity claims again | Both do, and each list says for which round (`read-again`) | ours | built, from round 49 |
+| 25 | How each side keeps its open list, its settled facts and its count of challenges, and how it words its commits | Leave each as it is: nobody on the other side reads them by their form | neither | agreed by us |
+
+**Two rules nobody follows, to be retired in version 15:** `HANDSHAKE-TO-VERSION-CONFIRMED` (§3a), last sent by the fork in round 38 and by us never; and the three counts S-11 asks for in every round, which no lap of either side has given since they were agreed. A rule both sides cite and neither keeps teaches both to skip rules.
+
+**What we offer for S-22, in place of version 15's draft** (theirs at `cyanrip@e4ad8670:docs/handshake/draft-shared-v15/seam-rules.md`, which already has most of this): their text, with *New* among the parts; *"what was found since the sender's last lap is under New, and is a row of its list first"*; *"on whom it is, by one of eight names: us, you, both, neither, our owner, your owner, upstream or GitHub"*; *"the other side's own reader is run on the lap before it is sent"*; and *"the list of checks is given under Documents, by name, with an ASK that the other side enforce the same"*. It replaces the wording we had offered on 2026-12-27, which was never sent.
 
 ## 8. The wire format — the shared protocol file
 
