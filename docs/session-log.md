@@ -11,6 +11,12 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, morning — lap 4 sent, and AccurateRip's record to be built
+
+- **Asked.** *"release lap 4 and send. build acuraterip what we would send but leave it off for now"*.
+- **Lap 4 sent**, brought up to date first: `.41` is out, and R52 is answered. R429 closes with it, since a lap of each side now declares protocol 14.
+- **R52 closed, R459 opened.** The question was who may submit, and that is answered. What the owner asked for is a different thing: the record of what we would send, with no sender.
+
 ## 2026-12-27, later still — `.41` is out, on stable, and the records follow
 
 - **Merged.** #698 (R456, the fork's lap 3, our lap 4 held), after one failure of mine: the status block named the held lap in a form its own test refuses. Run the status test after touching that block, not only the lap checks.
