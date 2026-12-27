@@ -154,6 +154,11 @@ KNOWN_CODES: Final[frozenset[str]] = frozenset(
         "config.invalid_value",
         "report.build_degraded",
         "internal.unexpected_exception",
+        # How an EARLIER run ended, found at this start and reported here so that Copy
+        # diagnostics carries it (`crash_trace.py`, TASKS R462).
+        "internal.earlier_run_crashed",
+        "internal.earlier_run_froze",
+        "internal.earlier_run_stopped",
         "library.move_failed",
         "drive.control_failed",
         # The auto-fix swap addendum sidecar (`rip_addendum.py`). Its absence is

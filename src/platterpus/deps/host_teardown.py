@@ -42,6 +42,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Final
 
+from platterpus import log_files
 from platterpus.deps import system_packages_marker
 from platterpus.deps.flatpak_footprint import FlatpakFootprint
 from platterpus.deps.host_setup import _last_meaningful_line, _os_release_ids
@@ -71,6 +72,10 @@ def _default_remove_file(path: Path) -> None:
 
 
 def _default_remove_tree(path: Path) -> None:
+    # Our logs come back when their file is deleted, which is right until now: a log
+    # that came back here would leave a folder behind after the window said that
+    # everything was removed (TASKS R462).
+    log_files.let_go(path)
     shutil.rmtree(path)
 
 

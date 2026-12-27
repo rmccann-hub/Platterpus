@@ -17,10 +17,13 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Added
 
+- **A log of problems and crashes, in two places** (TASKS R462, your word of 2026-12-27). `problems.txt` holds only warnings, errors and crashes. It is in `~/.local/state/platterpus`, where Linux programs keep their logs, and in `Downloads/output-platterpus/logs`, and each is made again from the other, so emptying Downloads no longer loses it. Every file to send carries it, the About window and Copy diagnostics say where it is, and the uninstaller removes it with the other logs unless you keep them.
+- **A crash that closes Platterpus at once, and a window that stops answering, are now on record** (TASKS R462). Both used to leave nothing at all. What every part of Platterpus was doing at that moment is now written down, and the next start puts it in the log and in Copy diagnostics. It also says when a run was stopped from outside. Qt's own warnings reach the log too.
 - **Each rip's report now holds what a submission to AccurateRip would say, and nothing sends it** (TASKS R459, your word of 2026-12-27). AccurateRip accepts submissions from EAC and dBpoweramp only, so there is nothing to switch on. The report's `accuraterip_submission` has the disc's AccurateRip ID, each track's checksums, the drive and its read offset, and says whether the rip would be fit to send and, if not, why: an unfinished or partial rip, read errors, a track repaired from CTDB or rejected by AccurateRip, a track nothing confirms, or a drive whose offset is not proven (schema 61).
 
 ### Fixed
 
+- **The log goes on when its folder is deleted while Platterpus is open** (TASKS R462). Until now everything after that moment was lost, without a word.
 - **A disc with read errors is read more slowly again** (TASKS R456; the cyanrip fork found it). *Adaptive ladder* reads such a disc again at 8×, 4× and 2× before it re-reads more strictly; since cyanrip's `.28` none of the slower passes ran, on any drive. Some drives take the request and read as fast as before, the BDR-209D among them. Platterpus now sees that from the tracks' measured speed after one pass, says so in the log, and goes straight to the stricter re-reads. The report says what speed each pass was asked for, what it measured, and why the slower ones stopped (schema 61).
 - **A disc that had to be read again no longer makes later time estimates too long** (TASKS R456). The drive's speed was learned from the last pass, which can be a slow or a strict one; such a rip now teaches nothing.
 

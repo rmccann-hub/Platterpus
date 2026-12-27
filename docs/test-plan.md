@@ -1394,7 +1394,7 @@ reading. Do the five in any order. They are not evidence toward a version: only 
 whole Full acceptance run is ([`testing.md`](testing.md) §5B holds that record).
 
 **To report a result:** say which item, and what you saw. Then choose
-**Help → Report a problem → Open logs folder** and send `log.txt`. Never send audio.
+**Help → Report a problem → Open logs folder** and send `log.txt` and `problems.txt`. Never send audio.
 
 **When an item passes,** delete it here, write the date in its table row, and add it to
 [`session-log.md`](session-log.md).

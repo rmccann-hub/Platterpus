@@ -2,15 +2,17 @@
 
 Call `configure_logging()` once at startup (from `app.main`). After that,
 every module that does `logging.getLogger(__name__).info(...)` writes to
-three destinations:
+four destinations:
 
   1. A rotating file at `LOG_PATH` — INFO by default, DEBUG when the
      "Debug logging" setting is on (`set_debug_logging`). The always-on,
      cross-session catch-all for problems with no rip folder to attach to.
-  2. The console (INFO and up, configurable). A record may carry a shorter
+  2. The problem log, warnings and up, in two places (`problem_log`), so an emptied
+     Downloads folder does not take every record of a crash with it.
+  3. The console (INFO and up, configurable). A record may carry a shorter
      rendering for the terminal (:func:`console_summary`); the file and the
      buffer always keep the full message.
-  3. An in-memory `SessionLogBuffer` — **always DEBUG**, independent of the
+  4. An in-memory `SessionLogBuffer` — **always DEBUG**, independent of the
      toggle. It's the sole source for the `.platterpus.json` rip report's
      embedded log, so that per-album debug record is always fully verbose
      (it lives only in memory and is bounded, so DEBUG here is free).
@@ -26,11 +28,18 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
-from logging.handlers import RotatingFileHandler
 from typing import Final
 
+from platterpus import problem_log
 from platterpus.log_buffer import SessionLogBuffer, set_session_buffer
-from platterpus.paths import LOG_DIR, LOG_PATH, OLD_LOG_DIR
+from platterpus.log_files import LogFile
+from platterpus.paths import (
+    LOG_DIR,
+    LOG_PATH,
+    OLD_LOG_DIR,
+    PROBLEM_LOG_COPY_PATH,
+    PROBLEM_LOG_PATH,
+)
 
 # Rotation policy. Five backups of 1 MiB each keeps a useful history
 # (~5 MiB total) without growing unbounded on long-running sessions.
@@ -122,45 +131,8 @@ class _ConsoleFormatter(_OffsetFormatter):
         return super().format(shown)
 
 
-class _BannerRotatingFileHandler(RotatingFileHandler):
-    """A ``RotatingFileHandler`` that stamps an app+version banner at the top of
-    every file it writes — the initial ``log.txt`` at each session start AND every
-    rotated backup.
-
-    Why: a log excerpt is often the only thing in a bug report, and a *rotated*
-    backup (``log.txt.3``) could otherwise carry no clue which Platterpus version
-    produced it. Writing the banner on open and after each rollover guarantees
-    every physical log file says its version (maintainer's ask). This is a
-    standard logging pattern (override ``doRollover``), not metaprogramming.
-    """
-
-    def __init__(self, *args: object, banner: str, **kwargs: object) -> None:
-        # Store the banner before super().__init__ opens the stream, so the very
-        # first _write_banner() below has it.
-        self._banner: str = banner
-        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
-        self._write_banner()
-
-    def _write_banner(self) -> None:
-        """Write the version banner to the current stream. Best-effort — a logging
-        handler must never crash the app, so an I/O error is swallowed (the next
-        real log line still lands; only the cosmetic header is lost)."""
-        try:
-            if self.stream is not None:
-                self.stream.write(self._banner + "\n")
-                self.stream.flush()
-        except OSError:
-            pass
-
-    def doRollover(self) -> None:  # noqa: N802 — RotatingFileHandler override
-        # Re-stamp the banner onto the freshly-opened file after each rotation
-        # (see the class docstring).
-        super().doRollover()
-        self._write_banner()
-
-
 def configure_logging(console_level: int = logging.INFO, debug: bool = False) -> None:
-    """Initialize the root logger with a rotating file and a console handler.
+    """Initialize the root logger with the two rotating logs and a console handler.
 
     Idempotent: a second call only re-applies the requested verbosity. Safe to
     call before any other module logs (it's the very first thing `app.main`
@@ -208,13 +180,11 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
     file_handler: logging.Handler | None = None
     no_file = ""
     try:
-        LOG_DIR.mkdir(parents=True, exist_ok=True)
-        file_handler = _BannerRotatingFileHandler(
+        file_handler = LogFile(
             LOG_PATH,
-            maxBytes=_LOG_MAX_BYTES,
-            backupCount=_LOG_BACKUP_COUNT,
-            encoding="utf-8",
             banner=banner,
+            max_bytes=_LOG_MAX_BYTES,
+            backups=_LOG_BACKUP_COUNT,
         )
     except OSError as exc:
         no_file = f"no log file: {LOG_PATH} could not be opened ({exc})"
@@ -222,6 +192,11 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
         file_handler.setLevel(logging.DEBUG if debug else logging.INFO)
         file_handler.setFormatter(formatter)
         root.addHandler(file_handler)
+    problem_logs, about_problem_logs = problem_log.open_logs(
+        PROBLEM_LOG_PATH, PROBLEM_LOG_COPY_PATH, banner=banner, formatter=formatter
+    )
+    for handler in problem_logs:
+        root.addHandler(handler)
 
     console_handler = logging.StreamHandler()
     console_handler.setLevel(console_level)
@@ -264,6 +239,8 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
         logging.getLogger(__name__).info("%s", said)
     if no_file:
         logging.getLogger(__name__).error("%s", no_file)
+    for line in about_problem_logs:
+        logging.getLogger(__name__).warning("%s", line)
 
 
 def set_debug_logging(enabled: bool) -> None:

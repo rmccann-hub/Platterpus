@@ -257,7 +257,7 @@ extend-exclude = ["src/platterpus/adapters/accuraterip_offsets_data.py", "*.md"]
 [tool.ruff.lint]
 # E/W=pycodestyle, F=pyflakes, I=isort (import order), B=flake8-bugbear
 # (likely-bug patterns), UP=pyupgrade (modern syntax for `target-version`, 3.12+).
-select = ["E", "F", "W", "I", "B", "UP", "N801", "N802", "N804", "N805", "S", "DTZ", "BLE001", "RUF100"]
+select = ["E", "F", "W", "I", "B", "UP", "N801", "N802", "N804", "N805", "S", "DTZ", "BLE001", "RUF100", "TC004"]
 # `S` (flake8-bandit, security) and `DTZ` (naive datetimes) ON since 2026-10-27,
 # external review item 3.4, ruff 0.15.22. Measured before turning them on: 80
 # findings in `src`. The real ones were fixed: a rig-session folder stamped in
@@ -277,7 +277,12 @@ select = ["E", "F", "W", "I", "B", "UP", "N801", "N802", "N804", "N805", "S", "D
 # enforcement, the shape the `N` note below already names. Each was removed;
 # where one carried a reason, the reason stays as a plain comment.
 #
-# `BLE001` (a blind `except Exception`) ON at the same time: 0 findings, because
+# `TC004` (a name imported for type checking only, and used when the program runs)
+# ON since 2026-12-27, ruff 0.17: 0 findings. Nothing else sees one: pyflakes and
+# mypy both find the name imported, and the program stops where it is used. It was
+# the app's own start, caught by the test that starts it (TASKS R462).
+#
+# `BLE001` (a blind `except Exception`) ON at the same time as `RUF100`: 0 findings, because
 # every such handler already carries `# noqa: BLE001 — <reason>`, which
 # `tests/test_critical_rules_are_enforced.py::test_every_broad_except_says_why`
 # requires. Ruff only fires BLE001 on a handler that neither re-raises nor logs

@@ -242,7 +242,9 @@ def standard_shortcut(
     resolved = QKeySequence(standard)
     if not resolved.isEmpty():
         return resolved
-    log.warning(
+    # INFO: nothing is lost, and at WARNING these were two lines in the problem log at
+    # every start of the app (TASKS R462).
+    log.info(
         "Qt supplied no binding for %s — falling back to %r so the action stays "
         "keyboard-reachable (PySide6 6.11.2 dropped Quit and Preferences)",
         standard,

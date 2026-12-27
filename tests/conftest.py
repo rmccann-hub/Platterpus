@@ -25,7 +25,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 # **No test may touch the real config, log or data folders**, and before
 # 2026-09-26 they did. `platterpus.paths` computes every path at import from
-# `XDG_CONFIG_HOME` and `XDG_DATA_HOME`, and nothing set them, so a script-runner
+# `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME`, and nothing set them, so a script-runner
 # test wrote a 4 MB evidence bundle into the real `~/.local/share/platterpus/
 # bundles/` and gzipped the real app log to do it: about a second per test, and
 # a developer's own Platterpus log rotated full of test output. Set here, before
@@ -37,6 +37,7 @@ os.environ["XDG_CONFIG_HOME"] = os.path.join(
     os.environ["PLATTERPUS_TEST_HOME"], "config"
 )
 os.environ["XDG_DATA_HOME"] = os.path.join(os.environ["PLATTERPUS_TEST_HOME"], "data")
+os.environ["XDG_STATE_HOME"] = os.path.join(os.environ["PLATTERPUS_TEST_HOME"], "state")
 
 import pytest
 from PySide6.QtCore import QThread, QTimer
@@ -724,17 +725,29 @@ def _no_test_leaves_the_crash_dialog_armed() -> Generator[None, None, None]:
     while one is up, so the recursion this hook fell into cannot happen to a real
     user either.
 
-    Both hooks, because `_install_excepthook` sets `sys.excepthook` AND
+    Every hook, because `_install_excepthook` sets `sys.excepthook` AND
     `threading.excepthook` — three of the seven leaks were tests that restored
-    only the first and looked correct doing it.
+    only the first and looked correct doing it. A start of the app also sets
+    `sys.unraisablehook`, which pytest uses itself, and Qt's message handler, whose
+    counts would follow it into the next test (TASKS R462).
     """
     import sys as _sys
 
+    from PySide6.QtCore import qInstallMessageHandler
+
+    from platterpus import qt_messages
+
     sys_before, thread_before = _sys.excepthook, threading.excepthook
+    unraisable_before = _sys.unraisablehook
     try:
         yield
     finally:
         _sys.excepthook, threading.excepthook = sys_before, thread_before
+        _sys.unraisablehook = unraisable_before
+        qt_messages._seen.clear()
+        if qt_messages.installed():
+            qInstallMessageHandler(None)
+            qt_messages._installed = False
 
 
 #: Every exception that reached ``sys.excepthook`` and has not yet been charged to

@@ -25,6 +25,12 @@ def clean_root(
     log_dir = tmp_path / "logs"
     monkeypatch.setattr(logging_setup, "LOG_DIR", log_dir)
     monkeypatch.setattr(logging_setup, "LOG_PATH", log_dir / "log.txt")
+    monkeypatch.setattr(
+        logging_setup, "PROBLEM_LOG_COPY_PATH", log_dir / "problems.txt"
+    )
+    monkeypatch.setattr(
+        logging_setup, "PROBLEM_LOG_PATH", tmp_path / "state" / "problems.txt"
+    )
 
     root = logging.getLogger()
     saved_handlers = root.handlers[:]

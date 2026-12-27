@@ -26,6 +26,7 @@ class Locations:
     home: Path
     config_home: Path
     data_home: Path
+    state_home: Path
     desktop_folder: Path
     downloads_folder: Path
 
@@ -38,11 +39,13 @@ class Locations:
         home = Path.home() if home is None else home
         config_home = Path(env.get("XDG_CONFIG_HOME") or home / ".config")
         data_home = Path(env.get("XDG_DATA_HOME") or home / ".local" / "share")
+        state_home = Path(env.get("XDG_STATE_HOME") or home / ".local" / "state")
         names = user_dirs.read_user_dirs(config_home)
         return cls(
             home,
             config_home,
             data_home,
+            state_home,
             desktop_folder_from_user_dirs(names, home),
             user_dirs.downloads_folder(config_home, home),
         )

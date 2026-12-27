@@ -244,7 +244,7 @@ def _show_fatal_dialog(
         from PySide6.QtCore import Qt, QThread
         from PySide6.QtWidgets import QApplication, QMessageBox
 
-        from platterpus.paths import LOG_PATH
+        from platterpus.paths import LOG_PATH, PROBLEM_LOG_PATH
 
         app = QApplication.instance()
         if app is None:
@@ -310,7 +310,8 @@ def _show_fatal_dialog(
         # The next step, not just "see the log" (gap G32, TASKS R304): a person
         # who meets this box needs to know what to send and where.
         informative = (
-            f"Details were written to:\n{LOG_PATH}\n\n{help_content.REPORT_NEXT_STEP}"
+            f"Details were written to:\n{LOG_PATH}\nand to:\n{PROBLEM_LOG_PATH}\n\n"
+            f"{help_content.REPORT_NEXT_STEP}"
         )
         # Empty unless unattended: a person driving gets no timers at all, so
         # nothing exists that could close the dialog on them.
@@ -1050,6 +1051,11 @@ def main(argv: list[str] | None = None) -> int:
         build_fingerprint(),
         " ".join(_invoked) if _invoked else "(none — GUI launch)",
     )
+    # From here a crash inside a library leaves a trace, and what an earlier run
+    # left is reported now, into the log just opened (TASKS R462).
+    from platterpus import crash_trace
+
+    crash_trace.watch(f"Platterpus {__version__} (build {build_fingerprint()})")
     # BEFORE anything below can spawn a child: a container one of our tools
     # starts must not belong to this window's systemd unit, or closing the
     # window can kill a rip running in another (2026-09-23; see the module).
@@ -1294,6 +1300,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # QApplication MUST exist before any QWidget. Build it as early as
     # possible so the dep-check dialogs can run.
+    from PySide6.QtCore import QTimer
     from PySide6.QtGui import QGuiApplication
     from PySide6.QtWidgets import QApplication
 
@@ -1301,7 +1308,16 @@ def main(argv: list[str] | None = None) -> int:
     # Wayland, after putting right a DISPLAY an older version damaged when it
     # restarted us (TASKS R346).
     window_system.prepare(os.environ)
+    # Before the first Qt object, so what Qt says while it starts is logged too.
+    from platterpus import qt_messages
+
+    qt_messages.install()
     app = QApplication.instance() or QApplication(sys.argv)
+    # The window's sign of life: without one, what it is stuck on is written down
+    # (`crash_trace.beat`). A child of `app`, so it stops with it.
+    sign_of_life = QTimer(app)
+    sign_of_life.timeout.connect(crash_trace.beat)
+    sign_of_life.start(int(crash_trace.BEAT_S * 1000))
     # What Qt chose, which is not always what we asked for.
     window_system.report_in_use(
         QGuiApplication.platformName(), os.environ.get("QT_QPA_PLATFORM", "")

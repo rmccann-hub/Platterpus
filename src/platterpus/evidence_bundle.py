@@ -73,6 +73,7 @@ from platterpus.export_redaction import (
     redact_member,
     this_machines_homes,
 )
+from platterpus.paths import PROBLEM_LOG_NAME
 from platterpus.send_folder import REPORT_BUNDLE_KIND
 
 log = logging.getLogger(__name__)
@@ -100,10 +101,10 @@ ALLOWED_SUFFIXES: Final[frozenset[str]] = frozenset(
 #: and the album folder is never one of them.
 EXTRA_DIR_SUFFIXES: Final[frozenset[str]] = ALLOWED_SUFFIXES | frozenset({".png"})
 
-#: A rotated log is `log.txt.1`, `log.txt.2`… — a numeric suffix, so the check
+#: A rotated log is `log.txt.1`, `problems.txt.2`… — a numeric suffix, so the check
 #: above sees `.1` and would refuse it. Names matching this are admitted on the
 #: strength of their *stem* instead.
-_ROTATION_STEMS: Final[tuple[str, ...]] = ("log.txt",)
+_ROTATION_STEMS: Final[tuple[str, ...]] = ("log.txt", PROBLEM_LOG_NAME)
 
 #: Per-file cap before head/tail elision kicks in. Generous, because gzip does
 #: most of the work; the cap exists to stop one pathological file (a runaway

@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, afternoon — a log of problems and crashes, in two places
+
+- **Asked.** *"you moved all logs and such into the download folder. also keep a log of application crashes and isues in the correct standard location, and copy it to the other output folder, so we have both and the downloads folder, if it gets deleted, doesnt lose it all"*.
+- **The standard place** was read, not remembered: the XDG Base Directory Specification puts logs in the state folder, `~/.local/state`, not in the `~/.local/share` where ours were until R442.
+- **A log of crashes needs crashes to reach it, and the worst did not.** An error in Python was logged; a crash inside a library, or Qt stopping the program, left nothing, which is the very kind the threading rules were paid for. Crashed on purpose, before writing anything, to see what `faulthandler` and Qt's message handler catch.
+- **Deleting the folder lost more than the past.** The open log went on into a file with no name, so everything after the deletion was lost too. A log file now comes back, and that is a new state with its own danger: after an uninstall it would have put the folder back. The uninstaller tells it to stop first, and a test holds that.
+- **The first real start showed what the tests could not:** a header and two harmless lines at every start, which would have buried the problems. The header now waits for a problem, and the two lines are ordinary ones.
+- **Not done.** No release has it, and no crash on the owner's machine has been through it.
+
 ## 2026-12-27, midday — what a lap must say, enforced in full
 
 - **Asked.** Whether it is live that every lap lists every open item, who has it, what is new and what documents need updating; then *"enforce all on our end (and add anything we can that is not enforced yet) we can, and make sure laps ask they be enforced on the other end as well"*; and that the roadmap page say when it was last updated.
