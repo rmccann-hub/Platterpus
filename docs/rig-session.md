@@ -22,7 +22,8 @@ their audit trail intact.
 **Round 48's run is the next one, and it cannot start yet.** Round 48 opened on
 2026-12-27 and reviews the fork's `.41` (`cyanrip@178ed48`). It closes on one Full
 acceptance run of `.41` with the Platterpus release that reads `.41`'s lines (0.7.143,
-in preparation). Neither is published: `.41` goes on beta once that release is out.
+released 2026-12-27). `.41` is not published yet: it goes on beta next, on the owner's word
+of that day, with no lap needed first.
 
 **Three things that run needs from a person** (the fork's round 48 lap 1 S36, agreed in
 our lap 2):
@@ -107,4 +108,4 @@ hours, so a damaged disc's re-reads end by their own limits rather than by the r
 
 ---
 
-*Last updated for Platterpus v0.7.142.*
+*Last updated for Platterpus v0.7.143.*

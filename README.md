@@ -8,7 +8,7 @@ Platterpus rips audio CDs on Linux to verified FLAC, the way Exact Audio Copy (E
 
 **A secure, EAC-style CD ripper for Linux (FLAC, WAV, WavPack, MP3, ALAC, AIFF, Opus, Vorbis, AAC).** Aims for EAC-equivalent (Exact Audio Copy) archival quality on Linux, packaged as a single-file AppImage. It drives the [`cyanrip`](https://github.com/cyanreg/cyanrip) ripping engine and verifies every rip against AccurateRip and CTDB.
 
-> **Status: v0.7.142, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md). This page describes the newest code, so anything it mentions that the changelog lists under *Unreleased* comes with the next release; the longer story is under [Testing status and release history](#testing-status-and-release-history).
+> **Status: v0.7.143, pre-1.0.** An early release for wider testing, checked on real hardware on Bazzite KDE; what changed in each release is in [`CHANGELOG.md`](CHANGELOG.md). This page describes the newest code, so anything it mentions that the changelog lists under *Unreleased* comes with the next release; the longer story is under [Testing status and release history](#testing-status-and-release-history).
 
 ## Installation
 
@@ -329,7 +329,7 @@ Mapped directly to the settings the *Archival-Grade Extraction* master guide cal
 | **C2 error info — leave UNCHECKED** (disable, even if supported) | We don't use C2 → **exactly what the guide prescribes** | ✅ |
 | **Read sample offset correction** | applied via cyanrip `-s`, value from the bundled AccurateRip drive DB (by model, e.g. `+667`), found from a disc AccurateRip knows (cyanrip's `-f`, in *Set up drive* since 2026-11-25), or typed by hand. Beyond EAC's one-shot "Key Disc" probe, **every rip that matches the AccurateRip consensus re-confirms the offset on your own drive** and promotes its trust line to *confirmed* (KDD-31) — the same corrected result, continuously re-proven | ✅ |
 | **Overread into Lead-In/Lead-Out** — off unless firmware-verified | off by default, as the guide says: the few samples the read offset pushes past the disc's edge are filled with silence, which is what EAC does with overread off (tracks 1 and 14 match EAC and AccurateRip). **Settings → Configure Platterpus… → Overread** reads the real outermost samples (cyanrip `-O`) for a drive that supports it; the BDR-209D does not (above) | ✅ |
-| **Allow speed reduction** on scratches | Platterpus's adaptive read-speed ladder: a pass with read errors is re-ripped a rung slower (8×, 4×, 2×, through cyanrip `-S`). Whole-disc passes. EAC slows the drive during its own read; how, its *Extraction Technology* page does not say. A drive that takes no speed setting, like the BDR-209D, gets re-reads at its one speed | ✅ |
+| **Allow speed reduction** on scratches | **The slower passes do not run today** (TASKS R456): Platterpus's adaptive read-speed ladder is meant to re-rip a pass with read errors a rung slower (8×, 4×, 2×, through cyanrip `-S`), but since cyanrip's `.28` it only re-reads at full speed, more strictly each time. A drive that takes no speed setting, like the BDR-209D, loses nothing by it. EAC slows the drive during its own read; how, its *Extraction Technology* page does not say | ⚠️ |
 | **Gap/Index — Detection Method A, Secure** | the Platterpus fork reads each pregap from the sub-channel (PR #115's reader, carried) and finds every pregap EAC finds on the reference disc, to the hundredth of a second; they are written into the cue as `INDEX 00`. **Track 9 is one frame from EAC's:** the fork's `.40`, the approved build since 2026-12-26, reads its pregap as 95 frames in every rip, in the log and the cue alike, where EAC reads 94 and EAC's own page allows its gap lengths to be 2 to 3 sectors out (`docs/eac-parity.md` Part F, F3 row 21) | ✅ |
 | **AccurateRip** verify | v1 + v2 (+ offset-variant) | ✅ |
 | **CTDB** verify | present — CRC hardware-validated (KDD-16) | ✅ |
@@ -509,7 +509,7 @@ what the project's own rips use. Defaults are read from `config.py`, and ranges 
 | Also re-read tracks where only one frame matched AccurateRip | on | Such a track is re-ripped like one that did not match at all |
 | Read every track twice when AccurateRip can't vouch for the disc | on | For a disc AccurateRip does not have, or a failed lookup, every track is read again and the reads compared; matching reads show the drive gave the same audio twice, not an AccurateRip verification |
 | Verify every track with a second read (EAC-style Test & Copy) | off | Runs the matching-reads check on the whole disc, not only on tracks that need it |
-| **Read speed** | Adaptive ladder | Full speed, slower only if a disc needs it; or a **Fixed speed (×)** you choose (cyanrip's `-S`; *Max* lets the drive pick) |
+| **Read speed** | Adaptive ladder | Full speed; its slower passes do not run today (TASKS R456); or a **Fixed speed (×)** you choose (cyanrip's `-S`; *Max* lets the drive pick) |
 | **CTDB** | on | Verifies with CTDB after a rip: a second, whole-disc check beside AccurateRip, whose CRC is hardware-validated |
 | **CTDB repair** | on | When CTDB shows a track differs from most copies, repairs it from CTDB's recovery data, only once the result is proven; the original is kept beside it |
 | **CTDB submission** | off, greyed out | Would send each whole-disc rip AccurateRip verified on every track to CTDB, as EAC's plugin does; nothing is sent in this version (CTDB would keep your IP address, a random ID made once for this install and your drive's name) |
@@ -531,7 +531,7 @@ After a rip, the results pane shows an at-a-glance **verification verdict** (gre
 
 ### How ripping works
 
-Platterpus rips the disc **once at full speed** and checks every track against AccurateRip. A track that matches the database on that first read is already proven bit-perfect, so it's left alone. Only the tracks that *didn't* match (and, by default, a track where AccurateRip matched only one frame) are then **secure-re-ripped** — re-read until enough reads are identical — *Extra matching reads to trust a track* plus one, so three at the default of 2 (cyanrip's `-Z`, on by default; *Max retries* caps how many reads that may take) — and the better read is kept. So a clean disc is a single fast pass (roughly real-time), and the careful, slow work happens only where it's actually needed. If read errors appear, an adaptive read-speed ladder also re-reads the disc more slowly. The FLAC master is always kept and, unless disabled, decode-verified against its stored MD5; any non-FLAC output is derived from that verified master.
+Platterpus rips the disc **once at full speed** and checks every track against AccurateRip. A track that matches the database on that first read is already proven bit-perfect, so it's left alone. Only the tracks that *didn't* match (and, by default, a track where AccurateRip matched only one frame) are then **secure-re-ripped** — re-read until enough reads are identical — *Extra matching reads to trust a track* plus one, so three at the default of 2 (cyanrip's `-Z`, on by default; *Max retries* caps how many reads that may take) — and the better read is kept. So a clean disc is a single fast pass (roughly real-time), and the careful, slow work happens only where it's actually needed. If read errors appear, the disc is also re-read more strictly; the slower passes an adaptive read-speed ladder is meant to add do not run today (TASKS R456). The FLAC master is always kept and, unless disabled, decode-verified against its stored MD5; any non-FLAC output is derived from that verified master.
 
 See "EAC bit-perfect parity gaps" in [the TASKS archive](docs/archive/tasks-closed-to-2026-11-16.md) for the history.
 
@@ -1434,4 +1434,4 @@ FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full terms.
 
 ---
 
-*Last updated for Platterpus v0.7.142.*
+*Last updated for Platterpus v0.7.143.*

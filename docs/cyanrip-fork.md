@@ -2631,4 +2631,4 @@ The text is a closed record, moved word for word on 2026-12-24 to [`archive/cyan
 
 ---
 
-*Last updated for Platterpus v0.7.142.*
+*Last updated for Platterpus v0.7.143.*
