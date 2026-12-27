@@ -11,6 +11,12 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27 — waiting for the fork's round 48 lap 1, and preparing what does not depend on it
+
+- **Asked.** *"wait for lap 1. if there is anything to do to prepare, do it now"*, and later whether a *"massive all once test"* is still needed. The answer given: not now. Round 48 needs one Full acceptance run when `.41` and 0.7.143 are out, and the 0.8.1 rule one more on another computer with another distribution.
+- **Built: R428.** The question *is a disc in?* is asked on a thread. Linux's source says both halves of it can wait with no time limit, so the window could freeze on a failing cable; that was read, not reproduced. The one moment it used to be is two now, so every condition is read again where the answer lands, and a thread that frees the drive waits for our own question first. *Force stop* killed every holder of the drive, blindly; it now kills each by its number and never this app.
+- **A fault of ours.** On 2026-12-26 this session opened the fork's held lap 1. The rule against it now says *not even to prepare* (`cyanrip-handshake.md` §7.5c).
+
 ## 2026-12-26, late night — an outside audit's five findings, each checked at its source
 
 - **Where from.** Another Claude session of the owner's read this repository and sent what it found. Each finding was checked here before anything was changed.

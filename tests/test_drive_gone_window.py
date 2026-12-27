@@ -17,7 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from conftest import stop_window_threads
+from conftest import poll_the_tray, stop_window_threads
 from PySide6.QtWidgets import QApplication
 from test_ui_main_window import _detail, _FakeBackend, _FakeMb, _make_window
 
@@ -98,7 +98,7 @@ class _Rig:
     def tick(self, seconds: float = 2.5) -> None:
         """One media poll, and whatever it started, to the end."""
         self.computer.now += seconds
-        self.window._poll_disc_media()
+        poll_the_tray(self.window)
         self.settle()
 
     def settle(self) -> None:
@@ -424,7 +424,7 @@ def test_nothing_follows_the_drive_while_something_of_ours_uses_it(
     here.computer.plug("sr0", _PIONEER)
     reads = len(here.backend.disc_info_calls)
     window = here.window
-    window._poll_disc_media()  # the look starts here
+    poll_the_tray(window)  # the look starts here
     stop = threading.Event()
     holder = threading.Thread(target=stop.wait, daemon=True)
     if busy == "rip":

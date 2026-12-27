@@ -382,12 +382,20 @@ def force_stop_drive(
     device: str = "",
     container: str = DEFAULT_CONTAINER,
     runner: Runner | None = None,
+    *,
+    kill: Callable[[int, int], None] = os.kill,
+    pgid_of: Callable[[int], int] = os.getpgid,
 ) -> str:
     """Stop a runaway drive, then eject.
 
     Sequence (all best-effort, most-precise first):
-      1. `fuser -k <device>` — device-scoped: kills exactly what holds THIS
-         drive, so it can never hit an unrelated rip on another drive (#23);
+      1. device-scoped: kill each process holding THIS drive, by PID and by
+         name in the log (:func:`kill_holders_by_name`), so it can never hit an
+         unrelated rip on another drive (#23), nor this app. It was the blind
+         `fuser -k <device>` until 2026-12-27 (TASKS R428), which SIGKILLs every
+         holder: the tray question runs on a thread now, and one stuck in the
+         kernel is this app holding the drive. The blind form stays for a fuser
+         that says "held" and names no PID;
       2. only if that caught nothing (no device given, or nothing held it), the
          broad name-matched host pkill (the reader names);
       3. only if the host saw nothing at all, kill inside the container;
@@ -396,13 +404,21 @@ def force_stop_drive(
     Device-scoped first (rather than the old name-matched pkill first) means a
     force-stop of one drive won't SIGKILL a cyanrip/cdparanoia ripping a
     *different* disc elsewhere. cyanrip is its own reader (it holds the device
-    directly), so `fuser -k` stops it outright — nothing to respawn. The broad
+    directly), so killing it stops it outright — nothing to respawn. The broad
     pkill is kept only as the deviceless/last-resort fallback.
 
     Synchronous and best-effort; run it off the GUI thread.
     """
     run = runner or _default_runner
-    killed = free_device_holders(device, runner=run)
+    freed = (
+        kill_holders_by_name(device, run, kill=kill, pgid_of=pgid_of)
+        if device
+        else None
+    )
+    if freed is None:
+        killed = free_device_holders(device, runner=run)
+    else:
+        killed = bool(freed.killed)
     if not killed:
         killed = kill_reader_on_host(runner=run)
     if not killed:

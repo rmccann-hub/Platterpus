@@ -38,6 +38,7 @@ import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from time import monotonic as _monotonic
 from typing import TYPE_CHECKING, Final
@@ -130,6 +131,7 @@ from platterpus.ripper_ending import status_suffix
 from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
 from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
+from platterpus.tray_reading import once_closed
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import offset_button_label
 from platterpus.ui.main_window_ctdb_repair import CtdbRepairContext
@@ -1510,7 +1512,10 @@ class RipMixin(MainWindowShared):
                 rescue(device=device, reached=reached, record_name=record, stop=stop)
             )
 
-        thread = threading.Thread(target=run, daemon=True)
+        # Not while this app has the drive open itself (`tray_reading`, R428).
+        thread = threading.Thread(
+            target=once_closed(self._tray_reader.threads(), run), daemon=True
+        )
         self._force_stop_thread = thread
         thread.start()
 
@@ -1606,10 +1611,10 @@ class RipMixin(MainWindowShared):
         self._rip_progress.set_status(
             "Force-stopping the drive (eject + stopping the reader)…"
         )
+        stop_drive = partial(drive_control.force_stop_drive, device=device)
+        # Not while this app has the drive open itself (`tray_reading`, R428).
         thread = threading.Thread(
-            target=drive_control.force_stop_drive,
-            kwargs={"device": device},
-            daemon=True,
+            target=once_closed(self._tray_reader.threads(), stop_drive), daemon=True
         )
         self._force_stop_thread = thread
         thread.start()
@@ -1646,12 +1651,14 @@ class RipMixin(MainWindowShared):
             trigger,
             device or "(default)",
         )
+        # A cache check's own process group is spared and named, never killed
+        # (`drive_control.kill_holders_by_name`).
+        free = partial(
+            drive_control.free_drive, device=device, spare_groups=active_probe_groups()
+        )
+        # Not while this app has the drive open itself (`tray_reading`, R428).
         thread = threading.Thread(
-            target=drive_control.free_drive,
-            # A cache check's own process group is spared and named, never killed
-            # (`drive_control.kill_holders_by_name`).
-            kwargs={"device": device, "spare_groups": active_probe_groups()},
-            daemon=True,
+            target=once_closed(self._tray_reader.threads(), free), daemon=True
         )
         self._force_stop_thread = thread
         thread.start()

@@ -104,6 +104,10 @@ def probe_disc_status(device: str) -> str:
     non-blocking open + the CDROM_DRIVE_STATUS ioctl, so it returns promptly even
     with no media and doesn't spin the disc. Any error (missing device, busy
     drive, non-Linux host without the ioctl) → UNAVAILABLE.
+
+    **Call it on a worker thread.** "Promptly" is the normal case, not a promise:
+    both halves wait inside Linux, with no time limit, while it recovers a failed
+    link or while another program's drive command runs (`tray_reading`, R428).
     """
     if not device:
         return UNAVAILABLE
@@ -191,6 +195,14 @@ class MediaWatcher:
         # known reading came through (the evidence a log line should carry).
         self._unknown_streak: int = 0
         self._bridged: int = 0
+        self._generation: int = 0
+
+    @property
+    def generation(self) -> int:
+        """Counts :meth:`reset` and :meth:`note_disc_present`. The drive is asked
+        on a thread (TASKS R428); an answer asked for before one of them and
+        landing after it is dropped by the caller."""
+        return self._generation
 
     @property
     def last_status(self) -> str | None:
@@ -223,6 +235,7 @@ class MediaWatcher:
     def reset(self) -> None:
         """Forget the baseline (e.g. after switching drives) so the next
         observation re-establishes it without firing."""
+        self._generation += 1
         self._last_known = None
         self._last_status = None
         self._unknown_streak = 0
@@ -245,6 +258,7 @@ class MediaWatcher:
         that becomes ready after every read failed is still an insertion.
         :attr:`last_status` is left alone; it is the stream of readings.
         """
+        self._generation += 1
         self._last_known = DISC
         self._unknown_streak = 0
         self._bridged = 0

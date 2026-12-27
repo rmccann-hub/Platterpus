@@ -1184,10 +1184,10 @@ launcher):
 Ordered sequence (device-scoped first since 0.4.9 — a multi-drive box must
 never have a rip on another drive killed by a broad name match, #23):
 
-1. **Device-scoped**: `force_stop_drive` runs **`fuser -s -k <device>`**, killing
-   whatever holds the drive node. `free_drive` (a stuck scan, and the shutdown
-   stop's escalation) instead lists the holders with **`fuser <device>`** and
-   `kill(2)`s each one with SIGKILL, naming it in the log from
+1. **Device-scoped**: `force_stop_drive` (since 2026-12-27, TASKS R428) and
+   `free_drive` (a stuck scan, and the shutdown stop's escalation) list the
+   holders with **`fuser <device>`** and
+   `kill(2)` each one with SIGKILL, naming it in the log from
    `/proc/<pid>/comm` (TASKS R245, 2026-12-05). It never signals this app's own
    PID, nor a holder in a process group of a reader Platterpus started on purpose
    (the cache check's, `cache_probe.active_probe_groups`), and the window does
@@ -1195,6 +1195,8 @@ never have a rip on another drive killed by a broad name match, #23):
    was spared, steps 2 and 3 do not run (they match by name and would reach it);
    if fuser cannot list the holders while a check of ours runs, nothing is
    killed and the log says NOT DETERMINED.
+   `force_stop_drive` falls back to the blind **`fuser -s -k <device>`** only
+   when fuser says the drive is held and names no process it can read.
 2. **Only if that caught nothing**, the name-matched host pkill:
    `pkill -KILL 'cdparanoia|cd-paranoia|cdrdao|cyanrip'` — the readers, by
    process **name** (never `-f` — that would self-match). **cyanrip is its own
@@ -1276,13 +1278,18 @@ guarded. That reach had been accepted in review B9 (2026-11-03). Now:
    **Host only**: the rescue signals by PID from the host and has no container
    step, within Critical rule #3's exception (device-scoped on the host first,
    the container only if the host saw nothing).
-5. **Platterpus itself is never a holder while any force-stop runs.** The app
-   opens the node only for the media-status ioctl (`drive_media.probe_disc_status`),
-   and both callers skip it while a force-stop thread is alive
-   (`DriveMixin._drive_being_freed`). The rescue would no longer signal this app
-   (its command line names no record, and `second_signal_refusal` refuses its
-   own PID), but Force stop and a stuck scan's free still signal every holder
-   (`tests/test_ui_main_window.py::test_the_app_never_opens_the_drive_while_a_device_wide_signal_is_out`).
+5. **Platterpus itself is not a holder while a force-stop runs, and is not
+   signalled if it is.** The app opens the node only for the media-status ioctl
+   (`drive_media.probe_disc_status`), and both callers skip it while a force-stop
+   thread is alive (`DriveMixin._drive_being_freed`;
+   `tests/test_ui_main_window.py::test_the_app_never_opens_the_drive_while_a_device_wide_signal_is_out`).
+   Since 2026-12-27 (TASKS R428) that question is asked on a thread, so one can be
+   out when a force-stop starts: the force-stop's own thread then waits up to
+   `tray_reading.WAIT_BEFORE_FREEING_S` (5 s) for it to let go. One stuck in the
+   kernel is still out after that, so no kill may reach this app: the rescue
+   signals only the cancelled rip's reader, and `kill_holders_by_name` refuses
+   this app's own PID
+   (`tests/test_drive_control.py::test_force_stop_never_signals_this_app`).
 
 **On hardware, 2026-12-19** (the Full acceptance run of 0.7.138, evidence
 `d7911853`, five cancels). In the two where the reader still held the drive, the host

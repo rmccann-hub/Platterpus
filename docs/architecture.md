@@ -134,6 +134,20 @@ When reviewing a diff, ask: *if this line ran on a stalled network or a cold
 container, would the window freeze?* If yes, it belongs in a worker or a
 fire-and-forget `Popen`.
 
+**Opening a device is on that list, `O_NONBLOCK` or not** (2026-12-27, TASKS R428).
+The media poll opened the drive on the GUI thread every 2.5 s, on the reasoning
+that a non-blocking open returns promptly. It usually does. Linux's `sr_open` and
+`sr_block_ioctl` (`drivers/scsi/sr.c`) wait with no time limit while the kernel
+recovers a failed link, and for a lock that another program's drive command holds,
+so a drive on a failing cable could freeze the window exactly when it had
+something to say. Read in the kernel's source, not reproduced on a drive. The
+question is asked on a thread now (`tray_reading.py`). **Moving a check off the
+GUI thread splits one moment into two**, and everything that one moment used to
+guarantee has to be said again: here, that the conditions still hold when the
+answer lands (`TrayPollMixin._tray_answer_may_be_used`), that nothing better was
+learned meanwhile (`MediaWatcher.generation`), and that the app is not holding the
+drive when it is freed (`tray_reading.once_closed`).
+
 > **Post-mortem (2026-06-13), worth re-reading before any UI change.** The
 > in-app updater went "Not Responding" frozen at 100% for minutes; Cancel did
 > nothing and the X took ages. Root cause: the post-download menu
@@ -583,7 +597,8 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Self-update (check / download / install / restart) | `main_window_update.py` (`UpdateMixin`) |
 | Rip lifecycle, force-stop, eject, cover art | `main_window_rip.py` (`RipMixin`) |
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
-| Drive setup / offset / access diagnosis; reading the disc without a click (media poll, bounded retry of a failed read — policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
+| Drive setup / offset / access diagnosis; the bounded retry of a failed disc read (policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
+| Reading the disc without a click: the media poll. The question to the drive is asked on a daemon thread, because its open and its ioctl can wait inside Linux with no time limit (`tray_reading.py`, TASKS R428), and every condition is read again where the answer lands | `main_window_tray_poll.py` (`TrayPollMixin`) |
 | The automatic cache check's window half: wake an open Set up drive when a disc is read, and the dismissible rip-start note on a drive with no verdict (decisions in `cache_check_plan.py`; TASKS R53) | `main_window_cache_check.py` (`CacheCheckMixin`) |
 | The drive review: when the selected drive's saved setup stamp no longer matches what is installed, a note says so, *Set up drive* opens by itself as a review once a disc has been read and nothing else reads the drive, and the review is saved with the profile (TASKS R310) | `main_window_drive_review.py` (`DriveReviewMixin`) |
 | Help → Report a problem → *Report this drive*: the drive report (`drive_report.py`, also in `--doctor` and every bundle) copied for the user to send (TASKS R137). It says what the drive declares and, for C2, what it did when a drive test asked (`c2_result.py`, R322) | `main_window_drive_report.py` (`DriveReportMixin`) |
@@ -605,11 +620,11 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
-(copied from `ui/main_window.py` on 2026-12-24; the class line there is the authority)
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
+(copied from `ui/main_window.py` on 2026-12-27; the class line there is the authority)
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, and `DriveGoneMixin` on 2026-12-24; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, and `TrayPollMixin` on 2026-12-27; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 
@@ -2864,7 +2879,7 @@ places we haven't planned.
   natively in Python (KDD-47) and runs by itself after a rip
   (`main_window_ctdb_repair.py`).
 - **Library management:** a multi-disc queue, udev-driven disc-insert events
-  (insert detection today is a media poll, `main_window_drive.py`) — all sit
+  (insert detection today is a media poll, `main_window_tray_poll.py`) — all sit
   above the rip pipeline and need no changes to the adapter layer. Three items
   that belong here already ship: starting the rip when a known disc goes in
   (`main_window_rip_on_insert.py`, Settings → *When a disc goes in*, off by default),
