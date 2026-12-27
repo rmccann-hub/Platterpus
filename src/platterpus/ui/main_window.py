@@ -88,6 +88,7 @@ from platterpus.ui.main_window_run_tests import RunTestsMixin
 from platterpus.ui.main_window_settings import SettingsMixin
 from platterpus.ui.main_window_stop_track import StopTrackMixin
 from platterpus.ui.main_window_tags import TagViewMixin
+from platterpus.ui.main_window_tray_poll import TrayPollMixin
 from platterpus.ui.main_window_update import UpdateMixin
 from platterpus.ui.main_window_work_time import WorkTimeMixin
 from platterpus.ui.old_rip_dialog import OldRipDialog
@@ -286,6 +287,7 @@ class MainWindow(
     DriveReportMixin,
     DiscReturnMixin,
     DriveGoneMixin,
+    TrayPollMixin,
     KernelLinkMixin,
     StopTrackMixin,
     CoverPreviewMixin,
@@ -380,6 +382,9 @@ class MainWindow(
     # A look for the drive landed (from its daemon thread; queued to the GUI
     # thread): is it still there, and what else is listed (DriveGoneMixin).
     drive_looked = Signal(object)  # DriveLook
+    # The drive said whether a disc is in (from its daemon thread; queued to the
+    # GUI thread): TrayPollMixin (R428).
+    tray_read = Signal(object)  # tray_reading.TrayReading
     # Requests to the persistent MusicBrainz worker. Emitting these (instead of
     # calling the worker's slots directly) is what actually runs the query on
     # the worker's thread: a direct method call would run on the *caller's* (GUI)
@@ -542,6 +547,11 @@ class MainWindow(
         self._disc_retry_timer: QTimer = QTimer(self)
         self._disc_retry_timer.setSingleShot(True)
         self._disc_retry_timer.timeout.connect(self._on_disc_retry_due)
+        # The retry waiting for the drive's answer, and how long it waits (R428).
+        self._retry_waits: Callable[[str], None] | None = None
+        self._retry_wait_timer: QTimer = QTimer(self)
+        self._retry_wait_timer.setSingleShot(True)
+        self._retry_wait_timer.timeout.connect(self._on_tray_answer_late)
         # Launch-time drive listing (the scan enters the container);
         # run off-thread so it can't freeze the just-shown window. Joined in
         # closeEvent. (The Refresh button stays synchronous — user-initiated.)
@@ -625,11 +635,14 @@ class MainWindow(
         # invisible until a manual Rescan). A lightweight CDROM_DRIVE_STATUS poll
         # (best-effort, never spins the disc) feeds a pure MediaWatcher; a real
         # empty→disc transition, while idle, auto-rescans. The probe is injectable
-        # so tests never touch a device. See drive_media + _poll_disc_media.
+        # so tests never touch a device, and runs on a thread (R428). See
+        # drive_media, tray_reading and TrayPollMixin.
         from platterpus.drive_media import MediaWatcher, probe_disc_status
+        from platterpus.tray_reading import TrayReader
 
         self._disc_status_probe = probe_disc_status
         self._media_watcher = MediaWatcher()
+        self._tray_reader = TrayReader(self.tray_read.emit)
         self._media_poll_timer: QTimer = QTimer(self)
         self._media_poll_timer.setInterval(2500)
         self._media_poll_timer.timeout.connect(self._poll_disc_media)
@@ -876,6 +889,7 @@ class MainWindow(
         # Eject outcome — only speaks when the eject FAILED (see _on_eject_finished).
         self.eject_finished.connect(self._on_eject_finished)
         self.drive_looked.connect(self._on_drive_looked)
+        self.tray_read.connect(self._on_tray_read)
 
         # THE PAGE SCROLLS WHEN THE SCREEN IS SHORTER THAN THE WINDOW'S FLOOR.
         # The panes above refuse to shrink below a usable size — collapsing them
@@ -1192,6 +1206,8 @@ class MainWindow(
         self._cover_fetch_stop.set()  # no cover is asked for again (R425)
         self.cancel_rip_on_insert("the window is closing")  # never a rip at close
         self._disc_retry_timer.stop()  # no disc re-read may start during teardown
+        self._stop_waiting_for_tray()  # nor be decided by a late answer
+        self._tray_reader.close()  # nor any disc be noticed (R428)
         # Disarm a pending library move — the folder simply stays in the output
         # directory (safe default); moving during teardown would race close.
         self._library_move_timer.stop()

@@ -122,6 +122,7 @@ if TYPE_CHECKING:
     from platterpus.read_speed_ladder import SpeedAttempt
     from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
     from platterpus.submit_url_toc import DiscToc as ScanToc
+    from platterpus.tray_reading import TrayReader
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.disc_info_panel import DiscInfoPanel
     from platterpus.ui.drive_picker import DrivePicker
@@ -271,6 +272,8 @@ class MainWindowShared(_SeamBase):
     # A failed disc read's bounded automatic retry (DriveMixin, disc_probe_retry).
     _disc_retries: DiscReadRetries
     _disc_retry_timer: QTimer
+    _retry_waits: Callable[[str], None] | None  # for the drive's answer (R428)
+    _retry_wait_timer: QTimer
     # Launch-time drive listing.
     _drive_list_worker: DriveListWorker | None
     _drive_list_thread: QThread | None
@@ -307,6 +310,7 @@ class MainWindowShared(_SeamBase):
     # Freshly-inserted-disc auto-detect (drive_media).
     _disc_status_probe: Callable[[str], str]
     _media_watcher: MediaWatcher
+    _tray_reader: TrayReader
     # The drive itself, as the pair above is for its disc (DriveGoneMixin, R418).
     _drive_presence_probe: Callable[[str], DrivePresence]
     _drive_watch: DriveWatch
@@ -448,6 +452,7 @@ class MainWindowShared(_SeamBase):
     library_move_done: Signal
     eject_finished: Signal  # (ok: bool, device: str)
     drive_looked: Signal  # (look: DriveLook)
+    tray_read: Signal  # (reading: TrayReading)
     _mb_lookup_disc_id_requested: Signal
     _mb_fetch_release_requested: Signal  # (mbid, disc_id, disc_track_count)
 
@@ -651,6 +656,8 @@ class MainWindowShared(_SeamBase):
         def _learn_c2_result(self, device: str, result: C2Result) -> None: ...
         def _auto_apply_known_offset(self) -> bool: ...
         def _drive_being_freed(self) -> bool: ...
+        def _begin_disc_request(self) -> None: ...
+        def _reset_disc_view(self) -> None: ...
 
         # Defined in CacheCheckMixin (main_window_cache_check.py), the
         # automatic cache check's window half (TASKS R53):

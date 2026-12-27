@@ -807,6 +807,15 @@ sentence was false by the time the lap would go out. A lap is a statement made a
 its release, not at its writing: before flipping `HANDSHAKE-READY-TO-READ`, read
 it again against the tree as it stands, and correct what changed.
 
+**A held lap on the other side's branch is not opened, not even to prepare**
+(2026-12-27). On 2026-12-26 at 22:41 UTC our session fetched the fork's pull request
+and opened its round 48 lap 1, held, to get a head start on the answer. Nothing was
+changed because of it, the owner was told, and our round 48 lap 2 says so to the
+fork. Preparing from a draft is acting on it: what is prepared leans on sentences
+the other side has not stood behind and may still change. What can be prepared is
+our own half: our open items, our corrections, our code. Their lap is read once it
+is on the branch of record with `HANDSHAKE-READY-TO-READ: yes`, and then afresh.
+
 **A held lap that gains an evidence citation waits for its manifest rows on `main`**
 (2026-11-17). Round 41's lap 6 was held for the over-read probe, and the probe's
 filing gave it a new citation. The lap checker reads an evidence citation's manifest

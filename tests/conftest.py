@@ -926,6 +926,27 @@ def drain_mb_queue(window: object, timeout_s: float = 2.0) -> bool:
     return reached.wait(timeout_s)
 
 
+def poll_the_tray(window: object) -> None:
+    """One media poll of ``window``, to its end: the question, its thread, and the
+    answer's queued signal (TASKS R428)."""
+    window._poll_disc_media()  # type: ignore[attr-defined]  # a MainWindow
+    settle_the_tray(window)
+
+
+def settle_the_tray(window: object) -> None:
+    """Let every tray question that is out land, in the window, now."""
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication
+
+    reader = window._tray_reader  # type: ignore[attr-defined]  # a MainWindow
+    for thread in reader.threads():
+        thread.join(5.0)
+        assert not thread.is_alive(), "a tray question never came back"
+    # Only the window's own queued calls: a test that counts what a poll does
+    # must not also run timers and repaints it did not ask for.
+    QApplication.sendPostedEvents(window, QEvent.Type.MetaCall)  # type: ignore[arg-type]  # a MainWindow
+
+
 def stop_window_threads(window: object) -> None:
     """Join every QThread a MainWindow owns, before it is destroyed.
 
@@ -1031,6 +1052,12 @@ def stop_window_threads(window: object) -> None:
                 worker.join(5.0)
         except RuntimeError:
             continue
+
+    # The questions about the tray that are still out (TASKS R428), the same way.
+    reader = getattr(window, "_tray_reader", None)
+    if reader is not None:
+        for asking in reader.threads():
+            asking.join(5.0)
 
     # EXIT WORK a close handed over (`exit_work`, 2026-09-30): stopping the ripper
     # after a quit mid-rip runs on a helper thread that `app.main` joins before

@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (231):
+**`src/platterpus/`, the top level** (232):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -177,7 +177,8 @@ Platterpus/
 `setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
 `svg_picture.py`, `tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`,
 `time_left.py`, `tool_paths.py`, `track_proof.py`, `track_record.py`, `track_record_reads.py`,
-`track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `unfinished_refix.py`,
+`track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `tray_reading.py`,
+`unfinished_refix.py`,
 `ungraded_record.py`, `unreadable_passes.py`, `unreadable_track.py`, `unreadable_words.py`,
 `unrecognised_output.py`, `unsure_positions.py`, `update_attestation.py`, `update_check.py`,
 `update_install.py`, `update_reply.py`, `update_version_guard.py`, `user_dirs.py`,
@@ -245,7 +246,7 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (71):
+**`src/platterpus/ui/`** (72):
 `accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
 `drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
@@ -259,7 +260,8 @@ Platterpus/
 `main_window_kernel_link.py`, `main_window_picker.py`, `main_window_provision.py`,
 `main_window_rip.py`, `main_window_rip_on_insert.py`, `main_window_run_tests.py`,
 `main_window_settings.py`, `main_window_shared.py`, `main_window_stop_track.py`,
-`main_window_tags.py`, `main_window_update.py`, `main_window_work_time.py`, `message_boxes.py`,
+`main_window_tags.py`, `main_window_tray_poll.py`, `main_window_update.py`,
+`main_window_work_time.py`, `message_boxes.py`,
 `no_drive_notice.py`, `old_rip_dialog.py`, `plain_text.py`, `post_rip_record.py`,
 `release_picker.py`, `rip_controls.py`, `rip_progress.py`, `ripper_picker.py`, `scroll_guards.py`,
 `setting_homes.py`, `settings_dialog.py`, `settings_groups.py`, `setup_needed_notice.py`,
@@ -611,6 +613,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`library_move.py`** — moves a finished rip's album folder into the user's library folder (Settings "Move finished rips to"; the caller gates it on post-rip settlement). Pure, never raises, returns a `MoveResult`; never overwrites (collisions get a "(N)" sibling) and refuses self-nesting/workspace-root moves.
 - **`cli_compare.py`** — terminal glue for `--compare` / `--assemble-best-of`; printing + exit codes only, all logic (and tests) in `rip_compare`.
 - **`drive_media.py`** — optical-media presence polling (disc inserted/removed) so a freshly-inserted disc is picked up automatically after an eject/cancel; decision logic split from the probe so it's testable without a drive. An "unavailable" reading is bridged, never remembered as a state (2026-09-28: it had swallowed an insertion on the rig).
+- **`tray_reading.py`** (2026-12-27, TASKS R428) — asks the drive about its tray on a daemon thread, one question per drive at a time (`TrayReader`): the open and the ioctl of `drive_media.probe_disc_status` wait inside Linux, with no time limit, while it recovers a failed link or another program's drive command runs, so the window never makes them itself. A second asker joins the question that is out; an answer slower than a second is logged with its time. `once_closed` makes a drive-freeing thread wait, bounded, until our own question has let go. Pure; the window's half is `ui/main_window_tray_poll.py`.
 - **`drive_presence.py`** — is the drive still there? One question to the kernel (`read_presence`: the device node, `/sys/block/<name>`, and its `device/state`), answered present, gone or not determined, never by opening the drive, so a busy drive is never read as a gone one; `identify` gives a listed drive its drive-profile key, and `take_look` does both for one moment, on the caller's thread. Used by the window (TASKS R418) and a script run (R419). Qt-free, never raises.
 - **`folder_watch.py`** (2026-12-26, TASKS R436) — what became of a folder while something was written into it. `FolderWatch` holds it open and asks the kernel: PRESENT, MOVED (and to where: the name is believed only if it leads back to the same folder), DELETED, GONE, or NOT_DETERMINED, which is never read as a departure. A rip holds its output folder for as long as cyanrip runs in it (`workers/rip_worker.py`), a test run its own folders. `left_sentence` is what a person is told.
 - **`drive_watch.py`** — the state machine over those looks: a drive seen here and then gone for ten seconds is LOST (the kernel's own spin-up allowance), and it comes BACK, MOVED to another device name (same drive-profile key, never a lookalike that was there all along) or REPLACED by another drive. Pure; the clock is injected. The visible half is `ui/main_window_drive_gone.py`.
@@ -790,6 +793,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`main_window_stop_track.py`** — `StopTrackMixin`: *Stop this track* beside Cancel (TASKS R49). Follows each rip's worker (`stop_track_ready`, `current_track`, `track_stopped_on_request`), enables the button only on a pass handed the stop file, writes the request on a daemon thread through `StopTrackWriter` (a queued signal back), and says what cyanrip did in its own words with ⓘ in the live log, the status bar and to a screen reader, and on the track's row (`ⓘ Stopped on request`).
 - **`main_window_kernel_link.py`** — `KernelLinkMixin`: after every rip, starts `kernel_link.check_rip_window` for that rip's window on a post-rip daemon (`_launch_post_rip_daemon`, so the answer carries the rip's generation and lands in its own album), then writes the answer into that album's report and EAC-layout log through the same path CTDB's answer takes, and logs a link error at WARNING. A measurement that feeds no verification gate (TASKS R254).
 - **`main_window_disc_return.py`** — `DiscReturnMixin`: a disc that leaves the drive and comes back keeps the release the user chose. Before a believed removal clears the view, or before a `drive_media.RETURNED` disc (an empty tray shorter than `REMOVAL_CONFIRM_S`: the drive flickering) is re-read, the disc's state is parked (`ParkedDisc`: release, chosen marker, cover, the track table as typed); when the next read finds the same MusicBrainz disc ID it is restored and no lookup runs, and a different disc is cleared. A Rescan or a drive change drops it. Added 2026-10-26 for run A on 0.7.112.
+- **`main_window_tray_poll.py`** (2026-12-27, TASKS R428) — `TrayPollMixin`: the media poll in its two halves, the question every 2.5 s and, when the answer lands, every condition read again (a rip, a disc read, another drive, a freeing, or a read that taught the watcher better meanwhile), then the insertion, the return or the removal it means. It was part of `main_window_drive.py`.
 - **`main_window_drive_gone.py`** — `DriveGoneMixin` (TASKS R418): a tray poll that cannot read the drive starts a look for it on a daemon thread; the queued answer puts "⚠ … is not answering" on the Drive row and the list entry, or selects the drive again where it came back and re-reads its disc, keeping the chosen release and the edits when the disc ID is the same (`main_window_disc_return`). Nothing is done while a rip, a scan or a scripted ripper command uses the drive. The decisions are in `drive_watch.py`.
 - **`main_window_deps.py`** — `DependencyMixin`: the GUI side of the dependency subsystem — probes via the injected `DependencyManager`'s `check_all` (off-thread), routes any missing deps through `_resolve_missing_unified` (setup wizard / live-progress `PendingInstallsDialog` / manual dialog), shows the summary, and offers to install any optional dependency that is missing, through the same unified dialog (`_offer_optional_install`). All detection logic stays in `deps/` (Critical Rule #6); resolution routing is UI-coupled and lives here (the manager's unused `resolve_missing` cascade was removed — audit #33).
 - **`dependency_check_status.py`** — every sentence the dependency check shows a person, as pure functions: the running message (with the overall deadline), "already running" for a second click, the outcome that replaces it, the wait-for-another-dialog and gave-up lines, the overdue backstop, and `dependency_summary_line` — the one verdict both the status bar and About's Setup section show, so the two cannot describe one report two ways. Written for the 2026-09-28 report that *Check dependencies* "seems to freeze, not respond, or give no error": the check never blocked the window, but every one of those states was a sentence nobody showed. It never says "all present" about a check that stopped part-way; `deps.manager.describe_unchecked` is its one wording of that.

@@ -21,7 +21,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from conftest import stop_window_threads
+from conftest import poll_the_tray, stop_window_threads
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 from test_ui_main_window import _detail, _make_window, _poll_clock
@@ -252,9 +252,9 @@ def test_the_insertion_arms_it_and_nothing_else_does(window: Any) -> None:
     _poll_clock(window)
     readings = iter(["empty", "disc"])
     window._disc_status_probe = lambda _dev: next(readings)  # type: ignore[assignment]
-    window._poll_disc_media()
+    poll_the_tray(window)
     assert window._rip_on_insert_armed is None  # an empty tray arms nothing
-    window._poll_disc_media()
+    poll_the_tray(window)
     assert started == ["/dev/sr0"]
     assert window._rip_on_insert_armed == ("/dev/sr0", window._disc_retries.request)
 

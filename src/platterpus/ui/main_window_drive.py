@@ -16,26 +16,27 @@ the selected drive (`_selected_drive_offset`, which delegates to
 `offset_config.offset_for_drive`; since 2026-11-12 each drive keeps its own),
 and diagnoses the no-drive case (permission vs. no device).
 
-It also gets the disc in the drive READ without the user: the media poll
-(`_poll_disc_media`, an insertion or removal) and the bounded automatic retry
-of a failed disc read (`_handle_disc_probe_failure`, policy in
-`disc_probe_retry`).
+It also gets the disc in the drive READ without the user: the bounded automatic
+retry of a failed disc read (`_handle_disc_probe_failure`, policy in
+`disc_probe_retry`). The poll that notices a disc going in or out is
+`main_window_tray_poll.py`.
 
 Contract this mixin expects from the host window (set in
 ``MainWindow.__init__``): ``self._config``, ``self._save_config``,
 ``self._backend``, ``self._offset_db``, ``self._drive_profiles`` (a
 ``DriveProfileStore``), ``self._drive_picker``, ``self._disc_info_panel``,
 ``self._rip_controls``, ``self._drive_access_nudged``, and the disc-read retry
-state (``self._disc_retries``, ``self._disc_retry_timer``); ``self`` is a
+state (``self._disc_retries``, ``self._disc_retry_timer``, ``self._retry_waits``,
+``self._retry_wait_timer``); ``self`` is a
 ``QWidget`` (dialog parent).
 """
 
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QMessageBox
@@ -93,6 +94,11 @@ from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.window_modality import run_window_modal
 
 log = logging.getLogger(__name__)
+
+#: How long a retry waits for the drive to say whether a disc is in, before it is
+#: decided without that answer (`_with_tray_state`). An answer normally takes
+#: milliseconds; the retry itself comes 4 s later, so this delays nothing seen.
+TRAY_ANSWER_WAIT_MS: Final[int] = 3000
 
 
 class DriveMixin(MainWindowShared):
@@ -778,116 +784,6 @@ class DriveMixin(MainWindowShared):
         )
         self._drive_profiles.save()
 
-    def _poll_disc_media(self) -> None:
-        """Auto-detect a newly-inserted disc and rescan (media-poll timer slot).
-
-        Fixes the "cancel the rip, put a new CD in, nothing happens" gap: cancel
-        force-stops AND ejects the drive, and there was no media-change detection,
-        so the new disc stayed invisible until a manual Rescan. Cheap and safe:
-        skips entirely while a rip or a scan is in flight (the drive is busy and
-        the status ioctl would just read 'not ready'/'unavailable'), reads the
-        drive's media state best-effort (never raises, never spins the disc), and
-        only when the pure MediaWatcher sees a real empty→disc transition does it
-        kick the SAME rescan path as the Rescan button. An empty tray is a removal
-        only once it has lasted (`drive_media.REMOVAL_CONFIRM_S`); shorter, and the
-        disc is re-read instead (`drive_media.RETURNED`). Best-effort throughout —
-        a diagnostic poll must never disrupt the UI.
-        """
-        try:
-            # Idle only: a rip holds the drive (_rip_thread), and a scan is
-            # already doing exactly what a rescan would (_disc_info_thread).
-            if getattr(self, "_rip_thread", None) is not None:
-                return
-            scan = getattr(self, "_disc_info_thread", None)
-            if scan is not None and scan.isRunning():
-                return
-            if self._drive_being_freed():
-                return  # never a holder while `fuser -k` is out (B9)
-            if self._drive_watch.absent:
-                # Linux has dropped the drive: look for it, and do not open it.
-                # Before the device check, because a Refresh while it is away can
-                # leave the list empty and the drive is still waited for (R418).
-                self._look_for_drive()
-                return
-            device = self._drive_picker.current_device()
-            if not device:
-                return
-            status = self._disc_status_probe(device)
-            if status == drive_media.UNAVAILABLE:
-                # No news about the disc, below. Whether the DRIVE is still there
-                # is another question, asked on a thread (R418).
-                self._look_for_drive()
-            previous = self._media_watcher.last_status
-            event = self._media_watcher.observe_event(status)
-            # The raw stream, on change only: when an insertion went missing on
-            # the rig (2026-09-28) nothing said what the drive had reported. DEBUG
-            # so a flickering drive cannot flood the log; the event lines carry
-            # the part that matters at INFO.
-            if status != previous:
-                log.debug("media status of %s: %s -> %s", device, previous, status)
-            bridged = self._media_watcher.bridge_note()
-            if event == drive_media.INSERTED:
-                log.info(
-                    "disc inserted in %s (drive reports %s%s) — auto-rescanning",
-                    device,
-                    status,
-                    bridged,
-                )
-                # Whatever the view holds belongs to an earlier disc. A removal
-                # normally cleared it, but not always: the poll is skipped while
-                # a scan runs, so a disc ejected DURING a scan that then fails
-                # leaves "open" as the first reading afterwards — a baseline, not
-                # a removal — and the next disc fires INSERTED with the old one
-                # still on screen. (A scan that READ the disc tells the watcher,
-                # so an eject after it is a removal: `note_disc_present`.)
-                # (The other route, disc → unknown → empty → disc, now fires
-                # REMOVED first: unknown readings are bridged since 2026-09-28.)
-                self._reset_disc_view()
-                # Say the disc is being read: the reset left only dashes, which is
-                # what an app that saw nothing looks like (Rescan does the same).
-                self._disc_info_panel.set_disc_info_loading()
-                self._start_disc_info(device)
-                # Rip on insert remembers this read; it starts nothing unless the
-                # setting is on and MusicBrainz matches the disc (R214).
-                self._arm_rip_on_insert(device)
-            elif event == drive_media.RETURNED:
-                # Empty for less than the removal bound, then a disc: kept, and
-                # re-read to learn whether it is the same disc (disc_return).
-                self._on_disc_returned(
-                    device, status, self._media_watcher.last_gap_seconds
-                )
-            elif event == drive_media.REMOVED:
-                # The disc left the drive (an eject or a physical removal). Clear
-                # the now-stale disc-identity view so the app doesn't look like it
-                # still has the old disc loaded (the results pane keeps the last
-                # rip's outcome — this only clears "what's in the drive now").
-                # The drive's own word is logged: whether the rig's removals were
-                # real ejects or a drive saying "tray open" with the disc still in
-                # is not settled, and this line is what would settle it.
-                log.info(
-                    "disc removed from %s (drive reports %s%s) — clearing the "
-                    "disc view",
-                    device,
-                    status,
-                    bridged,
-                )
-                # The removal ends the read a pending retry was for. Left armed,
-                # its timer replaced the no-disc line with an error about the
-                # disc that had left (code review, 2026-09-28). The next disc is
-                # read by the insertion, with a fresh budget.
-                if self._disc_retries.pending is not None:
-                    log.info(
-                        "pending automatic re-read of %s dropped: the disc left",
-                        device,
-                    )
-                self._begin_disc_request()
-                # Kept, so the same disc put back keeps its release and edits.
-                self._park_disc()
-                self._reset_disc_view()
-                self._disc_info_panel.set_no_disc()
-        except Exception:  # noqa: BLE001 — a background poll must never crash the UI
-            log.exception("disc-media poll failed; skipping this tick")
-
     def _reset_disc_view(self) -> None:
         """Clear the disc-identity view when the disc leaves the drive.
 
@@ -922,36 +818,79 @@ class DriveMixin(MainWindowShared):
 
     def _begin_disc_request(self) -> None:
         """A NEW read was asked for (drive change, Rescan, an insertion): a fresh
-        retry budget, and any retry pending for an older one is dropped."""
+        retry budget, and any retry pending for an older one is dropped, the one
+        still waiting for the drive's answer included."""
         self._disc_retries.new_request()
         self._disc_retry_timer.stop()
+        self._stop_waiting_for_tray()
 
     def _drive_being_freed(self) -> bool:
         """Whether a force-stop thread is running: the post-cancel rescue, Force
-        stop, or a stuck scan's free. The last two signal EVERY process holding
-        the drive's node (the rescue only the cancelled rip's reader, R377), so
-        while one runs nothing of ours may open it:
-        the media probe's open would make this app a holder, and its SIGTERM
-        handler closes the window (`docs/dependency-contracts.md`, B9)."""
+        stop, or a stuck scan's free. The last two kill what holds the drive's
+        node, this app excepted, and the rescue the cancelled rip's reader (R377).
+        While one runs nothing of ours may open the node: we would be counted as
+        a process that still holds it (`docs/dependency-contracts.md`, B9)."""
         freeing = self._force_stop_thread
         return freeing is not None and freeing.is_alive()
 
-    def _disc_retry_conditions(self, device: str, request: int) -> RetryConditions:
-        """Read, now, every fact an automatic retry depends on."""
+    def _disc_retry_conditions(
+        self, device: str, request: int, media_status: str
+    ) -> RetryConditions:
+        """Read, now, every fact an automatic retry depends on. ``media_status``
+        is the one that has to be asked of the drive (`_with_tray_state`)."""
         scan = self._disc_info_thread
-        freeing = self._drive_being_freed()
         return RetryConditions(
             rip_running=self._rip_thread is not None,
             scan_running=scan is not None and scan.isRunning(),
             newest_request=request == self._disc_retries.request,
             same_drive=self._drive_picker.current_device() == device,
-            drive_being_freed=freeing,
-            # Not opened while it is being freed (`_drive_being_freed`); the
-            # blocker refuses on `drive_being_freed` before it reads this.
-            media_status=(
-                drive_media.UNAVAILABLE if freeing else self._disc_status_probe(device)
-            ),
+            drive_being_freed=self._drive_being_freed(),
+            media_status=media_status,
         )
+
+    def _with_tray_state(
+        self, device: str, request: int, decide: Callable[[RetryConditions], None]
+    ) -> None:
+        """Ask the drive about its tray on a thread, then ``decide`` (R428).
+
+        The other conditions are read when the answer lands, not when it was asked
+        for. A drive that has not answered within `TRAY_ANSWER_WAIT_MS` counts as
+        "could not tell", which refuses nothing: a disc read has just failed, and
+        the person is looking at a panel that must not go on saying nothing. Only
+        the newest question counts; a new read drops it (`_begin_disc_request`).
+        """
+
+        def answer(status: str) -> None:
+            if self._retry_waits is not answer:
+                return  # already decided without it, or a newer read took over
+            self._stop_waiting_for_tray()
+            decide(self._disc_retry_conditions(device, request, status))
+
+        self._retry_waits = answer
+        if self._rip_thread is not None or self._drive_being_freed():
+            # Not opened during a rip, nor while it is being freed
+            # (`_drive_being_freed`); either refuses the retry by itself, before
+            # the status is read (`disc_probe_retry`).
+            answer(drive_media.UNAVAILABLE)
+            return
+        self._retry_wait_timer.start(TRAY_ANSWER_WAIT_MS)
+        self._tray_reader.ask(device, self._disc_status_probe, answer)
+
+    def _stop_waiting_for_tray(self) -> None:
+        """No retry is waiting for the drive's answer any more."""
+        self._retry_waits = None
+        self._retry_wait_timer.stop()
+
+    def _on_tray_answer_late(self) -> None:
+        """The drive has not answered in time: decide the retry without it."""
+        waiting = self._retry_waits
+        if waiting is not None:
+            log.warning(
+                "the drive has not said within %d ms whether a disc is in; "
+                "deciding the re-read without it",
+                TRAY_ANSWER_WAIT_MS,
+            )
+            waiting(drive_media.UNAVAILABLE)
 
     def _handle_disc_probe_failure(self, device: str, message: str) -> None:
         """Show a failed read, and retry it automatically when that can help.
@@ -960,11 +899,14 @@ class DriveMixin(MainWindowShared):
         by force-stopping: the panel either says a retry is coming or says what
         to do — never an error on its own.
         """
-        conditions = self._disc_retry_conditions(device, self._disc_retries.request)
-        self._apply_disc_retry(
-            self._disc_retries.after_failure(
-                device, message, friendly_disc_scan_error(message), conditions
-            )
+        self._with_tray_state(
+            device,
+            self._disc_retries.request,
+            lambda conditions: self._apply_disc_retry(
+                self._disc_retries.after_failure(
+                    device, message, friendly_disc_scan_error(message), conditions
+                )
+            ),
         )
 
     def _on_disc_retry_due(self) -> None:
@@ -974,9 +916,12 @@ class DriveMixin(MainWindowShared):
         pending = self._disc_retries.pending
         if pending is None:
             return
-        conditions = self._disc_retry_conditions(pending.device, pending.request)
-        self._apply_disc_retry(
-            self._disc_retries.when_due(conditions, friendly_disc_scan_error)
+        self._with_tray_state(
+            pending.device,
+            pending.request,
+            lambda conditions: self._apply_disc_retry(
+                self._disc_retries.when_due(conditions, friendly_disc_scan_error)
+            ),
         )
 
     def _apply_disc_retry(self, decision: RetryDecision) -> None:

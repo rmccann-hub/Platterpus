@@ -33,6 +33,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A drive that stops answering can no longer freeze the window** (TASKS R428). Every 2.5 seconds Platterpus asks the drive whether a disc is in, and it used to wait for the answer with the whole window. That answer normally takes milliseconds, but Linux can hold it back for as long as it is recovering a failing cable, or while another program is using the drive. The question is now asked in the background. If the drive does not answer, the window goes on working and checks whether the drive is still there. **Force stop** also no longer counts Platterpus itself among the programs to stop.
+
 - **When the disc leaves the drive during a rip, the report now says so** (TASKS R439): that cyanrip stopped because the drive said the disc had changed, and how many lines the disc-reading library printed about reads that brought nothing. Before, those lines were counted as ones Platterpus did not recognise, 492 of them in one test, where a line that is really new would have been lost.
 
 - **The window that installs missing pieces could, very rarely, crash the whole app as an install finished** (TASKS R443). Two parts of the app could delete the same thing at the same instant, when an install was quick and the computer busy. We saw it in our own automatic tests on 2026-12-26. The window now waits for its background work to be fully over first.
