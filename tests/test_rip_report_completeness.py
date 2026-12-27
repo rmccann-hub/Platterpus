@@ -54,6 +54,7 @@ _EXPECTED_TOP_LEVEL_KEYS: frozenset[str] = frozenset(
         "log_parse",
         "tracks",
         "ctdb",
+        "accuraterip_submission",
         "verification",
         "cover_art",
         "derived_extras",

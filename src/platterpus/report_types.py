@@ -779,7 +779,8 @@ class CtdbAfterRepairBlock(TypedDict):
 
 
 class CtdbSubmissionRefusalBlock(TypedDict):
-    """One rule a rip fails for CTDB submission (v54, TASKS R43)."""
+    """One rule a rip fails for a submission: CTDB's (v54, TASKS R43) or
+    AccurateRip's (v61, TASKS R459)."""
 
     code: str
     sentence: str
@@ -796,6 +797,45 @@ class CtdbSubmissionBlock(TypedDict):
     not_sent_because: str
     gate: str
     setting: bool | None
+
+
+class AccurateRipSubmissionDiscIdBlock(TypedDict):
+    """The three words of the disc's AccurateRip ID, lower-case hex."""
+
+    id1: str
+    id2: str
+    cddb: str
+
+
+class AccurateRipSubmissionTrackBlock(TypedDict):
+    """One audio track of ``accuraterip_submission`` (v61, TASKS R459)."""
+
+    number: int
+    crc_v1: str | None
+    crc_v2: str | None
+    #: Null where cyanrip did not print it; ``not_known`` says which and why.
+    crc_frame_450: str | None
+    #: What confirms the read: one of ``track_proof.PROOF_KINDS``.
+    witness: str | None
+
+
+class AccurateRipSubmissionBlock(TypedDict):
+    """``accuraterip_submission`` (v61, TASKS R459), built by ``accuraterip_submission.py``.
+
+    What we would send to AccurateRip. ``sent`` is always false: there is no sender.
+    """
+
+    sent: bool
+    not_sent_because: str
+    eligible: bool
+    reason: str
+    refusals: list[CtdbSubmissionRefusalBlock]
+    disc_id: AccurateRipSubmissionDiscIdBlock | None
+    audio_tracks: int
+    drive: str | None
+    read_offset: int | None
+    tracks: list[AccurateRipSubmissionTrackBlock]
+    not_known: list[str]
 
 
 class CtdbBlock(TypedDict):
@@ -1418,6 +1458,8 @@ class RipReport(TypedDict):
     log_parse: LogParseBlock
     tracks: list[TrackBlock]
     ctdb: CtdbBlock | None
+    #: v61: what an AccurateRip submission would hold; nothing sends it (R459).
+    accuraterip_submission: AccurateRipSubmissionBlock
     verification: VerificationBlock
     cover_art: CoverArtBlock | None
     #: v49: HDCD, the de-emphasised copy and the disc image (TASKS R201-R203).
