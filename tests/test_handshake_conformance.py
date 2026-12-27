@@ -2549,13 +2549,15 @@ def test_the_gate_implements_14_and_still_reads_the_laps_that_declare_13_to_9(
     fork_r46 = _REPO_ROOT / "docs" / "handshake" / "inbound" / "round-46-lap-03.md"
     assert hs.declared_protocol(fork_r46.read_text(encoding="utf-8")) == 13
     # Round 48 (2026-12-27): the fork's lap 1 S2 says their gate implements 14 and
-    # declares 13; our lap 2 says ours does and declares 13 (v14 §22), and their lap 3
-    # is the first to declare 14. DECLARED_PROTOCOL moves to 14 when we file it.
-    fork_r48 = _REPO_ROOT / "docs" / "handshake" / "inbound" / "round-48-lap-01.md"
-    assert hs.declared_protocol(fork_r48.read_text(encoding="utf-8")) == 13
-    assert hs.DECLARED_PROTOCOL == 13
-    assert hs.protocol_to_declare(46) == 13
-    assert hs.protocol_to_declare(48) == 13
+    # declares 13; our lap 2 S4 says ours does and declares 13 (v14 §22); their lap 3
+    # is the first to declare 14, so our lap 4 declares 14 and DECLARED_PROTOCOL is
+    # 14. Every lap declaring 13 stays readable.
+    inbound = _REPO_ROOT / "docs" / "handshake" / "inbound"
+    for lap, version in (("01", 13), ("03", 14)):
+        filed = (inbound / f"round-48-lap-{lap}.md").read_text(encoding="utf-8")
+        assert hs.declared_protocol(filed) == version
+    assert hs.DECLARED_PROTOCOL == 14
+    assert hs.protocol_to_declare(48) == 14
 
 
 # --- C52-C53: protocol v14 (§5, one build in both closing laps) -----------------

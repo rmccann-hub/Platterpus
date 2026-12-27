@@ -20,6 +20,10 @@ file's *Earlier versions* says. (Design decisions live in
 - **A disc with read errors is read more slowly again** (TASKS R456; the cyanrip fork found it). *Adaptive ladder* reads such a disc again at 8×, 4× and 2× before it re-reads more strictly; since cyanrip's `.28` none of the slower passes ran, on any drive. Some drives take the request and read as fast as before, the BDR-209D among them. Platterpus now sees that from the tracks' measured speed after one pass, says so in the log, and goes straight to the stricter re-reads. The report says what speed each pass was asked for, what it measured, and why the slower ones stopped (schema 61).
 - **A disc that had to be read again no longer makes later time estimates too long** (TASKS R456). The drive's speed was learned from the last pass, which can be a slow or a strict one; such a rip now teaches nothing.
 
+### Changed
+
+- **Our half of the handshake with the cyanrip fork declares version 14 of the shared rules** (TASKS R429), now that both sides have said their checks implement it. Nothing in the app changes.
+
 ## [0.7.143] — 2026-12-27
 
 ### Added

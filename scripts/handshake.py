@@ -1996,12 +1996,11 @@ PROTOCOL_VERSION: int = 14
 #: 13, the fork's lap 3 S16 read it (`PROTOCOL_VERSION`) and declares 13, so our
 #: lap 4 declares 13.
 #:
-#: **Still 13 on 2026-12-27, with the gate at 14.** v14 §22: neither side declares 14
-#: until both have said, in a lap, that their gate implements it. The fork said it in
-#: round 48 lap 1 S2; our lap 2 says it and declares 13; their lap 3 is the first to
-#: declare 14, and :func:`protocol_to_declare` then gives 14 for our next lap. This
-#: moves to 14 in that commit.
-DECLARED_PROTOCOL: int = 13
+#: **14 from 2026-12-27.** v14 §22: neither side declares 14 until both have said, in
+#: a lap, that their gate implements it. The fork's round 48 lap 1 S2 said so, and our
+#: lap 2 S4, declaring 13 still; their lap 3 S3 read ours and is the first to declare
+#: 14, so our lap 4 declares 14.
+DECLARED_PROTOCOL: int = 14
 
 #: Sentinel for a field declared more than once with conflicting values. A real
 #: value can never equal it, and every consumer treats it as "not closed".
