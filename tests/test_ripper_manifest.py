@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from platterpus.deps import fork_source
+from platterpus.deps import fork_source, ripper_offer
 from platterpus.deps.ripper_manifest import (
     CHANNEL_BETA,
     CHANNEL_STABLE,
@@ -38,6 +38,7 @@ from platterpus.deps.ripper_offer import (
     _seq_from_manifest,
     evaluate_offer,
 )
+from platterpus.help_content import USER_GUIDE
 
 # The published manifest, verbatim in shape. `install` is spelled out rather than
 # elided with "..." as their prose did, because our validator checks the host.
@@ -1344,3 +1345,48 @@ def test_a_rig_on_dot34_is_offered_dot35_on_beta_and_dot35_is_current() -> None:
     on_35 = evaluate_offer(manifest, CHANNEL_BETA, installed_commit="1280aa4")
     assert on_35.verdict == OFFER_UP_TO_DATE
     assert "fork release 47" in on_35.detail
+
+
+#: The manifest their tree held from 2026-12-27, the first whose STABLE head no closed
+#: round had approved: both channels at `.41` (`178ed48`, release 60, round 48 open).
+#: Their file, filed byte for byte from `cyanrip@0747e89a` (TASKS R458).
+_MANIFEST_0747E89 = (
+    Path(__file__).parent / "fixtures" / "fork_release_manifest_0747e89.json"
+)
+
+
+@pytest.mark.parametrize("channel", [CHANNEL_STABLE, CHANNEL_BETA])
+def test_a_stable_build_no_round_has_approved_is_offered_as_exactly_that(
+    channel: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`.41` on stable while round 48 is open: offered, never as an approved build.
+
+    Until then every build at the head of stable had been approved by a closed round,
+    so nothing had shown what a person on the stable channel is told when one is not.
+    The two constants are pinned to that day, because closing round 48 approves `.41`
+    and the question is about the state before a close, not about this build.
+    """
+    monkeypatch.setattr(fork_source, "FORK_PIN", "9559c6f")
+    monkeypatch.setattr(fork_source, "PIN_UNDER_REVIEW", "178ed48")
+    monkeypatch.setattr(ripper_offer, "_approves_commit", lambda commit: False)
+    manifest = parse_manifest(_MANIFEST_0747E89.read_text(encoding="utf-8"))
+    assert manifest is not None
+    head = manifest.channel(channel)
+    assert head is not None and fork_source.same_commit(head.commit, "178ed48")
+    assert head.release_seq == fork_source.release_seq_for_commit("178ed48") == 60
+    assert head.round_closed is False
+
+    offer = evaluate_offer(manifest, channel, installed_commit="9559c6f")
+    assert offer.verdict == OFFER_AVAILABLE
+    assert offer.would_be_unapproved is True
+    assert offer.auto_installable is False, "an unapproved build is never one click"
+    assert offer.installable_with_consent is True, "the acceptance run needs it"
+    assert "is not approved yet" in offer.detail
+
+
+def test_help_does_not_promise_that_a_stable_build_is_an_approved_one() -> None:
+    """Help said *"Stable builds come from a closed handshake round"*; `.41` did not."""
+    channel_help = USER_GUIDE.split("**cyanrip update channel**")[1].split("\n## ")[0]
+    text = " ".join(channel_help.split())
+    assert "Stable builds come from a closed" not in text
+    assert "says whether this one is approved" in text

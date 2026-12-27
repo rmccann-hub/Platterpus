@@ -19,11 +19,13 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 48's run is the next one, and it cannot start yet.** Round 48 opened on
+**Round 48's run is the next one, and it can start now.** Round 48 opened on
 2026-12-27 and reviews the fork's `.41` (`cyanrip@178ed48`). It closes on one Full
 acceptance run of `.41` with the Platterpus release that reads `.41`'s lines (0.7.143,
-released 2026-12-27). `.41` is not published yet: it goes on beta next, on the owner's word
-of that day, with no lap needed first.
+released 2026-12-27). `.41` was published the same day, on the fork's stable channel and
+its beta one, on the owner's word. To get the pair: update Platterpus, then **Settings →
+Change cyanrip build…**, where the build this run needs is already selected, and
+**Install**. It is marked not approved yet; this run is what approves it.
 
 **Three things that run needs from a person** (the fork's round 48 lap 1 S36, agreed in
 our lap 2):
