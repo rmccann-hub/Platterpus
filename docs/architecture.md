@@ -2495,7 +2495,11 @@ cyanrip) still needs a real-hardware confirmation — CI only dry-run-tests it.
     `python3 scripts/emit_roadmap.py --peer <clone of the fork>`, and commit what it changes
     (without `--peer` the last read is kept, never invented). The page *Platterpus road to
     finished* is republished from the block's JSON whenever its `digest` changes, and at every
-    release;
+    release. **Every time it is, the line under its heading says when**, to the minute, in New
+    York time with UTC beside it (the owner, 2026-12-27: *"make sure to timestamp the road to
+    finish artifact on the next update, and all from then forward, so i know when it was last
+    released"*; TASKS R461): run `python3 scripts/emit_roadmap.py --stamp` just before publishing
+    and put what it prints over the old `id="updated"` line. Never type the time;
   - **(4)** restamp the docs the cycle touched: run `pytest tests/test_doc_version_stamps.py`; it
     lists every Markdown doc changed since the last release tag whose
     `*Last updated for Platterpus vX.Y.Z.*` footer must move to the new version (`docs/README.md` →

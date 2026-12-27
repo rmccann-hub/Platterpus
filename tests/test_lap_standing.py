@@ -1,14 +1,17 @@
-"""Every lap of ours lists every open item and asks for agreement (TASKS R449).
+"""A lap of ours says where everything stands, and asks (TASKS R449, R460).
 
 The owner, 2026-12-26: *"every lap should check for open items, where they are, who
 is responcible, and how we close them, and get an agreement from the other side,
-every time, for all open items."* `scripts/lap_standing.py` holds a lap to it.
+every time, for all open items."* And 2026-12-27: *"enforce all on our end [...]
+and make sure laps ask they be enforced on the other end as well."*
+
+`scripts/lap_standing.py` holds a lap's text to it, which is this file. The lap
+beside both sides' lists is `scripts/lap_lists.py`'s, and `tests/test_lap_lists.py`.
 """
 
 from __future__ import annotations
 
 import importlib.util
-import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -18,6 +21,8 @@ import pytest
 
 _REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 _PLACE: Final[tuple[int, int]] = (47, 6)
+#: The first lap held to what R460 added.
+_LATER: Final[tuple[int, int]] = (48, 6)
 
 
 def _load(name: str) -> ModuleType:
@@ -48,6 +53,10 @@ S1 NOTE: none
 
 S2 NOTE: none
 
+## Where everything stands: New
+
+S7 NOTE: none
+
 ## Where everything stands: Pending
 
 S3 {_ITEM}
@@ -63,6 +72,16 @@ S5 ASK: Do you agree with each?
 
 S6 NOTE: none
 
+S8 ASK: Are your documents and your list up to date?
+  target: NEXT-ROUND
+
+## Where everything stands: Enforced
+
+S9 NOTE: Every check.
+
+S10 ASK: Does your tool refuse the same?
+  target: NEXT-ROUND
+
 ## Diagnostics
 """
 
@@ -70,11 +89,20 @@ S6 NOTE: none
 def test_a_lap_with_every_part_and_answer_passes() -> None:
     """The control: without it, a check that always refuses would pass below."""
     assert _STANDING.standing_problems(_GOOD, _PLACE, "lap") == []
+    assert _STANDING.standing_problems(_GOOD, _LATER, "lap") == []
 
 
 def test_the_parts_and_answers_tested_here_are_all_there_are() -> None:
     """The two lists below are spelled out, so a new part or answer must join them."""
-    parts = ("Landmarks", "Closed", "Pending", "Open", "Documents")
+    parts = (
+        "Landmarks",
+        "Closed",
+        "New",
+        "Pending",
+        "Open",
+        "Documents",
+        "Enforced",
+    )
     assert tuple(name for name, _why in _STANDING.PARTS) == parts
     assert _STANDING.ANSWERS == ("Where", "On", "Closes when", "Agreed")
 
@@ -86,7 +114,8 @@ def test_a_lap_without_the_section_is_refused_from_the_floor_on() -> None:
 
 
 @pytest.mark.parametrize(
-    "part", ["Landmarks", "Closed", "Pending", "Open", "Documents"]
+    "part",
+    ["Landmarks", "Closed", "New", "Pending", "Open", "Documents", "Enforced"],
 )
 def test_each_part_needs_a_statement(part: str) -> None:
     """A heading alone says nothing, so each part is emptied in turn."""
@@ -97,7 +126,7 @@ def test_each_part_needs_a_statement(part: str) -> None:
             lines.append(line)
         elif not skipping:
             lines.append(line)
-    problems = _STANDING.standing_problems("\n".join(lines), _PLACE, "lap")
+    problems = _STANDING.standing_problems("\n".join(lines), _LATER, "lap")
     assert any(
         f"no '{_STANDING.heading_of(part)}'" in problem for problem in problems
     ), problems
@@ -123,74 +152,62 @@ def test_agreed_is_one_of_three_answers() -> None:
     assert "S3 " in _STANDING.standing_problems(text, _PLACE, "lap")[0]
 
 
-def test_the_open_part_asks_for_agreement_every_time() -> None:
-    """Listing an item is not asking about it."""
-    text = _GOOD.replace("S5 ASK: Do you agree with each?", "S5 NOTE: That is all.")
-    assert (
-        "asks for no agreement" in _STANDING.standing_problems(text, _PLACE, "lap")[0]
-    )
+@pytest.mark.parametrize("who", ["whoever is free", "the other side", ""])
+def test_an_item_is_on_somebody_by_name(who: str) -> None:
+    """Who is responsible is a party both sides know, and not a manner of speaking."""
+    text = _GOOD.replace("On: us.", f"On: {who}.", 1)
+    (problem,) = _STANDING.standing_problems(text, _LATER, "lap")
+    assert "S3 " in problem and "On: us, you" in problem
 
 
-def test_an_open_item_left_out_is_named() -> None:
-    """The release reads both lists; an id named elsewhere in the lap is not listed."""
-    text = _GOOD.replace("# A lap", "# A lap\n\nS0 NOTE: R9 is elsewhere.")
-    assert _STANDING.missing_items(text, ["R1", "US-2", "R9"]) == ["R9"]
+@pytest.mark.parametrize(
+    "who",
+    ["you", "both", "neither", "our owner", "your owner", "upstream", "GitHub"],
+)
+def test_every_party_an_item_can_be_on_is_accepted(who: str) -> None:
+    """The other way round: a check that refused every name would pass above."""
+    text = _GOOD.replace("On: us.", f"On: {who}, once the run is read.")
+    assert _STANDING.standing_problems(text, _LATER, "lap") == []
 
 
-def test_the_ids_are_read_from_our_real_table_and_a_list_shaped_like_theirs() -> None:
-    """With floors, since a reader that finds nothing would refuse nothing."""
-    tasks = (_REPO_ROOT / "TASKS.md").read_text(encoding="utf-8")
-    ours = _STANDING.our_open_items(tasks)
-    assert len(ours) >= 5 and len(set(ours)) == len(ours)
-    table = "| Id | Item |\n|---|---|\n| US-86 | **Read** | x |\n| — | None open | |\n"
-    assert _STANDING._THEIR_ROW.findall(table) == ["US-86"]
+@pytest.mark.parametrize(
+    ("asked", "part", "said"),
+    [
+        ("S5", "Open", "asks for no agreement"),
+        ("S8", "Documents", "documents and its list"),
+        ("S10", "Enforced", "enforce the same on its own laps"),
+    ],
+)
+def test_three_parts_ask_every_time(asked: str, part: str, said: str) -> None:
+    """Listing an item is not asking about it, and saying what we updated or enforce
+    does not ask them to. Each ASK is turned into a NOTE in turn."""
+    text = _GOOD.replace(f"\n{asked} ASK:", f"\n{asked} NOTE:")
+    assert text != _GOOD
+    (problem,) = _STANDING.standing_problems(text, _LATER, "lap")
+    assert _STANDING.heading_of(part) in problem and said in problem
 
 
-def _peer(folder: Path, body: str) -> Path:
-    """A repository holding the fork's open list on its branch of record."""
-    (folder / "docs").mkdir(parents=True)
-    (folder / "docs" / "OPEN-ITEMS.md").write_text(body, encoding="utf-8")
-    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
-    for args in (
-        ["init", "-q"],
-        ["add", "."],
-        [*who, "commit", "-q", "--no-verify", "-m", "x"],
-        ["update-ref", "refs/remotes/origin/platterpus-fork", "HEAD"],
-    ):
-        subprocess.run(["git", "-C", str(folder), *args], check=True, timeout=60)
-    return folder
-
-
-def test_a_release_names_every_item_on_both_lists(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Ours and theirs, each missing id said by name, and nothing when all are there."""
-    monkeypatch.setattr(_STANDING, "_REPO_ROOT", tmp_path)
-    (tmp_path / "TASKS.md").write_text(
-        "| R1 | [~] x |\n| R3 | [x] y |\n", encoding="utf-8"
-    )
-    peer = _peer(tmp_path / "peer", "| US-2 | x |\n")
-    assert _STANDING.release_problems(_GOOD, _PLACE, "lap", peer) == []
-
-    (tmp_path / "TASKS.md").write_text(
-        "| R1 | [~] x |\n| R7 | [ ] y |\n", encoding="utf-8"
-    )
-    wider = _peer(tmp_path / "wider", "| US-2 | x |\n| HW-8 | y |\n")
-    problems = _STANDING.release_problems(_GOOD, _PLACE, "lap", wider)
-    assert [p.rsplit("': ", 1)[1] for p in problems] == [
-        "R7 (TASKS R449)",
-        "HW-8 (TASKS R449)",
-    ]
-
-
-def test_a_list_that_cannot_be_read_stops_the_release(tmp_path: Path) -> None:
-    """Fails closed: not read is not *nothing open*."""
-    problems = _STANDING.release_problems(_GOOD, _PLACE, "lap", tmp_path / "nowhere")
-    assert any("was not read" in problem for problem in problems)
+def test_a_lap_sent_before_the_newer_checks_is_not_held_to_them() -> None:
+    """Lap 4 of round 48 has no *New* or *Enforced*, and asks nothing of documents."""
+    text = _GOOD.replace(_STANDING.heading_of("New"), "## Other")
+    text = text.replace(_STANDING.heading_of("Enforced"), "## Another")
+    text = text.replace("S8 ASK:", "S8 NOTE:").replace("On: us.", "On: whoever.")
+    assert _STANDING.standing_problems(text, (48, 4), "lap") == []
+    assert len(_STANDING.standing_problems(text, _LATER, "lap")) == 5
 
 
 def test_the_skeleton_carries_the_section_the_check_asks_for() -> None:
     """What `--emit` writes is what `--check` reads, part by part."""
     text, following = _STANDING.skeleton_section(4)
-    assert _STANDING.standing_problems(text, _PLACE, "lap") == []
-    assert following == 4 + len(_STANDING.PARTS) + 1
+    assert _STANDING.standing_problems(text, _LATER, "lap") == []
+    assert following == 4 + len(_STANDING.PARTS) + len(_STANDING.ASKS)
+
+
+def test_the_skeleton_names_every_check_and_asks_for_each() -> None:
+    """*Enforced* is written from the table, so a check added joins the next lap."""
+    text, _following = _STANDING.skeleton_section(1)
+    enforced = "\n".join(_STANDING.statements_of(text, "Enforced"))
+    names = [name for name, _what in _STANDING.CHECKS]
+    assert len(names) == len(set(names)) == 11
+    assert [name for name in names if f"`{name}`" not in enforced] == []
+    assert "for each of these" in enforced and "file and line" in enforced

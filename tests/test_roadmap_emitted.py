@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
@@ -302,6 +303,38 @@ _ROADMAP = (
     "**Out of scope on the owner's word of 2026-12-09:** R30 stays deferred, R11 "
     "stays out, CTDB comes before Discogs (R40). **After 0.9.0, as an enhancement** (R40): the queue.\n\n---\n"
 )
+
+
+@pytest.mark.parametrize(
+    ("utc", "said"),
+    [
+        ("2026-12-27T17:05", "Sunday, December 27, 2026, 12:05 PM EST</b> (17:05 UTC)"),
+        ("2027-07-04T13:09", "Sunday, July 4, 2027, 9:09 AM EDT</b> (13:09 UTC)"),
+        # After 7 PM in New York the UTC date is the next one, so it is said.
+        (
+            "2026-12-28T01:30",
+            "Sunday, December 27, 2026, 8:30 PM EST</b> (Dec 28, 01:30 UTC)",
+        ),
+    ],
+)
+def test_the_page_says_when_it_was_updated(utc: str, said: str) -> None:
+    """The owner, 2026-12-27: *"timestamp the road to finish artifact on the next
+    update, and all from then forward"* (TASKS R461)."""
+    stamp = emit_roadmap.page_stamp(datetime.fromisoformat(utc).replace(tzinfo=UTC))
+    assert stamp == f'<p class="note" id="updated"><b>Last updated {said}</p>'
+
+
+def test_the_stamp_is_read_from_the_clock(capsys: pytest.CaptureFixture[str]) -> None:
+    """Printed now and nothing written; the rule for each update is in the release
+    procedure, which this reads so the two cannot part."""
+    before = datetime.now(UTC)
+    assert emit_roadmap.main(["--stamp"]) == 0
+    printed = capsys.readouterr().out.strip()
+    assert printed in {
+        emit_roadmap.page_stamp(at) for at in (before, datetime.now(UTC))
+    }
+    rule = (_ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
+    assert "emit_roadmap.py --stamp" in rule and 'id="updated"' in rule
 
 
 def test_the_steps_are_read_from_the_prose() -> None:

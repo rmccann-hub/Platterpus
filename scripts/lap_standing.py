@@ -1,23 +1,26 @@
-"""Every lap of ours lists every open item, and asks the other side to agree (R449).
+"""Every lap of ours says where everything stands, and asks the other side to agree.
 
 **Why.** The owner, 2026-12-26: does a lap, *"in addition to saying what to do and
 questions, make sure that both sides update documentation, landmarks, whats open,
 closed, pending, why, on whom, etc?"* It did not. Then: *"every lap should check
 for open items, where they are, who is responcible, and how we close them, and get
-an agreement from the other side, every time, for all open items."*
+an agreement from the other side, every time, for all open items."* And on
+2026-12-27: *"enforce all on our end (and add anything we can that is not enforced
+yet) we can, and make sure laps ask they be enforced on the other end as well"*
+(TASKS R449, R460).
 
 So a lap of ours carries the parts of :data:`PARTS`, each a heading of its own,
 `## Where everything stands: Open` and so on, over at least one statement (the lap
 language both checkers read has `## ` headings and no smaller ones). Under *Pending*
 and *Open* each statement names the items it is about and answers four questions,
-:data:`ANSWERS`. `handshake.py --check` and `--announce` refuse a lap without them.
+:data:`ANSWERS`. :data:`CHECKS` is every check there is, by the name a lap calls it.
 
-**Every item, checked at the release** (:func:`missing_items`): the ids are read
-from our `TASKS.md` and the peer's `docs/OPEN-ITEMS.md`, and `--announce` refuses
-a lap that leaves one out. Not in `--check`, which a sent lap goes on answering to
-after new items have opened.
+**Two files, two questions.** This one reads the lap alone, so `handshake.py --check`
+asks it of every lap for ever. `scripts/lap_lists.py` compares the lap with both
+sides' lists, once, when it is sent: a sent lap is not answerable to what opened
+after it.
 
-What this cannot check is that an answer is true, or that the other side agrees:
+What neither can check is that an answer is true, or that the other side agrees:
 `Agreed:` says what is known, and the lap that answers it is the agreement.
 
     python3 scripts/lap_standing.py docs/handshake/outbound/<lap>.md --peer <clone>
@@ -27,15 +30,15 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Final
 
-_REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
-
 #: The first lap of ours held to it. Sent laps are never edited (protocol §4a).
 STANDING_FROM: Final[tuple[int, int]] = (47, 6)
+
+#: The first held to what R460 added: *New*, *Enforced*, the documents, and who.
+ENFORCED_FROM: Final[tuple[int, int]] = (48, 6)
 
 #: What each part's heading begins with, compared without regard to case.
 HEADING: Final[str] = "Where everything stands"
@@ -46,29 +49,71 @@ ITEM_PARTS: Final[tuple[str, ...]] = ("Pending", "Open")
 #: Each part's heading, and what the skeleton says goes there.
 PARTS: Final[tuple[tuple[str, str], ...]] = (
     ("Landmarks", "what was reached since our last lap, when, and what is next"),
-    ("Closed", "each item closed since our last lap, by id, and what closed it"),
+    (
+        "Closed",
+        "each item closed since our last lap, by id, what closed it, and "
+        "`Documents:` with the path of each document changed for it, or none and why",
+    ),
+    ("New", "each item found since our last lap, by id, already a row of its list"),
     ("Pending", "each item built and waiting to be seen"),
     ("Open", "each item not built or not decided, and the ASK to agree to all of them"),
     (
         "Documents",
         "what each side brought up to date, by path, and what is still to do",
     ),
+    ("Enforced", "which of these our tool refuses a lap over, and the same ASK of you"),
+)
+
+#: The parts a lap before :data:`ENFORCED_FROM` need not have.
+_LATER_PARTS: Final[frozenset[str]] = frozenset({"New", "Enforced"})
+
+#: Each part that must ask, what it must ask, and the words the skeleton asks it in.
+ASKS: Final[dict[str, tuple[str, str]]] = {
+    "Open": (
+        "asks for no agreement: an ASK there covers every item listed",
+        "For each item under Pending and Open: do you agree with where it is, who it "
+        "is on and what closes it? Say *agreed*, or what you would change, close or add.",
+    ),
+    "Documents": (
+        "does not ask the other side to bring its documents and its list up to date",
+        "Have you brought your documents up to date for each item closed on your side, "
+        "and added a row for each one found? Name the documents and the rows.",
+    ),
+    "Enforced": (
+        "does not ask the other side to enforce the same on its own laps",
+        "Does your own tool refuse a lap of yours for each of these? Name the check, "
+        "its file and line, for each that it does, and say when the others will be.",
+    ),
+}
+
+#: Every check, by the name a lap calls it. `scripts/lap_lists.py` holds a lap to
+#: naming each, so the other side is asked about all of them and not a selection.
+CHECKS: Final[tuple[tuple[str, str], ...]] = (
+    ("every-item", "every item open on either side's list is under Pending or Open"),
+    ("four-answers", "each says where it is, on whom, what closes it and if agreed"),
+    ("on-whom", "the one it is on is a side, an owner, upstream or GitHub, by name"),
+    ("a-row-each", "each item there is a row of a list: what is found becomes a row"),
+    ("new", "each item opened since the sender's last lap is under New"),
+    ("closed", "each one finished since is under Closed, with the documents changed"),
+    ("documents", "the other side is asked to update its documents and its list"),
+    ("agreement", "the other side is asked to agree to every item"),
+    ("fresh", "the other side's list is read from its branch as it is at the sending"),
+    ("read-back", "an item the other side's last lap left out is named to it"),
+    ("enforced", "the other side is asked to enforce each of these on its own laps"),
 )
 
 #: What a statement about an item says, each as `Word: …`.
 ANSWERS: Final[tuple[str, ...]] = ("Where", "On", "Closes when", "Agreed")
 
-#: Their open list, on their branch of record.
-PEER_LIST: Final[str] = "origin/platterpus-fork:docs/OPEN-ITEMS.md"
-
 _HEADING_LINE: Final[re.Pattern[str]] = re.compile(r"^#{2,6}[ \t]+(?P<text>\S.*)$")
 _STATEMENT: Final[re.Pattern[str]] = re.compile(r"^S(?P<number>\d+) (?P<kind>[A-Z]+)")
 _AGREED: Final[re.Pattern[str]] = re.compile(r"\bAgreed: (?:yes|no|asked here)\b")
-_OUR_OPEN_ROW: Final[re.Pattern[str]] = re.compile(
-    r"^\| (?P<id>R\d+) \| \[[ ~]\] ", re.M
+_ON: Final[re.Pattern[str]] = re.compile(
+    r"\bOn: (?:us|you|both|neither|our owner|your owner|upstream|GitHub)\b"
 )
-_THEIR_ROW: Final[re.Pattern[str]] = re.compile(r"^\| (?P<id>[A-Z]+\d*-\d+) \| ", re.M)
-_ID: Final[re.Pattern[str]] = re.compile(r"\b(?:R\d+|[A-Z]+\d*-\d+)\b")
+
+#: An item's id, as either side writes one.
+ITEM_ID: Final[re.Pattern[str]] = re.compile(r"\b(?:R\d+|[A-Z]+\d*-\d+)\b")
 
 
 def heading_of(part: str) -> str:
@@ -95,116 +140,64 @@ def parts_of(text: str) -> dict[str, list[str]]:
     return parts
 
 
+def statements_of(text: str, part: str) -> list[str]:
+    """The statements under a part, each by its first line."""
+    lines = parts_of(text).get(part.casefold(), [])
+    return [line for line in lines if _STATEMENT.match(line)]
+
+
+def is_ask(statement: str) -> bool:
+    """Whether a statement asks: only that obliges the other side to answer."""
+    found = _STATEMENT.match(statement)
+    return found is not None and found.group("kind") == "ASK"
+
+
 def standing_problems(text: str, place: tuple[int, int], where: str) -> list[str]:
     """What is missing from the section, for a lap of ours at ``(round, lap)``."""
     if place < STANDING_FROM:
         return []
-    parts = parts_of(text)
-    if not parts:
+    if not parts_of(text):
         return [
             f"{where}: no '## {HEADING}: …' section; a lap of ours from round "
             f"{STANDING_FROM[0]} lap {STANDING_FROM[1]} on carries one (TASKS R449)"
         ]
     problems: list[str] = []
     for name, why in PARTS:
-        lines = parts.get(name.casefold(), [])
-        statements = [line for line in lines if _STATEMENT.match(line)]
+        if name in _LATER_PARTS and place < ENFORCED_FROM:
+            continue
+        statements = statements_of(text, name)
         if not statements:
             problems.append(
                 f"{where}: no '{heading_of(name)}' with a statement under it: "
                 f"{why} (TASKS R449); write 'none' where there is nothing"
             )
         if name in ITEM_PARTS:
-            problems.extend(_unanswered(statements, where))
-        if (
-            name == "Open"
-            and statements
-            and not any(" ASK" in s[:9] for s in statements)
-        ):
+            problems.extend(_unanswered(statements, place, where))
+        asks = name in ASKS and (name == "Open" or place >= ENFORCED_FROM)
+        if asks and statements and not any(map(is_ask, statements)):
             problems.append(
-                f"{where}: '{heading_of(name)}' asks for no agreement: an ASK there covers every "
-                "item listed, every time (TASKS R449)"
+                f"{where}: '{heading_of(name)}' {ASKS[name][0]}, every time (TASKS R449)"
             )
     return problems
 
 
-def _unanswered(statements: list[str], where: str) -> list[str]:
+def _unanswered(statements: list[str], place: tuple[int, int], where: str) -> list[str]:
     """Each statement that names an item and leaves one of the four answers out."""
     problems: list[str] = []
     for line in statements:
         found = _STATEMENT.match(line)
-        if found is None or found.group("kind") == "ASK" or not _ID.search(line):
+        if found is None or is_ask(line) or not ITEM_ID.search(line):
             continue
         missing = [word for word in ANSWERS if f"{word}: " not in line]
         if not missing and not _AGREED.search(line):
             missing = ["Agreed: yes, no or asked here"]
+        if not missing and place >= ENFORCED_FROM and not _ON.search(line):
+            missing = [
+                "On: us, you, both, neither, our owner, your owner, upstream or GitHub"
+            ]
         if missing:
             problems.append(
                 f"{where}: S{found.group('number')} names an open item and does not say "
-                f"{', '.join(missing)} (TASKS R449)"
-            )
-    return problems
-
-
-def our_open_items(tasks: str) -> list[str]:
-    """The ids of our open and part-done rows, in the table's order."""
-    return [m.group("id") for m in _OUR_OPEN_ROW.finditer(tasks)]
-
-
-def their_open_items(peer: Path) -> list[str] | None:
-    """The ids on the peer's list, or ``None`` when it cannot be read."""
-    try:
-        asked = subprocess.run(
-            ["git", "-C", str(peer), "show", PEER_LIST],
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=30,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if asked.returncode != 0:
-        return None
-    return [m.group("id") for m in _THEIR_ROW.finditer(asked.stdout)]
-
-
-def missing_items(text: str, wanted: list[str]) -> list[str]:
-    """The ids in ``wanted`` that neither *Pending* nor *Open* names."""
-    parts = parts_of(text)
-    named: set[str] = set()
-    for name in ITEM_PARTS:
-        named.update(_ID.findall("\n".join(parts.get(name.casefold(), []))))
-    return [item for item in wanted if item not in named]
-
-
-def release_problems(
-    text: str, place: tuple[int, int], where: str, peer: Path
-) -> list[str]:
-    """What stops a lap's release: an open item, on either list, it does not name.
-
-    Fails closed: a list that cannot be read, or that reads as empty, is not a list
-    with nothing open.
-    """
-    if place < STANDING_FROM:
-        return []
-    ours = our_open_items((_REPO_ROOT / "TASKS.md").read_text(encoding="utf-8"))
-    theirs = their_open_items(peer)
-    problems: list[str] = []
-    if not ours:
-        problems.append(
-            f"{where}: no open row could be read from TASKS.md (TASKS R449)"
-        )
-    if theirs is None:
-        problems.append(
-            f"{where}: the fork's open list was not read ({peer}, {PEER_LIST}), so the "
-            "lap cannot be said to name every item on it (TASKS R449)"
-        )
-    for side, wanted in (("our TASKS.md", ours), ("the fork's list", theirs or [])):
-        missing = missing_items(text, wanted)
-        if missing:
-            problems.append(
-                f"{where}: open in {side} and not in '{HEADING}': "
                 f"{', '.join(missing)} (TASKS R449)"
             )
     return problems
@@ -215,28 +208,34 @@ def skeleton_section(first: int) -> tuple[str, int]:
     lines: list[str] = []
     number = first
     for name, why in PARTS:
-        lines.append(f"{heading_of(name)}\n\nS{number} NOTE: TODO: {why}.\n")
-        number += 1
-        if name == "Open":
-            lines.append(
-                f"S{number} ASK: For each item under Pending and Open: do you agree with "
-                "where it is, who it is on and what closes it? Say *agreed*, or what you "
-                "would change.\n  target: NEXT-ROUND\n"
+        said = f"TODO: {why}."
+        if name == "Enforced":
+            # Written from the table and not a TODO: it is the same in every lap.
+            said = "Our tool refuses a lap of ours unless: " + "; ".join(
+                f"`{check}`, {what}" for check, what in CHECKS
             )
+            said += "."
+        lines.append(f"{heading_of(name)}\n\nS{number} NOTE: {said}\n")
+        number += 1
+        if name in ASKS:
+            lines.append(f"S{number} ASK: {ASKS[name][1]}\n  target: NEXT-ROUND\n")
             number += 1
     return "\n".join(lines), number
 
 
 def main(argv: list[str] | None = None) -> int:
     """Check one lap's section, every open item on both lists included."""
+    from lap_lists import place_of, release_problems
+
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("lap", type=Path)
     parser.add_argument("--peer", type=Path, required=True, help="a clone of the fork")
     args = parser.parse_args(argv)
     text = args.lap.read_text(encoding="utf-8")
     where = args.lap.name
-    problems = standing_problems(text, STANDING_FROM, where)
-    problems += release_problems(text, STANDING_FROM, where, args.peer)
+    place = place_of(where) or ENFORCED_FROM
+    problems = standing_problems(text, place, where)
+    problems += release_problems(text, place, where, args.peer)
     for problem in problems:
         print(f"  - {problem}")
     print(f"{where}: {len(problems)} problem(s)")
