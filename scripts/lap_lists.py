@@ -2,7 +2,8 @@
 
 `scripts/lap_standing.py` reads the lap alone; this reads it beside our `TASKS.md`,
 the fork's `docs/OPEN-ITEMS.md`, our last sent lap and the fork's last one, and says
-what it leaves out (TASKS R449, R460). `handshake.py --announce` asks it before a lap
+what it leaves out (TASKS R449, R460), with what `lap_records.py` asks of our records
+and `peer_reader.py` of the fork's own reader (R463). `handshake.py --announce` asks it before a lap
 is sent, and `tests/test_lap_lists.py` asks what needs no clone of the fork
 (:func:`our_side_problems`) of every sent lap again, in CI, at the commit that sent
 it, so a lap marked as sent by hand is held to it too.
@@ -18,13 +19,21 @@ import subprocess
 from pathlib import Path
 from typing import Final
 
+from lap_records import (
+    LOGS,
+    PARITY_PATH,
+    parity_problems,
+    unanswered_problems,
+    undocumented_problems,
+    unlogged_problems,
+    unread_problems,
+)
 from lap_standing import (
     CHECKS,
     ENFORCED_FROM,
     HEADING,
     ITEM_ID,
     ITEM_PARTS,
-    PARTS,
     STANDING_FROM,
     heading_of,
     is_ask,
@@ -47,6 +56,8 @@ _LAP_NAME: Final[re.Pattern[str]] = re.compile(r"round-(\d+)-lap-(\d+)\.md")
 _SENT: Final[re.Pattern[str]] = re.compile(r"^HANDSHAKE-READY-TO-READ: yes\b", re.M)
 _DOCUMENTS: Final[re.Pattern[str]] = re.compile(r"\bDocuments: (?P<said>.+)$")
 _PATH: Final[re.Pattern[str]] = re.compile(r"`(?P<path>[\w./-]+(?:/|\.\w+))`")
+#: A line of the skeleton that nobody has written yet, wherever it stands.
+_TODO: Final[re.Pattern[str]] = re.compile(r"^S\d+ [A-Z]+(?: [a-z]+)?: .*\bTODO: ")
 #: "None", in either of the ways a statement says it.
 _NONE: Final[re.Pattern[str]] = re.compile(r"\bnone\b", re.I)
 
@@ -148,11 +159,7 @@ def our_side_problems(
     """What the lap leaves out of our own list, read at commit ``at`` or as it is now."""
     if place < STANDING_FROM:
         return []
-    tasks = (
-        (_REPO_ROOT / "TASKS.md").read_text(encoding="utf-8")
-        if at is None
-        else git(_REPO_ROOT, "show", f"{at}:TASKS.md") or ""
-    )
+    tasks = _as_of(at, "TASKS.md")
     ours = our_open_items(tasks)
     if not ours:
         return [f"{where}: no open row could be read from TASKS.md (TASKS R449)"]
@@ -160,18 +167,46 @@ def our_side_problems(
     if place < ENFORCED_FROM:
         return problems
     problems += _rowless(text, set(our_rows(tasks)), where)
-    last = last_sent("outbound", place)
-    since = commit_of(last) if last else None
+    parity = _as_of(at, PARITY_PATH)
+    problems += parity_problems(text, parity, where)
+    lists = {"TASKS.md": tasks, PARITY_PATH: parity}
+    problems += unread_problems(place[0], lists, where)
+    theirs = last_sent("inbound", place)
+    if theirs is not None:
+        asked = theirs.read_text(encoding="utf-8", errors="replace")
+        problems += unanswered_problems(text, theirs.name, asked, where)
+    since = sent_at(place)
     before = our_rows(git(_REPO_ROOT, "show", f"{since}:TASKS.md") or "")
-    changed = git(_REPO_ROOT, "diff", "--name-only", since or "", *([at] if at else []))
-    if since is None or not before or changed is None:
+    span = [since or "", *([at] if at else [])]
+    changed = git(_REPO_ROOT, "diff", "--name-only", *span)
+    logged = git(_REPO_ROOT, "diff", "--unified=0", *span, "--", *LOGS)
+    if since is None or not before or changed is None or logged is None:
         problems.append(
             f"{where}: TASKS.md as our last lap was sent could not be read, so what is "
             "new or finished since cannot be checked (TASKS R460)"
         )
         return problems
-    problems += moved_problems(text, before, our_rows(tasks), where)
-    return problems + document_problems(text, before, set(changed.split("\n")), where)
+    now = our_rows(tasks)
+    paths = set(changed.split("\n"))
+    added = "\n".join(line for line in logged.splitlines() if line.startswith("+"))
+    problems += moved_problems(text, before, now, where)
+    problems += unlogged_problems(finished_since(before, now), added, where)
+    problems += undocumented_problems(text, paths, where)
+    return problems + document_problems(text, paths, where)
+
+
+def _as_of(at: str | None, path: str) -> str:
+    """A file of ours at commit ``at``, or as it is now; empty where it is not."""
+    if at is not None:
+        return git(_REPO_ROOT, "show", f"{at}:{path}") or ""
+    here = _REPO_ROOT / path
+    return here.read_text(encoding="utf-8") if here.is_file() else ""
+
+
+def sent_at(place: tuple[int, int]) -> str | None:
+    """The commit that sent our last lap before ``place``."""
+    last = last_sent("outbound", place)
+    return commit_of(last) if last else None
 
 
 def _left_out(text: str, side: str, wanted: list[str], where: str) -> list[str]:
@@ -206,28 +241,57 @@ def _rowless(text: str, rows: set[str], where: str) -> list[str]:
     return problems
 
 
+def finished_since(before: dict[str, bool], now: dict[str, bool]) -> list[str]:
+    """Our rows done since, and any that was open and is no longer a row at all."""
+    done = [i for i, finished in now.items() if finished and not before.get(i, False)]
+    return done + [i for i, was in before.items() if not was and i not in now]
+
+
 def moved_problems(
     text: str, before: dict[str, bool], now: dict[str, bool], where: str
 ) -> list[str]:
     """Our rows opened, and finished, since our last lap that this one does not say."""
     opened = [item for item in now if item not in before]
-    done = [i for i, finished in now.items() if finished and not before.get(i, False)]
-    gone = [i for i, finished in before.items() if not finished and i not in now]
-    problems = []
-    for part, items in (("New", opened), ("Closed", done + gone)):
-        named = named_under(text, part)
-        left_out = [item for item in items if item not in named]
-        if left_out:
-            problems.append(
-                f"{where}: since our last lap and not under '{heading_of(part)}': "
-                f"{', '.join(left_out)} (TASKS R460)"
-            )
-    return problems
+    return _unsaid(text, "New", opened, where) + _unsaid(
+        text, "Closed", finished_since(before, now), where
+    )
 
 
-def document_problems(
-    text: str, before: dict[str, bool], changed: set[str], where: str
+def _unsaid(text: str, part: str, items: list[str], where: str) -> list[str]:
+    named = named_under(text, part)
+    left_out = [item for item in items if item not in named]
+    if not left_out:
+        return []
+    return [
+        f"{where}: since our last lap and not under '{heading_of(part)}': "
+        f"{', '.join(left_out)} (TASKS R460)"
+    ]
+
+
+def closed_by_them_problems(
+    text: str, place: tuple[int, int], where: str, peer: Path, now: list[str]
 ) -> list[str]:
+    """Each row that left the fork's list since our last lap, and is not in Closed.
+
+    Their list then is the newest one on their branch at the time our lap was sent.
+    """
+    since = sent_at(place)
+    when = git(_REPO_ROOT, "log", "-1", "--format=%cI", since) if since else None
+    then = f"--before={when.strip()}" if when else ""
+    ref = f"origin/{PEER_BRANCH}"
+    tip = git(peer, "rev-list", "-1", then, ref) if then else None
+    path = PEER_LIST.partition(":")[2]
+    was = git(peer, "show", f"{tip.strip()}:{path}") if tip and tip.strip() else None
+    if was is None:
+        return [
+            f"{where}: the fork's list as our last lap was sent could not be read, so "
+            "what it has closed since cannot be checked (TASKS R463)"
+        ]
+    gone = [m.group("id") for m in _THEIR_ROW.finditer(was) if m.group("id") not in now]
+    return _unsaid(text, "Closed", gone, where)
+
+
+def document_problems(text: str, changed: set[str], where: str) -> list[str]:
     """A closed item of ours whose statement does not say which documents changed.
 
     A path given must be one that did change since our last lap: what is wanted is
@@ -296,25 +360,27 @@ def release_problems(
     problems += _left_out(text, "the fork's list", theirs or [], where)
     if place < ENFORCED_FROM:
         return problems
+    if theirs is not None:
+        problems += closed_by_them_problems(text, place, where, peer, theirs)
     stale = stale_clone_problem(peer, where)
     problems += [stale] if stale else []
-    enforced = "\n".join(statements_of(text, "Enforced"))
-    unnamed = [name for name, _what in CHECKS if f"`{name}`" not in enforced]
+    documents = "\n".join(statements_of(text, "Documents"))
+    unnamed = [name for name, _what in CHECKS if f"`{name}`" not in documents]
     if unnamed:
         problems.append(
-            f"{where}: '{heading_of('Enforced')}' does not name the check "
+            f"{where}: '{heading_of('Documents')}' does not name the check "
             f"{', '.join(unnamed)}, so the other side is not asked for it (TASKS R460)"
         )
-    written = [line for name, _why in PARTS for line in statements_of(text, name)]
-    if any(" NOTE: TODO: " in line for line in written):
-        problems.append(f"{where}: a TODO is left in '{HEADING}' (TASKS R460)")
+    left = [line.split()[0] for line in text.splitlines() if _TODO.match(line)]
+    if left:
+        problems.append(f"{where}: a TODO is left in {', '.join(left)} (TASKS R460)")
     behind = left_out_by_them(place)
     if behind is not None:
-        told = named_under(text, "Enforced")
+        told = named_under(text, "Documents")
         untold = [item for item in behind[1] if item not in told]
         if untold:
             problems.append(
                 f"{where}: {behind[0]} left out {', '.join(untold)}, and "
-                f"'{heading_of('Enforced')}' does not tell them so (TASKS R460)"
+                f"'{heading_of('Documents')}' does not tell them so (TASKS R460)"
             )
     return problems

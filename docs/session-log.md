@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, late afternoon — one way for both sides to test, lay out and word a lap
+
+- **Asked.** *"both sides to to align on lap/round testing, formatting, language, etc. so make sure you work through that as well before closing the round"*.
+- **Compared before anything was changed.** Both sides' tools, tests, laps and rules, side by side: 25 differences. Most were not disagreements. Each side had checks the other had not thought of, so the answer to most is *both*, and the list of checks went from eleven to twenty.
+- **What both did and nobody checked:** Diagnostics and the Round summary were in every lap of both sides, and no tool of either would have noticed one missing. A test now asks the real laps first, so the check asks for what is done and invents nothing.
+- **The fork's own reader is run on our lap before it is sent.** Built, tested against a stand-in, and then wrong on the first real lap: it refused all three laps tried, because the real reader looks up a lap's references among the laps beside it and the stand-in did not. The stand-in now does what the real one does (`docs/testing.md` §5.t).
+- **A record of ours was not true.** It said the fork had made our edit of 2026-12-19 to twelve filed laps. Measured by hash, it holds six of them, each as sent, and never made the edit.
+- **Not done.** No lap carries any of it yet, the fork has not answered, and what is shared text waits for version 15. Three points are the owner's.
+
 ## 2026-12-27, afternoon — a log of problems and crashes, in two places
 
 - **Asked.** *"you moved all logs and such into the download folder. also keep a log of application crashes and isues in the correct standard location, and copy it to the other output folder, so we have both and the downloads folder, if it gets deleted, doesnt lose it all"*.

@@ -439,6 +439,42 @@ def test_announce_asks_whether_every_open_item_is_named(
     assert asked == [number, tmp_path / "clone"]
 
 
+def test_announce_asks_for_the_words_that_send_it_and_the_forks_own_reader(
+    hs: ModuleType,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """From round 48 lap 6 (TASKS R463). Each stops the sending by itself, and with
+    both answered the line gives the words. What the reader and the words may be is
+    tests/test_peer_reader.py's and tests/test_lap_sections.py's."""
+    monkeypatch.setattr("lap_lists.release_problems", lambda *_args: [])
+    monkeypatch.setattr(hs, "standing_gate_problems", lambda _path: [])
+    monkeypatch.setattr(hs, "_gate_place", lambda _path: (48, 6))
+    asked: list[tuple[Path, Path]] = []
+    answers = [["their reader refuses it"], [], []]
+
+    def reader(lap: Path, peer: Path) -> list[str]:
+        asked.append((lap, peer))
+        return answers.pop(0)
+
+    monkeypatch.setattr("peer_reader.reader_problems", reader)
+    # Which build a `GO` may name is another check: the borrowed lap's own, as above.
+    pin = hs.wire_fields(_newest_go(hs, _OUTBOUND).read_text("utf-8"))["HANDSHAKE-PIN"]
+    monkeypatch.setattr(hs, "_fork_pin", lambda: pin.split()[0].strip("`"))
+    lap = _held_go_lap(hs, tmp_path / "outbound", ledger=True)
+    before = lap.read_bytes()
+    clone = tmp_path / "clone"
+    for word, why in (("send it", "their reader refuses it"), (None, "with --word")):
+        assert hs.announce_lap(lap, on="2026-12-28", peer=clone, word=word) == 2
+        assert lap.read_bytes() == before, "--announce changed a lap it refused"
+        assert why in capsys.readouterr().err
+    assert hs.announce_lap(lap, on="2026-12-28", peer=clone, word="send it") == 0
+    sent = 'HANDSHAKE-READY-TO-READ: yes — operator, 2026-12-28, "send it"\n'
+    assert sent in lap.read_text(encoding="utf-8")
+    assert asked == [(lap.resolve(), clone)] * 3
+
+
 @pytest.mark.parametrize("ending", ["", "\n\n"], ids=["none", "two"])
 def test_announce_refuses_a_lap_that_an_envelope_would_change(
     hs: ModuleType,

@@ -30,6 +30,7 @@ file's *Earlier versions* says. (Design decisions live in
 ### Changed
 
 - **What each message to the cyanrip fork must say is now checked in full, and each one asks the fork to check the same** (TASKS R460, your word of 2026-12-27). A message is refused if it leaves out anything open on either side, parity or not, anything found or finished since the last one, who an item is on, or which documents were changed for what finished. It also asks the fork to update its own documents and to hold its own messages to every one of these. Nothing in the app changes.
+- **Platterpus and its cyanrip fork now check their messages to each other the same way** (TASKS R463, your word of 2026-12-27). Everything either side's checks asked for is now asked by both lists, and each message of ours is read by the fork's own two checkers before it is sent. The 25 differences found, and what was decided for each, are in `docs/cyanrip-handshake.md` §7.7p. Nothing in the app changes.
 - **The page *Platterpus road to finished* says at the top when it was last updated**, to the minute (TASKS R461, your word of 2026-12-27), from its next update on.
 - **Our half of the handshake with the cyanrip fork declares version 14 of the shared rules** (TASKS R429), now that both sides have said their checks implement it. Nothing in the app changes.
 

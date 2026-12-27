@@ -29,7 +29,7 @@ Usage::
     python scripts/handshake.py --emit 48                # a skeleton lap of ours
     python scripts/handshake.py --check docs/handshake/inbound/round-48-lap-01.md
     python scripts/handshake.py --status
-    python scripts/handshake.py --announce <lap> --peer <clone>   # send it
+    python scripts/handshake.py --announce <lap> --peer <clone> --word "<theirs>"
     python scripts/handshake.py --help                   # every other flag
 """
 
@@ -599,12 +599,25 @@ def check_outbound(text: str) -> list[str]:
     # cannot be read, which fails closed to the stricter spec.
     lap = wire_fields(text).get("HANDSHAKE-LAP", "")
     is_reply = lap.strip().isdigit() and int(lap) > 1
+    if is_reply and _reply_kinds_carry_it(text, int(lap)):
+        return problems
     sections = REPLY_SECTIONS if is_reply else OUTBOUND_SECTIONS
     for section in sections:
         needles = section.keywords or (section.title.casefold(),)
         if not any(n in heading for heading in headings for n in needles):
             problems.append(f"outbound is missing '{section.title}' — {section.why}")
     return problems
+
+
+def _reply_kinds_carry_it(text: str, lap: int) -> bool:
+    """Whether a reply owes no heading of :data:`REPLY_SECTIONS` (TASKS R463): from
+    round 48 lap 6 the lap language's kinds say those things, wherever they stand, and
+    `lap_sections.py` asks for the one that must be said outright, what is corrected."""
+    _laplang_on_path()
+    from lap_sections import SECTIONS_FROM
+
+    number = wire_fields(text).get("HANDSHAKE-ROUND", "").strip()
+    return number.isdigit() and (int(number), lap) >= SECTIONS_FROM
 
 
 #: Which checker a file belongs to, decided by the directory it lives in.
@@ -674,11 +687,14 @@ def check_outbound_paths(*paths: Path) -> list[str]:
 
 
 def standing_gate_problems(path: Path) -> list[str]:
-    """A lap of ours says where everything stands (TASKS R449; `lap_standing.py`)."""
+    """A lap of ours says where everything stands (TASKS R449; `lap_standing.py`), and
+    is laid out as both sides' laps are (R463; `lap_sections.py`)."""
     _laplang_on_path()
+    from lap_sections import section_problems
     from lap_standing import standing_problems
 
-    return standing_problems(_safe_read(path), _gate_place(path), path.name)
+    asked = (_safe_read(path), _gate_place(path), path.name)
+    return standing_problems(*asked) + section_problems(*asked)
 
 
 def next_round_opener_problems(text: str, where: str) -> list[str]:
@@ -1503,6 +1519,7 @@ def _emitted_body(round_number: int, protocol: int) -> str:
     replaces the rest. The `LSL:` version and both numbers are read, never typed.
     """
     _laplang_on_path()
+    from lap_sections import skeleton
     from lap_standing import skeleton_section
     from laplang.gitio import run_git
     from laplang.tables import LSL_VERSIONS
@@ -1560,6 +1577,7 @@ def _emitted_body(round_number: int, protocol: int) -> str:
         "it.\n"
     )
     lines.append(f"## Verdict\n\nS{number + 2} VERDICT: OPEN\n  basis: S3\n")
+    lines.append(skeleton(number + 3))
     return f"# Platterpus → cyanrip fork · Round {round_number}\n\n" + "\n".join(lines)
 
 
@@ -2522,7 +2540,13 @@ def two_builds_problem(ours: Path, theirs: Path, round_num: int) -> str:
     )
 
 
-def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None) -> int:
+def announce_lap(
+    path: Path,
+    *,
+    on: str | None = None,
+    peer: Path | None = None,
+    word: str | None = None,
+) -> int:
     """Flip one lap to released. **Only ever on the operator's instruction.**
 
     Editing a file after it exists is normally forbidden — protocol §3, *"never edit
@@ -2691,11 +2715,20 @@ def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None)
     # And one that leaves an open item out, on our list or the fork's (TASKS R449).
     # Read here only: a sent lap is not answerable to what opened after it.
     from lap_lists import release_problems
+    from lap_sections import SECTIONS_FROM, sent_line
+    from peer_reader import reader_problems
 
+    peer = peer or _REPO_ROOT.parent / "cyanrip"
+    place = _gate_place(path)
     unreleasable += standing_gate_problems(path)
-    unreleasable += release_problems(
-        text, _gate_place(path), path.name, peer or _REPO_ROOT.parent / "cyanrip"
-    )
+    unreleasable += release_problems(text, place, path.name, peer)
+    if place >= SECTIONS_FROM:  # TASKS R463: the reader that will judge it, first
+        unreleasable += reader_problems(path.resolve(), peer)
+        if sent_line("", word) is None:
+            unreleasable.append(
+                f"{path.name}: give the owner's words that send it, with --word "
+                "(TASKS R463)"
+            )
     # And a `GO` without the §5e ledger (TASKS R327, row C44): `--check` asks it,
     # through `check_wire_header`'s close blockers, and this did not, so a held
     # `GO` lap nobody had checked could be released and refused only at the close.
@@ -2723,7 +2756,8 @@ def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None)
     # date is a day off in the evening in New York (ruff DTZ011, external
     # review of 2026-10-27, item 3.4).
     when = on or datetime.datetime.now(datetime.UTC).date().isoformat()
-    line_new = (
+    # From round 48 lap 6 the line gives the owner's words, as the fork's laps do.
+    line_new = sent_line(when, word) or (
         f"HANDSHAKE-READY-TO-READ: yes — released by the operator on {when}; "
         "the peer has been told it is ready to read"
     )
@@ -2733,7 +2767,12 @@ def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None)
     # a confident no-op. (Measured again on 2026-09-14, in the probe written to test
     # this very function.)
     updated = re.sub(
-        r"^HANDSHAKE-READY-TO-READ:.*$", line_new, text, count=1, flags=re.MULTILINE
+        # A function, because a backslash in the words is a letter and not an escape.
+        r"^HANDSHAKE-READY-TO-READ:.*$",
+        lambda _line: line_new,
+        text,
+        count=1,
+        flags=re.MULTILINE,
     )
     if updated == text:
         sys.stderr.write(
@@ -5428,11 +5467,18 @@ def main(argv: list[str] | None = None) -> int:
         help="with --announce: a clone of the fork, whose open list the lap must "
         "name whole (TASKS R449). Defaults to `cyanrip` beside this repository.",
     )
+    parser.add_argument(
+        "--word",
+        metavar="WORDS",
+        default=None,
+        help="with --announce: the owner's own words that send this lap, which the lap "
+        "then gives beside the date (TASKS R463).",
+    )
     args = parser.parse_args(argv)
 
     if args.announce is not None:
         peer = Path(args.peer) if args.peer else None
-        return announce_lap(Path(args.announce), on=args.on, peer=peer)
+        return announce_lap(Path(args.announce), on=args.on, peer=peer, word=args.word)
     if args.emit is not None:
         sys.stdout.write(emit_outbound(args.emit))
         return 0

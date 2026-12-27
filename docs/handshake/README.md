@@ -80,6 +80,17 @@ lap 17, and enforced on our side by `tests/test_handshake_file_naming.py`.
 | Artifacts: `round-NN-lap-LL-<kind>-g<build>.<ext>` | `<build>` is the commit the artifact's **own banner** asserts, not the commit a lap file names it by. Those differ (see below), and only the banner is derivable from the artifact's content |
 | Transport envelopes: `round<NN>lap<LL>FROMplatterpusTOcyanrip.md` — **no hyphens** | A different convention on purpose; see below. *Documented here as `round<NN>lap<LL>platterpus.md` until 2026-09-13, while `emit_envelope.NAME_TEMPLATE` had carried the direction-bearing form since round 16 — this README's own rule says generate it, never hand-type it, and this README hand-typed it.* **None is committed here since 2026-10-06** — see *Retired transport envelopes* |
 
+**Taking in a lap of theirs** is one command since 2026-12-27 (TASKS R463):
+
+```bash
+python3 scripts/take_in_lap.py <round> <lap> --peer <clone of the fork> --file
+```
+
+It fetches their branch, refuses a lap they still hold without opening it, files a sent
+one here byte for byte, runs our checker on it, compares the four texts both projects
+keep the same, lists what it asks, and ends with the records only a person can write.
+Without `--file` it does the same and writes nothing.
+
 ### Transport envelopes — `round<NN>lap<LL>FROMplatterpusTOcyanrip.md`
 
 > **SUPERSEDED AS A TRANSPORT, 2026-09-13, AND RETIRED FROM THIS TREE, 2026-10-06.**
@@ -516,9 +527,12 @@ owner's home folder was edited once**: `/var/home/<the owner's name>` and
 (`export_redaction.PLACEHOLDER`), and nothing else in any file changed. The same
 rule rewrote the `evidence` branch and cleaned every other file on `main`
 (`../cyanrip-handshake.md` §7.4c, HR-2.3); `tests/test_export_redaction.py`
-keeps any home folder but a generic one out of every tracked file. The fork holds
-byte copies of these records and applies the same rule to its own, so both trees
-agree again.
+keeps any home folder but a generic one out of every tracked file. The fork did
+not make this edit. Measured at `cyanrip@e4ad8670` on 2026-12-27, it holds six of the
+twelve, each as it was sent, by its *sha256 before* below (round 8 lap 7, round 16 laps
+3, 9 and 10, round 20 lap 1 and round 21 lap 5), and none of the other six in either
+form. Until that day this said that it had, *"so both trees agree again"*, which was not
+so (`../cyanrip-handshake.md` §7.7p, row 9).
 
 **2026-12-21: the `evidence` rewrite was not swapped in.** On the owner's word
 (*"Stay append-only"*), the rewritten branch, pushed as `evidence-purged`, never

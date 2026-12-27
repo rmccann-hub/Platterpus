@@ -1118,6 +1118,19 @@ ledger holds partials at all: a ledger of successes only makes the denominator
 invisible. `tests/test_no_stale_version_claims.py` parses the table, so the row is
 not decoration — it is what a future version bump is allowed to claim.
 
+**Every reading of a run ends with *Questions, gaps and next time*** (TASKS R463, the
+fork's practice since the owner's word of 2026-11-03: *"note everything you question and
+may be missing, plan to add for next time, or have additional info"*;
+`cyanrip-handshake.md` §7.7p, row 19). Four parts, each item naming its log file and
+line, what would settle it and who has it, and each that needs work becoming a row of
+`TASKS.md`:
+
+- **Questioned:** a value or a wording that looks wrong, is not explained, or claims
+  more than was seen.
+- **Possibly missing:** a line, field, step or file that was expected and is not there.
+- **To add next time:** the log line, field, step or disc that would have answered it.
+- **More than we asked:** what the logs hold beyond what was asked.
+
 ## Part F — Hardware, firmware and programming edge cases: what the Full acceptance run covers
 
 **Why this part exists** (TASKS R265). The owner, 2026-12-04: *"if you have a full

@@ -70,17 +70,12 @@ S5 ASK: Do you agree with each?
 
 ## Where everything stands: Documents
 
-S6 NOTE: none
+S6 NOTE: Ours: none. Yours: none.
 
-S8 ASK: Are your documents and your list up to date?
+S8 ASK: Are your documents up to date, and does your tool enforce the same?
   target: NEXT-ROUND
-
-## Where everything stands: Enforced
 
 S9 NOTE: Every check.
-
-S10 ASK: Does your tool refuse the same?
-  target: NEXT-ROUND
 
 ## Diagnostics
 """
@@ -101,7 +96,6 @@ def test_the_parts_and_answers_tested_here_are_all_there_are() -> None:
         "Pending",
         "Open",
         "Documents",
-        "Enforced",
     )
     assert tuple(name for name, _why in _STANDING.PARTS) == parts
     assert _STANDING.ANSWERS == ("Where", "On", "Closes when", "Agreed")
@@ -115,7 +109,7 @@ def test_a_lap_without_the_section_is_refused_from_the_floor_on() -> None:
 
 @pytest.mark.parametrize(
     "part",
-    ["Landmarks", "Closed", "New", "Pending", "Open", "Documents", "Enforced"],
+    ["Landmarks", "Closed", "New", "Pending", "Open", "Documents"],
 )
 def test_each_part_needs_a_statement(part: str) -> None:
     """A heading alone says nothing, so each part is emptied in turn."""
@@ -175,10 +169,9 @@ def test_every_party_an_item_can_be_on_is_accepted(who: str) -> None:
     [
         ("S5", "Open", "asks for no agreement"),
         ("S8", "Documents", "documents and its list"),
-        ("S10", "Enforced", "enforce the same on its own laps"),
     ],
 )
-def test_three_parts_ask_every_time(asked: str, part: str, said: str) -> None:
+def test_two_parts_ask_every_time(asked: str, part: str, said: str) -> None:
     """Listing an item is not asking about it, and saying what we updated or enforce
     does not ask them to. Each ASK is turned into a NOTE in turn."""
     text = _GOOD.replace(f"\n{asked} ASK:", f"\n{asked} NOTE:")
@@ -187,11 +180,26 @@ def test_three_parts_ask_every_time(asked: str, part: str, said: str) -> None:
     assert _STANDING.heading_of(part) in problem and said in problem
 
 
+@pytest.mark.parametrize("words", ["up to date", "enforce"])
+def test_the_ask_about_documents_asks_both_things(words: str) -> None:
+    """The owner asked for both, each in so many words, and one ASK may hold them."""
+    text = _GOOD.replace(words, "fine")
+    (problem,) = _STANDING.standing_problems(text, _LATER, "lap")
+    assert "documents and its list" in problem and "enforce" in problem
+
+
+@pytest.mark.parametrize("side", ["Ours", "Yours"])
+def test_documents_speaks_of_both_sides(side: str) -> None:
+    text = _GOOD.replace(f"{side}: none.", "None.")
+    (problem,) = _STANDING.standing_problems(text, _LATER, "lap")
+    assert f"does not say `{side}`" in problem
+
+
 def test_a_lap_sent_before_the_newer_checks_is_not_held_to_them() -> None:
-    """Lap 4 of round 48 has no *New* or *Enforced*, and asks nothing of documents."""
+    """Lap 4 of round 48 has no *New*, and asks nothing of documents."""
     text = _GOOD.replace(_STANDING.heading_of("New"), "## Other")
-    text = text.replace(_STANDING.heading_of("Enforced"), "## Another")
     text = text.replace("S8 ASK:", "S8 NOTE:").replace("On: us.", "On: whoever.")
+    text = text.replace("Ours: none.", "None.")
     assert _STANDING.standing_problems(text, (48, 4), "lap") == []
     assert len(_STANDING.standing_problems(text, _LATER, "lap")) == 5
 
@@ -200,14 +208,24 @@ def test_the_skeleton_carries_the_section_the_check_asks_for() -> None:
     """What `--emit` writes is what `--check` reads, part by part."""
     text, following = _STANDING.skeleton_section(4)
     assert _STANDING.standing_problems(text, _LATER, "lap") == []
-    assert following == 4 + len(_STANDING.PARTS) + len(_STANDING.ASKS)
+    # One more than the parts and the ASKs: the list of checks.
+    assert following == 4 + len(_STANDING.PARTS) + len(_STANDING.ASKS) + 1
+
+
+def test_the_page_that_explains_the_checks_has_a_row_for_each() -> None:
+    """A lap names a check and the fork looks it up in one table."""
+    page = (_REPO_ROOT / "docs" / "cyanrip-handshake.md").read_text(encoding="utf-8")
+    table = page.split("**What refuses a lap of ours", 1)[1].split("\n\n", 2)[1]
+    first = "\n".join(line.split("|")[1] for line in table.splitlines())
+    rows = [part for part in first.split("`")[1::2]]
+    assert sorted(rows) == sorted(name for name, _what in _STANDING.CHECKS)
 
 
 def test_the_skeleton_names_every_check_and_asks_for_each() -> None:
-    """*Enforced* is written from the table, so a check added joins the next lap."""
+    """The list is written from the table, so a check added joins the next lap."""
     text, _following = _STANDING.skeleton_section(1)
-    enforced = "\n".join(_STANDING.statements_of(text, "Enforced"))
+    enforced = "\n".join(_STANDING.statements_of(text, "Documents"))
     names = [name for name, _what in _STANDING.CHECKS]
-    assert len(names) == len(set(names)) == 11
+    assert len(names) == len(set(names)) == 20
     assert [name for name in names if f"`{name}`" not in enforced] == []
-    assert "for each of these" in enforced and "file and line" in enforced
+    assert "enforce each check" in enforced and "file and line" in enforced
