@@ -1072,6 +1072,21 @@ run can be held to it now.
   before a real submission; the CTDB TOCID we compute for the reference disc equals
   EAC's (`rbv6HzZ9MTKJWoGvgrfulbDjYqI-`, `output_reference/EAC_flac/…log:257`).
 
+## AccurateRip — submission: what it would hold, and no sender (`accuraterip_submission.py`)
+
+TASKS R459, 2026-12-27. **There is no contract to hold**: AccurateRip publishes no form for
+a submission, and its maintainer accepts them from EAC and dBpoweramp alone (`PLANNING.md`
+KDD-12). So nothing here is a request, and no code sends one; a test refuses any request to
+AccurateRip's address that carries a body (`tests/test_accuraterip_submission.py`).
+
+What the rip report's `accuraterip_submission` keeps is what the database is known to hold,
+from what it serves back (the next section): the three words of the disc's ID, and per audio
+track a checksum (v1 and v2) and the checksum of frame 450; with the drive and its read
+offset, which AccurateRip's public list is kept by. cyanrip computes frame 450's checksum for
+every track and prints it only for one AccurateRip did not match
+(`cyanrip@178ed480:src/cyanrip_log.c:1345-1348`), so the record gives it there and says which
+tracks lack it.
+
 ## AccurateRip database — one disc's dBAR file (`adapters/accuraterip_db.py`)
 
 Asked once, after a CTDB repair commits, about the repaired audio (TASKS R138,

@@ -16,6 +16,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Asked.** *"release lap 4 and send. build acuraterip what we would send but leave it off for now"*.
 - **Lap 4 sent**, brought up to date first: `.41` is out, and R52 is answered. R429 closes with it, since a lap of each side now declares protocol 14.
 - **R52 closed, R459 opened.** The question was who may submit, and that is answered. What the owner asked for is a different thing: the record of what we would send, with no sender.
+- **R459 built.** The rip report's `accuraterip_submission`, beside CTDB's. AccurateRip publishes no form for a submission, so the record keeps what its database is known to hold and says so, rather than imitate a request nobody has documented. The rule for the read is CTDB's; two things are added, because the databases differ: a second witness for a track AccurateRip has not verified, and a proven drive offset.
 
 ## 2026-12-27, later still — `.41` is out, on stable, and the records follow
 

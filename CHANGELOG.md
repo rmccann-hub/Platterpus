@@ -15,6 +15,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **Each rip's report now holds what a submission to AccurateRip would say, and nothing sends it** (TASKS R459, your word of 2026-12-27). AccurateRip accepts submissions from EAC and dBpoweramp only, so there is nothing to switch on. The report's `accuraterip_submission` has the disc's AccurateRip ID, each track's checksums, the drive and its read offset, and says whether the rip would be fit to send and, if not, why: an unfinished or partial rip, read errors, a track repaired from CTDB or rejected by AccurateRip, a track nothing confirms, or a drive whose offset is not proven (schema 61).
+
 ### Fixed
 
 - **A disc with read errors is read more slowly again** (TASKS R456; the cyanrip fork found it). *Adaptive ladder* reads such a disc again at 8×, 4× and 2× before it re-reads more strictly; since cyanrip's `.28` none of the slower passes ran, on any drive. Some drives take the request and read as fast as before, the BDR-209D among them. Platterpus now sees that from the tracks' measured speed after one pass, says so in the log, and goes straight to the stricter re-reads. The report says what speed each pass was asked for, what it measured, and why the slower ones stopped (schema 61).

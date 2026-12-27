@@ -40,6 +40,7 @@ from platterpus import ripper_track_notes as track_notes
 from platterpus.accurate_stream_measured import (
     report_block as accurate_stream_measured_block,
 )
+from platterpus.accuraterip_submission import accuraterip_submission_block
 from platterpus.atomic_write import atomic_write_text
 from platterpus.cancel_cause import outcome_block as cancel_outcome_block
 from platterpus.cancel_cause import sentence_from_outcome
@@ -1105,6 +1106,9 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `read_speed.attempts` row `measured_speed_x`, the middle of the clean tracks'
 #      `Extraction speed:` beside the `speed` asked for, and `slowed_down`, whether
 #      that fell from the pass before (null: not asked, or nothing to compare).
+#      Also v61, unreleased, an addition (TASKS R459): `accuraterip_submission`,
+#      what a submission to AccurateRip would hold (`accuraterip_submission.py`).
+#      Nothing sends it: `sent` is always false.
 REPORT_SCHEMA_VERSION: int = 61
 
 
@@ -2669,6 +2673,8 @@ def _build(
     # v54 (TASKS R43): built, eligible, sent, and why not, from the blocks above.
     if isinstance(built.get("ctdb"), dict):
         built["ctdb"]["submission"] = submission_block(built)
+    # v61 (TASKS R459): what an AccurateRip submission would hold; nothing sends it.
+    built["accuraterip_submission"] = accuraterip_submission_block(built)
     return _ordered_for_reading(built)
 
 

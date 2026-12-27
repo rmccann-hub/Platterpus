@@ -128,9 +128,9 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (236):
+**`src/platterpus/`, the top level** (237):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
-`accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
+`accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
 `c2_declaration.py`, `c2_positions.py`, `c2_result.py`, `cache_check_plan.py`, `cancel_cause.py`,
 `cancel_rescue.py`, `cd_text_offer.py`, `chase_budget.py`, `chase_log_tally.py`, `chase_record.py`,
@@ -490,6 +490,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`accuraterip_db_answer.py`** (2026-11-11, TASKS R138) — whether AccurateRip's dBAR answer holds one checksum for one track, tri-state: `matched` (the strongest response's confidence), `not_in_database` (a 404, or the disc read whole without it), `not_determined` with the reason (no checksum, no lookup, a failed lookup, a reply cut short). `ArDbAnswer` and `ArLookupSummary` live here, not in the adapter, so the repair's pure data modules import no network module. Pure, never raises.
 - **`accuraterip_line.py`** (2026-12-23, TASKS R417) — one AccurateRip result as one line of the re-read record, its confidence given once. The rip's sidecar and the block rebuilt from a report both use it. Pure.
 - **`accuraterip_standing.py`** — what AccurateRip can say about a disc, read off the lookup's own disc-level answer: in its database (even with every track failing), not in it, the lookup failed, or not determined. The securing pass reads it to decide the second read of a disc nothing outside the drive vouched for (the owner's word of 2026-10-20), and it holds the one wording for each answer. Pure, never raises.
+- **`accuraterip_submission.py`** (2026-12-27, TASKS R459) — the report's `accuraterip_submission` (schema v61): what a submission to AccurateRip would hold (the disc's AccurateRip ID, each audio track's v1, v2 and, where printed, frame 450 checksum, what confirms the read, the drive and its offset) and whether the rip would be fit to send, by CTDB's rule for the read plus a second witness per track and a proven offset. **No sender, no gate and no setting** (KDD-12). Pure, imports no adapter, never raises (hypothesis).
 - **`read_speed_ladder.py`** — the pure decision logic for the adaptive read-speed ladder: start fast, slow down / re-read harder (down to cyanrip `-Z`) only when a disc needs it — quality only goes up. No Qt, no subprocess, never raises.
 - **`read_speed_lock.py`** — after each of those passes, whether a slower speed may be asked for at all and whether the last one did anything, read off the tracks' own `Extraction speed:` and never off the `Speed:` line, which says what was asked (TASKS R456). Pure, never raises.
 - **`ladder_trigger.py`** — the one predicate for whether a pass steps the ladder down (`judge_step_down`), and the sentence saying which condition refused. cyanrip exits 1 whenever the drive failed a read, so the old gate on exit 0 ended the ladder on the one pass it exists for (the fork's round 30 lap 9 S27). A pass now steps when Platterpus did not stop it, cyanrip exited 0 or 1, the log is the pass's own, no encode failed, it finished every requested track (`why_pass_incomplete`: the `Rip completed:` footer, then our own track blocks, with stock cyanrip's finish report as the fallback), and the drive failed a read, with `.20`'s paranoia skips taken out (`RipLog.drive_read_errors`). Pure, never raises; `tests/test_ladder_trigger.py` and the ladder tests in `tests/test_rip_worker.py`, which start from the filed 2026-10-04 log.
@@ -1320,7 +1321,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-45 | The review of 2026-10-27 answered, and C3's held amendments brought up to date (decided 2026-10-27) | in force | — |
 | KDD-46 | Python 3.12 is the floor, and numpy moves to 2.5 (decided 2026-11-02) | in force | — |
 | KDD-47 | CTDB repair is built natively, and round 38 stays open until tracks 3 and 5 are resolved (decided 2026-11-04) | amended | its own amendments of 2026-11-05 (no button) and 2026-11-16 (the EAC-compatible log) |
-| KDD-48 | Derived formats may grow beyond MP3, WavPack and WAV; one drive at a time; AccurateRip submission stays deferred (decided 2026-11-25) | in force | — |
+| KDD-48 | Derived formats may grow beyond MP3, WavPack and WAV; one drive at a time; AccurateRip submission stays deferred (decided 2026-11-25) | amended | its own amendment of 2026-12-27: what a submission would hold is built, and nothing sends it |
 | KDD-49 | The setup wizard builds the approved build as the fork's manifest says, `-Ddeclare_released=true` included (decided 2026-11-25) | in force | — |
 | KDD-50 | Set up drive measures the offset with cyanrip's `-f`: by itself only for a drive with no offset, saved only when two tracks agree (decided 2026-11-25) | in force | — |
 | KDD-51 | CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09) | amended | its own amendment of 2026-12-16 |
@@ -1447,7 +1448,7 @@ We benchmark our defaults and exposed settings against the widely-cited "Perfect
 - **C2 error pointers.** Whipper does not use them; cdparanoia is the Linux secure-read primitive instead. *Reframed 2026-06-23:* the brief called this a Linux "gap," but the archived EAC archival guide ([docs/archive/archival-extraction-guide-2026-06.md](docs/archive/archival-extraction-guide-2026-06.md)) recommends **disabling C2 even on drives that support it** (many falsely report success while dropping C2 errors) and relying on software re-read. So our cdparanoia-only path is *aligned with archival best practice*, not behind it — this is a non-issue, not a gap.
 - **EAC-style *signed* log checksum.** We never reproduce EAC's Rijndael-obfuscated *provenance* signature (forgery). Our own log now carries an openly-verifiable SHA-256 that is *equal-or-stronger for integrity* — see **KDD-28** (refines KDD-11).
 - **CUETools DB metadata plugin** (write side of CTDB). KDD-12 puts CTDB *verification* in P1; submission stays out of scope.
-- **AccurateRip submission.** Policy-blocked by AR's operators; KDD-12.
+- **Sending to AccurateRip.** Policy-blocked by AR's operators; KDD-12. What would be sent is written in each rip's report (TASKS R459).
 
 **Surfacing gaps (added to P1 backlog):**
 
@@ -2765,6 +2766,10 @@ drives at once (fre:ac, dBpoweramp), and AccurateRip submission (EAC, dBpoweramp
 - *"whether to rip from two drives at once (R215) no."* One drive at a time. R215 is
   closed as declined.
 - *"AccurateRip submission ... keep it deferred."* R52 stays deferred.
+  **Amended 2026-12-27 (the owner):** *"build acuraterip what we would send but leave it off for
+  now"*. The content is built into the rip report (`accuraterip_submission.py`, TASKS R459), and
+  nothing sends it: there is no sender to switch on, because AccurateRip takes submissions from EAC
+  and dBpoweramp alone (KDD-12). Sending needs AccurateRip's agreement and the owner's word.
 
 **Consequence.** R217 moves from waiting on the owner to planned work; Part H.6 items 26
 and 28 record the decisions.
