@@ -11,6 +11,13 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, last — 0.7.143 released, and the fork finds our slower reads never run
+
+- **Asked.** *"release 0.7.143 first, then .41, with no lap needed in between"*. The word for 0.7.143, and the owner's order for the two builds.
+- **Read before releasing.** The fork's round 48 lap 3. Nothing in it holds the release. Its S19 does change what we may claim: since `.28` no scratched disc has been read more slowly, on any drive (R456). Checked in our own code, and true.
+- **Fixed in the documents, not in the code.** The release was asked for now, and the plain fix would cost the owner's own drive three useless whole-disc passes, because it ignores the speed it is asked for. So the README, the parity record and the changelog say what happens today, and R456 says how to mend it.
+- **How it stayed hidden.** The lock was right for the build it was written for, and its own row (R95) said when to relax it. Nobody came back when that build arrived, and the drive we test on shows no difference.
+
 ## 2026-12-27, later — a missing cover asked for again, and what follows a rip read again
 
 - **Built.** R427, by a worker, and read here: a finished rip whose cover got no answer offers **Get the cover**. The picture goes into copies that are proved to hold the same audio and tags, and all of them are renamed in or none is.
@@ -807,4 +814,4 @@ Entries dated before 2026-10-16 are in [`archive/session-log-to-2026-10-15.md`](
 
 ---
 
-*Last updated for Platterpus v0.7.142.*
+*Last updated for Platterpus v0.7.143.*

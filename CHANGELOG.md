@@ -15,6 +15,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.143] — 2026-12-27
+
 ### Added
 
 - **Tools → Clean up old files… clears what Platterpus no longer needs** (TASKS R446, your request of 2026-12-26). It lists old test runs, files to send, logs, cyanrip's test files and what older versions left behind, each with its size and date, and moves the ones you leave ticked to the Trash. You choose how old: a week, a month, or everything not in use. It never lists your music, your settings, the app or what the app needs. A test run that was never packed into a file to send starts unticked, because its folder is the only copy.
@@ -34,6 +36,8 @@ file's *Earlier versions* says. (Design decisions live in
 - **Platterpus reads what the fork's next cyanrip, `.41`, will write** (`178ed48`; TASKS R452), and names it the build under test. `.41` stops a rip at the first read the drive refuses because no disc is in, and says whether its tray is open; it reads a doubtful stretch before a track again, not only one sector; and it says which of the drive's two answers about C2 it means. The rip report gains the drive's word on the tray (`rip.media_change.tray`) and the ends of the stretch. `.41` is not published yet, and `.40` is still what Platterpus installs.
 
 - **Every message we send the cyanrip fork now lists everything still open on both sides** (TASKS R449, your word of 2026-12-26): where it is, who it is on, what closes it, and whether the other side agrees. Our own tool refuses to send one that leaves an open item out. Nothing in the app changes.
+
+- **Known fault, not fixed yet: a scratched disc is not read more slowly** (TASKS R456). *Adaptive ladder* is meant to read a disc with read errors again at 8×, 4× and 2×. Since cyanrip's `.28`, in November, Platterpus only reads it again at full speed, more strictly each time, on every drive. No result is wrong because of it: a track that does not verify still says so. A drive that ignores speed requests, such as the BDR-209D, loses nothing. The README and the parity record now say this; the cyanrip fork found it.
 
 ### Fixed
 
@@ -2821,7 +2825,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.142...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.143...HEAD
+[0.7.143]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.142...v0.7.143
 [0.7.142]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.141...v0.7.142
 [0.7.141]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...v0.7.141
 [0.7.140]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.139...v0.7.140
@@ -2868,4 +2873,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.142.*
+*Last updated for Platterpus v0.7.143.*
