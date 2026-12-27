@@ -458,7 +458,7 @@ recovers, never hangs or silently fails). One row = one test.
 | D9 | **CD-R (home-burned)** | just works — cyanrip is CD-R-native (no toggle) | — |
 | D10 | **Scratched / unreadable track** | clear "Track N couldn't be read… clean it" hint; the secure re-read's ceiling (Max retries, `-r`) + stall detection (0.4.13) bound the retry time | clean the disc, or raise "Extra matching reads to trust a track" (keeping Max retries above it) |
 | D11 | **Drive offset unknown** (drive not in the list) | rip is blocked with a "set up your drive first" prompt → wizard | type the offset from the AccurateRip list |
-| D12 | **Cancel mid-rip** | drive spins down; if not, auto-force-stop after a few seconds (or **Force stop**) | — |
+| D12 | **Cancel mid-rip** | the drive stops once the read in progress ends; if it has not after about two minutes, Platterpus asks the cancelled rip's own reader to stop, without opening the tray (or press **Force stop**, which ejects) | — |
 | D13 | **Update downloaded over the old file's path** | integration still offered; menu entry/icon fixed | accept the offer |
 | D14 | **Quit while a rip / wizard / update runs** | clean shutdown (threads joined); no crash/zombie | — |
 | D15 | **Network off when a known rip ends** (unplug it during the last track; Settings' Cover art on) | the log says how often the cover was asked for, then a line under the finished rip says the Cover Art Archive could not be reached, with **Get the cover** (TASKS R427) | plug it in and press the button: every track has the cover, the copies, checksums and report are made again, and the audio's own MD5 in the report is unchanged |

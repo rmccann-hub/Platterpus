@@ -27,7 +27,7 @@ where the rip HAPPENS, not only where it was scheduled):
 * Start rip itself is not available (it says why in its own tooltip).
 
 **Where the signal comes from, and why no new poll.** The insertion is the media
-watcher's ``INSERTED`` event (``DriveMixin._poll_disc_media``); the disc read and
+watcher's ``INSERTED`` event (``TrayPollMixin._poll_disc_media``); the disc read and
 the MusicBrainz lookup that follow already run on worker threads, and their
 results arrive by queued signals. No poll and no thread here: the countdown is a
 GUI-thread ``QTimer`` that only counts, and ``closeEvent`` cancels it. The media

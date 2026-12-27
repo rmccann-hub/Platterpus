@@ -19,7 +19,13 @@ import pytest
 
 # The one canonical window teardown (see its docstring — a second copy of it
 # is how CI segfaulted on 2026-07-28).
-from conftest import HardExitCalled, drain_mb_queue, stop_window_threads
+from conftest import (
+    HardExitCalled,
+    drain_mb_queue,
+    poll_the_tray,
+    settle_the_tray,
+    stop_window_threads,
+)
 from evidence_paths import evidence
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
@@ -568,6 +574,7 @@ def test_drive_change_handles_rip_error(teardown_threads) -> None:
     # drive the failure handler directly (worker→failed routing is unit-tested
     # in test_disc_info_worker).
     window._on_disc_info_failed("/dev/sr0", "no disc")
+    settle_the_tray(window)  # the panel speaks once the drive has said (R428)
 
     text = window._disc_info_panel._mb_match_value.text()
     assert "error" in text.lower()
@@ -8180,9 +8187,9 @@ def test_poll_disc_media_auto_rescans_when_a_disc_appears(teardown_threads) -> N
     statuses = iter(["empty", "disc"])
     window._disc_status_probe = lambda _dev: next(statuses)  # type: ignore[assignment]
 
-    window._poll_disc_media()  # baseline: empty tray
+    poll_the_tray(window)  # baseline: empty tray
     assert rescanned == []
-    window._poll_disc_media()  # a disc appeared → rescan
+    poll_the_tray(window)  # a disc appeared → rescan
     assert rescanned == ["/dev/sr0"]
 
 
@@ -8202,11 +8209,11 @@ def test_poll_disc_media_resets_view_when_the_disc_leaves(teardown_threads) -> N
     statuses = iter(["disc", "open", "open"])
     window._disc_status_probe = lambda _dev: next(statuses)  # type: ignore[assignment]
 
-    window._poll_disc_media()  # baseline: a disc is present
+    poll_the_tray(window)  # baseline: a disc is present
     assert reset_calls == []
-    window._poll_disc_media()  # tray open: not believed until it lasts
+    poll_the_tray(window)  # tray open: not believed until it lasts
     assert reset_calls == []
-    window._poll_disc_media()  # still open 10 s on → clear the view, no rescan
+    poll_the_tray(window)  # still open 10 s on → clear the view, no rescan
     assert reset_calls == [1]
     assert rescanned == []
 
@@ -8289,7 +8296,7 @@ def test_a_disc_inserted_clears_the_previous_discs_identity_before_scanning(
     window._disc_status_probe = lambda _dev: next(readings)  # type: ignore[assignment]
 
     for _ in statuses:
-        window._poll_disc_media()
+        poll_the_tray(window)
 
     assert seen_at_scan == [("", None, "")], seen_at_scan
 
@@ -8327,9 +8334,9 @@ def test_a_disc_that_returns_through_an_unreadable_check_is_read_and_shown(
     readings = iter(["disc", "open", "open", "unavailable", "disc"])
     window._disc_status_probe = lambda _dev: next(readings)  # type: ignore[assignment]
 
-    with caplog.at_level(logging.INFO, logger="platterpus.ui.main_window_drive"):
+    with caplog.at_level(logging.INFO, logger="platterpus.ui.main_window_tray_poll"):
         for _ in range(5):
-            window._poll_disc_media()
+            poll_the_tray(window)
 
     shown = process_until(
         lambda: window._disc_info_panel._mb_id_value.text() == "returned-disc",
@@ -8390,7 +8397,7 @@ def _poll_at(
     for when, reading in timed:
         at[0] = when
         window._disc_status_probe = lambda _dev, r=reading: r  # type: ignore[misc]
-        window._poll_disc_media()
+        poll_the_tray(window)
 
 
 def _held(window: MainWindow) -> tuple[str, str, list[int]]:
@@ -8502,12 +8509,12 @@ def test_the_panel_never_shows_only_dashes_after_a_removal_or_an_insertion(
     window._disc_status_probe = lambda _dev: next(readings)  # type: ignore[assignment]
     match = window._disc_info_panel._mb_match_value
 
-    window._poll_disc_media()  # baseline
-    window._poll_disc_media()  # tray open, not yet believed
-    window._poll_disc_media()  # removed
+    poll_the_tray(window)  # baseline
+    poll_the_tray(window)  # tray open, not yet believed
+    poll_the_tray(window)  # removed
     assert match.text().startswith("the drive reports no disc"), match.text()
     assert "Rescan disc" in match.text()
-    window._poll_disc_media()  # inserted
+    poll_the_tray(window)  # inserted
     assert started == ["/dev/sr0"]
     assert match.text() == "reading disc…", match.text()
 
@@ -8765,9 +8772,9 @@ def test_with_no_disc_in_the_tray_the_user_is_told_to_insert_one_and_it_is_read(
     assert "Unable to init cddap context!" in text, "the ripper's words were dropped"
     assert retrying == [] and window._disc_retries.pending is None
 
-    window._poll_disc_media()  # the tray is empty: a baseline
+    poll_the_tray(window)  # the tray is empty: a baseline
     tray[0] = "disc"
-    window._poll_disc_media()  # a disc arrives
+    poll_the_tray(window)  # a disc arrives
 
     assert process_until(lambda: _album_shown(window), timeout=10.0)
     assert backend.disc_info_calls == ["/dev/sr0", "/dev/sr0"]
@@ -8856,14 +8863,14 @@ def test_a_retry_that_reads_the_disc_is_not_followed_by_a_phantom_insertion(
     assert process_until(lambda: window._disc_retries.pending is not None)
     window._disc_retry_timer.stop()
     window._media_poll_timer.stop()
-    with caplog.at_level(logging.INFO, logger="platterpus.ui.main_window_drive"):
-        window._poll_disc_media()  # during the wait: the drive is still spinning up
+    with caplog.at_level(logging.INFO, logger="platterpus.ui.main_window_tray_poll"):
+        poll_the_tray(window)  # during the wait: the drive is still spinning up
         window._on_disc_retry_due()  # the retry fires and reads the disc
         assert process_until(lambda: _album_shown(window), timeout=10.0)
         assert backend.disc_info_calls == ["/dev/sr0", "/dev/sr0"]
 
         tray[0] = "disc"
-        window._poll_disc_media()  # the drive now says what the read already proved
+        poll_the_tray(window)  # the drive now says what the read already proved
         process_until(lambda: False, timeout=0.3)  # room for a third read to start
 
     assert backend.disc_info_calls == ["/dev/sr0", "/dev/sr0"], "read a third time"
@@ -8896,8 +8903,8 @@ def test_a_disc_that_becomes_ready_after_every_retry_failed_is_still_read(
     assert process_until(lambda: window._disc_retries.pending is not None)
     window._disc_retry_timer.stop()
     window._media_poll_timer.stop()
-    with caplog.at_level(logging.INFO, logger="platterpus.ui.main_window_drive"):
-        window._poll_disc_media()  # during the first wait: still spinning up
+    with caplog.at_level(logging.INFO, logger="platterpus.ui.main_window_tray_poll"):
+        poll_the_tray(window)  # during the first wait: still spinning up
         window._on_disc_retry_due()  # the rest of the retries run on their timer
         assert process_until(
             lambda: (
@@ -8909,7 +8916,7 @@ def test_a_disc_that_becomes_ready_after_every_retry_failed_is_still_read(
         assert backend.disc_info_calls == ["/dev/sr0"] * (AUTO_RETRY_LIMIT + 1)
 
         tray[0] = "disc"
-        window._poll_disc_media()  # the disc is finally ready
+        poll_the_tray(window)  # the disc is finally ready
         assert process_until(lambda: _album_shown(window), timeout=10.0)
 
     assert backend.disc_info_calls == ["/dev/sr0"] * (AUTO_RETRY_LIMIT + 2)
@@ -8940,10 +8947,10 @@ def test_a_disc_removed_while_a_retry_waits_ends_the_retry_and_the_no_disc_line_
     match = window._disc_info_panel._mb_match_value
 
     _poll_clock(window)
-    window._poll_disc_media()  # baseline: the disc is in
+    poll_the_tray(window)  # baseline: the disc is in
     tray[0] = "open"
-    window._poll_disc_media()  # tray open, not yet believed
-    window._poll_disc_media()  # still open 10 s on: ejected
+    poll_the_tray(window)  # tray open, not yet believed
+    poll_the_tray(window)  # still open 10 s on: ejected
     no_disc = match.text()
     assert no_disc.startswith("the drive reports no disc"), no_disc
     pending_after_removal = window._disc_retries.pending
@@ -9273,7 +9280,7 @@ def test_poll_disc_media_skips_while_ripping(teardown_threads) -> None:
     window._drive_picker.current_device = lambda: "/dev/sr0"  # type: ignore[assignment]
     window._disc_status_probe = _probe  # type: ignore[assignment]
 
-    window._poll_disc_media()
+    poll_the_tray(window)
     assert called == []  # no rescan while ripping
     assert probed == []  # didn't even probe the busy drive
     window._rip_thread = None
@@ -10573,6 +10580,11 @@ def test_cancel_arms_the_rescue_and_records_the_cancellation(
         assert window._force_stop_timer.isActive() is True
         status = window._rip_progress.current_status()
         assert "Cancelling rip" in status and "Force stop" in status
+        # What happens next, not a promise nothing keeps: from R357 until 2026-12-27
+        # this said "force-stopped in 5s", while the rescue waits two minutes for the
+        # read in hand and ejects nothing.
+        assert "force-stopped in" not in status, status
+        assert "finishes the read in progress first" in status, status
     finally:
         window._force_stop_timer.stop()
 
@@ -16301,6 +16313,7 @@ def test_the_app_never_opens_the_drive_while_a_device_wide_signal_is_out(
     window = teardown_threads()
     monkeypatch.setattr(window._drive_picker, "current_device", lambda: "/dev/sr0")
     opened: list[str] = []
+    decided: list[Any] = []
 
     def probe(device: str) -> str:
         opened.append(device)
@@ -16314,15 +16327,18 @@ def test_the_app_never_opens_the_drive_while_a_device_wide_signal_is_out(
     holder.start()
     window._force_stop_thread = holder
     try:
-        window._poll_disc_media()
-        conditions = window._disc_retry_conditions("/dev/sr0", 0)
+        poll_the_tray(window)
+        window._with_tray_state("/dev/sr0", 0, decided.append)
+        settle_the_tray(window)
         assert opened == [], f"the drive was opened while being freed: {opened}"
-        assert conditions.drive_being_freed is True
+        assert [c.drive_being_freed for c in decided] == [True]
     finally:
         release.set()
         holder.join(timeout=2)
-    window._poll_disc_media()
-    window._disc_retry_conditions("/dev/sr0", 0)
+    poll_the_tray(window)
+    window._with_tray_state("/dev/sr0", 0, decided.append)
+    settle_the_tray(window)
+    assert [c.media_status for c in decided] == ["unavailable", "disc"]
     assert opened == ["/dev/sr0", "/dev/sr0"], opened
     window._force_stop_thread = None
 

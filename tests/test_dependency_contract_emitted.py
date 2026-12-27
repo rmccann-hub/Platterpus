@@ -332,6 +332,14 @@ _NOT_FORK_DESPITE_THE_LOGS: dict[str, str] = {
         "count (the EAC-layout log falls back to 'did not converge'), never the "
         "verdict."
     ),
+    "secure_rerip_converged": (
+        "UPSTREAM'S LINE, from upstream's own source, 2026-12-27: `Done; (%i out of %i "
+        "matches for current checksum %08X)` at cyanrip@b40c1f0:src/cyanrip_main.c:1163, "
+        "since its commit f37a3c20 of 2023-07-05. We declared it the fork's on "
+        "2026-08-21 on their answer for `secure_rerip_converged`, which checked *all "
+        "three `Secure re-read:` variants* (inbound/cyanripstatus20260821.md:100): the "
+        "right answer about another line, which is our `track_secure_verdict`."
+    ),
     "swap_addendum_crc": (
         "OURS. It parses the `[Platterpus auto-fix addendum]` block that "
         "`rip_addendum.render_addendum` writes. `addendum` appears zero times in the "
@@ -412,6 +420,55 @@ def test_a_fork_only_rule_is_declared_or_explicitly_unresolved() -> None:
         "`_UNRESOLVED_FORK_ATTRIBUTION` above. Do not delete this assertion: the "
         "published contract is what tells the fork which lines it is on the hook "
         "for, and an omission there is silent on both sides."
+    )
+
+
+#: Every string stock cyanrip could log, from its source (the file's head says how).
+_UPSTREAM_LINES: Path = _REPO_ROOT / "tests/fixtures/upstream_cyanrip_log_lines.tsv"
+
+
+def test_the_fork_only_marks_agree_with_both_sources() -> None:
+    """**The logs above are a sample; the two sources are the population** (R454).
+
+    2026-12-27: the published contract marked 43 lines as the fork's alone. Twelve
+    more are, which no committed fork log happens to carry (`Tray lock:`, `Drive
+    speed:`, `Pregap searches:` among them), and two of the 43 are upstream's. So
+    each rule is held against every line upstream's source can print and every row
+    of the fork's newest published inventory, both ways.
+    """
+    import re
+
+    import test_provider_contract_agreement as provider
+
+    generator = _load_generator()
+    # A label its source prints apart from the value (`Log FUN512: `) gets one.
+    upstream = [
+        provider._render(row.split("\t", 1)[1]) + value
+        for row in _UPSTREAM_LINES.read_text(encoding="utf-8").splitlines()
+        if not row.startswith("#")
+        for value in ("", "X")
+    ]
+    assert len(upstream) >= 1000, f"only {len(upstream)} upstream lines read"
+    # Their inventory records a format string without its indentation.
+    published = [
+        indent + provider._render(fmt)
+        for _where, fmt in provider._p2_rows()
+        for indent in ("", "  ", "    ")
+    ]
+    assert len(published) >= 450, f"only {len(published)} published lines read"
+    declared = set(generator._FORK_ONLY_RULES)
+    settled = set(_NOT_FORK_DESPITE_THE_LOGS) | set(generator._OUR_OWN_OUTPUT_RULES)
+    rules = {name: re.compile(p) for name, p, _ in generator._pattern_rows()}
+    in_stock = {n for n, p in rules.items() if any(map(p.match, upstream))}
+    in_fork = {n for n, p in rules.items() if any(map(p.match, published))}
+    assert len(in_stock) >= 20 and len(in_fork) >= 60, (len(in_stock), len(in_fork))
+
+    wrongly = sorted(declared & in_stock)
+    assert not wrongly, f"declared the fork's, and stock cyanrip prints them: {wrongly}"
+    missing = sorted(in_fork - in_stock - declared - settled)
+    assert not missing, (
+        f"the fork publishes these and upstream's source has none of them: {missing}. "
+        "Add them to `_FORK_ONLY_RULES` in scripts/emit_dependency_contract.py."
     )
 
 

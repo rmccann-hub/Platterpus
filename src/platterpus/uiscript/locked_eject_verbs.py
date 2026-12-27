@@ -255,7 +255,7 @@ class LockedEjectVerbsMixin:
                     self._hand_answered,
                     run.seconds,
                     run.tray_open,
-                    changed=le.media_changed(printed),
+                    stopped=le.disc_stop_line(printed),
                     opened_after_s=run.opened_after_s,
                     record=ler.as_reading(run.record.value if run.record else None),
                     exit_lock=le.lock_at_exit(printed),

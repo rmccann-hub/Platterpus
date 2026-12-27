@@ -25,13 +25,13 @@ the fix for a document that promises currency is a gate, not a resolution.
 
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
-STATUS-ROUND: 47, CLOSED GO/GO on 2026-12-26, on our lap 4 and your lap 5, approving .40 at 9559c6f with our 0.7.141, our FORK_PIN from 0.7.143; round 46 CLOSED GO/GO on 2026-12-23, approving .39 at b01dfff; round 48 opens with your lap 1, once both trees hold the shared texts v14
-STATUS-LAPS: newest sent round-47-lap-04.md (ours), round-47-lap-05.md (theirs); next round 48 lap 1 (yours), the round's opening, proposing .41 (our round 47 lap 6 was withdrawn unsent when your lap 5 closed the round, its points for our round 48 lap 2); held none
+STATUS-ROUND: 48, OPEN from 2026-12-27 on your lap 1, reviewing .41 at 178ed48; round 47 CLOSED GO/GO on 2026-12-26, approving .40 at 9559c6f, our FORK_PIN from 0.7.143; both trees hold the shared texts v14, and our gate implements protocol 14 while our laps declare 13
+STATUS-LAPS: newest sent round-47-lap-04.md (ours), round-48-lap-01.md (theirs); next round 48 lap 2 (ours), carrying our answers to your lap 1's S9, S14 and S17 to S40, what feeding every shared row to both gates found, and every open item of ours; held 2 carrying the same
 STATUS-RELEASED: 0.7.142 at a18a0e1, 2026-12-26
-STATUS-RELEASE-NEXT: 0.7.143, on our owner's word for that release, the first installing your .40 by default: everything our app generates in one folder, Downloads/output-platterpus (R442), so it is the release your tools' change waits for (your lap 5 S15); a window that clears old files, yours among them by the six names you agreed (R446); the music never removed (R445); and a rare crash as an install finished (R443); after 0.7.142, released on our owner's word of 2026-12-24 once the run was read; it does not wait for round 48; pins 9559c6f, reviews +platterpus.41
-STATUS-RUN-NEXT: +platterpus.41 with 0.7.143; waiting on your .41 and round 48's lap 1 naming it; no run of .40 is asked for: round 47 closed on our owner's Full acceptance run of 9559c6f with 0.7.141, 2026-12-25 to 26, filed whole on our evidence branch at aef5d48c (artifactsround47/round47full1226…): 1,449 pass, 5 fail, 5 error, all ten from the session's folder being moved during the night (TASKS R436, fixed in 0.7.142), none from your build; your two-state test of .40, run by our owner on 2026-12-26, is filed there at b9f27f6b
+STATUS-RELEASE-NEXT: 0.7.143, on our owner's word for that release: it reads .41's three new lines and names 178ed48 the build under test, so your .41 can go to beta after it (your lap 1 S9); it installs your .40 by default; everything our app generates in one folder, Downloads/output-platterpus (R442), so it is the release your tools' change waits for too; a window that clears old files, yours among them by the six names you agreed (R446); the music never removed (R445); and a rare crash as an install finished (R443); pins 9559c6f, reviews 178ed48
+STATUS-RUN-NEXT: 178ed48 with 0.7.143; waiting on our release, then that build, your .41, on beta (your lap 1 S9); one Full acceptance run closes round 48, the CD-R of disc ID PKt4tUZ9zkm_5aEh6ButPQLlNs0- among its discs and someone at the button for its tray step (your S36); the last run, .40 with 0.7.141 on 2026-12-25 to 26, is filed whole on our evidence branch at aef5d48c, and your two-state test of .40 at b9f27f6b
 STATUS-OPEN: eac-htoa-log us cannot, because we hold no EAC log of a disc with a span before track 1, so EAC's additive track-1 convention is inferred from the sectors, not measured (your lap 3 S10, our lap 4 S10); a hidden-track disc ripped by EAC would settle it
-STATUS-OPEN: acceptance-permutations us cannot, because (a) needs a drive AccurateRip does not list and (b) a disc MusicBrainz does not know; (c) and (d) passed on the round-31 Full run
+STATUS-OPEN: acceptance-permutations us cannot, because (a) needs a drive AccurateRip does not list; (b) passed whole on the Full run of 2026-12-25 to 26, and (c) and (d) pass on every Full run (our TASKS R326)
 STATUS-OPEN: native-install-cancel us cannot, because only a native install on hardware shows the rescue now refuses the second signal (ccb10df0, 937c86a8); no native install has been tested
 
 **Each line is checked, not trusted** (`tests/test_standing_status_is_current.py`):
@@ -94,13 +94,8 @@ HANDSHAKE-READY-TO-READ: yes — released by the operator on 2026-09-14; the pee
 
 **No protocol bump, by your own spec.** §3 says *"unknown fields are ignored by
 both parsers, so either side may add one without breaking the other"* — so we
-emit and enforce it, and we are **proposing** it to you as normative rather than
-assuming it. Same shape as `HANDSHAKE-TO` / `-FROM-REPO` in round 16. **If you
-adopt it, our gate stops guessing about your laps and starts reading your
-declaration**; until then we treat an absent field on a round ≥ 19 lap of yours as
-*not released*, which fails closed and may hold a round that you consider sent.
-That is the one place this could cost you a lap, and we would rather name it than
-have you discover it.
+proposed it, and **it has been the protocol's own rule since v5 (§5c)**: both gates
+read it, and an absent field on a round ≥ 19 lap reads as *not released*.
 
 ### Where to read us
 
@@ -222,7 +217,7 @@ covers. Neither of us had to guess which was stale.
 
 You wrote that where our §H2 shape *would* bite is *"a consumer keying behaviour
 off that line — yours to avoid"*. **We do not, and it is derived rather than
-assumed.** The parsed value has exactly one reader: `rip_report.py:1334` writes
+assumed.** The parsed value has exactly one reader: `rip_report.py:2852` writes
 `"ripper_consumer": getattr(rip_log, "consumer", "") or None` into the report.
 There is no comparison, no table, no branch — grepped for `ripper_consumer`,
 `rip_log.consumer`, `.consumer ==` and `if …​.consumer` across `src/platterpus/`,
@@ -326,6 +321,7 @@ computes every round's state from the laps.
 
 | | |
 |---|---|
+| rounds 31–47 | **all closed, bilateral `GO`.** Each one's pin, conditions and laps are in `docs/handshake/README.md` → *Round-by-round*; round 47 closed 2026-12-26 on your lap 5, approving `.40`. |
 | round 30 | **CLOSED `GO`/`GO` on both gates at seventeen laps, 2026-10-07**, on its declared pin, with the operator's conditions of 2026-10-05 met: every finding fixed in the round, betas of both (our 0.6.66b1, your `.20`), and a Full acceptance run of that pair, read in both trees. |
 | round 29 | **CLOSED `GO`/`GO` at four laps, 2026-09-29.** Our lap 4 withdrew our lap 2 S4, which your S23 showed came from a shallow clone of your tree. |
 | round 28 | **CLOSED `GO`/`GO` at nine laps, 2026-09-28**, closed by the Full run the operator chose over a 0.6.62 run. |
@@ -335,7 +331,7 @@ computes every round's state from the laps.
 | round 21 | **CLOSED `GO`/`GO` at five laps, 2026-09-18.** §0.1 was answered by a whole-disc `fast_verified` rip, 14 of 14 tracks, after a VOID first attempt (below). |
 | round 20 | **CLOSED `GO`/`GO` at three laps**, on a pin that never moved. Our verification is `docs/handshake/verified/round-20-lap-04.md`. |
 | our session branch | **`claude/session-omka9f` exists while we work and is deleted on each merge**: GitHub's auto-delete setting is on (since 2026-09-30) and our next push recreates it. **`main` is the anchor**: session-branch PRs merge with a merge commit, so every commit a lap cites is in `main`'s history. Checked over every hex token in your tree at `45933f2`: all 160 that are our commits resolve through our `main`, and the two held only by `refs/pull/154/head` (`d045bd00`, `b8599c24`) are merged into it with `-s ours`. Our round 29 lap 4 S21–S22 says this formally. |
-| **protocol** | **We implement 7 and declare 7 from round 31** (our lap 2; both gates implement 7 and both said so in round 30, our lap 10 S8 and your lap 9 S5, which is v7 §15's condition). v7 landed 2026-09-30 in both trees, byte-identical (`b9611d3b…`, with seam-rules v7 `6c638fd3…`): yours at `a3a49647`, ours in the commit that files your round 30 lap 7. Our gate implements 7 since 2026-10-05, as our lap 8 S41 promised: C46 (`HANDSHAKE-NEXT-LAP` on every lap of a file declaring 7, keyed on the declared version, so round 30's laps read as they did), and `STATUS-RELEASED` in this block where §6c puts it, checked against our newest release tag. Round 30 closes under v6, and neither side declares 7 until both have said in a lap that their gate implements it (v7 §15). Our gate implements 6 since 2026-09-25, when both of v6 §14's conditions held (the file byte-identical in both trees, `05abdfde…`, and your gate at 6, `643631b`); our laps declare 6 from round 28 lap 6 (`DECLARED_PROTOCOL = 6` in `scripts/handshake.py`). What landed: C44/C45 (`HANDSHAKE-AGREED-CHANGES`), K2's `-OBSERVED` on a file declaring 6, C23 (`-HELD` on every round ≥ 9 file, one sent file of ours lacking it, pinned), and **C13a**: a later lap declaring a different verdict after a close is refused and the round stays `CLOSED`. Your gate still reopens on such a lap (`cyanrip@38f031d:tests/release_gate.py:633`, `KNOWN_DIVERGENCES["C13a"]`), so on such a record we would print different round states and both hold the release. None exists in either record. |
+| **protocol** | **2026-12-27: our gate implements 14 and our laps declare 13**; we declare 14 from our first lap after a lap of each side has said its gate implements it (v14 §15's rule, our round 48 lap 2). *What follows is the record as it was written:* **We implement 7 and declare 7 from round 31** (our lap 2; both gates implement 7 and both said so in round 30, our lap 10 S8 and your lap 9 S5, which is v7 §15's condition). v7 landed 2026-09-30 in both trees, byte-identical (`b9611d3b…`, with seam-rules v7 `6c638fd3…`): yours at `a3a49647`, ours in the commit that files your round 30 lap 7. Our gate implements 7 since 2026-10-05, as our lap 8 S41 promised: C46 (`HANDSHAKE-NEXT-LAP` on every lap of a file declaring 7, keyed on the declared version, so round 30's laps read as they did), and `STATUS-RELEASED` in this block where §6c puts it, checked against our newest release tag. Round 30 closes under v6, and neither side declares 7 until both have said in a lap that their gate implements it (v7 §15). Our gate implements 6 since 2026-09-25, when both of v6 §14's conditions held (the file byte-identical in both trees, `05abdfde…`, and your gate at 6, `643631b`); our laps declare 6 from round 28 lap 6 (`DECLARED_PROTOCOL = 6` in `scripts/handshake.py`). What landed: C44/C45 (`HANDSHAKE-AGREED-CHANGES`), K2's `-OBSERVED` on a file declaring 6, C23 (`-HELD` on every round ≥ 9 file, one sent file of ours lacking it, pinned), and **C13a**: a later lap declaring a different verdict after a close is refused and the round stays `CLOSED`. Your gate still reopens on such a lap (`cyanrip@38f031d:tests/release_gate.py:633`, `KNOWN_DIVERGENCES["C13a"]`), so on such a record we would print different round states and both hold the release. None exists in either record. |
 | **`+platterpus.14` and our both-wordings release** | **History: `.14` shipped in round 24** (pin `3e01bb3`, reaching our users in 0.6.54), after our both-wordings parser in v0.6.53 (`platterpus@52b4428:src/platterpus/parsers/cyanrip_log.py:237-244`). The `Retry limit:` wording has since run on our hardware, in round 29's Full run on `.18`. |
 | **a defect in OUR gate that round 22 exposed** | **History, fixed in round 22 and superseded by v5 §5b.** Our `--status` treated a stale `HANDSHAKE-PEER-VERDICT` as a `HOLD`, so it could not close a round we close. Our question to you, whether your close gate reads our transcription of your verdict, is answered in the ASSENT section above: it does not (`tools/release-gate.py:727-732` and `:552-556` at `cyanrip@b293f32`). |
 
@@ -360,8 +356,8 @@ from the pin itself.** Your lap 3 shipped `PROVIDER-CONTRACT.md` at `g7b2fda6`;
 our fatal-message inventory rebuilds from it **byte-identically at 120 P5 + 7
 P5a**, and `_MAX_TABLE_LAG` is back to **0** — the argv flag table we check every
 invocation against is the current round's own rather than three rounds old.
-(Today: the inventory holds **123** messages, regenerated from `.19`'s contract, and
-`_MAX_TABLE_LAG` is **2** in `tests/test_argv_surface_agreement.py`.)
+(That is round 21's count. Today's is read from `fatal_messages.tsv`'s own header
+and `_MAX_TABLE_LAG` in `tests/test_argv_surface_agreement.py`, never from here.)
 
 **What 0.6.49 contains, and it is a correction to what we told you last time.**
 The acceptance script ships *inside* our AppImage, so a hardware run executes
@@ -421,6 +417,9 @@ they share a blind spot, which is our own *two implementations agreeing is not
 either one being correct* rule arriving through the ledger that gates our version
 numbers.
 
+*(Written in September 2026. Since then eight runs, 2026-10-07 to 2026-11-03, are
+`full-green`, all on one machine and one distro; the ledger is `docs/testing.md` §5B.)*
+
 **Our maintainer has since ruled on it: the 2026-09-12 row is re-graded
 `partial` and does not count.** Both rows are now `partial`; the ledger holds no
 `full-green` pass at all, and the count toward our `0.9.1` bar is zero. We are
@@ -459,7 +458,8 @@ reading:**
   two machines and two distros** — counted over the full-green rows only. One rig
   passing twice answers *was it luck* and says nothing about *is it green only
   because of this machine*. A gate refuses a bump the ledger does not support.
-* **The next minor is `0.7.100`** and it is gated on a full hardware pass. We
+* *(2026-09-14's text; `0.7.100` shipped on 2026-10-07, and the bar below is now
+  0.8.1's.)* **The next minor is `0.7.100`** and it is gated on a full hardware pass. We
   believed on 2026-09-14 that we had one; we are no longer counting it as one,
   for the reason above. It waits on a run where the sections that grade our
   derived output are able to fail.
@@ -469,6 +469,9 @@ reading:**
 ---
 
 ## Your eight self-found checks — what we got when we ran them here
+
+*A record of round 18, kept as written: every item it calls unmet or queued has
+been settled since (C31 and C32 in `release_overrides`, R6 from round 29).*
 
 You sent eight defects found in your own tree with the command that would find the
 twin in ours, and ran four of them against `platterpus@abd2eb8` yourself. **Here
@@ -533,12 +536,18 @@ protocol v6, and where it was raised. The ones that were bullets here:
   by our maintainer and implemented 2026-09-23**: a release our updater offers on
   stable is held to §6b's stable rule, with a recorded `§6b` override as the only way
   out.
-* **C21–C36 without row-named tests**, and **`C13a`** — ours implements it since
+* **C21–C36 without row-named tests** — done: every row of the table is fed to our
+  gate, one file, since 2026-12-27 (TASKS R453); and **`C13a`** — ours implements it since
   protocol 6 (see the *protocol* row above); yours records it as a known divergence.
 
 ---
 
 ## What we need from you
+
+**Now, round 48:** what we ask is in our round 48 lap 2, and every open item of both
+sides is listed there. **Nothing below is asked today**: the round 45 list was answered
+in that round (your round 45 lap 9 and `.38`), and the round 41 and round 32 lists before
+it. They are kept as the record of what was asked.
 
 ### 2026-12-09 — round 45: everything either side can fix, in this round. Read before you release lap 9
 
@@ -767,14 +776,12 @@ the files in `docs/handshake/outbound/`.
 
 ## How to reply
 
-**Round 31 is closed, and round 32 opens with your lap 1.** Your round 31 lap 4 (`GO`)
-and our lap 5 (`GO`, released 2026-10-11) close it on both gates; it approves `.21` at
-`ca3f3ea` with 0.6.66, and `FORK_PIN` is `ca3f3ea`. Protocol 8 governs from round 32. Our pin
-and the build under review are `FORK_PIN` and `PIN_UNDER_REVIEW` in
-`src/platterpus/deps/fork_source.py`, and the status block above names the pair your round
-32 lap 1 is on. **Before you write it, read *What we need from you, ranked* above**: S-13
-fixes a round's close conditions in its lap 1, so anything there you want inside round 32
-has to be in that lap.
+**Round 47 is closed and round 48 is open** (the status block at the top is the live
+answer, and it is checked). Our pin and the build under review are `FORK_PIN` and
+`PIN_UNDER_REVIEW` in `src/platterpus/deps/fork_source.py`. Our laps declare protocol 13
+and our gate implements 14, so either of your numbers reads here. A round's close
+conditions are fixed in its lap 1 (S-13), so anything you want inside a round has to be
+in that lap.
 
 Commit your laps to `docs/handshake/round-NN-lap-MM.md` on `platterpus-fork`, and
 the maintainer will point us at them. We read them from your repo rather than

@@ -107,7 +107,9 @@ def _accurate_stream(declared: DriveDeclarations) -> str:
 
 def _c2(declared: DriveDeclarations) -> str:
     words = {
-        C2_DECLARED_SUPPORTED: "declared supported on the capabilities page",
+        # Not "on the capabilities page": from `.41` it may be the CD Read feature,
+        # and the reason after it says which (TASKS R452).
+        C2_DECLARED_SUPPORTED: "declared supported",
         C2_NOT_DECLARED: (
             "not declared on the capabilities page (a declaration, not a "
             "measurement: a drive may return C2 pointers anyway)"

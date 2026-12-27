@@ -102,14 +102,14 @@ Platterpus/
 `script-language.md`, `seam-commands.md`, `seam-rules.md`, `session-log.md`, `test-plan.md`,
 `TEST-VERIFICATION-CHECKLIST.md`, `testing.md`, `ux-design-principles.md`.
 
-**`scripts/`** (41):
+**`scripts/`** (42):
 `build_walkthrough_media.py`, `check.py`, `check_bundled_verifier.py`, `check_commit_subjects.py`,
 `check_test_count.py`, `ctdb_verify.py`, `eac_parity.py`, `emit_bom.py`,
 `emit_dependency_contract.py`, `emit_diagrams.py`, `emit_envelope.py`, `emit_getting_started.py`,
 `emit_rig_scripts.py`, `emit_ripper_inventory.py`, `emit_roadmap.py`, `emit_script_language.py`,
 `evidence_file.py`, `evidence_fixtures.py`, `evidence_manifest.py`, `evidence_move.py`,
 `evidence_names.py`, `evidence_trees.py`, `file_versions.py`, `handshake.py`, `lap_language.py`,
-`lap_turn.py`, `mutation_sweep.py`, `next_round_opener.py`, `pr_steward.py`, `pr_steward_github.py`,
+`lap_standing.py`, `lap_turn.py`, `mutation_sweep.py`, `next_round_opener.py`, `pr_steward.py`, `pr_steward_github.py`,
 `preflight.py`, `probe_argv_surface.py`, `refresh_run_estimate.py`, `release_attestation.py`,
 `render_eac_log.py`, `revert_probe.py`, `rip_report.py`, `round_digest.py`, `tree_lock.py`,
 `update_drive_offsets.py`, `verify_log_surface.py`.
@@ -128,7 +128,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (234):
+**`src/platterpus/`, the top level** (235):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -177,7 +177,8 @@ Platterpus/
 `setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
 `svg_picture.py`, `tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`,
 `time_left.py`, `tool_paths.py`, `track_proof.py`, `track_record.py`, `track_record_reads.py`,
-`track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `unfinished_refix.py`,
+`track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `tray_reading.py`,
+`unfinished_refix.py`,
 `ungraded_record.py`, `unreadable_passes.py`, `unreadable_track.py`, `unreadable_words.py`,
 `unrecognised_output.py`, `unsure_positions.py`, `update_attestation.py`, `update_check.py`,
 `update_install.py`, `update_reply.py`, `update_version_guard.py`, `user_dirs.py`,
@@ -245,7 +246,7 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (74):
+**`src/platterpus/ui/`** (75):
 `accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_again_row.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
 `drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
@@ -259,7 +260,8 @@ Platterpus/
 `main_window_kernel_link.py`, `main_window_picker.py`, `main_window_provision.py`,
 `main_window_remake.py`, `main_window_rip.py`, `main_window_rip_on_insert.py`, `main_window_run_tests.py`,
 `main_window_settings.py`, `main_window_shared.py`, `main_window_stop_track.py`,
-`main_window_tags.py`, `main_window_update.py`, `main_window_work_time.py`, `message_boxes.py`,
+`main_window_tags.py`, `main_window_tray_poll.py`, `main_window_update.py`,
+`main_window_work_time.py`, `message_boxes.py`,
 `no_drive_notice.py`, `old_rip_dialog.py`, `plain_text.py`, `post_rip_record.py`,
 `release_picker.py`, `rip_controls.py`, `rip_progress.py`, `ripper_picker.py`, `scroll_guards.py`,
 `setting_homes.py`, `settings_dialog.py`, `settings_groups.py`, `setup_needed_notice.py`,
@@ -611,6 +613,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`library_move.py`** — moves a finished rip's album folder into the user's library folder (Settings "Move finished rips to"; the caller gates it on post-rip settlement). Pure, never raises, returns a `MoveResult`; never overwrites (collisions get a "(N)" sibling) and refuses self-nesting/workspace-root moves.
 - **`cli_compare.py`** — terminal glue for `--compare` / `--assemble-best-of`; printing + exit codes only, all logic (and tests) in `rip_compare`.
 - **`drive_media.py`** — optical-media presence polling (disc inserted/removed) so a freshly-inserted disc is picked up automatically after an eject/cancel; decision logic split from the probe so it's testable without a drive. An "unavailable" reading is bridged, never remembered as a state (2026-09-28: it had swallowed an insertion on the rig).
+- **`tray_reading.py`** (2026-12-27, TASKS R428) — asks the drive about its tray on a daemon thread, one question per drive at a time (`TrayReader`): the open and the ioctl of `drive_media.probe_disc_status` wait inside Linux, with no time limit, while it recovers a failed link or another program's drive command runs, so the window never makes them itself. A second asker joins the question that is out; an answer slower than a second is logged with its time. `once_closed` makes a drive-freeing thread wait, bounded, until our own question has let go. Pure; the window's half is `ui/main_window_tray_poll.py`.
 - **`drive_presence.py`** — is the drive still there? One question to the kernel (`read_presence`: the device node, `/sys/block/<name>`, and its `device/state`), answered present, gone or not determined, never by opening the drive, so a busy drive is never read as a gone one; `identify` gives a listed drive its drive-profile key, and `take_look` does both for one moment, on the caller's thread. Used by the window (TASKS R418) and a script run (R419). Qt-free, never raises.
 - **`folder_watch.py`** (2026-12-26, TASKS R436) — what became of a folder while something was written into it. `FolderWatch` holds it open and asks the kernel: PRESENT, MOVED (and to where: the name is believed only if it leads back to the same folder), DELETED, GONE, or NOT_DETERMINED, which is never read as a departure. A rip holds its output folder for as long as cyanrip runs in it (`workers/rip_worker.py`), a test run its own folders. `left_sentence` is what a person is told.
 - **`drive_watch.py`** — the state machine over those looks: a drive seen here and then gone for ten seconds is LOST (the kernel's own spin-up allowance), and it comes BACK, MOVED to another device name (same drive-profile key, never a lookalike that was there all along) or REPLACED by another drive. Pure; the clock is injected. The visible half is `ui/main_window_drive_gone.py`.
@@ -730,7 +733,7 @@ Implements brief P0 #11. **All** dependency checks live here. CLAUDE.md Critical
 - **`version.py`** — small helper: parse a version string out of CLI output using a named-group regex, compare semver-ish strings against a minimum. Tiny, well-tested.
 - **`step_engine.py`** — the shared vocabulary both host step-engines speak: `StepStatus`/`StepResult` (per-step outcome), the injectable `CommandRunner` Protocol + its real `SubprocessRunner`, and the `StepEngine` Protocol one worker drives both arms through. Lives here (not in `host_setup`) so the teardown engine doesn't depend on the setup engine for its core types (KDD-21).
 - **`setup_failure_text.py`** — `explain_setup_failure`: maps a failed host-setup step (its id and its raw detail — the last line a command printed, or the step engine's own `command not found` / `timed out` / `exit N`) to a known cause (`pkexec` missing, the password prompt refused, Distrobox or Podman missing, no network, a timeout, a failed build, or unknown) with a plain headline and an action naming the window's retry button. The raw detail is carried unchanged for the setup window's details line. Pure and never raises, because it reads external output (a hypothesis property in `tests/test_setup_failure_text.py`). Added for the UX review of 0.7.127, finding F3: the window led with `command not found: pkexec ([Errno 2] …)`.
-- **`host_teardown.py`** — the **teardown arm**, shared by the in-app Uninstaller and `uninstall.sh` (TASKS R190, "include everything in the uninstaller"): **scan** each item of `install_footprint.footprint` (a probe that cannot answer is `unchecked`, never "absent") → **plan** (`uninstall_plan`) → **remove** each item independently (one failure never stops the rest; the logs are kept when anything failed; the image's users are re-checked where the removal happens) → rebuild the menu cache on every path → **re-scan**, so the report names what is still present. Removes everything Platterpus created by default: the `ripping` container (exact NAME match), its image when no other container uses it, only the `~/.local/bin` files Distrobox wrote, shortcuts, AppImages, partial downloads, `~/.cache/platterpus` (the fork's source), Picard with its data, runtime and the flathub user remote when unused, rig folders, older versions' folders, settings, logs and a checkout's `.venv`. Rips go only when asked, from the folder the settings name (`user_locations.safe_rips_folder` refuses `/`, home and anything above it); Distrobox/podman only when the install note (`system_packages_marker`) says we installed them and the user ticks the box. Commands run through `uninstall_runner.UninstallRunner` (a `KillableJob`), so cancel kills the one in flight.
+- **`host_teardown.py`** — the **teardown arm**, shared by the in-app Uninstaller and `uninstall.sh` (TASKS R190, "include everything in the uninstaller"): **scan** each item of `install_footprint.footprint` (a probe that cannot answer is `unchecked`, never "absent") → **plan** (`uninstall_plan`) → **remove** each item independently (one failure never stops the rest; the logs are kept when anything failed; the image's users are re-checked where the removal happens) → rebuild the menu cache on every path → **re-scan**, so the report names what is still present. Removes everything Platterpus created by default: the `ripping` container (exact NAME match), its image when no other container uses it, only the `~/.local/bin` files Distrobox wrote, shortcuts, AppImages, partial downloads, `~/.cache/platterpus` (the fork's source), Picard with its data, runtime and the flathub user remote when unused, rig folders, older versions' folders, settings, logs and a checkout's `.venv`. The music is never removed: an item that is the music folder, is in it, or holds it stays, and the report says so (`user_locations.would_take_music`, TASKS R445); Distrobox/podman only when the install note (`system_packages_marker`) says we installed them and the user ticks the box. Commands run through `uninstall_runner.UninstallRunner` (a `KillableJob`), so cancel kills the one in flight.
 - **`install_footprint.py`** — the ONE list of everything Platterpus creates, in removal order, grouped by the choice that governs it (always / settings / logs / Picard / system packages; never the music, TASKS R445). `tests/test_install_footprint.py` holds it to the writers: it runs AppImage integration and `install-appimage.sh` into a fake home and requires the scan to find every file, compares the other writers' constants, and sweeps every module that names `$HOME`.
 - **`container_identity.py`** — the ripping container's identity (its ID, creation time and image) read from rootless podman's own `containers.json`, with no process and no new dependency; the parser never raises (a hypothesis property), and a container it cannot see is *not determined*, never *changed*. The dependency check reads it on its worker thread and carries it on `DependencyReport.ripping_container`, where a drive's setup stamp reads it (TASKS R310).
 - **`user_locations.py`** — `Locations` (home, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and the Desktop folder read from `user-dirs.dirs`, so a localized one is found without running `xdg-user-dir`), `rips_setting` (the settings' `output_dir`, read with `tomllib` alone), and `would_take_music`, which the uninstaller and the clean-up ask of every path: true for the music folder, anything in it and anything that holds it (TASKS R445). Pure apart from those two small reads.
@@ -793,6 +796,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`main_window_stop_track.py`** — `StopTrackMixin`: *Stop this track* beside Cancel (TASKS R49). Follows each rip's worker (`stop_track_ready`, `current_track`, `track_stopped_on_request`), enables the button only on a pass handed the stop file, writes the request on a daemon thread through `StopTrackWriter` (a queued signal back), and says what cyanrip did in its own words with ⓘ in the live log, the status bar and to a screen reader, and on the track's row (`ⓘ Stopped on request`).
 - **`main_window_kernel_link.py`** — `KernelLinkMixin`: after every rip, starts `kernel_link.check_rip_window` for that rip's window on a post-rip daemon (`_launch_post_rip_daemon`, so the answer carries the rip's generation and lands in its own album), then writes the answer into that album's report and EAC-layout log through the same path CTDB's answer takes, and logs a link error at WARNING. A measurement that feeds no verification gate (TASKS R254).
 - **`main_window_disc_return.py`** — `DiscReturnMixin`: a disc that leaves the drive and comes back keeps the release the user chose. Before a believed removal clears the view, or before a `drive_media.RETURNED` disc (an empty tray shorter than `REMOVAL_CONFIRM_S`: the drive flickering) is re-read, the disc's state is parked (`ParkedDisc`: release, chosen marker, cover, the track table as typed); when the next read finds the same MusicBrainz disc ID it is restored and no lookup runs, and a different disc is cleared. A Rescan or a drive change drops it. Added 2026-10-26 for run A on 0.7.112.
+- **`main_window_tray_poll.py`** (2026-12-27, TASKS R428) — `TrayPollMixin`: the media poll in its two halves, the question every 2.5 s and, when the answer lands, every condition read again (a rip, a disc read, another drive, a freeing, or a read that taught the watcher better meanwhile), then the insertion, the return or the removal it means. It was part of `main_window_drive.py`.
 - **`main_window_drive_gone.py`** — `DriveGoneMixin` (TASKS R418): a tray poll that cannot read the drive starts a look for it on a daemon thread; the queued answer puts "⚠ … is not answering" on the Drive row and the list entry, or selects the drive again where it came back and re-reads its disc, keeping the chosen release and the edits when the disc ID is the same (`main_window_disc_return`). Nothing is done while a rip, a scan or a scripted ripper command uses the drive. The decisions are in `drive_watch.py`.
 - **`main_window_deps.py`** — `DependencyMixin`: the GUI side of the dependency subsystem — probes via the injected `DependencyManager`'s `check_all` (off-thread), routes any missing deps through `_resolve_missing_unified` (setup wizard / live-progress `PendingInstallsDialog` / manual dialog), shows the summary, and offers to install any optional dependency that is missing, through the same unified dialog (`_offer_optional_install`). All detection logic stays in `deps/` (Critical Rule #6); resolution routing is UI-coupled and lives here (the manager's unused `resolve_missing` cascade was removed — audit #33).
 - **`dependency_check_status.py`** — every sentence the dependency check shows a person, as pure functions: the running message (with the overall deadline), "already running" for a second click, the outcome that replaces it, the wait-for-another-dialog and gave-up lines, the overdue backstop, and `dependency_summary_line` — the one verdict both the status bar and About's Setup section show, so the two cannot describe one report two ways. Written for the 2026-09-28 report that *Check dependencies* "seems to freeze, not respond, or give no error": the check never blocked the window, but every one of those states was a sentence nobody showed. It never says "all present" about a check that stopped part-way; `deps.manager.describe_unchecked` is its one wording of that.
@@ -995,6 +999,13 @@ Also tracked and previously unlisted here (added 2026-09-13): OWNERSHIP.md (the 
 - `scripts/check_bundled_verifier.py` — proves a built AppImage's OWN Python can verify a release attestation (sigstore imports lazily, so nothing else notices)
 - `scripts/release_attestation.py` — run by release.yml: picks + checks the attestation bundle the updater will accept, before the release becomes visible
 - `scripts/lap_language.py` — CLI: check a handshake lap written in LSL (the fork's lap language)
+- `scripts/lap_standing.py` — holds a lap of ours to listing every open item of both sides and asking the other to agree (R449)
+- `scripts/lap_turn.py` — who released the last lap, and who holds the next, from both sides' published laps
+- `scripts/next_round_opener.py` — holds a closing lap of ours to saying that the next round is the provider's to open
+- `scripts/emit_roadmap.py` — writes TASKS.md's roadmap block and the pending parity list from the R table (R367)
+- `scripts/check_commit_subjects.py` — checks each new commit subject's grammar
+- `scripts/check_test_count.py` — refuses a CI run that collected fewer tests than `tests/collected-tests-baseline.txt`
+- `scripts/pr_steward_github.py` — reads from the GitHub API what `pr_steward.py` judges
 - `scripts/emit_bom.py` — generates bom.cdx.json + DEPENDENCIES.md's full-map block (has --check)
 - `scripts/emit_getting_started.py` — writes the README's Getting started section from the packaged guide (KDD-42)
 - `scripts/emit_diagrams.py` — draws the guide's and the contributor docs' SVG diagrams (has --check; R314, R316)
@@ -1311,7 +1322,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-48 | Derived formats may grow beyond MP3, WavPack and WAV; one drive at a time; AccurateRip submission stays deferred (decided 2026-11-25) | in force | — |
 | KDD-49 | The setup wizard builds the approved build as the fork's manifest says, `-Ddeclare_released=true` included (decided 2026-11-25) | in force | — |
 | KDD-50 | Set up drive measures the offset with cyanrip's `-f`: by itself only for a drive with no offset, saved only when two tracks agree (decided 2026-11-25) | in force | — |
-| KDD-51 | CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09) | in force | — |
+| KDD-51 | CTDB submission is in scope, gated on the CTDB server accepting our client; amends KDD-12 and KDD-14 (decided 2026-12-09) | amended | its own amendment of 2026-12-16 |
 | KDD-52 | Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12) | in force | — |
 | KDD-53 | We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21) | in force | — |
 | KDD-54 | Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26) | in force | — |
@@ -1848,7 +1859,7 @@ is the decision log failing at the one thing it is for. All three were live in
   0.8.1 up and nothing is easier to reach. `tests/test_no_stale_version_claims.py`
   gates at 0.8.1.
 
-**Status, 2026-12-24:** the ledger carries forty-three rows, and eight are `full-green`:
+**Status, 2026-12-27:** the ledger carries forty-five rows, and eight are `full-green`:
 the 2026-10-07 Full acceptance run on app 0.6.66 and the 2026-10-12 Full acceptance run on app 0.7.103, both
 against `ca3f3ea` (`.21`), the 2026-10-13 Full acceptance run on app 0.7.104 against `200530e`
 (`.22`), round 32's test, and the 2026-10-16 Full acceptance run on app 0.7.106 against `891c79e`
@@ -1856,7 +1867,7 @@ against `ca3f3ea` (`.21`), the 2026-10-13 Full acceptance run on app 0.7.104 aga
 maintainer's rulings, with E2 recorded as not covered). The first met `0.7.100`'s gate.
 The 2026-10-14 run on 0.7.105 is `partial` for one ARCHIVAL step that could not run (K2's
 cover-art check, blocked by the Cover Art Archive's HTTP 500). Every other row is
-`partial`, the four 0.7.112 runs of 2026-10-21 and 22 among them, and each one's reason is in `docs/testing.md` §5B. All forty-three rows are
+`partial`, the four 0.7.112 runs of 2026-10-21 and 22 among them, and each one's reason is in `docs/testing.md` §5B. All forty-five rows are
 **one** machine and **one** distro, the BDR-209D on Bazzite, so 0.8.1's floor of two
 `full-green` rows on two machines and two distros is still one machine and one distro
 short.
@@ -2840,9 +2851,10 @@ disc: raise `MIN_AGREEING_TRACKS` and the sentence in `accept`. Turn it off: mak
 automatic search. Each change has a test that names it (`tests/test_cache_check_auto.py`,
 `tests/test_cyanrip_backend.py`).
 
-**Not done (TASKS R250).** A second disc that agrees does not yet confirm the offset: the
-ledger records the source, not the disc, so two searches of one disc would look like two
-discs. And a found offset that loses to a saved one is said in the log, not on screen.
+**Done 2026-12-03 (TASKS R250).** A second, different disc in AccurateRip that agrees
+confirms the offset (the profile keeps the disc, so two searches of one disc do not look
+like two), and a found offset that loses to a saved one is said on screen
+(`offset_search_outcome.py`).
 Hardware: `-f` has been graded on one drive (the reference BDR-209D, +667, 14 of 14 tracks
 agreeing in 32 s on 2026-11-25).
 
@@ -2871,6 +2883,9 @@ what was believed. AccurateRip submission is unchanged: it stays deferred (R52; 
 **How to change it later.** If the server refuses, record its answer on R43 and move CTDB
 submission back to the out-of-scope list in `TASKS.md` with a pointer here.
 
+**Amended 2026-12-16 (R43, the owner's answers that day).** Built before the server was asked,
+and gated shut in the code: `ctdb/submission_gate.SUBMISSION_ALLOWED = False`, so nothing is
+sent until the owner says so. The Full acceptance run checks what would be sent, read-only.
 
 ### KDD-52 — Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12)
 
@@ -2957,8 +2972,9 @@ TEST made is in that test's own folder and goes with the test.
 
 **With the fork.** The folder is proposed to it as one shared place, with what each side may
 clear, in a lap (the owner, 2026-12-26: *"make sure to discuss this with fork in the laps to
-make sure both are on the same page with where files go and cleanup"*). Until it agrees, the
-decision binds our side only.
+make sure both are on the same page with where files go and cleanup"*). It agreed the
+same day (its round 47 lap 5 S15 and S26, its US-86): its three tools move after the release
+of ours that makes the folder, 0.7.143.
 
 **How to change it later.** The owner's to change. The folder is one constant
 (`paths.OUTPUT_DIR`); a move also needs `old_places.py` to bring the log along and a line in

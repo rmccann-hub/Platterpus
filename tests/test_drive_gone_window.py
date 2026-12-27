@@ -17,7 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from conftest import stop_window_threads
+from conftest import poll_the_tray, stop_window_threads
 from PySide6.QtWidgets import QApplication
 from test_ui_main_window import _detail, _FakeBackend, _FakeMb, _make_window
 
@@ -98,7 +98,7 @@ class _Rig:
     def tick(self, seconds: float = 2.5) -> None:
         """One media poll, and whatever it started, to the end."""
         self.computer.now += seconds
-        self.window._poll_disc_media()
+        poll_the_tray(self.window)
         self.settle()
 
     def settle(self) -> None:
@@ -413,10 +413,22 @@ def test_choosing_another_drive_stops_the_waiting(rig: Callable[..., _Rig]) -> N
 
 @pytest.mark.parametrize("busy", ["rip", "cyanrip step", "freeing"])
 def test_nothing_follows_the_drive_while_something_of_ours_uses_it(
-    rig: Callable[..., _Rig], busy: str
+    rig: Callable[..., _Rig], busy: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The look was started while idle and lands after a rip or a command began:
     a disc read then would put a second reader on the drive."""
+    # The look is held until the drive is in use. Left alone, a fast one can land
+    # inside `poll_the_tray` itself, while the drive is still free, and this failed
+    # so on a busy machine, 2026-12-27.
+    may_look = threading.Event()
+    take_look = drive_presence.take_look
+
+    def held(*args: object, **kwargs: object) -> object:
+        assert may_look.wait(10.0), "nobody let the look go"
+        return take_look(*args, **kwargs)  # type: ignore[arg-type]  # passed on as given
+
+    may_look.set()
+    monkeypatch.setattr(drive_presence, "take_look", held)
     here = rig()
     here.computer.unplug("sr0")
     for _ in range(6):
@@ -424,7 +436,8 @@ def test_nothing_follows_the_drive_while_something_of_ours_uses_it(
     here.computer.plug("sr0", _PIONEER)
     reads = len(here.backend.disc_info_calls)
     window = here.window
-    window._poll_disc_media()  # the look starts here
+    may_look.clear()
+    poll_the_tray(window)  # the look starts here
     stop = threading.Event()
     holder = threading.Thread(target=stop.wait, daemon=True)
     if busy == "rip":
@@ -436,6 +449,7 @@ def test_nothing_follows_the_drive_while_something_of_ours_uses_it(
         window._script_console = SimpleNamespace(  # type: ignore[assignment]  # the one attribute read
             runner=SimpleNamespace(cyanrip_in_flight=True)
         )
+    may_look.set()
     here.settle()
     assert len(here.backend.disc_info_calls) == reads
     assert "not answering" in here.row()

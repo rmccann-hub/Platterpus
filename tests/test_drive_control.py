@@ -161,27 +161,68 @@ def test_in_container_uses_distrobox_enter() -> None:
 # --- force_stop_drive orchestration --------------------------------------
 
 
+def _force_stop(drive: _Drive) -> str:
+    """`force_stop_drive` on the stand-in host."""
+    return drive_control.force_stop_drive(
+        "/dev/sr0",
+        runner=drive.run,  # type: ignore[arg-type]  # a fake runner
+        kill=drive.kill,
+        pgid_of=drive.pgid_of,
+    )
+
+
 def test_force_stop_host_path_no_container_call() -> None:
-    # Device-scoped fuser succeeds (rc 0) → the broad name pkill is skipped, and
-    # no distrobox fallback. Precise kill only, then eject.
-    rec = _Recorder(returncode=0)
-    msg = drive_control.force_stop_drive("/dev/sr0", runner=rec)
-    cmds = [os.path.basename(c[0]) for c in rec.calls]
+    # The device-scoped kill reaches the reader → the broad name pkill is
+    # skipped, and no distrobox fallback. Precise kill only, then eject.
+    reader = _Proc(_READER, _READER)
+    drive = _Drive(reader)
+    msg = _force_stop(drive)
+    cmds = [os.path.basename(c[0]) for c in drive.calls]
     assert "distrobox" not in cmds
     assert cmds == ["fuser", "eject"]
+    assert reader.signals == ["KILL"]
     assert "spin down" in msg.lower()
 
 
 def test_force_stop_does_not_broadly_pkill_when_device_scoped_kill_works() -> None:
     """Regression (#23): the old code ran a name-matched `pkill cyanrip` FIRST,
     which would SIGKILL a cyanrip ripping a *different* disc on another drive.
-    When the device-scoped `fuser -k <device>` succeeds, the broad pkill must not
-    run at all — only the process holding THIS drive is touched."""
-    rec = _Recorder(returncode=0)
-    drive_control.force_stop_drive("/dev/sr0", runner=rec)
-    cmds = [os.path.basename(c[0]) for c in rec.calls]
+    When the device-scoped kill succeeds, the broad pkill must not run at all:
+    only the process holding THIS drive is touched."""
+    drive = _Drive(_Proc(_READER, _READER))
+    _force_stop(drive)
+    cmds = [os.path.basename(c[0]) for c in drive.calls]
     assert "pkill" not in cmds  # no by-name kill that could hit an unrelated rip
     assert cmds[0] == "fuser"  # the precise, device-scoped kill went first
+
+
+def test_force_stop_never_signals_this_app() -> None:
+    """TASKS R428: the drive is asked about its tray on a thread now, so this app
+    can be holding it when Force stop is pressed. `fuser -k` SIGKILLs every
+    holder, this process included; the reader must go and this app must not."""
+    reader, this_app = _Proc(_READER, _READER), _Proc(os.getpid(), os.getpgid(0))
+    drive = _Drive(this_app, reader)
+    _force_stop(drive)
+    assert this_app.signals == [], "Force stop signalled Platterpus itself"
+    assert reader.signals == ["KILL"], "the reader was not stopped"
+    assert not any("-k" in call for call in drive.calls), "the blind form was used"
+
+
+def test_force_stop_looks_for_the_reader_by_name_when_only_this_app_holds_it() -> None:
+    """This app's own stuck question must not pass for a stopped reader."""
+    this_app = _Proc(os.getpid(), os.getpgid(0))
+    drive = _Drive(this_app)
+    _force_stop(drive)
+    assert this_app.signals == []
+    cmds = [os.path.basename(c[0]) for c in drive.calls]
+    assert cmds == ["fuser", "pkill", "distrobox", "eject"]
+
+
+def test_force_stop_still_kills_when_fuser_names_no_process() -> None:
+    """fuser says "held" and prints no PID: the blind form is what is left."""
+    rec = _Recorder(returncode=0)
+    drive_control.force_stop_drive("/dev/sr0", runner=rec)
+    assert ["-k" in call for call in rec.calls[:2]] == [False, True]
 
 
 def test_force_stop_falls_back_to_broad_pkill_then_container_when_fuser_misses() -> (
@@ -195,9 +236,9 @@ def test_force_stop_falls_back_to_broad_pkill_then_container_when_fuser_misses()
 
 
 def test_force_stop_kills_before_ejecting() -> None:
-    rec = _Recorder(returncode=0)
-    drive_control.force_stop_drive("/dev/sr0", runner=rec)
-    order = [os.path.basename(c[0]) for c in rec.calls]
+    drive = _Drive(_Proc(_READER, _READER))
+    _force_stop(drive)
+    order = [os.path.basename(c[0]) for c in drive.calls]
     assert order.index("fuser") < order.index("eject")
 
 

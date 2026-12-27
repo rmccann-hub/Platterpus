@@ -20,7 +20,13 @@ measurement. The wordings, each from the source that prints it:
   worded as the ``Accurate stream:`` line words its own declaration, the
   failed-query form unchanged and deciding first, and ``unknown (image)`` for a
   disc image, which has no capabilities page (read by the ``unknown`` pattern
-  below, reason ``image``).
+  below, reason ``image``);
+* the fork's ``.41`` (their round 48 lap 1 S7, our R452): ``declared supported by drive
+  (CD Read feature, not the capabilities page), not used``, for a drive whose page 2Ah
+  is silent and whose CD Read feature, ``001Eh`` of GET CONFIGURATION, declares C2
+  (``cyanrip@178ed480:src/drive_caps.c``, ``crip_c2_text``). The BDR-209D is one: every
+  record that asked it holds the feature. Where the feature is silent too, or did not
+  answer, the not-declared wording above stays.
 
 **Why the proposal exists, and why this module reads the old words the new way.**
 The fork's C2 probe of 2026-11-11 found that the Pioneer BDR-209D, whose page
@@ -32,8 +38,9 @@ So ``unsupported by drive`` was never a fact about the drive. It is what the
 page says. This module therefore reads BOTH spellings of each branch into ONE
 state, worded as a statement about the page:
 
-* ``declared_supported``: the page declares C2;
-* ``not_declared``: the page does not declare C2. **Never "the drive cannot"**: a
+* ``declared_supported``: the drive declares C2, on the page or, from ``.41``, in its
+  CD Read feature, and the reason says which;
+* ``not_declared``: the page does not declare C2, nor, from ``.41``, does the feature. **Never "the drive cannot"**: a
   drive whose page is silent may still return C2 pointers, as this one does;
 * ``unknown``: the capabilities query failed, so nothing was declared either way;
 * ``read_with_each_sector``: under ``.37``'s ``--read-c2`` the line says the rip
@@ -79,7 +86,8 @@ from platterpus import diagnostics
 
 log = logging.getLogger(__name__)
 
-#: The capabilities page declares C2 error pointers.
+#: The drive declares C2 error pointers: on its capabilities page or, from ``.41``, in
+#: its CD Read feature.
 C2_DECLARED_SUPPORTED: Final[str] = "declared_supported"
 #: The capabilities page does not declare them. A statement about the page: the
 #: BDR-209D's page is silent and the drive returns them (round 39 lap 3 S11).
@@ -128,6 +136,9 @@ _FIXED_WORDINGS: Final[dict[str, tuple[str, str]]] = {
         C2_DECLARED_SUPPORTED,
         "capabilities page",
     ),
+    # `.41`, round 48 lap 1 S7 (`cyanrip@178ed480:src/drive_caps.c`, `crip_c2_text`)
+    "declared supported by drive (CD Read feature, not the capabilities page), "
+    "not used": (C2_DECLARED_SUPPORTED, "CD Read feature, not the capabilities page"),
     # `.37`, under --read-c2 only (`cyanrip@a815ed3:src/drive_caps.c:120`)
     "read with each sector (--read-c2); positions in the --diagnostics record": (
         C2_READ_WITH_EACH_SECTOR,
@@ -156,9 +167,9 @@ def c2_declaration_state(value: str) -> tuple[str, str]:
     absence of the line is the caller's to decide), and ``reason`` is the
     ripper's parenthetical verbatim, "" when there is none:
 
-    * ``supported by drive``, ``supported by drive, not used`` and the proposed
-      ``declared supported by drive (capabilities page), not used`` →
-      ``declared_supported``;
+    * ``supported by drive``, ``supported by drive, not used`` and ``declared
+      supported by drive (…), not used``, naming the capabilities page or ``.41``'s
+      CD Read feature → ``declared_supported``;
     * ``unsupported by drive`` and the proposed ``not declared by drive
       (capabilities page, not measured)`` → ``not_declared``. The page's
       silence, never "the drive cannot";

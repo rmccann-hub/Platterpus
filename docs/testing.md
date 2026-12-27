@@ -3481,8 +3481,19 @@ Three things to carry:
 
 Gates: `test_C15_the_GATE_refuses_a_higher_protocol_not_only_the_helper`,
 `test_C15_the_gate_and_the_checker_give_ONE_answer`, the version-keyed split in
-`test_every_conformance_row_has_a_test_here` with `_BINDING_ROWS_WITHOUT_A_NAMED_TEST`,
-and `tests/test_every_inbound_lap_passes_check.py`.
+`test_every_conformance_row_has_a_test_here` (its ratchet of rows without one emptied on
+2026-12-24 and went), and `tests/test_every_inbound_lap_passes_check.py`.
+
+**And a test named for a row is a claim, not the row** (2026-12-27, TASKS R453). On
+2026-12-24 the last row without a named test got one, and we told the fork that all
+fourteen now had one. It asked a harder question of its own gate, *does the row's case, fed to the gate,
+change its answer*, and six of its rows failed it. Asked of ours, nine rows had tests
+that never called the gate and about twenty had tests that saw only one of its two
+answers, and behind them the gate closed a round it should have refused (C29). So for
+any table of rules: **feed the case to the thing that decides, twice, once with the one
+difference and once without, and assert that the answer moved.** A test that sees a
+refusal alone passes on a gate that refuses everything.
+Gate: `tests/test_every_row_changes_the_gates_answer.py`.
 
 ### §5.bp — A sent lap is an implementation too: it promised a trigger the code does not use
 
@@ -4146,7 +4157,7 @@ recorded, triaged and non-blocking.
 sizes cut from the one script (`uiscript/run_sizes.py`): **Quick** (under 10
 minutes), **Standard** (half an hour to two hours) and **Full** (about 5 to 16 hours at the
 test rig's recorded speed, 5 to 17 while a round tests a build other than the approved build,
-with every kind of disc it asks for, less with fewer, and 11½ to 12½ measured for one disc alone, as Run
+with every kind of disc it asks for, less with fewer, and 11½ to 12½ measured for one disc alone, 18 h 40 min with every kind, the damaged disc's reads included, on 2026-12-25 to 26, as Run
 tests works it out (TASKS R263); plus disc
 swaps and the damaged disc's re-read and hard tracks: since 2026-12-04, TASKS
 R260, it also runs every other pre-built test that uses the disc it starts
@@ -4593,11 +4604,14 @@ that is what the section costs, not what its title implies.
 | 2026-12-14 | 0.7.137 | maintainer | bdr209d | bazzite | partial |
 | 2026-12-19 | 0.7.138 | maintainer | bdr209d | bazzite | partial |
 | 2026-12-22 | 0.7.139 | maintainer | bdr209d | bazzite | partial |
+| 2026-12-25 | 0.7.141 | maintainer | bdr209d | bazzite | partial |
+| 2026-12-25 | 0.7.141 | maintainer | bdr209d | bazzite | partial |
 
 <!-- END-FIELD-EVIDENCE-TABLE -->
 
-**The seven rows of 2026-12-04 to 2026-12-22 were added on 2026-12-24** (TASKS R399), read
-from each run's own report on the evidence branch. All seven are `partial`:
+**The seven rows of 2026-12-04 to 2026-12-22 were added on 2026-12-24** (TASKS R399), and
+the two of 2026-12-25 on 2026-12-27 (R454), read from each run's own report on the evidence
+branch. All nine are `partial`:
 
 | Run | Build | Pass | Fail | Error | Blocked | Why it is `partial` |
 |---|---|---|---|---|---|---|
@@ -4608,6 +4622,8 @@ from each run's own report on the evidence branch. All seven are `partial`:
 | 2026-12-14, 0.7.137 | `.38` | 1,075 | 2 | 0 | 37 | N3 could not finish on that disc (R360) |
 | 2026-12-19, 0.7.138 | `.39` | 1,219 | 3 | 1 | 1 | the first to reach its end; R396 to R398 fixed what failed |
 | 2026-12-22, 0.7.139 | `.39` | 148 | 0 | 0 | 2,587 | stopped in section E, 27 s into the disc scan; nothing after it ran |
+| 2026-12-25, 0.7.141, from 04:53Z | `.40` | 152 | 5 | 0 | 2,579 | stopped in section E after 11 minutes, by our own fault (R432); evidence `4382a861` |
+| 2026-12-25, 0.7.141, from 15:36Z | `.40` | 1,449 | 5 | 5 | 0 | 18 h 40 min to its last step, every kind of disc given; all ten faults from its folder being moved to the Trash during the night (R436); evidence `aef5d48c` |
 
 The one-disc runs of 2026-12-10, -18, -22 and -23 have no row: they carry
 `counts_as_evidence: false` (above, *And only a FULL acceptance run is evidence*).
@@ -4924,9 +4940,9 @@ matches EAC in both rips. That is the disc, not a defect in either build. **It i
 second witness** either: one machine, one distro, one person, and failures in ARCHIVAL
 sections (`docs/handshake/artifactsround30/README.md` → *The 2026-10-05 run*).
 
-**Four rows are `full-green` (2026-10-07, 2026-10-12, 2026-10-13 and 2026-10-16),
-and every other row is `partial`.** The first met `0.7.100`'s gate. 0.8.1 needs two
-`full-green` rows on at least two machines and two distros, and all four are on one
+**Eight rows are `full-green` (2026-10-07, 10-12, 10-13, 10-16, 10-26, 10-28, 10-29 and
+11-03), and every other row is `partial`.** The first met `0.7.100`'s gate. 0.8.1 needs
+two `full-green` rows on at least two machines and two distros, and all eight are on one
 machine and one distro, so the count toward it is one machine of two.
 Recording the partials anyway matters: a ledger that held only successes would make
 the denominator invisible. Each `full-green` row is one where K1 and K2 *could* have

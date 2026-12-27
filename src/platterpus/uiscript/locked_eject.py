@@ -37,9 +37,10 @@ measured", in the line's own words, with nothing sent and nobody asked.
 (TASKS R397): on 2026-12-19 the owner pressed it and clicked nothing, cyanrip
 stopped on *Drive media changed* at 16:25:43Z, the app read the tray open 2 s
 after the rip ended, and the step said *nobody pressed the button*. So
-:func:`press_words` weighs cyanrip's line (:func:`media_changed`) and the app's
+:func:`press_words` weighs cyanrip's line (:func:`disc_stop_line`) and the app's
 media poll after the rip, and says what neither can tell; and since TASKS R402
-the rip's own record (``locked_eject_record``) says what the drive reported.
+the rip's own record (``locked_eject_record``) says what the drive reported. From
+``.41`` that line may itself carry the drive's word that its tray is open (R452).
 
 **And what the drive's lock read at the end** (the fork's round 47 lap 1 S5 and
 S20, their PP-21): from ``.40`` cyanrip's closing block says it in one line, ``Lock
@@ -92,7 +93,16 @@ _MAX_LINE_CHARS: Final[int] = 400
 #: most once a second) before each frame and stops the rip on a change
 #: (cyanrip@b01dfff:src/cyanrip_main.c:3123-3128, :196-205; exit 74, I/O error).
 MEDIA_CHANGED_WORDS: Final[str] = "Drive media changed, stopping!"
-_MEDIA_CHANGED: Final[re.Pattern[str]] = re.compile(r"^\s*Drive media changed\b")
+#: The two ways cyanrip says a rip ended over its disc: the words above and, from
+#: ``.41`` (the fork's round 48 lap 1 S6, TASKS R452), *Drive answered a read with no
+#: disc present (…, tray open), stopping!*, printed when a read meets the open tray
+#: before the check between frames does. A press can end a rip on either, so this
+#: step looks for both (``media_change.py`` reads the same two in a finished log).
+_DISC_STOP: Final[re.Pattern[str]] = re.compile(
+    r"^\s*(?:Drive media changed|Drive answered a read with no disc present)\b"
+)
+#: How the second says that the drive itself reported its tray open.
+_TRAY_OPEN_SAID: Final[str] = ", tray open)"
 
 #: How long ``press-eject-button`` watches the tray after its rip ends, before it
 #: asks the drive: on 2026-12-19 the tray opened about 2 s after the rip let go
@@ -190,15 +200,15 @@ def exit_lock_clause(lock: LockAtExit | None) -> str:
     )
 
 
-def media_changed(lines: Iterable[object]) -> bool:
-    """Whether a rip's output carries cyanrip's media-change stop. Never raises."""
+def disc_stop_line(lines: Iterable[object]) -> str:
+    """The line on which cyanrip ended a rip over its disc, or ``""``. Never raises."""
     try:
-        return any(
-            isinstance(line, str) and len(line) <= 8192 and _MEDIA_CHANGED.match(line)
-            for line in lines
-        )
+        for line in lines:
+            if isinstance(line, str) and len(line) <= 8192 and _DISC_STOP.match(line):
+                return line.strip()[:_MAX_LINE_CHARS]
     except (TypeError, RuntimeError):  # a list another thread changed: not seen
-        return False
+        return ""
+    return ""
 
 
 def lock_gate(line: str | None, *, rip_reading: bool) -> tuple[bool, str]:
@@ -283,7 +293,7 @@ def press_words(
     seconds: int,
     tray_open: bool,
     *,
-    changed: bool = False,
+    stopped: str = "",
     opened_after_s: float | None = None,
     record: TrayLockRecord | None = None,
     exit_lock: LockAtExit | None = None,
@@ -294,7 +304,7 @@ def press_words(
         answered,
         seconds,
         tray_open,
-        changed=changed,
+        stopped=stopped,
         opened_after_s=opened_after_s,
         record=record,
     )
@@ -306,12 +316,12 @@ def _press_clause(
     seconds: int,
     tray_open: bool,
     *,
-    changed: bool,
+    stopped: str,
     opened_after_s: float | None,
     record: TrayLockRecord | None,
 ) -> str:
     """The press's clause (R397). ``tray_open``: found open after the rip;
-    ``changed``: :data:`MEDIA_CHANGED_WORDS` in its output; ``opened_after_s``:
+    ``stopped``: :func:`disc_stop_line` of its output; ``opened_after_s``:
     when, after the rip ended, the app's media poll first read the tray open. The
     poll sleeps while a rip holds the drive, so neither says when it opened;
     ``record``, the rip's own record (R402, ``locked_eject_record``), can."""
@@ -328,12 +338,16 @@ def _press_clause(
     seen = [when, ler.record_clause(record)] if opened else [ler.record_clause(record)]
     # Nothing in a rip shows the tray shut or the lock held (fork R46 lap 11 S10).
     unseen = "; ".join(["the tray was not seen open", *seen])
-    if changed:
-        report = (
-            f"the drive's media-change report ('{MEDIA_CHANGED_WORDS}') after the "
-            f"press was asked for ({said})"
+    if stopped:
+        what = (
+            "the drive's media-change report"
+            if stopped.startswith("Drive media changed")
+            else "the drive's answer to a read"
         )
-        if opened or reported:  # the tray shown open shows the press too
+        report = f"{what} ('{stopped}') after the press was asked for ({said})"
+        if (
+            opened or reported or _TRAY_OPEN_SAID in stopped
+        ):  # the tray shown open shows the press too
             head = f"a press reached the drive under the lock: cyanrip stopped the rip on {report}"
             return "; ".join([head, *seen])
         # A media change has more causes than a press (the fork's R46 lap 9 S9).

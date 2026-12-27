@@ -211,9 +211,9 @@ def test_dot34s_invalid_toc_refusal_is_the_disc_class_with_its_own_sentence() ->
         formats.get(
             "Invalid TOC: track %i starts at LSN %i, not after track %i at LSN %i!"
         )
-        # The newest filed contract (`.40`'s, `round-47-lap-01-provider-
-        # contract-g4a7b8a6.md` line 1214) places it at
-        # `cyanrip@9559c6fd:src/cyanrip_main.c:1339`; the row is the same message,
+        # The newest filed contract (`.41`'s, `round-48-lap-01-provider-
+        # contract-gb5be292.md` line 1235) places it at
+        # `cyanrip@178ed480:src/cyanrip_main.c:1339`; the row is the same message,
         # and the site follows the source.
         == "cyanrip_main.c:1339"
     )

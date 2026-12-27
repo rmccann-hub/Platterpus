@@ -549,8 +549,8 @@ them; a second place is only ever a shortcut with the same name.
 * **Rip** — *Start rip*, *Rip as unknown album…*, *Find the release by hand…*,
   *Set cover art from file…*; the last two are also on the album's right-click
   menu on the disc panel, as shortcuts to the same items.
-* **Tools** — *Check dependencies*, *Diagnose drive access…*, *Run tests…*, and
-  *Uninstall Platterpus…* set apart at the bottom.
+* **Tools** — *Check dependencies*, *Diagnose drive access…* and *Run tests…*; *Clean up
+  old files…* and *Uninstall Platterpus…* are set apart at the bottom.
 * **Settings** — *Configure Platterpus…* (Ctrl+,), *Set up drive…*, *Change
   cyanrip build…*, then *Run setup again…* and *Add app shortcut…* for setup
   itself.
@@ -580,7 +580,7 @@ newer ripper build does, and answers both in one reply: what is current, what
 has an update, and a button to install each. If Platterpus has one, the app
 updates itself: the new version downloads in the background (its window shows
 the percentage and the time left, and you can cancel), is verified against the release's published
-checksum, and installs to `~/Applications` — then the app offers to
+checksum and its build attestation (one that fails either is not installed), and installs to `~/Applications` — then the app offers to
 restart into the new version. Nothing changes if the download fails or
 you cancel.
 
@@ -596,7 +596,7 @@ without reading. Betas are published for testing: they may contain bugs,
 and a beta's rip report can name a ripper build that the cyanrip handshake
 has not approved yet (the report says so plainly, and that is expected
 during testing, not a fault). You can return to a stable release at any
-time by downloading it from the releases page. Leave the box off unless you
+time by downloading it from the releases page. Leave it on *Stable* unless you
 are testing.
 
 ## Ripper builds (Settings → Change cyanrip build…)
@@ -664,10 +664,13 @@ its histories (`logs`), and one folder per test run (`tests`). This window lists
 the old ones, by kind, with their size and when they last changed. Pick how old
 with **List**, untick anything you want to keep, and press **Move to the Trash**.
 You can restore a file from the Trash until you empty it, and emptying it is what
-frees the space.
+frees the space. The one exception is the group of temporary files a crash left
+behind: those are deleted, because nothing in them can be used again.
 
 - A test run that never made its file to send starts **unticked**, because its
   folder is the only copy. A test's own rips are in its folder and go with it.
+- Files Platterpus did not make, or whose name could be anyone's, start
+  **unticked** too, with the reason beside them.
 - What older versions left elsewhere is listed too, such as `~/platterpus-rig`.
 - **Never listed:** your music, your settings, the app and what it needs, the log
   in use, and anything that changed in the last hour. The window does not open
@@ -879,7 +882,8 @@ of the run says the same.
   it asks for (5 to 17 while a newer cyanrip build is being tested, when it also
   compares that build with the approved one; less with fewer discs; the rig's
   last four runs on one disc alone took 11½ to 12½ hours),
-  plus the time you take to change discs and a damaged disc's reads. **Full
+  plus the time you take to change discs and a damaged disc's reads: the
+  first run given every kind of disc, on 2026-12-25, took 18 h 40 min. **Full
   acceptance, one disc** is the part on the disc you start with, alone, with
   no disc to change, so it can run with nobody there until its last step,
   closing the test window while a rip reads; it is not evidence, only the
