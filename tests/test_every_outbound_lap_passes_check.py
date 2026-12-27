@@ -439,6 +439,28 @@ def test_announce_asks_whether_every_open_item_is_named(
     assert asked == [number, tmp_path / "clone"]
 
 
+@pytest.mark.parametrize("ending", ["", "\n\n"], ids=["none", "two"])
+def test_announce_refuses_a_lap_that_an_envelope_would_change(
+    hs: ModuleType,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    ending: str,
+) -> None:
+    """An envelope keeps one line end after each file, so a lap that ends in none or
+    in two unpacks to other bytes than ours. Round 48 lap 2 ended in two, and only
+    the envelope's own tests saw it, after it had been marked as sent (TASKS R455).
+    With one it is released: the ledger's test above holds that."""
+    monkeypatch.setattr("lap_standing.release_problems", lambda *_args: [])
+    lap = _held_go_lap(hs, tmp_path / "outbound", ledger=True)
+    lap.write_bytes(lap.read_bytes().rstrip(b"\n") + ending.encode())
+    before = lap.read_bytes()
+    assert hs.announce_lap(lap, on="2026-12-27") == 2
+    assert lap.read_bytes() == before, "--announce changed a lap it refused"
+    err = capsys.readouterr().err
+    assert "Nothing was announced" in err and "exactly one line end" in err, err
+
+
 def test_a_go_verification_of_ours_without_the_ledger_is_refused(
     hs: ModuleType, tmp_path: Path
 ) -> None:

@@ -11,6 +11,13 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-27, later — a missing cover asked for again, and what follows a rip read again
+
+- **Built.** R427, by a worker, and read here: a finished rip whose cover got no answer offers **Get the cover**. The picture goes into copies that are proved to hold the same audio and tags, and all of them are renamed in or none is.
+- **Found while building it, and fixed (R455).** The app asked the threads whether a rip's work was over, and a thread is over a moment before its answer is heard. In that moment the file to send was packed from the folder the album had just left. Each step now says when its answer has landed. The SATA link's check was missing from the list of steps, and a CTDB repair that landed late left the checksums of the files it had replaced.
+- **A lap nearly went out that our own packer would have changed.** Round 48 lap 2 ended in two line ends. The envelope's tests refused it in the pull request that sends it, so it was corrected before it reached `main`; `--announce` asks now, at the moment of release.
+- **Not done.** Neither the offer nor the fixes has been seen on a real rip: the offer's manual case is D15 in `test-plan.md`.
+
 ## 2026-12-27, night — round 48 opens, `.41` is read, and every document is checked
 
 - **Asked.** *"Lap 1 is out"*, then *"check all from documentation, update all including your lap and the documents like readme and such, and the roadmap, then release lap 2 when fully complete, if you need answers ask me"*. That is the word for our round 48 lap 2, and for nothing else: 0.7.143 has none.

@@ -66,7 +66,11 @@ from platterpus.ctdb.repair_wording import (
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.ui.failure_text import LOG_POINTER
 from platterpus.ui.main_window_helpers import fidelity_summary
-from platterpus.ui.main_window_remake import REPAIRED_FLAC, RemakeMixin
+from platterpus.ui.main_window_remake import (
+    REPAIRED_FLAC,
+    RemakeMixin,
+    forget_replaced_files,
+)
 from platterpus.work_progress import WorkCounter
 from platterpus.workers import start_worker_thread
 from platterpus.workers.ctdb_repair_worker import CtdbRepairOutcome, CtdbRepairWorker
@@ -281,15 +285,19 @@ class CtdbRepairMixin(RemakeMixin):
         # a file that is no longer on disk. The ripper's own log is never
         # touched (KDD-24). Only a REPAIRED outcome changes a file, so only it
         # changes the log; and on close too, since this is one small write.
-        if result.repair is not None and result.repair.status is RepairStatus.REPAIRED:
+        repaired = (
+            result.repair is not None and result.repair.status is RepairStatus.REPAIRED
+        )
+        if repaired:
             self._rewrite_eac_log_with_ctdb(generation, result)
+            if record is not None:
+                # Here, before the report is written, and not only in the re-run
+                # below: a closing window and a newer rip both skip that, and the
+                # report then kept the checksums of files this repair replaced.
+                forget_replaced_files(record)
         self._record_post_rip_result(generation, "ctdb", result)
         if not closing:
             self._tell_ctdb_repair(generation, result)
-            repaired = (
-                result.repair is not None
-                and result.repair.status is RepairStatus.REPAIRED
-            )
             if repaired:
                 self._rerun_after_masters_changed(generation, REPAIRED_FLAC)
         self._ctdb_repair_busy = False

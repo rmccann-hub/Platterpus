@@ -217,6 +217,20 @@ _CHECKSUM_SETTLE_TIMEOUT_S: float = 120.0
 # capture. Held only for a dict write, so contention is nil.
 _POST_RIP_FAILURE_LOCK: threading.Lock = threading.Lock()
 
+#: Every step that may still touch a finished rip's files or its records, by the
+#: attribute its thread is kept in. One list, read by "is it all over?" and by "what
+#: is still running?", so the two cannot differ. The SATA link's check is one: it
+#: writes the report and the EAC-layout log again when it lands (TASKS R455).
+_POST_RIP_STEPS: Final[tuple[str, ...]] = (
+    "_post_rip_thread",
+    "_ctdb_thread",
+    "_flac_verify_thread",
+    "_derived_verify_thread",
+    "_checksums_thread",
+    "_comparison_thread",
+    "_kernel_link_thread",
+)
+
 
 class OffGuiThreadWidgetRead(RuntimeError):
     """A method that reads Qt widgets was called off the GUI thread.
@@ -3295,7 +3309,15 @@ class RipMixin(MainWindowShared):
             fetch_lyrics,
             transcode_fmt or "no",
         )
-        thread = threading.Thread(target=work, daemon=True)
+
+        def work_and_say_so() -> None:
+            try:
+                work()
+            finally:
+                self._post_rip_step_ended("_post_rip_thread")
+
+        thread = threading.Thread(target=work_and_say_so, daemon=True)
+        self._post_rip_step_started("_post_rip_thread")
         self._post_rip_thread = thread
         thread.start()
 
@@ -3499,6 +3521,7 @@ class RipMixin(MainWindowShared):
                 # from one still working.
                 if gate is not None and record is not None:
                     record.pending.discard(gate)
+                self._post_rip_step_ended(thread_attr)
 
         def _run() -> None:
             try:
@@ -3533,9 +3556,45 @@ class RipMixin(MainWindowShared):
                 pass
 
         thread = threading.Thread(target=runner, daemon=True)
+        self._post_rip_step_started(thread_attr)
         setattr(self, thread_attr, thread)
         thread.start()
         return thread
+
+    # --- Whether a step's answer has LANDED, not only whether its thread is over -
+
+    def _post_rip_step_started(self, step: str) -> None:
+        """Count a post-rip step as under way (GUI thread, before its thread runs).
+
+        ``step`` is the attribute its thread is kept under.
+        """
+        self._post_rip_landing[step] = self._post_rip_landing.get(step, 0) + 1
+
+    def _post_rip_step_ended(self, step: str) -> None:
+        """Say a step is over (its own thread, as the last thing it does).
+
+        A thread ends a moment before the window hears its answer: the answer is
+        queued, and the window may be busy. A poll that asked only the thread could
+        therefore pack or move an album between the two (TASKS R455): the library
+        move had ended and the record still named the folder it left. This signal is
+        queued behind the answer, from the same thread to the same window, so Qt
+        delivers it after, and by then the answer has been dealt with.
+        """
+        try:
+            self.post_rip_step_landed.emit(step)
+        except RuntimeError:  # the window is gone, and with it whoever would ask
+            pass
+
+    def _on_post_rip_step_landed(self, step: str) -> None:
+        """A step's answer has been dealt with (GUI thread, queued)."""
+        self._post_rip_landing[step] = max(0, self._post_rip_landing.get(step, 0) - 1)
+
+    def _post_rip_step_busy(self, step: str) -> bool:
+        """True while a step's thread runs or its answer has not landed."""
+        thread = getattr(self, step, None)
+        if thread is not None and thread.is_alive():
+            return True
+        return self._post_rip_landing.get(step, 0) > 0
 
     def _record_post_rip_failure(self, step: str, detail: str) -> None:
         """Record that a post-rip daemon died instead of producing a result.
@@ -3834,8 +3893,7 @@ class RipMixin(MainWindowShared):
             return False
         if self._pending_library_move is not None:
             return False
-        mover = getattr(self, "_library_move_thread", None)
-        return not (mover is not None and mover.is_alive())
+        return not self._post_rip_step_busy("_library_move_thread")
 
     def _album_dir_at_bundle_time(
         self, pending: _PendingBundle, facts: dict[str, str]
@@ -3891,28 +3949,22 @@ class RipMixin(MainWindowShared):
         return ", ".join(steps)
 
     def _post_rip_steps_running(self) -> list[str]:
-        """Names of the post-rip threads that are still alive.
+        """Names of the post-rip steps still running, or not yet heard from.
 
-        Derived from the same attribute list :meth:`_post_rip_work_settled` walks,
+        Derived from the same list :meth:`_post_rip_work_settled` walks,
         so the manifest can say *which* step it gave up on instead of "something".
         A bound that cannot say what it hit is a bound nobody can act on.
         """
         alive: list[str] = []
         for attr in (
-            "_post_rip_thread",
-            "_ctdb_thread",
-            "_flac_verify_thread",
-            "_derived_verify_thread",
-            "_checksums_thread",
-            "_comparison_thread",
+            *_POST_RIP_STEPS,
             # Not in `_post_rip_work_settled`'s list — the move is *launched*
             # after that predicate goes True — but it IS one of the things
             # `_album_folder_settled` waits for, so a bound that hit the move must
             # be able to say so.
             "_library_move_thread",
         ):
-            thread = getattr(self, attr, None)
-            if thread is not None and thread.is_alive():
+            if self._post_rip_step_busy(attr):
                 alive.append(attr.strip("_").removesuffix("_thread"))
         # A QThread worker, not a daemon, so it is asked by its own flag: the same
         # one `_post_rip_work_settled` reads, so the two cannot disagree.
@@ -4280,13 +4332,11 @@ class RipMixin(MainWindowShared):
         self._library_move_timer.start()
 
     def _post_rip_work_settled(self) -> bool:
-        """True when every post-rip worker is done and no report write pends.
+        """True when every post-rip step is over, heard from, and written down.
 
-        The settlement gate for the library move: all the daemon threads the
-        finish handler may have spawned (tag/cover/transcode, CTDB, FLAC
-        verify, derived verify, checksums, the comparison scan) plus the
-        debounced report timer. ``getattr`` with a default because the thread
-        attributes only exist once their first launch happened this session.
+        The settlement gate for the library move: every step the finish handler
+        may have started (:data:`_POST_RIP_STEPS`), its answer landed on this
+        thread (:meth:`_post_rip_step_ended`), and the debounced report timer.
 
         Deliberately answers "is anything still touching the files?", NOT "did
         every check pass" — a check that *crashed* is finished, and blocking the
@@ -4294,17 +4344,8 @@ class RipMixin(MainWindowShared):
         must not do is pass unmentioned, so the caller reads
         :meth:`_post_rip_failure_summary` before it moves anything.
         """
-        for attr in (
-            "_post_rip_thread",
-            "_ctdb_thread",
-            "_flac_verify_thread",
-            "_derived_verify_thread",
-            "_checksums_thread",
-            "_comparison_thread",
-        ):
-            thread = getattr(self, attr, None)
-            if thread is not None and thread.is_alive():
-                return False
+        if any(self._post_rip_step_busy(step) for step in _POST_RIP_STEPS):
+            return False
         # The automatic CTDB repair REWRITES the album's files (TASKS R133): from
         # the moment one may start until its re-runs are launched, nothing settles.
         if getattr(self, "_ctdb_repair_busy", False):

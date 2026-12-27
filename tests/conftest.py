@@ -1035,6 +1035,7 @@ def stop_window_threads(window: object) -> None:
         "_derived_verify_thread",
         "_checksums_thread",
         "_comparison_thread",
+        "_kernel_link_thread",
         "_library_move_thread",
         "_eject_thread",
         "_drive_look_thread",

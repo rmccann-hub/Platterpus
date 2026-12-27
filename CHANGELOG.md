@@ -37,6 +37,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **The file to send always holds the album's own records** (TASKS R455). With a library folder set, Platterpus could pack that file in the moment between the album's move and hearing where it had gone, and it then held no log, report or cue sheet. It now waits until every step after a rip has reported back. The check of the drive's cable is one of those steps now: before, its answer could come after the album had moved and the file was packed.
+
+- **After an automatic CTDB repair, the report no longer keeps the checksums of the files it replaced** (TASKS R455), when another rip had already started or Platterpus was closing. They were measured again only when neither was so.
+
 - **A drive that stops answering can no longer freeze the window** (TASKS R428). Every 2.5 seconds Platterpus asks the drive whether a disc is in, and it used to wait for the answer with the whole window. That answer normally takes milliseconds, but Linux can hold it back for as long as it is recovering a failing cable, or while another program is using the drive. The question is now asked in the background. If the drive does not answer, the window goes on working and checks whether the drive is still there. **Force stop** also no longer counts Platterpus itself among the programs to stop.
 
 - **After Cancel, the window says what will really happen** (TASKS R454). It promised a force-stop in 5 seconds, which has not been true since 0.7.137: Platterpus lets the drive finish the read in progress, which can take a minute or two on a damaged disc, and steps in only after two minutes. It now says that, and what **Force stop** does. The User Guide and the README are corrected too: *Clean up old files…* is in the guide's list of the Tools menu, temporary files a crash left behind are deleted and not put in the Trash, and the README no longer calls track 9's gap undecided.

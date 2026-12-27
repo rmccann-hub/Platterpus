@@ -349,6 +349,8 @@ class MainWindowShared(_SeamBase):
     _checksums_thread: threading.Thread | None
     _comparison_thread: threading.Thread | None
     _library_move_thread: threading.Thread | None
+    #: Post-rip steps whose answer has not landed yet, counted by step.
+    _post_rip_landing: dict[str, int]
 
     # Auto-move to the library: the armed pending move — (album folder,
     # library folder, rip generation) — plus the settlement poll timer that
@@ -449,6 +451,7 @@ class MainWindowShared(_SeamBase):
     rip_comparison_done: Signal
     kernel_link_checked: Signal
     library_move_done: Signal
+    post_rip_step_landed: Signal
     eject_finished: Signal  # (ok: bool, device: str)
     drive_looked: Signal  # (look: DriveLook)
     tray_read: Signal  # (reading: TrayReading)

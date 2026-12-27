@@ -250,9 +250,12 @@ Worker mechanics, all demonstrated in `workers/`:
   on the job. `closeEvent` cancels it and waits, bounded, only if it is already
   writing (`CoverAgainJob.writing`); a request still in flight has touched nothing
   and may die with the process. And **a thread that is over is not an answer that
-  has landed**: its queued signal comes a moment later, so the wait before the
-  offer needs "nothing is running" at two ticks in a row, or it looks in the folder
-  the album has just left.
+  has landed**: its queued signal comes a moment later. So every after-rip step
+  sends one more signal as the last thing it does, `post_rip_step_landed`, queued
+  behind its answer, and "the rip's work is over" means that this one has arrived
+  (`_post_rip_step_busy`, TASKS R455). Asked of the thread alone, the file to send
+  could be packed from the folder the album had just left. A new after-rip step goes
+  through `_launch_post_rip_daemon` and into `_POST_RIP_STEPS`, and has both.
 - **Clean up deterministically:** `workers.start_worker_thread` wires it:
   `worker.finished → thread.quit`, `thread.finished → thread.deleteLater`, and the
   worker owned by your reference alone. Do not add `worker.finished →

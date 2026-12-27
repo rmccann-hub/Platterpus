@@ -72,6 +72,17 @@ class FinishedRip:
     cover_plan: CoverPlan | None = None
 
 
+def forget_replaced_files(record: PostRipRecord) -> None:
+    """Clear what was measured from FLACs that have since been replaced.
+
+    Cleared, not kept: a claim about a file that is no longer there is not a result.
+    """
+    record.checksums = None
+    record.audio_md5 = None
+    record.flac_verify = None
+    record.derived_verify = None  # it said the copies match those FLACs
+
+
 class RemakeMixin(MainWindowShared):
     """The re-make of what was made from a rip's FLACs (see the module docstring)."""
 
@@ -112,11 +123,7 @@ class RemakeMixin(MainWindowShared):
             context = dataclasses.replace(
                 context, rip_dir=record.log_file.parent, log_file=record.log_file
             )
-        # These describe files that were replaced. Cleared, not kept: a stale claim
-        # about a file that no longer exists is not a result.
-        record.checksums = None
-        record.audio_md5 = None
-        record.flac_verify = None
+        forget_replaced_files(record)
         rederive: threading.Thread | None = None
         if context.transcode_fmt:
             record.transcode = None

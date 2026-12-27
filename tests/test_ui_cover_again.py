@@ -257,11 +257,11 @@ def test_a_move_whose_answer_is_still_queued_is_waited_for(
         thread_attr="_library_move_thread",
     )
     mover.join(timeout=10)
-    assert rip.pictures() == [0, 0] and window._album_folder_settled()
+    assert rip.pictures() == [0, 0]  # moved, and the window not told yet
     window._poll_cover_again()
+    assert timer.isActive() and window._cover_again_look_thread is None
     QApplication.processEvents()  # the move's answer, among others
-    if timer.isActive():
-        window._poll_cover_again()
+    window._poll_cover_again()
     assert rip.pump(rip.offered)
 
 

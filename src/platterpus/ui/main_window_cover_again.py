@@ -61,8 +61,6 @@ class CoverAgainMixin(RemakeMixin):
     # Class defaults, so `MainWindow.__init__` (at its size cap) needs no line.
     _cover_again_signals: CoverAgainSignals | None = None
     _cover_again_timer: QTimer | None = None
-    #: Whether the last tick already found the rip's work over (`_poll_cover_again`).
-    _cover_again_was_settled: bool = False
     #: The look at the folder before the offer, kept so the tests can join it.
     _cover_again_look_thread: threading.Thread | None = None
     #: The job under way and the rip it is for; None when there is none.
@@ -82,7 +80,6 @@ class CoverAgainMixin(RemakeMixin):
             self._cover_again_timer = QTimer(self)
             self._cover_again_timer.setInterval(_POLL_MS)
             self._cover_again_timer.timeout.connect(self._poll_cover_again)
-        self._cover_again_was_settled = False
         if self._cover_again_timer is not None:
             self._cover_again_timer.start()
 
@@ -119,19 +116,12 @@ class CoverAgainMixin(RemakeMixin):
     def _poll_cover_again(self) -> None:
         """Once the rip's work is over, look at its folder off this thread.
 
-        "Over" has to be true at two ticks running. It is asked of threads, and a
-        thread is over a moment before the answer it queued is heard: at the first
-        tick the album can be in the library while the record still names the folder
-        it left. Everything queued by then is delivered before the next one.
+        "Over" means every step's answer has landed too, the library move's among
+        them (``_post_rip_step_ended``), so the record names where the album is now.
         """
         why = self._cover_again_blocker(self._rip_generation)
-        settled, before = (
-            why != cover_again.STILL_WORKING,
-            self._cover_again_was_settled,
-        )
-        self._cover_again_was_settled = settled
-        if not (settled and before):
-            return
+        if why == cover_again.STILL_WORKING:
+            return  # ask again at the next tick
         if self._cover_again_timer is not None:
             self._cover_again_timer.stop()
         album = self._cover_again_album()

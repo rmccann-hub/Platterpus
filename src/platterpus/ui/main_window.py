@@ -376,6 +376,9 @@ class MainWindow(
     # moved into the configured library (or the move failed) — so the post-rip
     # buttons can be repointed at the new location on the GUI thread.
     library_move_done = Signal(int, object)  # (rip generation, MoveResult)
+    # Emitted by every post-rip step as the last thing it does, so the window knows
+    # that the step's answer has been dealt with, not only that its thread ended.
+    post_rip_step_landed = Signal(str)  # the attribute the step's thread is kept in
     # (ok, device) — emitted from the eject daemon thread; queued to the GUI
     # thread so a tray that never opened is CORRECTED on screen. Before this the
     # `eject_drive` bool was discarded and the status line went on reading
@@ -769,6 +772,8 @@ class MainWindow(
         # newer rip abandon a superseded move. See main_window_rip.
         self._pending_library_move: tuple[Path, Path, int] | None = None
         self._library_move_thread: threading.Thread | None = None
+        # Post-rip steps whose answer has not landed yet, counted by step.
+        self._post_rip_landing: dict[str, int] = {}
         self._library_move_timer: QTimer = QTimer(self)
         self._library_move_timer.setInterval(500)
         self._library_move_timer.timeout.connect(self._poll_library_move)
@@ -888,6 +893,7 @@ class MainWindow(
         self.kernel_link_checked.connect(self._on_kernel_link_checked)
         # Library move outcome (when "Move finished rips to" is configured).
         self.library_move_done.connect(self._on_library_moved)
+        self.post_rip_step_landed.connect(self._on_post_rip_step_landed)
         # Eject outcome — only speaks when the eject FAILED (see _on_eject_finished).
         self.eject_finished.connect(self._on_eject_finished)
         self.drive_looked.connect(self._on_drive_looked)

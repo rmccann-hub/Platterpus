@@ -2701,6 +2701,11 @@ def announce_lap(path: Path, *, on: str | None = None, peer: Path | None = None)
     # through `check_wire_header`'s close blockers, and this did not, so a held
     # `GO` lap nobody had checked could be released and refused only at the close.
     unreleasable += [f"{path.name}: {b}" for b in agreed_changes_blockers(text)]
+    # And one that does not end in exactly one line end: the envelope keeps one, so
+    # it unpacks to other bytes than the lap's (round 48 lap 2, found in its tests).
+    raw = path.read_bytes()
+    if not raw.endswith(b"\n") or raw.endswith(b"\n\n"):
+        unreleasable.append(f"{path.name}: it must end in exactly one line end")
     # And a `GO` whose header names another build than it approves (TASKS R412):
     # round 46 lap 12 approved `.39` in its text over `.38`'s pin in its header.
     pin_problem = closing_pin_problem(text, _fork_pin())
