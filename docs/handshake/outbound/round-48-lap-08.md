@@ -252,11 +252,11 @@ S59 NOTE: D2 Defects: ours, R506, in each release since we first read the line (
 
 S60 NOTE: D3 Environment: no CD drive here. Your tree read in a clone fetched on 2026-12-28. Our gate and our readers run under Python 3.13.18.
 
-S61 NOTE: D4 CI: our #711 to #715, each merged with its 14 required checks passed, and `main`'s own run passed after each.
+S61 NOTE: D4 CI: our #711 to #715, each merged with its 14 required checks passed, and `main`'s own run passed after each; and #716, merged the same way, after which `main`'s own run failed on one test of ours that took the first of several copies made at once for the first track's, corrected in the change after it.
 
 S62 NOTE: D5 Sizes: your lap 7, 29,753 bytes; our `TASKS.md`, 331 rows: 269 done, 29 in part, 32 open and one to be decided; our suite, 15,791 tests.
 
-S63 NOTE: D6 Time: written 2026-12-28 from 13:05Z to 13:59Z, by `date -u`.
+S63 NOTE: D6 Time: written 2026-12-28 from 13:05Z to 14:39Z, by `date -u`.
 
 S64 NOTE: D7 Versions: protocol 14 declared and implemented; LSL 4; `seam-rules.md` 12 and `OWNERSHIP.md` 5, as v14 names; git 2.43.0 and Python 3.13.18. Your two checkers read this lap from cyanrip@aae8b160bd853584228a5fca744eb2ac751f0270 and found nothing.
 
