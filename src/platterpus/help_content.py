@@ -278,15 +278,21 @@ out a disc you made yourself, as MusicBrainz asks. You can still rip either way.
   its tooltip says why.
 - If the drive keeps spinning, **Force stop** (it appears beside Cancel once Cancel is
   pressed) ejects and kills the reader; after about two minutes the GUI asks only the cancelled rip's own reader to stop.
-- **Cancel keeps the tracks that are finished; Force stop can lose them all.**
-  cyanrip writes the audio files at the very end of the rip, because an album's
-  ReplayGain is known only when the last track is read. After **Cancel** it still
-  writes the tracks it has finished, unless the drive is stuck in one read for more
-  than about two minutes and cyanrip has to be stopped there. After **Force stop**, a crash or a power cut it
-  cannot, and every file of that rip can be empty (0 bytes), also of a track the
-  log calls complete. That is not a damaged disc: rip it again. Run
-  **`--audit-rips`** (below) if you want the app to tell you exactly which files
-  are affected.
+- **Cancel keeps the tracks that are finished. What Force stop costs depends on your
+  cyanrip**, and the app says which it is before you press it. **Help → About
+  Platterpus** shows the build you have.
+  - **Up to `.41`, Force stop can lose them all.** That cyanrip writes the audio files at
+    the very end of the rip, because an album's ReplayGain is known only then. After
+    **Cancel** it still writes the tracks it has finished, unless the drive is stuck in
+    one read for more than about two minutes and cyanrip has to be stopped there. After
+    **Force stop**, a crash or a power cut it cannot, and every file of that rip can be
+    empty (0 bytes), also of a track the log calls complete. That is not a damaged disc:
+    rip it again.
+  - **From `.42`, the finished tracks stay.** Each file is written when its track is
+    done. After a Force stop they lack only the album's ReplayGain, and the last file
+    may not be whole.
+- To learn exactly which files of a stopped rip are affected, run
+  **`--audit-rips`** (below).
 - **A disc *scan* can get stuck too** (a slow drive's table-of-contents read
   holding the drive). **Force stop** is available during a scan as well — it
   frees the drive without ejecting, so the disc stays in for a **Rescan disc**.

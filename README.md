@@ -1274,7 +1274,7 @@ Most modern Linux distros have FUSE installed, and AppImages run with no extra s
 
 ### The GUI launches but freezes
 
-If a rip stops making progress, the window shows a stall notice. Press **Cancel**, which keeps the tracks that are finished, and **Force stop** only if it does not stop: that can leave every audio file of the rip empty. Then eject and try a clean disc. If the window itself stops responding or disappears, start Platterpus again and choose **Help → Report a problem → Copy diagnostics**, which then says what it was doing, or look in the log of problems, `~/.local/state/platterpus/problems.txt`; then [open an issue](https://github.com/rmccann-hub/Platterpus/issues).
+If a rip stops making progress, the window shows a stall notice. Press **Cancel**, which keeps the tracks that are finished, and **Force stop** only if it does not stop: with cyanrip `.41` or older that can leave every audio file of the rip empty, and from `.42` it costs the track being worked on. Then eject and try a clean disc. If the window itself stops responding or disappears, start Platterpus again and choose **Help → Report a problem → Copy diagnostics**, which then says what it was doing, or look in the log of problems, `~/.local/state/platterpus/problems.txt`; then [open an issue](https://github.com/rmccann-hub/Platterpus/issues).
 
 ### The drive-setup wizard says my drive isn't in AccurateRip
 

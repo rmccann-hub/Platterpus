@@ -51,6 +51,7 @@ from platterpus.parsers.rip_log import AccurateRipResult, accuraterip_is_match
 from platterpus.replaced_read_errors import errors_in_replaced_reads
 from platterpus.rip_health import contradicted_health
 from platterpus.track_proof import contradicted_tracks_sentence
+from platterpus.track_record_sources import keeps_finished_tracks
 
 log = logging.getLogger(__name__)
 
@@ -58,8 +59,9 @@ log = logging.getLogger(__name__)
 #: killed rip leaves **0-byte** files even for tracks its log reports complete
 #: (handshake round 4, Q9). cyanrip holds every track's audio in memory and writes the
 #: files after the last one, since an album's ReplayGain is known only then (the fork's
-#: US-102, 2026-12-28), so the log record is there long before the audio. A few hundred
-#: bytes is header-only; a real track is megabytes.
+#: US-102, 2026-12-28), so the log record is there long before the audio. From `.42`
+#: each file is written when its track is done (`keeps_finished_tracks`, TASKS R513).
+#: A few hundred bytes is header-only; a real track is megabytes.
 MIN_PLAUSIBLE_TRACK_BYTES: int = 4096
 
 #: Version of the embedded `self_check` block's shape. Bumped when its keys
@@ -720,7 +722,9 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
     the reason a "successful" track cannot be trusted on a cancelled rip:
     cyanrip writes a track's log record, CRC and all, when the track is read, and its
     audio only after the album's last track (:data:`MIN_PLAUSIBLE_TRACK_BYTES`). Kill
-    the process and you get a 0-byte FLAC for a track the log calls complete.
+    the process and you get a 0-byte FLAC for a track the log calls complete. From
+    `.42` only a track it had not finished should be empty, so a finished one that is
+    empties the word "expected" (TASKS R513).
 
     So a track's presence in the log is *not* evidence its file is playable, and
     an app that reports such a track as verified is making a claim it cannot
@@ -777,7 +781,17 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
 
     names = ", ".join(f"{n} ({s} B)" for n, s in empty[:5])
     more = f" and {len(empty) - 5} more" if len(empty) > 5 else ""
-    if unfinished:
+    if unfinished and _keeps_finished(report):
+        # Whether the log's own list says which files it finished (`_audio_accounting`).
+        named = (
+            (report.get("log_parse") or {}).get("ok") is True
+            and isinstance(report.get("tracks"), list)
+            and not floor_reason
+        )
+        _report_empty_after_a_stop(
+            album, empty, {path.name for path in unaccounted} if named else None
+        )
+    elif unfinished:
         album.add(
             LEVEL_WARN,
             f"{len(empty)} empty/truncated audio file(s) after an incomplete rip "
@@ -790,6 +804,47 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
             f"{len(empty)} empty/truncated audio file(s) in a rip that reports "
             f"SUCCESS — this should not happen; please report it. {names}{more}",
         )
+
+
+def _keeps_finished(report: dict[str, Any]) -> bool:
+    """True when the build that made this rip writes each file as its track ends."""
+    return keeps_finished_tracks(str(report.get("log_creator") or ""))
+
+
+def _report_empty_after_a_stop(
+    album: AlbumAudit, empty: list[tuple[str, int]], unnamed: set[str] | None
+) -> None:
+    """Empty files of a stopped rip from a build that keeps the finished ones (R513).
+
+    A file whose track the log does not list was never finished: expected, a NOTE. One the
+    log does list should hold its audio, but for the last, which the stop can catch as it
+    is written: a WARN that names them. ``unnamed`` is None when the report cannot say
+    which files the log names, and then neither is claimed.
+    """
+    if unnamed is None:
+        album.add(
+            LEVEL_WARN,
+            f"{len(empty)} empty/truncated audio file(s) after an incomplete rip; which "
+            "of them the ripper had finished is not determined. Re-rip this disc: "
+            + ", ".join(name for name, _size in empty[:5])
+            + (f" and {len(empty) - 5} more" if len(empty) > 5 else ""),
+        )
+        return
+    lost = [name for name, _size in empty if name not in unnamed]
+    if not lost:
+        album.add(
+            LEVEL_NOTE,
+            f"{len(empty)} empty audio file(s) of tracks the ripper had not finished "
+            "when the rip stopped: expected",
+        )
+        return
+    more = f" and {len(lost) - 5} more" if len(lost) > 5 else ""
+    album.add(
+        LEVEL_WARN,
+        f"{len(lost)} empty/truncated audio file(s) of tracks the ripper's log lists as "
+        "read. This cyanrip writes each file when its track is done, so only the last can "
+        f"be cut short by a stop. Re-rip: {', '.join(lost[:5])}{more}",
+    )
 
 
 def _rip_did_not_finish(report: dict[str, Any], album: AlbumAudit) -> bool:

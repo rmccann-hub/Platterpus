@@ -97,6 +97,17 @@ FORCE_QUIT_NOTICES: Final[tuple[str, ...]] = (
 )
 
 
+#: `.42`'s two lines of a failed last step, by file (the fork's round 48 lap 9 S7):
+#: `cyanrip@1cac8a8a:src/cyanrip_encode.c`, `Unable to write F again with its final
+#: tags: E; it is whole without them`, or `; it may not be whole`, which only a name
+#: that is a link or a device can give, since that one is written over in place.
+FINAL_TAGS_NOT_WRITTEN: Final[re.Pattern[str]] = re.compile(
+    r"^Unable to write (?P<path>[^\n]{1,4096}) again with its final tags: "
+    r"(?P<reason>[^\n;]{1,300}); "
+    r"(?P<whole>it is whole without them|it may not be whole)\s*$"
+)
+
+
 @dataclass(frozen=True)
 class Wording:
     """One reworded line in one form: its name, its kind and its pattern."""
@@ -321,6 +332,10 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
             r"tray may stay shut until the drive is closed or reset\s*$"
         ),
     ),
+    # --- `.42` (round 48 lap 9 S7): the file's second writing, with the tags only the
+    # end knows, failed. The rip exits 1 for it, so it is that exit's diagnosis; its
+    # own ending says whether the audio is whole.
+    Wording("final_tags_not_written", KIND_DIAGNOSTIC, "new", FINAL_TAGS_NOT_WRITTEN),
 )
 
 

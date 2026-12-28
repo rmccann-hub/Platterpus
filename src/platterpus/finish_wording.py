@@ -167,7 +167,8 @@ def cancelled_folder(log_path: str, output_dir: object | None) -> Path | None:
 
 
 #: What *Force stop* costs, said wherever the app names that button during a rip.
-#: cyanrip writes the audio of every track only after the last one is read, because
+#: It depends on the ripper that is installed (`force_stop_cost`; TASKS R513). Up to
+#: `.41` cyanrip writes the audio of every track only after the last one is read, because
 #: an album's ReplayGain is known only then. A sudden kill therefore empties the files
 #: of the tracks it had finished as well (the fork measured it on a disc image, its
 #: US-102). An ordinary Cancel lets it write those first.
@@ -175,15 +176,35 @@ FORCE_STOP_COST: Final[str] = (
     "Force stop ends it now and opens the tray, but can leave every audio file of "
     "this rip empty, also those of finished tracks."
 )
+#: The same from `.42`, which writes each file when its track is done (the fork's US-102,
+#: its round 48 lap 9 S8). The one written as the kill lands can still be cut short.
+FORCE_STOP_COST_KEPT: Final[str] = (
+    "Force stop ends it now and opens the tray. The tracks that are finished stay; "
+    "the one it is working on is lost."
+)
+
+
+def force_stop_cost(keeps_finished: bool) -> str:
+    """What *Force stop* costs with the installed ripper.
+
+    ``keeps_finished``: `track_record_sources.keeps_finished_tracks` of its banner, so
+    False where the build is older, not the fork's, or not known.
+    """
+    return FORCE_STOP_COST_KEPT if keeps_finished else FORCE_STOP_COST
 
 
 def cancelled_status(
-    log_path: str, output_dir: object | None, *, forced: bool = False
+    log_path: str,
+    output_dir: object | None,
+    *,
+    forced: bool = False,
+    keeps_finished: bool = False,
 ) -> str:
     """The status line after a cancel: what is left behind, and where.
 
-    ``forced``: *Force stop* was pressed, so nothing may be left of the tracks that
-    finished either (:data:`FORCE_STOP_COST`; TASKS R511).
+    ``forced``: *Force stop* was pressed. Nothing may then be left of the tracks that
+    finished either (:data:`FORCE_STOP_COST`; TASKS R511), unless ``keeps_finished``:
+    the ripper that ran writes each file as its track ends (TASKS R513).
 
     It used to read *"Rip cancelled by user. Partial files may remain."*:
     honest, but it named no folder, and "by user" was said of every cancel,
@@ -193,6 +214,12 @@ def cancelled_status(
     folder = cancelled_folder(log_path, output_dir)
     if forced:
         where = "" if folder is None else f" They are in {folder}."
+        if keeps_finished:
+            return (
+                "Rip cancelled by Force stop. The tracks that finished are kept, without "
+                "the album's ReplayGain; the last file may not be whole."
+                f"{where}"
+            )
         return (
             "Rip cancelled by Force stop. Its audio files may all be empty, also "
             f"those of finished tracks: rip the disc again.{where}"
@@ -203,7 +230,7 @@ def cancelled_status(
     return f"Rip cancelled. Tracks that finished, and any partial files, are {where}."
 
 
-def stall_next_step(cancelled: bool) -> str:
+def stall_next_step(cancelled: bool, *, keeps_finished: bool = False) -> str:
     """What the stall notice tells the user to do, before and after a cancel.
 
     Force stop is shown only once a cancel has been asked for (UX review M4,
@@ -212,7 +239,7 @@ def stall_next_step(cancelled: bool) -> str:
     Force stop, the button now beside Cancel, with its cost.
     """
     if cancelled:
-        return FORCE_STOP_COST
+        return force_stop_cost(keeps_finished)
     return (
         "Press Cancel to recover; if the drive keeps spinning, Force stop "
         "appears beside it."

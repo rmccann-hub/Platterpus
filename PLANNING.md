@@ -245,9 +245,9 @@ Platterpus/
 `system_packages_marker.py`, `uninstall_cli.py`, `uninstall_plan.py`, `uninstall_runner.py`,
 `user_locations.py`, `version.py`.
 
-**`src/platterpus/parsers/`** (17):
+**`src/platterpus/parsers/`** (18):
 `accuraterip_dbar.py`, `cd_info.py`, `cyanrip_cd_text.py`, `cyanrip_disc_blocks.py`,
-`cyanrip_echo_guard.py`, `cyanrip_info.py`, `cyanrip_log.py`, `cyanrip_offset_search.py`,
+`cyanrip_echo_guard.py`, `cyanrip_final_tags.py`, `cyanrip_info.py`, `cyanrip_log.py`, `cyanrip_offset_search.py`,
 `cyanrip_preemphasis.py`, `cyanrip_run_notes.py`, `cyanrip_unclaimed.py`, `drive_list.py`,
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
@@ -784,6 +784,7 @@ Subprocess output parsing per CLAUDE.md (named-group regexes, robust to minor-ve
 - **`cyanrip_info.py`** — parses the `cyanrip -I` start report into the same `DiscInfo` (Disc tracks / DiscID / CDDB ID / the MusicBrainz URL printed on the line after its label). Labels verified against cyanrip master's `cyanrip_log_start_report`.
 - **`cyanrip_cd_text.py`** — the disc's CD-TEXT as cyanrip prints it (the fork's provider contract P2b; `cyanrip@ce0be45:src/cyanrip_log.c:53-88`, `:1241-1244`): the column-0 `CD-TEXT:` header (`present (…)`, `none reported by libcdio (…)`, else `unrecognised`, or no line: `not_present`), the disc's `    key: value` fields under it, and each track block's `  CD-TEXT:`. A second header or a doubled track block is not determined; a value still carrying a control or undecodable character is not kept. Into `DiscInfo.cd_text`. Never raises (TASKS R206, 2026-12-03).
 - **`cyanrip_log.py`** — parses cyanrip's per-album `.log` into the shared `RipLog` (KDD-18), so the GUI's fidelity verdict is backend-neutral; `looks_like_cyanrip_log` lets the finish handler sniff which ripper wrote a log. Never raises.
+- **`cyanrip_final_tags.py`** — reads what `.42` says of its last step, which adds the tags only the end of a rip knows (TASKS R515): `Final tags:     given to N of M files`, the lines of a file that could not be written again, and, for a rip that was killed and so has neither, the report's note on what its files lack. Feeds `RipLog.final_tags`, the report's `rip.final_tags` and the issue `album_replaygain_missing`. Never raises.
 - **`cyanrip_run_notes.py`** — reads `.37`'s three new column-0 rows: `Output folder:` (each format's folder after `Rip completed:`, S23, into `RipLog.output_folders`; the app still finds its files as before), `Tray lock:` (under `--lock-tray`, held or not held with cyanrip's reason and any sense, lap 5 S5, into `RipLog.tray_lock`) and the naming-scheme warning (S29, its tags into `RipLog.naming_scheme_warnings`). Older builds print none: `not_present` and empty, never a negative. Never raises.
 - **`cyanrip_disc_blocks.py`** — reads the two disc-level blocks the fork's `.28` adds, proposed in their round 37 lap 1 before it is built: `Pregap searches:` (each searched track's `Pregap search:` record, ripped or not) and `Names shortened:` (each path component shortened to 255 bytes, with the length it would have had). Recognition patterns for the contract tables; values read with string operations, split from the right on the fixed suffix. Never raises.
 - **`cyanrip_echo_guard.py`** — the disc header's guard against rows forged by a value cyanrip echoes with a line break in it (TASKS R86, 2026-11-03). A row printed above the disc `CD-TEXT:` row is not read once that row or a track block is reached; a row printed between that block and `Album:` is read once, and a second copy makes it not determined. `cyanrip_log`'s rule tables name which rows each guard holds; the state, the print-order argument and the counted warning live here. Never raises.

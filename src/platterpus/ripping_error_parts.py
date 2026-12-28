@@ -111,6 +111,10 @@ _LABELS: Final[dict[str, str]] = {
     "encoder setup failed": "encoder_setups_failed",
     "encoders failed": "encoders_failed",
     "encoder failed": "encoders_failed",
+    # `.42` (the fork's round 48 lap 9 S7): files whose second writing, with the tags
+    # only the end knows, failed. `cyanrip@1cac8a8a:src/cyanrip_log.c:557-560`.
+    "final tag writes failed": "final_tag_writes_failed",
+    "final tag write failed": "final_tag_writes_failed",
 }
 
 #: The fields, in the order the lap promises to print them.
@@ -128,6 +132,7 @@ PART_FIELDS: Final[tuple[str, ...]] = (
     "decoder_setups_failed",
     "encoder_setups_failed",
     "encoders_failed",
+    "final_tag_writes_failed",
 )
 
 #: One part: a count of at most a uint64's twenty digits, then a label of
@@ -144,6 +149,7 @@ NOT_DRIVE_PARTS: Final[tuple[str, ...]] = (
     "cover_art_writes_failed",
     "decoder_setups_failed",
     "encoder_setups_failed",
+    "final_tag_writes_failed",
 )
 
 _PART: Final[re.Pattern[str]] = re.compile(
@@ -195,6 +201,8 @@ class RippingErrorParts:
     decoder_setups_failed: int | None = None
     encoder_setups_failed: int | None = None
     encoders_failed: int | None = None
+    #: `.42`: the file is whole and lacks its last tags; never the drive's fault.
+    final_tag_writes_failed: int | None = None
     #: Parts we did not recognise, at most :data:`MAX_UNKNOWN_KEPT` of them.
     unknown: tuple[UnknownPart, ...] = ()
     #: Unknown parts left out of ``unknown`` because it was full; never silent.

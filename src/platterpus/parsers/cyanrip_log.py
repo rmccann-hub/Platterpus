@@ -96,6 +96,7 @@ from platterpus.diagnostics import bounded_chars
 from platterpus.one_frame_match import count_sentence
 from platterpus.parsers import cyanrip_disc_blocks as _blocks
 from platterpus.parsers import cyanrip_echo_guard as _echo
+from platterpus.parsers import cyanrip_final_tags as _final_tags
 from platterpus.parsers import cyanrip_run_notes as _run_notes
 from platterpus.parsers import pregap_peak as _pregap_peak
 from platterpus.parsers.cyanrip_preemphasis import PREEMPHASIS_LABEL, preemphasis_text
@@ -2200,6 +2201,7 @@ class _Disc:
     tray_lock: _run_notes.TrayLock = field(default_factory=_run_notes.TrayLock)
     lock_at_exit: _run_notes.LockAtExit = field(default_factory=_run_notes.LockAtExit)
     speed_at_exit: str = ""  # `.42`'s row, as printed (TASKS R475).
+    final_tags: _final_tags.FinalTags | None = None  # `.42`'s (TASKS R515).
     # What the log says of a disc that left mid-rip (R439).
     media_change: media_change.MediaChange = field(
         default_factory=media_change.MediaChange
@@ -2842,6 +2844,18 @@ def _take_tray_lock(disc: _Disc, match: re.Match[str]) -> bool:
 def _take_speed_at_exit(disc: _Disc, match: re.Match[str]) -> bool:
     """`.42`'s `Speed at exit:` closing row, read in `cyanrip_run_notes`."""
     disc.speed_at_exit = _run_notes.read_speed_at_exit(match.group("value"))
+    return True
+
+
+def _take_final_tags(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.42`'s `Final tags:` closing row, read in `cyanrip_final_tags`."""
+    disc.final_tags = _final_tags.read_final_tags(match.group("value"), disc.final_tags)
+    return True
+
+
+def _take_final_tags_failure(disc: _Disc, match: re.Match[str]) -> bool:
+    """A file `.42` could not write again with its final tags, by name."""
+    disc.final_tags = _final_tags.read_final_tags_failure(match.string, disc.final_tags)
     return True
 
 
@@ -3652,6 +3666,12 @@ _RULES_AFTER_TRACKS: tuple[_LineRule, ...] = (
     # round 47 lap 1 S5); a refusal's log can carry it with no `Tray lock:`.
     _LineRule("lock_at_exit", _run_notes.LOCK_AT_EXIT_LINE, _take_lock_at_exit),
     _LineRule("speed_at_exit", _run_notes.SPEED_AT_EXIT_LINE, _take_speed_at_exit),
+    _LineRule("final_tags", _final_tags.FINAL_TAGS_LINE, _take_final_tags),
+    _LineRule(
+        "final_tags_not_written",
+        ripper_line_wordings.FINAL_TAGS_NOT_WRITTEN,
+        _take_final_tags_failure,
+    ),
     # What a disc that leaves mid-rip makes cyanrip and libcdio print (R439).
     *(
         _LineRule(name, line, _take_media_line)
@@ -5404,6 +5424,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         tray_lock=disc.tray_lock,
         lock_at_exit=disc.lock_at_exit,
         speed_at_exit=disc.speed_at_exit,
+        final_tags=disc.final_tags,
         media_change=disc.media_change,
         naming_scheme_warnings=tuple(disc.naming_scheme_warnings),
         accuraterip_disc_id=disc.accuraterip_disc_id,

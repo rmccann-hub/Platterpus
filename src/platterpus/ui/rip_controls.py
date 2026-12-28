@@ -105,11 +105,7 @@ class RipControls(QWidget):
         # ejecting, so the disc stays in for a Rescan). `_refresh_button_state`
         # says why it is hidden the rest of the time.
         self._force_stop_button: QPushButton = QPushButton("F&orce stop", self)
-        self._force_stop_button.setToolTip(
-            "Stop the drive if it keeps spinning — after Cancel during a rip, "
-            "or if a disc scan gets stuck. In a rip, every audio file it made can "
-            "then be empty, also those of finished tracks."
-        )
+        self.set_force_stop_keeps(False)
         # Beside Cancel, because it is the gentler stop: one track, and the rip
         # goes on. Alt+K ("trac&k"): S, C and O are taken here, F, T and H by the
         # menus.
@@ -205,6 +201,24 @@ class RipControls(QWidget):
         if self._stop_track_button.isEnabled():
             return ""
         return self._stop_track_button.accessibleDescription()
+
+    def set_force_stop_keeps(self, keeps_finished: bool) -> None:
+        """Say on the button what it costs with the installed ripper (TASKS R513).
+
+        False until the window knows the build: the greater cost is the safe one.
+        """
+        cost = (
+            "the finished tracks stay and the one it is working on is lost."
+            if keeps_finished
+            else "every audio file it made can then be empty, also those of "
+            "finished tracks."
+        )
+        self._force_stop_button.setToolTip(
+            plain_tooltip(
+                "Stop the drive if it keeps spinning — after Cancel during a rip, "
+                f"or if a disc scan gets stuck. In a rip, {cost}"
+            )
+        )
 
     def set_cancel_requested(self, requested: bool) -> None:
         """A cancel of the running rip was asked for; offer Force stop from now.

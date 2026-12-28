@@ -88,6 +88,7 @@ from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.media_change import MediaChange
 from platterpus.other_reads import OtherRead
 from platterpus.parsers.cyanrip_disc_blocks import ShortenedName
+from platterpus.parsers.cyanrip_final_tags import FinalTags
 from platterpus.parsers.cyanrip_run_notes import LockAtExit, TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
 from platterpus.pregap_reread import PregapReread
@@ -812,6 +813,9 @@ class RipLog:
     lock_at_exit: LockAtExit = field(default_factory=LockAtExit)
     # `.42`'s `Speed at exit:` as printed (TASKS R475); "" where it was not.
     speed_at_exit: str = ""
+    # `.42`'s `Final tags:` and the files its last step failed on (TASKS R515);
+    # None where the log states neither, never "every file has them".
+    final_tags: FinalTags | None = None
     # The lines a disc that leaves mid-rip brings (`media_change.py`, TASKS R439).
     media_change: MediaChange = field(default_factory=MediaChange)
     naming_scheme_warnings: tuple[str, ...] = ()

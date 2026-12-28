@@ -580,6 +580,8 @@ _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
     # S18 on); the check above then required its removal.
     # `drive_speed` too, until 2026-12-26, when a run's log filed as a fixture for
     # TASKS R439 became the third that prints it.
+    # `read_libraries` too, until 2026-12-28, when the three logs of `.42` made here
+    # (TASKS R515) brought it past three.
     "tray_lock": (
         "`.37`'s row, printed only under `--lock-tray`, which no committed rip "
         "sent; its place, in the header after `Recordable:` at column 0, read "
@@ -592,12 +594,6 @@ _NOT_YET_IN_THE_CORPUS: Final[dict[str, str]] = {
         "`Accurate stream:` at column 0, read from `cyanrip@6366c078:src/"
         "cyanrip_log.c:1549` (the fork's round 45 lap 9 S10). The first committed "
         "`.38` rip with the flag retires this"
-    ),
-    "read_libraries": (
-        "`.39`'s row, printed by no published build yet; its place, in the header "
-        "directly below `Encoder:` at column 0, read from `cyanrip@598772e6:src/"
-        "cyanrip_log.c:1586` (the fork's round 46 lap 1 S9). The first committed "
-        "`.39` rip retires this"
     ),
 }
 

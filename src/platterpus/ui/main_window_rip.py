@@ -102,11 +102,11 @@ from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
 from platterpus.error_positions import report_block as error_positions_block
 from platterpus.finish_wording import (
-    FORCE_STOP_COST,
     NO_DIAGNOSIS,
     cancelled_folder,
     cancelled_status,
     failure_banner_text,
+    force_stop_cost,
     stall_next_step,
 )
 from platterpus.first_pass_reread import snapshot as first_pass_snapshot
@@ -135,6 +135,7 @@ from platterpus.ripper_ending import status_suffix
 from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
 from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
+from platterpus.track_record_sources import keeps_finished_tracks
 from platterpus.tray_reading import once_closed
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import offset_button_label
@@ -1382,9 +1383,12 @@ class RipMixin(OneStartMixin):
                 "last track's lead-out — turn it off in Settings if this keeps "
                 "happening."
             )
+        next_step = stall_next_step(
+            self._rip_cancelled, keeps_finished=self._ripper_keeps_finished()
+        )
         self._rip_progress.set_stall_notice(
             f"⚠ No progress for {format_duration(idle)} — the drive may be stuck. "
-            f"{stall_next_step(self._rip_cancelled)}{overread_hint}"
+            f"{next_step}{overread_hint}"
         )
         # RECORDED, once per stall (TASKS R403): the banner was all a stall left,
         # so a bundle never said the drive had hung. One stall is one value of
@@ -1438,14 +1442,28 @@ class RipMixin(OneStartMixin):
         # force-stop in 5 seconds, which nothing had done since R357.
         self._rip_progress.set_status(
             "Cancelling rip… the drive finishes the read in progress first, up to a "
-            f"minute or two on a damaged disc. {FORCE_STOP_COST}"
+            f"minute or two on a damaged disc. {force_stop_cost(self._ripper_keeps_finished())}"
         )
         self._rip_worker.cancel()
         self._rescue_outcome = []  # this cancel's rescue has not answered yet
         self._force_stop_timer.start(_FORCE_STOP_COUNTDOWN_MS)
         # The status above names Force stop, so it is shown from now (UX review
         # M4; `RipControls._refresh_button_state` says why not before).
+        self._rip_controls.set_force_stop_keeps(self._ripper_keeps_finished())
         self._rip_controls.set_cancel_requested(True)
+
+    def _ripper_keeps_finished(self) -> bool:
+        """Does the ripper in use keep the finished tracks of a killed rip (R513)?
+
+        The banner the newest dependency check captured, as Help → About shows it: held
+        in memory, so nothing waits. No check yet, or no banner: False, the greater cost.
+        """
+        from platterpus.deps import build_notes
+        from platterpus.deps import manager as dep_manager
+
+        report = dep_manager.latest_report()
+        banner = build_notes.ripper_banner(report) if report is not None else None
+        return keeps_finished_tracks(banner or "")
 
     def _auto_force_stop(self) -> None:
         """Countdown elapsed after Cancel — free the DEVICE, and never eject.
@@ -1534,7 +1552,7 @@ class RipMixin(OneStartMixin):
             self._rip_progress.set_status(
                 "Stopping the ripper… on a slow or damaged disc it finishes the "
                 "read in progress first, which can take a minute or two. "
-                f"{FORCE_STOP_COST}"
+                f"{force_stop_cost(self._ripper_keeps_finished())}"
             )
         # Read where the rescue fires and handed over as a value: the thread must
         # touch no attribute a slot might change. The predicate itself runs on the
@@ -2435,7 +2453,10 @@ class RipMixin(OneStartMixin):
             # remain." was honest and left the user to find them.
             output_dir = params.output_dir if params is not None else None
             status = cancelled_status(
-                log_path, output_dir, forced=self._rip_force_stopped
+                log_path,
+                output_dir,
+                forced=self._rip_force_stopped,
+                keeps_finished=self._ripper_keeps_finished(),
             )
             self._rip_progress.offer_cancelled_folder(
                 cancelled_folder(log_path, output_dir)
