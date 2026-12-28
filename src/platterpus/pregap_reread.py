@@ -91,10 +91,9 @@ _OUTCOMES: Final[dict[str, str]] = {
 #: The line's value exactly as the fork's source prints it: an LSN (``%i``, so a
 #: sign is read rather than refused) or, from ``.41``, a stretch of them, three
 #: non-negative ``%i`` counts, then one of the outcomes, ``.40``'s with a fourth
-#: count and ``.41``'s with the sectors still open. A count of one is read in
-#: either form, ``1 reads`` or ``1 read``: the fork's US-98 waits only for us to
-#: read both (TASKS R486). Every number is bounded to nine digits, so the pattern
-#: is linear on any input. Applied with ``fullmatch`` to a value capped in length.
+#: count and ``.41``'s with the sectors still open. A count of one is read as
+#: ``1 reads`` or ``1 read`` (their US-98, TASKS R486). Every number is bounded to
+#: nine digits, so the pattern is linear on any input. For ``fullmatch`` only.
 _VALUE: Final[re.Pattern[str]] = re.compile(
     r"raw P-W of LSN (?P<lsn>-?\d{1,9})(?: to (?P<lsn_to>-?\d{1,9}))?: "
     r"(?P<reads>\d{1,9}) reads?; "
