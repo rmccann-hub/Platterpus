@@ -216,7 +216,7 @@
         },
         {
           "name": "platterpus:pin-enforced-in",
-          "value": "build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable)"
+          "value": "build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable), build/base_image.py (checked against GitHub's sha256)"
         }
       ]
     },

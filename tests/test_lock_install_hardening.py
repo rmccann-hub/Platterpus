@@ -123,9 +123,11 @@ def test_the_installer_check_sees_what_it_refuses() -> None:
 
 #: A stand-in `python3` that records every call and does the least each needs:
 #: `-c` succeeds (the prerequisite imports), `-m build` drops a placeholder wheel
-#: where it was told to, and `-` swallows its heredoc. Everything else, the pip
-#: and python_appimage calls above all, succeeds without doing anything, so the
-#: record shows exactly what the real script would have run.
+#: where it was told to, `-` swallows its heredoc, and `base_image.py` leaves an empty
+#: image where it was told to and prints its path, as the real one does (or fails, for
+#: the Python in $NO_IMAGE_OF). Everything else, the pip and python_appimage calls above
+#: all, succeeds without doing anything, so the record shows exactly what the real
+#: script would have run.
 _STUB_PYTHON: Final[str] = """#!/bin/sh
 printf '%s\\n' "$*" >> "$CALL_LOG"
 if [ "$1" = "-m" ] && [ "$2" = "build" ]; then
@@ -137,6 +139,15 @@ if [ "$1" = "-m" ] && [ "$2" = "build" ]; then
     : > "$out/platterpus-0.0.0-py3-none-any.whl"
 fi
 if [ "$1" = "-" ]; then cat > /dev/null; fi
+case "$1" in */base_image.py)
+    if [ "$2" = "$NO_IMAGE_OF" ]; then
+        echo "error: no image" >&2
+        exit 1
+    fi
+    image="$3/python$2.9-cp-cp-manylinux2014_x86_64.AppImage"
+    : > "$image"
+    echo "$image"
+esac
 exit 0
 """
 
@@ -153,7 +164,10 @@ def _committed_target_python() -> str:
 
 
 def _run_whole_build(
-    tmp_path: Path, lock: str | None, python_version: str | None = None
+    tmp_path: Path,
+    lock: str | None,
+    python_version: str | None = None,
+    no_image_of: str = "",
 ) -> tuple[subprocess.CompletedProcess[str], list[str]]:
     """Run the WHOLE build_appimage.sh in a copy of the tree, with a stub python3.
 
@@ -183,6 +197,8 @@ def _run_whole_build(
     stub.chmod(0o755)
     log = tmp_path / "calls.log"
     log.touch()
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
     result = subprocess.run(
         [bash, str(tree / "build" / BUILD_SCRIPT.name)],
         cwd=tree,
@@ -195,6 +211,8 @@ def _run_whole_build(
             "PATH": f"{stubs}:/usr/bin:/bin",
             "HOME": str(tmp_path),
             "CALL_LOG": str(log),
+            "NO_IMAGE_OF": no_image_of,
+            "TMPDIR": str(scratch),
             # The committed lock's own target unless a test asks for another: a
             # build for a different CPython is refused before it downloads, so
             # a stale default here reads as "the build never fetched" (the
@@ -243,3 +261,42 @@ def test_the_whole_build_downloads_from_the_committed_lock(tmp_path: Path) -> No
     assert first.startswith("-m pip download"), fetches
     assert "--require-hashes" in first and "--only-binary=:all:" in first, first
     assert not any(c.startswith("-m pip install") for c in fetches), fetches
+
+
+def test_the_whole_build_is_packed_on_the_image_base_image_py_gave(
+    tmp_path: Path,
+) -> None:
+    """python-appimage is told which image to use, so it never asks GitHub itself.
+
+    REGRESSION (2026-12-28, TASKS R91): asked without signing in, GitHub answered "rate
+    limit exceeded" and the build of `main` failed.
+    """
+    lock = (REPO / "build" / "python-appimage" / "requirements.lock").read_text(
+        encoding="utf-8"
+    )
+    python = _committed_target_python()
+    _, calls = _run_whole_build(tmp_path, lock=lock)
+    asked = [c for c in calls if "/base_image.py " in c]
+    packed = [c for c in calls if c.startswith("-m python_appimage")]
+    assert len(asked) == 1 and len(packed) == 1, calls
+    folder = asked[0].split()[-1]
+    assert asked[0].split()[-2] == python
+    image = f"{folder}/python{python}.9-cp-cp-manylinux2014_x86_64.AppImage"
+    assert f"--base-image {image}" in packed[0], packed
+    assert "--python-version" not in packed[0], packed
+    # Its folder is gone again, whatever became of the build.
+    assert list((tmp_path / "scratch").iterdir()) == []
+
+
+def test_the_whole_build_stops_when_there_is_no_image(tmp_path: Path) -> None:
+    lock = (REPO / "build" / "python-appimage" / "requirements.lock").read_text(
+        encoding="utf-8"
+    )
+    result, calls = _run_whole_build(
+        tmp_path, lock=lock, no_image_of=_committed_target_python()
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "error: no image" in result.stderr
+    assert any("/base_image.py " in c for c in calls), calls
+    assert not [c for c in calls if c.startswith("-m python_appimage")], calls
+    assert list((tmp_path / "scratch").iterdir()) == []
