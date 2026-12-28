@@ -391,7 +391,7 @@ def apply(
             pass
         elif not whole_album:
             reasons.append(
-                f"album figures not written: not every track of the rip has an {name}"
+                f"album figures not written: the rip has tracks with no {name}"
             )
         elif len(per_track) != len(mp3s):
             reasons.append("album figures not written: a track could not be measured")

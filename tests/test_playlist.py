@@ -57,6 +57,18 @@ def test_the_text_is_extended_m3u_in_track_order() -> None:
     )
 
 
+def test_a_name_that_begins_with_a_hash_is_not_a_comment() -> None:
+    """A player skips a line that begins with ``#``, so the track was left out."""
+    lines = playlist.playlist_text(
+        [
+            playlist.PlaylistEntry("#1 Crush.flac", 200, "A - #1 Crush"),
+            playlist.PlaylistEntry("01 - #41.flac", 300, "A - #41"),
+        ]
+    ).splitlines()
+    names = [line for line in lines if not line.startswith("#")]
+    assert names == ["./#1 Crush.flac", "01 - #41.flac"]
+
+
 def test_one_playlist_per_format_each_naming_its_own_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
