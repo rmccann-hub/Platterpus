@@ -51,6 +51,14 @@ WAITS_S: Final[tuple[float, ...]] = (5.0, 20.0)
 #: An image is about 30 MB. This only stops one that never ends.
 MOST_BYTES: Final[int] = 300 * 1024 * 1024
 _TIMEOUT_S: Final[float] = 60.0
+#: An image's file name. The parts are compared with what is wanted afterwards, so the
+#: pattern is one fixed text that `tests/test_regex_bounded_time.py` can time.
+_IMAGE_NAME: Final[re.Pattern[str]] = re.compile(
+    r"python(?P<minor>3\.\d{1,2})\.(?P<patch>\d{1,4})"
+    r"-(?P<python>cp\d{2,4})-(?P<abi>cp\d{2,4}t?)"
+    r"-manylinux(?P<linux>\d{1,5})_(?P<machine>\w{1,20})\.AppImage",
+    re.ASCII,
+)
 _BY_HAND: Final[str] = (
     "To build all the same: download the image in a browser from "
     "github.com/niess/python-appimage/releases and set PLATTERPUS_BASE_IMAGE to it."
@@ -80,15 +88,14 @@ def choose(answer: object, minor: str, machine: str) -> Image:
     the free-threaded one (``cp314t``). Of two patch releases, the newer.
     """
     tag = "cp" + minor.replace(".", "")
-    wanted = re.compile(
-        rf"python{re.escape(minor)}\.(?P<patch>\d{{1,4}})-{tag}-{tag}"
-        rf"-manylinux(?P<linux>\d{{1,5}})_{re.escape(machine)}\.AppImage"
-    )
+    wanted = (minor, tag, tag, machine)
     assets = answer.get("assets") if isinstance(answer, dict) else None
     found: list[tuple[int, int, dict[str, object]]] = []
     for asset in assets if isinstance(assets, list) else []:
-        match = wanted.fullmatch(str(asset.get("name"))) if _is_dict(asset) else None
-        if match:
+        match = (
+            _IMAGE_NAME.fullmatch(str(asset.get("name"))) if _is_dict(asset) else None
+        )
+        if match and match.group("minor", "python", "abi", "machine") == wanted:
             found.append((int(match["linux"]), -int(match["patch"]), asset))
     if not found:
         raise NoImage(f"there is no image of Python {minor} for {machine}. {_BY_HAND}")
