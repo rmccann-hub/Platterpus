@@ -1655,7 +1655,10 @@ Two corollaries, both cheap:
   scheduled.** A delay long enough to be useful is long enough for the world to
   change — the automatic check stands down if a rip started in the meantime,
   because the user came to rip a disc and the install it offers would replace the
-  binary doing the ripping.
+  binary doing the ripping. **Stand down is not the same as skip** (TASKS R336,
+  2026-12-28): the check now waits (`hold_until_free`) and runs once the rip has
+  ended. Skipped, it was not asked again before the next launch, so a person who
+  always starts a rip at once was never told that the wrong build is installed.
 
   **This paragraph was written before the code did it, which is the whole lesson.**
   The three conditions were checked in `_maybe_check_ripper_updates` — the *arming*
