@@ -131,9 +131,9 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (257):
+**`src/platterpus/`, the top level** (259):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
-`accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
+`accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `after_rip_programs.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
 `c2_declaration.py`, `c2_positions.py`, `c2_result.py`, `cache_check_plan.py`, `cancel_cause.py`,
 `cancel_rescue.py`, `cd_text_offer.py`, `chase_budget.py`, `chase_log_tally.py`, `chase_record.py`,
@@ -155,7 +155,7 @@ Platterpus/
 `flac_metadata.py`, `folder_watch.py`, `fun512.py`, `getting_started.py`, `goal_presets.py`,
 `handshake_approval.py`, `handshake_note.py`, `hard_exit.py`, `help_content.py`, `inbound_text.py`,
 `install_health.py`, `isrc_provenance.py`, `kept_read.py`, `kept_tracks.py`, `kernel_link.py`,
-`kernel_log.py`, `killable.py`, `ladder_trigger.py`, `library_move.py`, `live_read.py`, `log_buffer.py`, `log_copies.py`, `log_files.py`,
+`kernel_log.py`, `killable.py`, `ladder_trigger.py`, `leftover_temporaries.py`, `library_move.py`, `live_read.py`, `log_buffer.py`, `log_copies.py`, `log_files.py`,
 `logging_setup.py`, `lyrics.py`, `media_change.py`, `medium_select.py`, `naming.py`, `notify.py`,
 `offset_config.py`,
 `offset_search_outcome.py`, `old_files.py`, `old_places.py`, `one_frame_match.py`,
@@ -337,6 +337,8 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`ripper_message_inventory.py`** — **generated data**, and the provenance matters more than the content: the fork's **P5** diagnostic inventory as published in a handshake round, which is what `ripper_messages` is measured against. Regenerating it is a handshake step, not an edit.
 - **`cyanrip_cli.py`** — the parts of cyanrip's command-line contract that more than one layer needs (notably the version-probe flag set, which spans 0.9.3, stock 0.9.4 and the fork). Small on purpose: the *rip* argv lives in `adapters/cyanrip_backend.py` (the adapter seam, Critical rule #1) and dependency probing lives in `deps/`. It exists because the wizard's in-container shell snippet and the Python probe must not disagree about how to ask cyanrip its version — they did, and a rejected flag exits non-zero, which every probe here reads as *"the tool is not installed."*
 - **`live_read.py`** (2026-12-28, TASKS R507) — a child's lines heard while it still runs (`LiveRead`): its two pipes read by a thread each, with `Popen.communicate`'s own contract, for `killable.py`'s `run(on_line=…)`, which starts, bounds, kills and reaps the child as ever. Asked for by one script step, which must know when cyanrip has begun to read.
+- **`after_rip_programs.py`** (2026-12-28, TASKS R522) — the one `KillableJob` under which `flac` and `ffmpeg` check and copy a finished album (`adapters/tool_run.py`, `derived_verify.py`, `ctdb/decode.py`), so the close can end them (`end_all`) and nothing more is started. A run it ended says so (`ToolRun.ended_by_close`) and is no failure in any record. Only programs that read, or that write to a temporary name of ours, may be in it; `tests/test_after_rip_programs.py` lists the four modules that start one outside it, each with its reason. No Qt.
+- **`leftover_temporaries.py`** (2026-12-28, TASKS R522) — removes our own half-made files (`sibling_names`' transcode, ReplayGain, lyrics and re-read endings) from an album's folder before its cover and copies are made: only regular files, and only those unchanged on the disk for ten minutes, by `st_ctime`, since another rip into the folder may still be writing. No Qt.
 - **`killable.py`** — run a one-shot child process that another thread can actually kill. `subprocess.run` hides the `Popen`, so there is nothing to signal and a `cancel()` over it is a false promise (Critical rule #9). Uses `start_new_session=True` so a group kill cannot hit our own process group.
 - **`hard_exit.py`** — exit the process without running interpreter teardown. Exists because of the v0.5.8 `SIGABRT`: CPython clears module globals during shutdown, so the retention list that keeps an abandoned `QThread` alive drops its last reference *there* and `~QThread()` aborts. Flushes the log first, because `os._exit` does not. Critical rule #9.
 - **`medium_select.py`** — pick the medium of a MusicBrainz release that matches the disc in the drive. A release can hold several media (disc 1, disc 2, a bonus DVD) and only one is loaded; this is the single shared answer so no code path re-guesses it.

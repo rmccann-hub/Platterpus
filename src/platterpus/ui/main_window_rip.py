@@ -66,6 +66,7 @@ from platterpus import (
     derived_extras,
     drive_control,
     exit_work,
+    leftover_temporaries,
     lyrics,
     report_writer,
     rip_addendum,
@@ -3191,6 +3192,8 @@ class RipMixin(OneStartMixin):
                 pass
 
         def work() -> None:
+            # Half-made files an earlier run was killed over (TASKS R522).
+            leftover_temporaries.remove_beside(_rip_master_paths(rip_dir, rip_log))
             # 0) Safety net: restore the real ':' in cyanrip's tags if any ∶
             #    lookalike is still there. Since lap 31 we escape the colon
             #    instead of substituting it, so this should now find nothing —

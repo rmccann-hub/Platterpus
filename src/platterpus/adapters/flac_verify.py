@@ -142,7 +142,7 @@ def verify_flac_files(
     runs = run_at_once(
         lambda path: run_cmd([binary, "--test", str(path)]),
         paths,
-        stop_after=lambda run: run.binary_missing,
+        stop_after=lambda run: run.ends_the_pass,
     )
     for path, run in zip(paths, runs, strict=True):
         if run is None:  # never begun, because the binary was found missing
@@ -153,7 +153,7 @@ def verify_flac_files(
             code=_FAILED_CODE,
             where="adapters.flac_verify.verify_flac_files",
         )
-        if run.binary_missing:
+        if run.ends_the_pass:
             # The binary is not there. Abort the whole pass rather than blame the
             # file — NOT `run.ran`, because a *timeout* means the tool works and
             # wedged on this input, which is the file's problem and is handled
@@ -170,7 +170,8 @@ def verify_flac_files(
             # `exit 127: /usr/bin/flac not found`, recorded as `ok: false` — an
             # archival record saying the user's masters failed a check that never
             # ran.
-            log.error(
+            log.log(
+                run.failure_level,
                 "flac --test could not run (%s) — aborting the verify pass after "
                 "%d file(s)",
                 run.summary,
