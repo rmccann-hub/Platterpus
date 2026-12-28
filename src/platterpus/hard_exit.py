@@ -40,7 +40,7 @@ import os
 import sys
 from collections.abc import Callable
 
-from platterpus import crash_trace
+from platterpus import crash_trace, exit_work
 
 log = logging.getLogger(__name__)
 
@@ -93,7 +93,12 @@ def exit_without_teardown(code: int, reason: str) -> None:
     worker thread may still be running — see the module docstring. ``reason`` is
     logged first so the log says why the process stopped short rather than
     looking like it vanished.
+
+    Exit work still running is joined first (``exit_work.wait``, bounded): this
+    way out kills its daemon threads, and one of them may be stopping the reader
+    that holds the drive (TASKS R465). Nothing to wait for costs nothing.
     """
+    exit_work.wait()
     log.info("exiting without teardown (%s); exit code %d", reason, code)
     flush_logs()
     # `atexit` does not run on this way out, and it is what says "this run closed by

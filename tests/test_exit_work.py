@@ -9,12 +9,18 @@ waits, it is bounded, and a failure inside the work does not escape.
 from __future__ import annotations
 
 import inspect
+import os
+import re
 import threading
+import time
 from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
 
 import pytest
+from conftest import HardExitCalled
 
-from platterpus import exit_work
+from platterpus import exit_audit, exit_work, hard_exit
 
 
 @pytest.fixture(autouse=True)
@@ -90,7 +96,7 @@ def test_app_main_joins_exit_work_before_it_decides_how_to_exit() -> None:
     )
 
 
-# --- The exit check (`exit_work.audit`), asked for 2026-10-05 -----------------
+# --- The exit check (`exit_audit.audit`), asked for 2026-10-05 -----------------
 
 
 class _Proc:
@@ -123,8 +129,8 @@ def test_the_exit_check_says_nothing_was_left_behind_only_when_both_probes_agree
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     run = _host(fuser_rc=1, pgrep_rc=1)
-    with caplog.at_level("INFO", logger="platterpus.exit_work"):
-        result = exit_work.audit("/dev/sr0", runner=run)
+    with caplog.at_level("INFO", logger="platterpus.exit_audit"):
+        result = exit_audit.audit("/dev/sr0", runner=run)
     assert result.clean is True
     assert [argv[0].rsplit("/", 1)[-1] for argv in run.calls] == ["fuser", "pgrep"]
     assert "nothing holds /dev/sr0" in caplog.text
@@ -132,12 +138,116 @@ def test_the_exit_check_says_nothing_was_left_behind_only_when_both_probes_agree
     assert "left nothing behind" in caplog.text
 
 
-def test_the_exit_check_names_a_ripper_left_running_and_warns(
+class _FakeTime:
+    """A clock that only `sleep` moves, so a five-second wait costs none."""
+
+    def __init__(self) -> None:
+        self.now = 100.0
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+    @property
+    def kwargs(self) -> dict[str, Any]:
+        return {"clock": lambda: self.now, "sleep": self.sleep}
+
+
+def test_a_killed_reader_on_its_way_out_is_not_reported_as_left_behind(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    """TASKS R466: on the rig (2026-12-27) the check looked once, 0.15 s after a
+    kill that had worked, and warned that the drive was left held. A process
+    waiting on a read dies when the read returns, so the check looks again."""
+    looks = [0]
+
+    def run(argv: list[str]) -> _Proc:
+        if argv[0].endswith("fuser"):
+            looks[0] += 1
+            return _Proc(0 if looks[0] <= 2 else 1)
+        return _Proc(0, "14487 cyanrip\n") if looks[0] <= 2 else _Proc(1)
+
+    with caplog.at_level("INFO", logger="platterpus.exit_audit"):
+        result = exit_audit.audit("/dev/sr0", runner=run, **_FakeTime().kwargs)
+    assert looks[0] == 3
+    assert result.clean is True
+    assert result.looked_for_s == 1.0
+    assert "after 1.0 s — Platterpus left nothing behind" in caplog.text
+    assert not [r for r in caplog.records if r.levelname == "WARNING"]
+
+
+def test_what_is_still_there_after_the_wait_is_reported_with_how_long(
+    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(exit_audit, "_with_age", lambda reader: f"{reader}, aged")
     run = _host(fuser_rc=0, pgrep_rc=0, pgrep_out="4242 cyanrip\n")
-    with caplog.at_level("WARNING", logger="platterpus.exit_work"):
-        result = exit_work.audit("/dev/sr0", runner=run)
+    with caplog.at_level("WARNING", logger="platterpus.exit_audit"):
+        result = exit_audit.audit("/dev/sr0", runner=run, **_FakeTime().kwargs)
+    assert result.clean is False
+    assert result.looked_for_s == exit_audit.AUDIT_SETTLE_S
+    assert "(4242 cyanrip, aged)" in caplog.text
+    assert "after 5.0 s — Platterpus has closed but left this behind" in caplog.text
+
+
+def test_no_answer_is_not_asked_for_again() -> None:
+    """Waiting cannot turn "fuser is missing" into an answer, so it costs no time."""
+    fake = _FakeTime()
+    result = exit_audit.audit("/dev/sr0", runner=_host(None, None), **fake.kwargs)
+    assert result.clean is None and fake.now == 100.0
+
+
+def _proc_with(tmp_path: Path, state: str, started_s: float, uptime_s: float) -> Path:
+    """A stand-in ``/proc`` holding one process, laid out as proc(5) says."""
+    ticks = int(started_s * os.sysconf("SC_CLK_TCK"))
+    after_name = [state, *["0"] * 18, str(ticks), "0"]
+    (tmp_path / "14487").mkdir()
+    (tmp_path / "14487" / "stat").write_text(
+        f"14487 (cyan rip) {' '.join(after_name)}\n", encoding="utf-8"
+    )
+    (tmp_path / "uptime").write_text(f"{uptime_s} 1.0\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_a_leftover_reader_is_named_with_how_long_it_has_run(tmp_path: Path) -> None:
+    proc = _proc_with(tmp_path, "D", started_s=1000.0, uptime_s=1113.0)
+    assert (
+        exit_audit._with_age("14487 cyanrip", proc)
+        == "14487 cyanrip, running 113 s, waiting on the drive"
+    )
+    # One that has gone, and a line that is no process: as they came.
+    assert exit_audit._with_age("99 cyanrip", proc) == "99 cyanrip"
+    assert exit_audit._with_age("", proc) == ""
+
+
+def test_this_process_reads_as_running(tmp_path: Path) -> None:
+    """The same reader against the real ``/proc``: the field numbers are right."""
+    said = exit_audit._with_age(f"{os.getpid()} python")
+    age = re.fullmatch(rf"{os.getpid()} python, running (\d+) s", said)
+    assert age is not None, said
+    assert int(age[1]) < 24 * 3600
+
+
+def test_leaving_without_teardown_joins_the_exit_work_first() -> None:
+    """TASKS R465: `os._exit` kills daemon threads, and one of them may be the one
+    stopping the reader that holds the drive. The stand-in for `os._exit` raises."""
+    done: list[bool] = []
+
+    def work() -> None:
+        time.sleep(0.2)
+        done.append(True)
+
+    exit_work.start(work, name="free-/dev/sr0", budget_s=5.0)
+    with pytest.raises(HardExitCalled):
+        hard_exit.exit_without_teardown(0, "a test")
+    assert done == [True]
+
+
+def test_the_exit_check_names_a_ripper_left_running_and_warns(
+    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = _host(fuser_rc=0, pgrep_rc=0, pgrep_out="4242 cyanrip\n")
+    monkeypatch.setattr(exit_audit, "_with_age", lambda reader: reader)
+    with caplog.at_level("WARNING", logger="platterpus.exit_audit"):
+        result = exit_audit.audit("/dev/sr0", runner=run, **_FakeTime().kwargs)
     assert result.clean is False
     assert result.readers == ("4242 cyanrip",)
     assert "/dev/sr0 is STILL HELD" in caplog.text
@@ -148,8 +258,8 @@ def test_the_exit_check_names_a_ripper_left_running_and_warns(
 def test_no_answer_is_never_read_as_all_clear(caplog: pytest.LogCaptureFixture) -> None:
     """A probe that could not run is `None`, and the line says it does not know."""
     run = _host(fuser_rc=None, pgrep_rc=None)
-    with caplog.at_level("WARNING", logger="platterpus.exit_work"):
-        result = exit_work.audit("/dev/sr0", runner=run)
+    with caplog.at_level("WARNING", logger="platterpus.exit_audit"):
+        result = exit_audit.audit("/dev/sr0", runner=run)
     assert result.clean is None
     assert "not known" in caplog.text
     assert "left nothing behind" not in caplog.text
@@ -157,12 +267,12 @@ def test_no_answer_is_never_read_as_all_clear(caplog: pytest.LogCaptureFixture) 
 
 def test_with_no_drive_in_use_the_check_still_looks_for_a_ripper() -> None:
     run = _host(fuser_rc=0, pgrep_rc=0, pgrep_out="77 cyanrip\n")
-    result = exit_work.audit("", runner=run)
+    result = exit_audit.audit("", runner=run, settle_s=0.0)
     assert result.device_held is None
     assert result.clean is False, (
         "a running ripper is left behind with or without a drive"
     )
-    assert [argv[0].rsplit("/", 1)[-1] for argv in run.calls] == ["pgrep"]
+    assert {argv[0].rsplit("/", 1)[-1] for argv in run.calls} == {"pgrep"}
 
 
 def test_app_main_runs_the_exit_check_after_the_exit_work() -> None:
@@ -172,7 +282,7 @@ def test_app_main_runs_the_exit_check_after_the_exit_work() -> None:
 
     source = inspect.getsource(app.main)
     join = source.index("exit_work.wait()")
-    check = source.index("exit_work.audit(audit_device)")
+    check = source.index("exit_audit.audit(audit_device)")
     assert source.index("window.exit_audit_device()") < check
     leave = source.index("hard_exit.exit_now_if_threads_abandoned(status)")
     assert join < check < leave
@@ -230,7 +340,7 @@ def test_a_second_cancel_of_the_same_drive_does_not_start_a_competing_stop(
 def test_no_device_frees_nothing_and_says_so(
     drive_frees: list[tuple[str, str]], caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level("WARNING", logger="platterpus.exit_work"):
+    with caplog.at_level("WARNING", logger="platterpus.exit_audit"):
         assert not exit_work.free_drive_after_cancel("", writes_log=True, why="t")
     assert drive_frees == []
     assert "NOT DETERMINED" in caplog.text

@@ -4694,6 +4694,8 @@ def test_update_install_success_offers_restart(
     monkeypatch.setattr(
         message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
     )
+    # The check on the way out runs `fuser` and `pgrep`, through this stand-in too.
+    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device: None)
     launched: list[list[str]] = []
     monkeypatch.setattr(
         subprocess_mod, "Popen", lambda argv, **kw: launched.append(argv)
@@ -4724,6 +4726,42 @@ def test_update_install_success_offers_restart(
     assert launched == [[str(new_path)]]  # new version started
     assert closed == [True]  # old session closed
     assert window._install_dialog is None  # handle cleared
+
+
+def test_the_restart_after_an_update_finishes_freeing_the_drive_first(
+    teardown_threads, monkeypatch, tmp_path, caplog
+) -> None:
+    """TASKS R465, from the owner's log of 2026-12-27: the restart left 2 ms after
+    `closeEvent` began to stop the `cyanrip` still reading the disc, on a helper
+    thread that leaving kills, so the old copy's reader read on beside the new
+    one's. The close here is the window's own; only the disc read is stood in for."""
+    import subprocess as subprocess_mod
+    import time as time_mod
+
+    import platterpus.appimage_integration as ai
+    from platterpus import exit_audit, exit_work
+
+    window = teardown_threads()
+    monkeypatch.setattr(ai, "integrate", lambda p, **k: None)
+    monkeypatch.setattr(
+        message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
+    )
+    monkeypatch.setattr(subprocess_mod, "Popen", lambda argv, **kw: None)
+    monkeypatch.setattr(window, "_disc_probe_in_flight_device", lambda: "/dev/sr0")
+    monkeypatch.setattr(window, "exit_audit_device", lambda: "/dev/sr0")
+    order: list[str] = []
+
+    def slow_stop(device: str, _run: object) -> None:
+        time_mod.sleep(0.2)
+        order.append(f"freed {device}")
+
+    monkeypatch.setattr(exit_work, "probe_reader_stop", slow_stop)
+    monkeypatch.setattr(
+        exit_audit, "audit", lambda device: order.append(f"checked {device}")
+    )
+    with pytest.raises(HardExitCalled):
+        window._on_update_install_finished(True, str(tmp_path / "new.AppImage"))
+    assert order == ["freed /dev/sr0", "checked /dev/sr0"]
 
 
 def test_update_install_failure_changes_nothing(teardown_threads, monkeypatch) -> None:
@@ -4850,6 +4888,8 @@ def test_update_relaunch_passes_scrubbed_env_and_new_session(
     def record(argv, **kw):
         calls.append({"argv": argv, "kw": kw})
 
+    # The check on the way out runs `fuser` and `pgrep`, through this stand-in too.
+    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device: None)
     monkeypatch.setattr(subprocess_mod, "Popen", record)
 
     class _FakeDialog:
