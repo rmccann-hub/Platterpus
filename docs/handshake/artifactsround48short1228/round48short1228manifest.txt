@@ -1,0 +1,303 @@
+PLATTERPUS BUNDLE
+=================
+
+created            20261228T032020Z
+platterpus         0.7.143
+build              fee762f
+rip outcome        acceptance test session
+ripper build wanted platterpus-fork-g178ed48 ONLY — the build under test
+album folders      3, each archived under album/ unless marked otherwise:
+  short securing cancel 20261228t032020 platterpus-fork-g178ed48 ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+  short unknown disc 20261228t032020 platterpus-fork-g178ed48 ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+  short eject button 20261228t032020 platterpus-fork-g178ed48 ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/The Police/short eject button 20261228t032020 platterpus-fork-g178ed48
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  acceptance script      ~/Downloads/round48short.txt
+  album folders          3
+  album folders dropped  0
+  album folders examined 3
+  overread after the run off
+  post-cancel rescue at packing the last cancelled rip's drive check had ended: released on its own
+  post-rip checks at packing every post-rip check had finished
+  rip at the end of the run no rip was reading when the run ended
+  ripper -j records      35 found in the rips folders
+  ripper -j records missing none named by 3 rip report(s)
+  ripper processes when packed none
+  rips made by this run (its own record) 3 rip(s): 3 app rip(s) and 0 cyanrip rip(s) into 0 folder(s)
+  run ended              reached the last step
+  run outcome            ⚠ The run finished with 15 FAILURE(S) — 166 of 181 step(s) passed. Send the file anyway: the failures are the point.
+  run size               full
+  run verdict            pass 166, fail 1, error 0, skipped 0, blocked 14, unreachable 0, info 7
+  screen lock            ✓ Screen lock: held (screensaver (no blanking, no lock)) — The desktop agreed to keep the screen on, with no blanking and no lock, for this run; that is its promise, not a measurement, and each screenshot step reports whether the display was showing the app. It is released when the run ends, or if Platterpus exits.
+  session folder         ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z
+  sleep lock             ✓ Sleep lock: held (idle:sleep:handle-lid-switch) — Idle, sleep and lid suspend are held off for this run (idle:sleep:handle-lid-switch). The lock is released automatically when the run ends — there is nothing to undo.
+  sources absent         0
+  sources collected      10
+  sources failed         0
+  sources older than the session 2
+  stopped cyanrip calls' readers at packing no cyanrip call was stopped with a drive open, so none was waited for
+  test                   file:round48short.txt
+  your settings          restored after the run; it had changed output_dir: the run had '~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips', yours is '~/Music/rips'; auto_launch_picard: the run had False, yours is True; debug_logging: the run had False, yours is True; fetch_lyrics: the run had False, yours is True; max_retries: the run had 5, yours is 10; secure_rerip_matches: the run had 2, yours is 3; m3u_playlist: the run had False, yours is True; rip_goal: the run had 'fast_verified', yours is 'custom'; update_channel: the run had 'stable', yours is 'beta'; ripper_channel: the run had 'stable', yours is 'beta'
+
+INCLUDED (75 file(s))
+----------------------------------------
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log       4777 B
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.cue        460 B
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.log      10281 B
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.platterpus-securing-pass.txt       7988 B
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log       5620 B
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.cue        608 B
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.log      12824 B
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus-addendum.txt       2117 B
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus-securing-pass.txt      13616 B
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log       3712 B
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.cue        359 B
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.log       8125 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032111Z.json      29299 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032338Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032351Z.json      47072 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032406Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032419Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032432Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032446Z.json      47006 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032502Z.json      47004 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032517Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032529Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032541Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032616Z.json      40362 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032752Z-securingpass.json      47735 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033228Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033242Z.json      47458 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033256Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033310Z.json      47044 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033322Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033335Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033349Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033403Z.json      47048 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033416Z.json      47030 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033430Z.json      47048 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033444Z.json      34923 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033542Z-securingpass.json      29150 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033833Z.json      47070 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033850Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033905Z.json      47044 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033920Z.json      47004 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033935Z.json      47068 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033950Z.json      47024 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034005Z.json      47096 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034019Z.json      47000 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034032Z.json      47046 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034047Z.json      47028 B
+  session/artifacts/02logs/log.txt                         106782 B
+  session/artifacts/06logs/drive-speed-history.jsonl        73142 B
+  session/artifacts/07logs/run-section-times.jsonl          20769 B
+  session/artifacts/08logs/drivesetuppioneerbdrwbdr209d20261224t020249z.json      42557 B
+  session/artifacts/09logs/drivesetuppioneerbdrwbdr209d20261227t132824z.json      42584 B
+  session/artifacts/10platterpus/config.toml                 1431 B
+  session/run/kernelshortgaps.txt                              90 B
+  session/run/report.json                                  366023 B
+  session/run/rig-check/MANIFEST.txt                         2557 B
+  session/run/rig-check/argv-probe-output.txt                 525 B
+  session/run/rig-check/argv-probe.json                      2049 B
+  session/run/rig-check/ripper-version.txt                     58 B
+  session/run/tags0172.txt                                    738 B
+  session/run/transcript.txt                               347467 B
+  session/transcript.txt                                   347467 B
+  session/zz-applog-rotations/03logs/log.txt.1            8358998 B
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.platterpus.json     372463 B
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus.json     510839 B
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.platterpus.json     244915 B
+  COMPONENTS.json                                            1678 B
+  DIAGNOSTICS.txt                                           23803 B
+  RIPLOGS.txt                                                1425 B
+  SETTINGS.json                                              3215 B
+  SOURCES.txt                                                5009 B
+  UNGRADED.txt                                               4896 B
+  WINDOWS-TO-FRONT.txt                                       1626 B
+  drive-report.txt                                           1532 B
+  drive-speed-history.svg                                   21559 B
+
+NOT INCLUDED (4 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/01 - 7 words typed by hand.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/01 - 7 words typed by hand.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/02 - Track 02.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/01 - Roxanne.flac excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+
+SHA-256 OF EVERY INCLUDED MEMBER (75), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+0bfaa8a09fbff9c1c37586864b31236f82cc340acdb2d87056ba86164ef92956  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+429eedaab66b67717e5d1fc200825982cbb5755f02ecb095e3f01e17b36768cb  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.cue
+6b6a0e98892138065819c8956cf1651e600c503c2201ddabd3d60afdddf418ab  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.log
+7f09c2a7a3962c4257b60dec79fd2865fa1b4dca7f3b6186e656e246bd069d65  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.platterpus-securing-pass.txt
+d5feaac776a2e4fe3269e86ab597c98b5338b6b4b150b16947991dc0ac63e1b3  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+6e061078e2db85eee6401e67be2be869e9cc28d25ffc7a6bfd8a9c436778566b  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.cue
+e90551d4c3bab2bc935350e73b17a6594f172517daa26a38aeefe3a3fda26fee  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.log
+a67d9c0f9d8b4b32bbf6ce2bd2dfd427eba4d144600e58db087095c2dd802df9  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus-addendum.txt
+ef375e84756312589c118444c00739a5595028451d09415728b29cf3a6f128b7  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus-securing-pass.txt
+1558f5583d1f47ceb14191fc3a0abed4e0be258fe2c9d4e8b87b45595a73683f  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+bbf15075fd4ea873b2c39e516ad55e0efba2a4d6e1a83e6bbb6b2c7b861e8a49  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.cue
+affebd35cd2d5a2df384ba38811ef5c2041fbbd094b0475bb76a718d03ed3d28  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.log
+b6e5512c7cceb5a0060dc46a6f9f2c811d9bc767c9fb245cd09da652021c1bcc  ripperdiagnostics/cyanrip-diagnostics-20261228T032111Z.json
+cb7c3ae82a88cacb7fdb27beb100612935bc2205f951f5a7d92b1847e6d0594a  ripperdiagnostics/cyanrip-diagnostics-20261228T032338Z.json
+bb794d0c44f65309d8e23d4be5c3d0c425bbf9763014887753b3341f452d3d3c  ripperdiagnostics/cyanrip-diagnostics-20261228T032351Z.json
+6c253297db5dc6230d98f1a97c2f005077ed2f04dba2e3f75e70d82f822c746a  ripperdiagnostics/cyanrip-diagnostics-20261228T032406Z.json
+b5953df650259cf60b48e972ec6249ea733f36398ef5c5cb9cab13fc6c2fcfee  ripperdiagnostics/cyanrip-diagnostics-20261228T032419Z.json
+48f2013a76d9ff51f6ad6d02bd479492a39b3e44c3b3490b7ceb47e5328c2f22  ripperdiagnostics/cyanrip-diagnostics-20261228T032432Z.json
+c6941c8b2070a8f62dc7d57550ab4d2ca7260054ed81969dbd1230ab1bace3bb  ripperdiagnostics/cyanrip-diagnostics-20261228T032446Z.json
+9beb95ab80bde486bb1854f65c414b1ecc15b47abd1a9024cc7250b5c91669e2  ripperdiagnostics/cyanrip-diagnostics-20261228T032502Z.json
+239a42c3b15a82b8ff551f9e6f8689f2e12c2dd3203ead15fd9bd5b12c0e775a  ripperdiagnostics/cyanrip-diagnostics-20261228T032517Z.json
+a5f048c1d1ba38445dccecd8b6da69cc15593fd690491118253d80d671745206  ripperdiagnostics/cyanrip-diagnostics-20261228T032529Z.json
+7f5a012784c232e2b1cacfc2d7e38e0d8efc7025840103e719a220af536f9a9c  ripperdiagnostics/cyanrip-diagnostics-20261228T032541Z.json
+ba0fd4960479c4947cfcc991783540d62156879c89ad49762de153445a2c9f32  ripperdiagnostics/cyanrip-diagnostics-20261228T032616Z.json
+301cd2e9fd641bd5abc6f536331c9b7fa96b4a4e17b570ee2b5346209c40becc  ripperdiagnostics/cyanrip-diagnostics-20261228T032752Z-securingpass.json
+9d750e32418def8f0a21430f3ab2ded543a056cf54248eef7f477d07ba834e26  ripperdiagnostics/cyanrip-diagnostics-20261228T033228Z.json
+4ec18352780a0280faf5f6f59cbd743c0320b23aaedcaa49bcccdac4d5a571fe  ripperdiagnostics/cyanrip-diagnostics-20261228T033242Z.json
+9d4679446522a02a210f6b3bde1d6cb8c4b31b021f3000fe977a7287ac04643f  ripperdiagnostics/cyanrip-diagnostics-20261228T033256Z.json
+d6aeb361859a8107901cc102dfd4298213a582b836bbb6b5a429ee4a6434ae06  ripperdiagnostics/cyanrip-diagnostics-20261228T033310Z.json
+77f3f57fa7fc40d377f052305c1de03501b44eaa13f750f0aa9887053430221b  ripperdiagnostics/cyanrip-diagnostics-20261228T033322Z.json
+5f52d493edb41acfd61b5b0a7fe7f9c1549f9bc9dc558523c5e31ab397afd8a9  ripperdiagnostics/cyanrip-diagnostics-20261228T033335Z.json
+3931a7bf63628b6f880dd427afc725282b4dcdc3ec66183a6904137905ef4eda  ripperdiagnostics/cyanrip-diagnostics-20261228T033349Z.json
+598966c30d63902ef808ef73e377dcc515c0810bce0a51fe9bd5263d386d184e  ripperdiagnostics/cyanrip-diagnostics-20261228T033403Z.json
+750b210d639042f384f89bf633f31fb80df5f28aae3f17e05b23e681d5f607d3  ripperdiagnostics/cyanrip-diagnostics-20261228T033416Z.json
+ded0cc0baf95c0901d25f3215dd066958c4e99962036323c887e99e6a401b5c1  ripperdiagnostics/cyanrip-diagnostics-20261228T033430Z.json
+6485312fc7dd6c8fe50621c524146decc52390256a0a016912b9d429d339d706  ripperdiagnostics/cyanrip-diagnostics-20261228T033444Z.json
+227fd9ae7f0a99a7a6bfda0299059b7efb124c482efabfd8751e3f815c333199  ripperdiagnostics/cyanrip-diagnostics-20261228T033542Z-securingpass.json
+6e4615b7c7046be415814cfec321c065dd480708ba2fd333cca50bb28ffa476f  ripperdiagnostics/cyanrip-diagnostics-20261228T033833Z.json
+50280974d1450263d8868804c1edc90caa7cb64bc5882ebb66ad085b420260d1  ripperdiagnostics/cyanrip-diagnostics-20261228T033850Z.json
+604e4254086cedad9eb54538d1e9c98833ea7dfdc00bf23aa1ab9c4523417ebb  ripperdiagnostics/cyanrip-diagnostics-20261228T033905Z.json
+b7099fc97251a4ea4ebb5a27779d931ba936c0459c4b5b75b053287dbe926744  ripperdiagnostics/cyanrip-diagnostics-20261228T033920Z.json
+47c9aac8446baf69682cfbd1e6d9b30522ff9ba957daaf254c5cb512ed39b856  ripperdiagnostics/cyanrip-diagnostics-20261228T033935Z.json
+4e648a28d704e4badae8b2ab0f88b8750a851d5f8f5dd51c9d83a295055bc729  ripperdiagnostics/cyanrip-diagnostics-20261228T033950Z.json
+51be0bbcccbecacc13a7ad6cc266e08d10ea7963e06455e6ea64f6b5298acac3  ripperdiagnostics/cyanrip-diagnostics-20261228T034005Z.json
+90a039988354d08e836c5ae1f05c134d8e327f0ea8fcf13303acfa65943895cf  ripperdiagnostics/cyanrip-diagnostics-20261228T034019Z.json
+94b863c96ce0ce91759411373855d556def440ef4bd76605f4e76379bb2cfd4f  ripperdiagnostics/cyanrip-diagnostics-20261228T034032Z.json
+3bf9cc7343d4fe456b0fd4dc6339a7765e0f841aa71dda015926cb393bf8dd91  ripperdiagnostics/cyanrip-diagnostics-20261228T034047Z.json
+1f2c26ece9665a0bff9feec47556fa90a50fdf8aeb2d904590d924e858869fcb  session/artifacts/02logs/log.txt
+c0a71400183060821cb98bffcb97291fcde0e1fcbfe28eac5c929f0675dfe374  session/artifacts/06logs/drive-speed-history.jsonl
+e0d73dd65796f39bedefd0c76318354bf16eaba525663b035e3acdbf70267727  session/artifacts/07logs/run-section-times.jsonl
+6e9cbf6fba8df79b343b6efa65af67c0e07b2409f154a73115ae6603d8887568  session/artifacts/08logs/drivesetuppioneerbdrwbdr209d20261224t020249z.json
+a36ae195ed4f762855b6c40d61052251c51eb9fa8bb1d2a75b2ac07bef2a1d2f  session/artifacts/09logs/drivesetuppioneerbdrwbdr209d20261227t132824z.json
+9fbeb5d6e01453878daa5d2c2b905d6a626b1631f2f4c81d7449193169ff89bc  session/artifacts/10platterpus/config.toml
+a2c0eb0c8cea8d4786725e64b20ed4ed81eef6c8cb5e6daf85b5772e9bd3685a  session/run/kernelshortgaps.txt
+1ea810b403614afa43919b5664f405c6a30bd0c7c3e9b45014fcb5368c651316  session/run/report.json
+d23ecffb69fe90886050b27b61e3465b37b730a7f553d7d47762eea5221c8656  session/run/rig-check/MANIFEST.txt
+33d9bdafef4bc1a0c8a67e658835b7d022251d5fb1b85109cb14d90229a85f5b  session/run/rig-check/argv-probe-output.txt
+97e411f08a66af96fef6aa0d9290db51c04401dce0ffce657b669352e23afc39  session/run/rig-check/argv-probe.json
+98fe5d1b3047044686549b121c78a6cc7153beef40138aefb0339cc67b7ff921  session/run/rig-check/ripper-version.txt
+616c0cf6884d8744d63f1e8c03ed8f92984c737e0dfb7a61d76c0a7c3bd62751  session/run/tags0172.txt
+901acfcacc9195c80f265017c39a135d077e7414295d568d231d66990057703b  session/run/transcript.txt
+901acfcacc9195c80f265017c39a135d077e7414295d568d231d66990057703b  session/transcript.txt
+78179b1c3402f9f90dcb20242467009f43d5808de912faedfed9753007d380c6  session/zz-applog-rotations/03logs/log.txt.1
+c97db13456f4be10a712089052db839ba0b784cd94b92f49b4a525e84dd27569  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.platterpus.json
+25c3caeac69bbf1654e5d4c942e039ba2527a8e77f1a5a9470b4b6564201bf7c  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus.json
+fcb27a5897da7aa130f405c75edcea84ea6820dd0692070fb03239400339231f  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.platterpus.json
+9a97f16a56e9c7829a029fee977f808128a070fec07c0e2ad8d8ee58c8ea448a  COMPONENTS.json
+9e9deb5904eab9601007200b86340f7ddbeefa221c6ea600052fa036b2c90430  DIAGNOSTICS.txt
+1718d986817b5c663865a516c26644f17aa83f709c4e26a2bcd93ec9aaa2cc61  RIPLOGS.txt
+074d919798d511a35f70d08cbcf05056c75d9b8e42b8f1f6d22ba1ce10f3ef99  SETTINGS.json
+bd8f86767ac5e1eff2ccf55a7ea5737247541efa6e71a0ee0d06530b02b5fe6a  SOURCES.txt
+52b0f0ad6758b9e3da0ce1fd230c47f7ab3af35bd88d8cf8729bd0d210eae199  UNGRADED.txt
+ecc1c35a1a02c966912c855745b30a2ee3b0dea2125584f65d2b668a2ce8925b  WINDOWS-TO-FRONT.txt
+e8d4e6b5846a8bcb335b9b9211f44cf65d85419c5a8228601a0850744a94d80c  drive-report.txt
+be9e9a3dca3c7510efc1a629a54bb2f2f5b2317004e7efaf542c80ac508ae7b3  drive-speed-history.svg
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 3197 home path(s), 0 hostname(s), names not checked (no list) in 15 member(s), and 7 in this manifest's own text
+  session/artifacts/02logs/log.txt                     93 replaced, 0 hostname(s), 0 name(s); sha256 before replacement eccaec2b6208524649a728873146b9032df1cf3e1c1b0d281e8ef960c299805a
+  session/artifacts/10platterpus/config.toml           1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement d203ce1123fff22ef83846829e5c6b2d5581a687be75f22dc72b56704d0c04f4
+  session/run/report.json                              68 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 319155c16a15fda633ef70dade15228bb3631920b54901a8ab3afbc66632bf64
+  session/run/rig-check/MANIFEST.txt                   1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 3b2e90159cb0e029637f52e877da3067933b818126f6247b8f1caf078bec662b
+  session/run/rig-check/argv-probe-output.txt          2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement a469746b19914e84004fe011ca419bf9b182e5cf3577fa69a0e03485f571dde3
+  session/run/rig-check/argv-probe.json                1 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 19eab2e7f017636b6485580fcfead3ce0edf1900ffc3bd4d50b0f819eae68d7b
+  session/run/transcript.txt                           68 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 0e4b61f7d72ff5c830459ec78ea150c167573152edf24828aabf720af4b53ff6
+  session/transcript.txt                               68 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 0e4b61f7d72ff5c830459ec78ea150c167573152edf24828aabf720af4b53ff6
+  session/zz-applog-rotations/03logs/log.txt.1         2459 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 3cc31e7d567cd4ee95bc01bd6703ae7e02210a1f8d6320cd072a0dd73aded05a
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.platterpus.json 165 replaced, 0 hostname(s), 0 name(s); sha256 before replacement d6622da80561a3f966b4b4efde2a4f0b0920fbd62f23852779fbedd84377e627
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus.json 144 replaced, 0 hostname(s), 0 name(s); sha256 before replacement fb44e2f4f528eb67200bb3f9a3940eaeb30d234e7aee38fd5845f43ca93bc9ef
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.platterpus.json 107 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 696e44e76148288bb2cdfc41ede17f9cb00e72a22f6b0b479aa7c12962be968f
+  COMPONENTS.json                                      4 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 35c883813937d0e5858d1be24f14876712aa2850cb5f8bf840d4d62873150e5d
+  SETTINGS.json                                        2 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 56988d456b5a0cb3ef1e941576bf35c7fdee8946040c231e7b1bc9f0a25a84d7
+  SOURCES.txt                                          14 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 017c255d9a6f5ce8aafee0c13a0605e4824065164920b22c6cf788b147290af7
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+DRIVE SERIAL NUMBERS MASKED WITH *
+----------------------------------------
+  A drive's serial number (GET CONFIGURATION feature 0108h, and the same
+  value wherever else a member carries it, as hex or as text) became * of
+  the same length as each member was written; every other byte of the
+  drive's answers is as the drive gave it. The files on the machine that
+  wrote this bundle keep the serial; only this copy hides it.
+  drive serial: 45 masked in 40 member(s)
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032111Z.json 1 masked; sha256 before replacement 9d79bb0de2b0d486eee3cfb31fb0c3c634ec42350350e131d1d1c4fbfe4f6440
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032338Z.json 1 masked; sha256 before replacement 3dad1ff9ba639960e8135a97cbba75f8ff38e2c9de79a31b78677ad20ca8943a
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032351Z.json 1 masked; sha256 before replacement 725f63882ec59133a33d22f8a738afca892acbd96076012652a6870db0ab8f45
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032406Z.json 1 masked; sha256 before replacement 065911c6a34c3f707e06628ff0b94e2387831f6dce36ae03072faf7186e7cdae
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032419Z.json 1 masked; sha256 before replacement 0b83aa5f14794d30e4e0f6d9f7cbae9d6fa827ba9530c6a946c5cfc06689308f
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032432Z.json 1 masked; sha256 before replacement fcf4e7df47271a20487e2a12f05303049462c771df75d4389469213333d90a2e
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032446Z.json 1 masked; sha256 before replacement 6b72ee35263e6f46b8b7a67f5f5e040f041c144b985bf50c1b3a613d65ecac82
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032502Z.json 1 masked; sha256 before replacement af8c3b5a62cb085805e5a745833df4d088e8000e5f3b26e2cdf8d854637ab272
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032517Z.json 1 masked; sha256 before replacement 1a86c75b7b2196d057fdc9ef86bc5725250c9c39059aef3f20700f307e2e5128
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032529Z.json 1 masked; sha256 before replacement 6ef018d10d194326fea4b8292124393ba71cfa7d8ac6f4d117edb42bcc4b2c0b
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032541Z.json 1 masked; sha256 before replacement 34c2e450bc15347bbfb690eed4348c592a310e58994e0e825c8132dc4ca37b88
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032616Z.json 1 masked; sha256 before replacement c7e6918deab57674d937b8cf5388e30fbb753af2965a85f0fb1ab2bb35774b81
+  ripperdiagnostics/cyanrip-diagnostics-20261228T032752Z-securingpass.json 1 masked; sha256 before replacement 798af85fbbdd928f139d432af2c8a59c76a252b7e45403aad869b90b174c6ac3
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033228Z.json 1 masked; sha256 before replacement f461d4ef554acbbac5e33cd54762368e2e334c75ff327e9156926e30f0b77091
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033242Z.json 1 masked; sha256 before replacement aaacec352870e6937798d5a822b69aced3d94ee6dcf5593ab4552c7b68a2c67d
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033256Z.json 1 masked; sha256 before replacement a11563cc681904fa6d4c03e0a15a915bcba77a93f5d2c27eec40b17d38cca666
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033310Z.json 1 masked; sha256 before replacement 1946dc4f76f824ce67fa23c27cad8fedef6479e18a001e6c300517371347611b
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033322Z.json 1 masked; sha256 before replacement f77119dad8a8d5f25e338ba33a221a22b49c4351720c9da80993646670dff5fe
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033335Z.json 1 masked; sha256 before replacement a8045e7df8e1aa03a9cfc00a6feda0bca465ac8686e0937b7198108dac31434c
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033349Z.json 1 masked; sha256 before replacement c374ff566a438b1fab8893a198abfa54a923ea38f3bcabe2f3a3e744de563d0c
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033403Z.json 1 masked; sha256 before replacement 301aadfc210cbbb1c351e7c233187186b9321c96c4163d31d43f8ffbbfef97ae
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033416Z.json 1 masked; sha256 before replacement c8aa256a7915bf73ecfa2aa9921bfd033d3c002e46490d6d32148767622dfeec
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033430Z.json 1 masked; sha256 before replacement 3675c95520b091442f27646e30a3e17aeabc44a09cc7470b529e26795250f713
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033444Z.json 1 masked; sha256 before replacement bec2d9b8088918f6d0a0e6a29865088430f3f959831f15f37df45cf159144d01
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033542Z-securingpass.json 1 masked; sha256 before replacement 47281c79c16d072463cb1d28089836ba0cad63d73d9a762bb23944dcd62e0c68
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033833Z.json 1 masked; sha256 before replacement e16aed602527e2cbdc575606af6c4680852fcea001de78de649d36caa266b454
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033850Z.json 1 masked; sha256 before replacement 46336d41605e29dbf82a71901d222abe3f60a5eae6d177c13daf71309983ca1d
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033905Z.json 1 masked; sha256 before replacement 94ed9646d034fd9fb688d1cce9d61a94e086afc464292750db3900bd7a51e0da
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033920Z.json 1 masked; sha256 before replacement 711c58a0865c8f632e44034c7079586e72a8d01bcd1f34e7dd955d070f50332f
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033935Z.json 1 masked; sha256 before replacement 2774f9499cd2deb2598a83698ad69b23338a3a6e84fa08a6b584deaaf0c6f4bf
+  ripperdiagnostics/cyanrip-diagnostics-20261228T033950Z.json 1 masked; sha256 before replacement 2e154c8ae436c0713d80b8b8c3cf3b12f07d4db295731b6f938af0ec2c1640ef
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034005Z.json 1 masked; sha256 before replacement 9e398e994d64271bdaf4b3ac832da39090924b34da1efdc64cabba34080a7299
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034019Z.json 1 masked; sha256 before replacement f1d8d3bc5d8fd6795fb6333e6d569418137f72c1ad95f9cc86a9c6266278246e
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034032Z.json 1 masked; sha256 before replacement 9283d5890cbaca8e9e25d56f3c73ea533ca485b1b32c1afead931f5fbf8e2e7d
+  ripperdiagnostics/cyanrip-diagnostics-20261228T034047Z.json 1 masked; sha256 before replacement 9cd1844d38f5cbb1c5b794a495f9705e099cfbf0f22a97138f860e6f371ca2a8
+  session/artifacts/08logs/drivesetuppioneerbdrwbdr209d20261224t020249z.json 1 masked; sha256 before replacement cf20dc6d050f326266406c7107dbba6084dba4ea51efb9681b7d96b55affd236
+  session/artifacts/09logs/drivesetuppioneerbdrwbdr209d20261227t132824z.json 1 masked; sha256 before replacement a3319bc59079c11a8b7fd591e2a97d8f0306aa86dcc0e52cc71d283a72ecf77d
+  album/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.platterpus.json 3 masked; sha256 before replacement d6622da80561a3f966b4b4efde2a4f0b0920fbd62f23852779fbedd84377e627
+  album/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.platterpus.json 3 masked; sha256 before replacement fb44e2f4f528eb67200bb3f9a3940eaeb30d234e7aee38fd5845f43ca93bc9ef
+  album/short eject button 20261228t032020 platterpus-fork-g178ed48/short eject button 20261228t032020 platterpus-fork-g178ed48.platterpus.json 2 masked; sha256 before replacement 696e44e76148288bb2cdfc41ede17f9cb00e72a22f6b0b479aa7c12962be968f
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .jsonl .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 268435456 B across the whole payload, and the
+newest 20 bundles of each kind are kept in the folder
+of files to send.

@@ -1,0 +1,20 @@
+Windows of Platterpus that came forward while windows must not take focus (TASKS R346, R414). 'activated': it took the keyboard from another program, with no click or key in it first. 'refocused': Platterpus already had the keyboard, which moved between its own windows. 'shown': it appeared. 'lowered': it was put under the program in front. Times are UTC.
+Window system in use: X11 or XWayland (Qt platform xcb).
+
+2026-12-28T03:20:20Z  refocused  ScriptConsoleDialog: 'Edit script'
+2026-12-28T03:20:47Z  shown      ReleasePickerDialog: 'Pick a MusicBrainz release'
+2026-12-28T03:20:47Z  lowered    ReleasePickerDialog: 'Pick a MusicBrainz release'
+2026-12-28T03:21:12Z  activated  ScriptConsoleDialog: 'Edit script'
+2026-12-28T03:21:31Z  shown      RunNoticeWindow: 'Your turn'
+2026-12-28T03:21:31Z  lowered    RunNoticeWindow: 'Your turn'
+2026-12-28T03:22:41Z  shown      UnknownAlbumDialog: 'Rip as unknown album'
+2026-12-28T03:22:41Z  lowered    UnknownAlbumDialog: 'Rip as unknown album'
+2026-12-28T03:22:44Z  shown      RunNoticeWindow: 'Your turn'
+2026-12-28T03:22:44Z  lowered    RunNoticeWindow: 'Your turn'
+2026-12-28T03:23:37Z  shown      UnknownAlbumDialog: 'Rip as unknown album'
+2026-12-28T03:23:37Z  lowered    UnknownAlbumDialog: 'Rip as unknown album'
+2026-12-28T03:26:15Z  shown      UnknownAlbumDialog: 'Rip as unknown album'
+2026-12-28T03:26:15Z  lowered    UnknownAlbumDialog: 'Rip as unknown album'
+2026-12-28T03:30:31Z  activated  ScriptConsoleDialog: 'Edit script'
+2026-12-28T03:30:38Z  activated  ScriptConsoleDialog: 'Edit script'
+2026-12-28T03:35:17Z  activated  ScriptConsoleDialog: 'Edit script'

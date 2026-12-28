@@ -1,0 +1,269 @@
+=== Platterpus diagnostics ===
+
+Approved pair: Platterpus 0.7.141 + cyanrip 0.9.4-rc3+platterpus.40 (platterpus-fork-g9559c6f) — verified by handshake round 47. This app is Platterpus 0.7.143, which that round did NOT approve — it verified this ripper build with Platterpus 0.7.141 and never saw this app. The pair is what the record APPROVES, not what is installed — the ripper build that produced a given rip is named in that rip's own log and report.
+Installed ripper: cyanrip 0.9.4-rc3+platterpus.41 (commit 178ed48), the Platterpus fork of cyanrip. ⓘ Being tested, not approved yet: handshake round 48 is testing this build now, and the Full acceptance run needs it. Until a handshake round approves it, every rip records its ripper as not yet approved (the report says unapproved). The audio is unaffected: a rip whose own checks pass is still bit-perfect. Keep it until the round closes.
+
+--- Environment ---
+install_channel: appimage
+platform: Linux-7.3.9-ogc1.1.fc45.x86_64-x86_64-with-glibc2.44
+pyside6: 6.11.3
+python: 3.14.9
+
+--- Dependencies ---
+measured 21 minutes ago (03:19 UTC)
+cdparanoia: installed: yes, version: 10.2, minimum met: yes
+cyanrip: installed: yes, version: 0.9.4, build: 0.9.4-rc3+platterpus.41, minimum met: yes
+ffmpeg: installed: yes, version: 9.0.3, minimum met: yes
+flac: installed: yes, version: 1.5.0, minimum met: yes
+metaflac: installed: yes, version: 1.5.0, minimum met: yes
+musicbrainzngs: installed: yes, version: 0.7.1, minimum met: yes
+numpy: installed: yes, version: 2.5.5, minimum met: yes
+picard: installed: yes, version: 3.0.6, minimum met: yes
+
+--- Diagnostics ---
+errors: 3  warnings: 1  info: 2
+worst: error
+scope: process session (not only this rip)
+
+[error] ripper.fatal_message @ 2026-12-28T03:22:02+00:00
+  Drive answered a read with no disc present (sense key 2h, ASC 3Ah, ASCQ 02h, tray open), stopping!
+  tool: cyanrip
+  where: workers.rip_worker.RipWorker._run_rip
+
+[error] ripper.fatal_message @ 2026-12-28T03:22:02+00:00
+  Error ripping: Input/output error
+  tool: cyanrip
+  where: workers.rip_worker.RipWorker._run_rip
+
+[error] ripper.nonzero_exit @ 2026-12-28T03:22:02+00:00
+  the album pass's ripper exited 74 — Drive answered a read with no disc present (sense key 2h, ASC 3Ah, ASCQ 02h, tray open), stopping! — The disc or the drive failed: cyanrip exited 74, its code for a disc or drive failure (no drive at that device, a drive it could not open, a table of contents it could not read, or a disc that changed mid-rip). Its own message says which; it is in the rip log view. Check that the disc is in the drive and the drive is connected, then start the rip again.
+  tool: cyanrip
+  exit code: 74
+  argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T032110Z-raqkbm33.txt -c 1/1 -a album=short eject button 20261228t032020 platterpus-fork-g178ed48:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410 -t 1=title=Roxanne:artist=The Police:isrc=GBAAM0201086:work=Roxanne:composer=Sting -t 2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089:work=Can’t Stand Losing You:composer=Sting -t 3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170:work=Message in a Bottle:composer=Sting -t 4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175:work=Walking on the Moon:composer=Sting -t 5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148:work=Don’t Stand So Close to Me:composer=Sting -t 6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154:work=De Do Do Do, De Da Da Da:composer=Sting -t 7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127:work=Every Little Thing She Does Is Magic:composer=Sting -t 8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128:work=Invisible Sun:composer=Sting -t 9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126:work=Spirits in the Material World:composer=Sting -t 10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110:work=Every Breath You Take:composer=Sting -t 11=title=King of Pain:artist=The Police:isrc=GBAAM0201111:work=King of Pain:composer=Sting -t 12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112:work=Wrapped Around Your Finger:composer=Sting -t 13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252:work=Don’t Stand So Close to Me:composer=Sting -t 14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253:work=Message in a Bottle:composer=Sting -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261228T032111Z.json
+  where: workers.rip_worker.RipWorker._run_rip
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)
+    Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1,2,3 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T032110Z-raqkbm33.txt -c 1/1 -a "album=short eject button 20261228t032020 platterpus-fork-g178ed48:album_artist=The Police:date=2003:musicbrainz_albumid=65282302-368b-4ba2-953a-483bcdef2410" -t "1=title=Roxanne:artist=The Police:isrc=GBAAM0201086:work=Roxanne:composer=Sting" -t "2=title=Can’t Stand Losing You:artist=The Police:isrc=GBAAM0201089:work=Can’t Stand Losing You:composer=Sting" -t "3=title=Message in a Bottle:artist=The Police:isrc=GBAAM0201170:work=Message in a Bottle:composer=Sting" -t "4=title=Walking on the Moon:artist=The Police:isrc=GBAAM0201175:work=Walking on the Moon:composer=Sting" -t "5=title=Don’t Stand So Close to Me:artist=The Police:isrc=GBAAM0201148:work=Don’t Stand So Close to Me:composer=Sting" -t "6=title=De Do Do Do, De Da Da Da:artist=The Police:isrc=GBAAM0201154:work=De Do Do Do, De Da Da Da:composer=Sting" -t "7=title=Every Little Thing She Does Is Magic:artist=The Police:isrc=GBAAM0201127:work=Every Little Thing She Does Is Magic:composer=Sting" -t "8=title=Invisible Sun:artist=The Police:isrc=GBAAM0201128:work=Invisible Sun:composer=Sting" -t "9=title=Spirits in the Material World:artist=The Police:isrc=GBAAM0201126:work=Spirits in the Material World:composer=Sting" -t "10=title=Every Breath You Take:artist=The Police:isrc=GBAAM0201110:work=Every Breath You Take:composer=Sting" -t "11=title=King of Pain:artist=The Police:isrc=GBAAM0201111:work=King of Pain:composer=Sting" -t "12=title=Wrapped Around Your Finger:artist=The Police:isrc=GBAAM0201112:work=Wrapped Around Your Finger:composer=Sting" -t "13=title=Don’t Stand So Close to Me ’86:artist=The Police:isrc=GBAAM0201252:work=Don’t Stand So Close to Me:composer=Sting" -t "14=title=Message in a Bottle (new classic rock mix):artist=The Police:isrc=GBAAM0201253:work=Message in a Bottle:composer=Sting" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261228T032111Z.json
+    Handshake:      round 47 lap 5 closed, verdict GO -- released build
+                    (declared at build time, not verified by cyanrip)
+    Consumer:       platterpus/0.7.143
+                    (reported by the caller, not verified by cyanrip)
+    Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+    System device:  /dev/sr0
+    Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    Offset:         +667 samples
+    Overread:       +2 frames
+    Overread mode:  fill with silence in lead-in/lead-out
+    Speed:          default (drive not asked whether it can change speed)
+    Drive speed:    5.7x to 14.0x declared by drive (GET PERFORMANCE), not measured
+    C2 errors:      declared supported by drive (CD Read feature, not the capabilities page), not used
+    Accurate stream: declared supported by drive (capabilities page, not measured)
+    Recordable:     no, CD-ROM (drive's current profile)
+    Tray lock:      held by cyanrip (--lock-tray)
+    CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+    Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+    Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+    Paranoia level: max
+    Retry limit:    5 (per frame, and per whole-track re-read)
+    Cache model:    1200 sectors (drive cache size not probed)
+    HDCD decoding:  disabled
+    Album Art:      none
+    Outputs:        flac
+    Disc number:    1
+    Total discs:    1
+    Disc tracks:    14
+    Tracks to rip:  1, 2, 3
+    DiscID:         pNtImOkdBm9RMBIalzx0w9cfsYY-
+    Release ID:     65282302-368b-4ba2-953a-483bcdef2410
+    CDDB ID:        E20DFE0E
+    Disc MCN:       none (libcdio returned none)
+    Album:          short eject button 20261228t032020 platterpus-fork-g178ed48
+    Album artist:   The Police
+    AccurateRip ID: 001d420f-013bb370-e20dfe0e
+    AccurateRip:    found
+    AcoustID:       unsupported (built without libchromaprint)
+    Total time:     59:42.57
+    
+    Gaps:
+        160 frame pregap in track 2, merging into track 1
+        158 frame pregap in track 4, merging into track 3
+        115 frame pregap in track 5, merging into track 4
+        105 frame pregap in track 7, merging into track 6
+        85 frame pregap in track 8, merging into track 7
+        95 frame pregap in track 9, merging into track 8
+        147 frame pregap in track 10, merging into track 9
+        90 frame pregap in track 13, merging into track 12
+        117 frame pregap in track 14, merging into track 13
+    
+    Pregap searches:
+        track 2: 144 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 6 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 4: 151 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 18 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 5: 38 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 7: 48 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 8: 70 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 4 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 9: 176 sectors asked; 201 reads failed the CRC; 1 sectors gave no frame passing it; 118 frames were another sector's; 0 had no address; frames answer +0 sectors off; 200-retry pass ran; LSN 145567 to 145567 undecided
+        track 10: 6 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 11: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 12: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 13: 63 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 14: 36 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    
+    Pregap re-reads:
+        track 9: raw P-W of LSN 145567: 207 reads; 207 failed the CRC; 0 frames were another sector's; decided it from 207 failed reads, each one bit from passing the CRC
+    
+    Tracks:
+    Ripping and encoding track 1, progress - 0.01%, rest of rip read once - 75h 31m
+    [platterpus] … 12 progress redraws elided here …
+    Ripping and encoding track 1, progress - 48.96%, rest of rip read once - 3m    
+    Drive answered a read with no disc present (sense key 2h, ASC 3Ah, ASCQ 02h, tray open), stopping!
+    Error ripping: Input/output error
+    Tracks ripped accurately: 0/3
+    
+    Paranoia status counts:
+      READ:          626
+      VERIFY:        39
+      OVERLAP:       4
+    
+    Ripping errors: 2 (1 frame read with errors, 1 track not finished)
+    Encoder errors: not applicable; no whole track was encoded
+    Partial files:  1 track (1), read not completed; encoder failures: none
+    Read stalls:    none (no read exceeded 10s)
+    Lock at exit:   NOT held (the drive's lock state read unlocked before cyanrip released it)
+    Rip completed:  no (aborted, 0 of 14 tracks)
+    Output folder:  The Police/short eject button 20261228t032020 platterpus-fork-g178ed48
+    Ripping finished at 2026-12-27T22:22:02-05:00
+
+[info] ripper.secure_rerip_verdict @ 2026-12-28T03:30:28+00:00
+  Done; (2 out of 2 matches for current checksum 6C6DA296)
+  tool: cyanrip
+  track: 1
+  where: workers.rip_worker.RipWorker._run_rip
+
+[info] ripper.secure_rerip_verdict @ 2026-12-28T03:32:18+00:00
+  Done; (2 out of 2 matches for current checksum 6D3DC9F2)
+  tool: cyanrip
+  track: 2
+  where: workers.rip_worker.RipWorker._run_rip
+
+[warning] ripper.cancelled @ 2026-12-28T03:36:18+00:00
+  the securing pass was cancelled; it exited 143, and it had printed 282 line(s), below
+  tool: cyanrip
+  exit code: 143
+  argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 1416 --reread-until-accuraterip 2 --overwrite-existing --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance -t 1=title=7 words typed by hand:artist=Platterpus Acceptance -t 2=title=Track 02:artist=Platterpus Acceptance -t 3=title=Track 03:artist=Platterpus Acceptance -t 4=title=Track 04:artist=Platterpus Acceptance -t 5=title=Track 05:artist=Platterpus Acceptance -t 6=title=Track 06:artist=Platterpus Acceptance -t 7=title=Track 07:artist=Platterpus Acceptance -t 8=title=Track 08:artist=Platterpus Acceptance -t 9=title=Track 09:artist=Platterpus Acceptance -t 10=title=Track 10:artist=Platterpus Acceptance -t 11=title=Track 11:artist=Platterpus Acceptance -t 12=title=Track 12:artist=Platterpus Acceptance -t 13=title=Track 13:artist=Platterpus Acceptance -t 14=title=Track 14:artist=Platterpus Acceptance -t 15=title=Track 15:artist=Platterpus Acceptance -t 16=title=Track 16:artist=Platterpus Acceptance -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261228T033542Z.json
+  where: workers.rip_worker.RipWorker._rip_once
+  detail:
+    Checking /dev/sr0 for cdrom...
+    		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    
+    
+    Opening drive...
+    AccurateRip has no entry for this disc.
+    cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)
+    Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a "album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance" -t "1=title=7 words typed by hand:artist=Platterpus Acceptance" -t "2=title=Track 02:artist=Platterpus Acceptance" -t "3=title=Track 03:artist=Platterpus Acceptance" -t "4=title=Track 04:artist=Platterpus Acceptance" -t "5=title=Track 05:artist=Platterpus Acceptance" -t "6=title=Track 06:artist=Platterpus Acceptance" -t "7=title=Track 07:artist=Platterpus Acceptance" -t "8=title=Track 08:artist=Platterpus Acceptance" -t "9=title=Track 09:artist=Platterpus Acceptance" -t "10=title=Track 10:artist=Platterpus Acceptance" -t "11=title=Track 11:artist=Platterpus Acceptance" -t "12=title=Track 12:artist=Platterpus Acceptance" -t "13=title=Track 13:artist=Platterpus Acceptance" -t "14=title=Track 14:artist=Platterpus Acceptance" -t "15=title=Track 15:artist=Platterpus Acceptance" -t "16=title=Track 16:artist=Platterpus Acceptance" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261228T033444Z.json
+    Handshake:      round 47 lap 5 closed, verdict GO -- released build
+                    (declared at build time, not verified by cyanrip)
+    Consumer:       platterpus/0.7.143
+                    (reported by the caller, not verified by cyanrip)
+    Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+    System device:  /dev/sr0
+    Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+    Offset:         +667 samples
+    Overread:       +2 frames
+    Overread mode:  fill with silence in lead-in/lead-out
+    Speed:          default (drive not asked whether it can change speed)
+    Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+    C2 errors:      declared supported by drive (CD Read feature, not the capabilities page), not used
+    Accurate stream: declared supported by drive (capabilities page, not measured)
+    Recordable:     yes, CD-R (the disc's ATIP; the drive's current profile says CD-ROM)
+    Tray lock:      held by cyanrip (--lock-tray)
+    CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+    Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+    Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+    Paranoia level: max
+    Retry limit:    5 (per frame, and per whole-track re-read)
+    Cache model:    1200 sectors (drive cache size not probed)
+    HDCD decoding:  disabled
+    Album Art:      none
+    Outputs:        flac
+    Disc number:    1
+    Total discs:    1
+    Disc tracks:    16
+    Tracks to rip:  1
+    DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+    CDDB ID:        D30E9010
+    Disc MCN:       none (libcdio returned none)
+      … [182 line(s) omitted] …
+    Paranoia level: max
+    Retry limit:    5 (per frame, and per whole-track re-read)
+    Re-read limit:  1416 s a track, checked between whole-track reads
+    Cache model:    1200 sectors (drive cache size not probed)
+    HDCD decoding:  disabled
+    Album Art:      none
+    Outputs:        flac
+    Disc number:    1
+    Total discs:    1
+    Disc tracks:    16
+    Tracks to rip:  1
+    DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+    CDDB ID:        D30E9010
+    Disc MCN:       none (libcdio returned none)
+    Album:          short securing cancel 20261228t032020 platterpus-fork-g178ed48
+    Album artist:   Platterpus Acceptance
+    AccurateRip ID: 0024172e-01b08ad1-d30e9010
+    AccurateRip:    not found
+    AcoustID:       unsupported (built without libchromaprint)
+    Total time:     62:08.02
+    
+    Gaps:
+        150 frame pregap in track 2, merging into track 1
+        150 frame pregap in track 3, merging into track 2
+        150 frame pregap in track 4, merging into track 3
+        150 frame pregap in track 5, merging into track 4
+        150 frame pregap in track 6, merging into track 5
+        150 frame pregap in track 7, merging into track 6
+        150 frame pregap in track 8, merging into track 7
+        150 frame pregap in track 9, merging into track 8
+        150 frame pregap in track 10, merging into track 9
+        150 frame pregap in track 11, merging into track 10
+        150 frame pregap in track 12, merging into track 11
+        150 frame pregap in track 13, merging into track 12
+        150 frame pregap in track 14, merging into track 13
+        150 frame pregap in track 15, merging into track 14
+        150 frame pregap in track 16, merging into track 15
+    
+    Pregap searches:
+        track 2: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 3: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 4: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 5: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 6: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 7: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 8: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 9: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 10: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 11: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 12: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 13: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 14: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 15: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+        track 16: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    
+    Tracks:
+    Ripping track 1, progress - 0.00%, rest of rip read once - 11h 4m
+    [platterpus] … 23 progress redraws elided here …
+    Ripping track 1, progress - 55.45%, rest of rip read once - 18s  
+    Ripping track 1, progress - 55.98%, rest of rip read once - 19s  
+
+--- Where the rest lives ---
+app log: ~/Downloads/output-platterpus/logs/log.txt
+per-rip report: a `.platterpus.json` beside each album's audio — it embeds the ripper's own output and that session's debug log.
+
+--- Before you paste this ---
+Replaced the way the report bundle replaces them: 3 home-folder path(s) with ~, 0 mention(s) of this computer's name with `host`, 0 drive serial number(s) with *, and names not checked (no list outside the repository).

@@ -1,0 +1,734 @@
+──── Platterpus 0.7.143 (build fee762f) ────
+2026-12-27 22:30:29,999-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     CDDB:                          D30E9010
+2026-12-27 22:30:30,001-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     MEDIA:                         CD
+2026-12-27 22:30:30,001-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     COMMENT:                       cyanrip 0.9.4-rc3+platterpus.41
+2026-12-27 22:30:30,001-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TOTALDISCS:                    1
+2026-12-27 22:30:30,002-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TITLE:                         7 words typed by hand
+2026-12-27 22:30:30,002-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     DISC:                          1
+2026-12-27 22:30:30,003-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ALBUM:                         short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:30:30,003-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ALBUM_ARTIST:                  Platterpus Acceptance
+2026-12-27 22:30:30,003-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ARTIST:                        Platterpus Acceptance
+2026-12-27 22:30:30,003-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     CREATION_TIME:                 2026-12-27T22:28:02-05:00
+2026-12-27 22:30:30,004-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_GAIN:         -6.45 dB
+2026-12-27 22:30:30,004-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     R128_TRACK_GAIN:               -370
+2026-12-27 22:30:30,005-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_RANGE:        13.57 dB
+2026-12-27 22:30:30,005-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_PEAK:         1.008955
+2026-12-27 22:30:30,005-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+2026-12-27 22:30:30,005-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     DISCTOTAL:                     1
+2026-12-27 22:30:30,006-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:30:30,006-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Paranoia status counts:
+2026-12-27 22:30:30,006-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Scope:         the last of 3 reads; the disc totals below sum all of them
+2026-12-27 22:30:30,007-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     READ:          1682
+2026-12-27 22:30:30,007-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     VERIFY:        344
+2026-12-27 22:30:30,008-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     OVERLAP:       42
+2026-12-27 22:30:30,008-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:30:30,008-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   File(s):
+2026-12-27 22:30:30,009-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/01 - 7 words typed by hand.flac
+2026-12-27 22:30:30,009-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:30:31,824-0500 INFO platterpus.ui.dialogs.front_events: window to the front while it must not be (R346): activated ScriptConsoleDialog 'Edit script'
+2026-12-27 22:30:32,142-0500 INFO platterpus.workers.rip_worker: secure re-read of track 1 finished after 2 extra pass(es); resuming the album ETA on a fresh rate window
+2026-12-27 22:30:32,142-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 0.01%, rest of rip read once - 37s
+2026-12-27 22:30:38,871-0500 INFO platterpus.ui.dialogs.front_events: window to the front while it must not be (R346): activated ScriptConsoleDialog 'Edit script'
+2026-12-27 22:30:42,818-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 15 progress redraws elided here …
+2026-12-27 22:30:42,818-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 28.76%, rest of rip read once - 26s
+2026-12-27 22:30:53,274-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 15 progress redraws elided here …
+2026-12-27 22:30:53,274-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 57.69%, rest of rip read once - 15s
+2026-12-27 22:31:03,627-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 15 progress redraws elided here …
+2026-12-27 22:31:03,627-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 86.62%, rest of rip read once - 5s 
+2026-12-27 22:31:06,755-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 6 progress redraws elided here …
+2026-12-27 22:31:06,756-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 100.00%, rest of rip read once - 0s
+2026-12-27 22:31:06,756-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Repeating ripping (0 out of 2 matches for current checksum 6D3DC9F2)
+2026-12-27 22:31:08,875-0500 INFO platterpus.workers.rip_worker: track 2 is being re-read to verify it (pass 2) — its progress restarted at 0%; the album bar cannot advance during a re-read, so the ETA holds instead of projecting from a frozen fraction
+2026-12-27 22:31:08,875-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 0.01%, rest of rip read once - 38s
+2026-12-27 22:31:19,081-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 17 progress redraws elided here …
+2026-12-27 22:31:19,081-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 28.67%, rest of rip read once - 26s
+2026-12-27 22:31:29,683-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 19 progress redraws elided here …
+2026-12-27 22:31:29,684-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 57.11%, rest of rip read once - 16s
+2026-12-27 22:31:40,113-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 19 progress redraws elided here …
+2026-12-27 22:31:40,114-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 85.95%, rest of rip read once - 5s 
+2026-12-27 22:31:43,359-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 8 progress redraws elided here …
+2026-12-27 22:31:43,360-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 100.00%, rest of rip read once - 0s
+2026-12-27 22:31:43,360-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Repeating ripping (1 out of 2 matches for current checksum 6D3DC9F2)
+2026-12-27 22:31:45,554-0500 INFO platterpus.workers.rip_worker: track 2 is being re-read to verify it (pass 3) — its progress restarted at 0%; the album bar cannot advance during a re-read, so the ETA holds instead of projecting from a frozen fraction
+2026-12-27 22:31:45,555-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 0.01%, rest of rip read once - 37s
+2026-12-27 22:31:55,722-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 17 progress redraws elided here …
+2026-12-27 22:31:55,722-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 28.68%, rest of rip read once - 25s
+2026-12-27 22:32:05,971-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 19 progress redraws elided here …
+2026-12-27 22:32:05,972-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 57.03%, rest of rip read once - 15s
+2026-12-27 22:32:16,335-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 19 progress redraws elided here …
+2026-12-27 22:32:16,335-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 85.92%, rest of rip read once - 5s 
+2026-12-27 22:32:18,801-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 7 progress redraws elided here …
+2026-12-27 22:32:18,801-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 2, progress - 100.00%, rest of rip read once - 0s
+2026-12-27 22:32:18,801-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Done; (2 out of 2 matches for current checksum 6D3DC9F2)
+2026-12-27 22:32:18,801-0500 INFO platterpus.diagnostics: platterpus-diagnostic [info] ripper.secure_rerip_verdict: Done; (2 out of 2 matches for current checksum 6D3DC9F2)
+  tool: cyanrip
+  track: 2
+  where: workers.rip_worker.RipWorker._run_rip
+2026-12-27 22:32:20,147-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,147-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Flushing encoders...
+2026-12-27 22:32:20,147-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Track 2 read with no error reported.
+2026-12-27 22:32:20,154-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Summary:
+2026-12-27 22:32:20,154-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,154-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Integrated loudness:
+2026-12-27 22:32:20,155-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     I:          -7.6 LUFS
+2026-12-27 22:32:20,155-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -17.6 LUFS
+2026-12-27 22:32:20,155-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,155-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Loudness range:
+2026-12-27 22:32:20,155-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA:         4.8 LU
+2026-12-27 22:32:20,156-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -27.6 LUFS
+2026-12-27 22:32:20,156-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA low:   -11.3 LUFS
+2026-12-27 22:32:20,157-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA high:   -6.5 LUFS
+2026-12-27 22:32:20,157-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,157-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Sample peak:
+2026-12-27 22:32:20,157-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:       -0.0 dBFS
+2026-12-27 22:32:20,157-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,157-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   True peak:
+2026-12-27 22:32:20,158-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.7 dBFS
+2026-12-27 22:32:20,158-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,158-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Preemphasis:   none detected
+2026-12-27 22:32:20,159-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Disc ISRC:     none (libcdio returned none, and a Q frame of the track carried an all-zero ISRC)
+2026-12-27 22:32:20,160-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,160-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Properties:
+2026-12-27 22:32:20,160-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Duration:    03:40.63
+2026-12-27 22:32:20,160-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Samples:     9739044
+2026-12-27 22:32:20,161-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Frames:      16563
+2026-12-27 22:32:20,161-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Sample peak level: 100.0% (-0.0 dBFS)
+2026-12-27 22:32:20,162-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     True peak level:   0.7 dBFS
+2026-12-27 22:32:20,162-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Integrated loudness (R128): -7.6 LUFS
+2026-12-27 22:32:20,162-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Loudness range (R128):      4.8 LU (-11.3 to -6.5 LUFS)
+2026-12-27 22:32:20,163-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Extraction speed:  6.2x
+2026-12-27 22:32:20,163-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Elapsed:            110.08 s
+2026-12-27 22:32:20,163-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Kept read began:    2026-12-28T03:31:43Z
+2026-12-27 22:32:20,163-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap LSN:  21078 (duration: 00:02.00)
+2026-12-27 22:32:20,164-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap length: 150 frames
+2026-12-27 22:32:20,164-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap source: sub-channel (not signalled by TOC)
+2026-12-27 22:32:20,165-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap search: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:32:20,165-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Start LSN:   21228 (with offset: 21229)
+2026-12-27 22:32:20,166-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     End LSN:     37790 (with offset: 37792)
+2026-12-27 22:32:20,166-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,166-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   EAC CRC32:     6D3DC9F2 (after 3 rips)
+2026-12-27 22:32:20,167-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Secure re-read:  converged after 3 reads
+2026-12-27 22:32:20,167-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   AccurateRip:   not found
+2026-12-27 22:32:20,167-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     AccurateRip v1:  3A6DE9D7
+2026-12-27 22:32:20,167-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     AccurateRip v2:  BE7FAE4E
+2026-12-27 22:32:20,168-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     AccurateRip 450: 3AAA2D86
+2026-12-27 22:32:20,168-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,169-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Metadata:
+2026-12-27 22:32:20,169-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TRACK:                         2
+2026-12-27 22:32:20,169-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TRACKTOTAL:                    16
+2026-12-27 22:32:20,170-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     MUSICBRAINZ_DISCID:            PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+2026-12-27 22:32:20,170-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     CDDB:                          D30E9010
+2026-12-27 22:32:20,170-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     MEDIA:                         CD
+2026-12-27 22:32:20,171-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     COMMENT:                       cyanrip 0.9.4-rc3+platterpus.41
+2026-12-27 22:32:20,171-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TOTALDISCS:                    1
+2026-12-27 22:32:20,171-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TITLE:                         Track 02
+2026-12-27 22:32:20,171-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     DISC:                          1
+2026-12-27 22:32:20,172-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ALBUM:                         short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:20,172-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ALBUM_ARTIST:                  Platterpus Acceptance
+2026-12-27 22:32:20,172-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ARTIST:                        Platterpus Acceptance
+2026-12-27 22:32:20,172-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     CREATION_TIME:                 2026-12-27T22:30:30-05:00
+2026-12-27 22:32:20,173-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_GAIN:         -10.40 dB
+2026-12-27 22:32:20,173-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     R128_TRACK_GAIN:               -1383
+2026-12-27 22:32:20,173-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_RANGE:        4.84 dB
+2026-12-27 22:32:20,173-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_PEAK:         1.083809
+2026-12-27 22:32:20,174-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+2026-12-27 22:32:20,174-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     DISCTOTAL:                     1
+2026-12-27 22:32:20,174-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,175-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Paranoia status counts:
+2026-12-27 22:32:20,175-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Scope:         the last of 3 reads; the disc totals below sum all of them
+2026-12-27 22:32:20,175-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     READ:          1298
+2026-12-27 22:32:20,175-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     VERIFY:        303
+2026-12-27 22:32:20,175-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     OVERLAP:       34
+2026-12-27 22:32:20,176-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,176-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   File(s):
+2026-12-27 22:32:20,176-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/02 - Track 02.flac
+2026-12-27 22:32:20,177-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,177-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album Loudness Summary:
+2026-12-27 22:32:20,177-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,177-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Integrated loudness:
+2026-12-27 22:32:20,178-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     I:          -9.2 LUFS
+2026-12-27 22:32:20,178-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -19.6 LUFS
+2026-12-27 22:32:20,178-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,178-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Loudness range:
+2026-12-27 22:32:20,179-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA:        10.0 LU
+2026-12-27 22:32:20,179-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -29.6 LUFS
+2026-12-27 22:32:20,179-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA low:   -16.6 LUFS
+2026-12-27 22:32:20,179-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA high:   -6.6 LUFS
+2026-12-27 22:32:20,180-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,180-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Sample peak:
+2026-12-27 22:32:20,180-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.0 dBFS
+2026-12-27 22:32:20,180-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,181-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   True peak:
+2026-12-27 22:32:20,181-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.7 dBFS
+2026-12-27 22:32:20,181-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,182-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album integrated loudness (R128): -9.2 LUFS
+2026-12-27 22:32:20,182-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album loudness range (R128):      10.0 LU (-16.6 to -6.6 LUFS)
+2026-12-27 22:32:20,182-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album sample peak level:          0.0 dBFS
+2026-12-27 22:32:20,182-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album true peak level:            0.7 dBFS
+2026-12-27 22:32:20,672-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Paranoia status counts:
+2026-12-27 22:32:20,673-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   READ:          9083
+2026-12-27 22:32:20,673-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   VERIFY:        1395
+2026-12-27 22:32:20,673-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   OVERLAP:       207
+2026-12-27 22:32:20,674-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:32:20,674-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Secure re-reads: every track converged
+2026-12-27 22:32:20,676-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping errors: 0
+2026-12-27 22:32:20,676-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Encoder errors: none; 2 tracks encoded
+2026-12-27 22:32:20,676-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Read stalls:    none (no read exceeded 10s)
+2026-12-27 22:32:20,677-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Lock at exit:   held (the drive's lock state, read before cyanrip released it)
+2026-12-27 22:32:20,677-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Rip completed:  yes (2 of 16 tracks)
+2026-12-27 22:32:20,677-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Output folder:  Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:20,677-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping finished at 2026-12-27T22:32:20-05:00
+2026-12-27 22:32:20,794-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -V (cwd=inherited)
+2026-12-27 22:32:21,382-0500 INFO platterpus.ui.main_window_rip: rip finished: success=True log=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.log
+2026-12-27 22:32:21,382-0500 INFO platterpus.ui.main_window_rip: rip elapsed (actual): 6m 5s
+2026-12-27 22:32:21,398-0500 INFO platterpus.ui.main_window_rip: read offset check: ✓ Read offset +667, matches the AccurateRip drive database for PIONEER BD-RW BDR-209D. no track of 2 matched AccurateRip, so this rip neither confirms nor refutes the offset (a disc not in the database, a CD-R and a wrong offset all look like this).
+2026-12-27 22:32:21,398-0500 INFO platterpus.ui.main_window_rip: disc identity: the disc ripped is the disc these tags were looked up for (disc ID PKt4tUZ9zkm_5aEh6ButPQLlNs0-)
+2026-12-27 22:32:21,403-0500 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-12-27 22:32:21,403-0500 INFO platterpus.ui.main_window_drive: drive reading speed learned from this rip: 504 s of audio in 258 s (1.95x); the drive's speed is now 2.64x, the middle of its last 5 of 405 rip(s)
+2026-12-27 22:32:21,418-0500 INFO platterpus.ui.main_window_rip: wrote EAC-layout companion log: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+2026-12-27 22:32:21,418-0500 INFO platterpus.ui.main_window_rip: ✓ Auto-fix: tracks 1, 2 re-ripped on its own and now read consistently — the re-read was kept.
+2026-12-27 22:32:21,436-0500 INFO platterpus.ui.main_window_rip: completion notification posted: Platterpus — rip complete — ⓘ Finished, not verified by AccurateRip — all 2 tracks ripped cleanly, no read errors.
+2026-12-27 22:32:21,437-0500 INFO platterpus.ui.main_window_rip: post-rip processing in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48 (tag=True, cover-art embed=False save=False, lyrics=False, transcode=no)
+2026-12-27 22:32:21,437-0500 INFO platterpus.ui.main_window_rip: starting CTDB verify for ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:21,439-0500 INFO platterpus.ui.main_window_rip: starting FLAC verify for ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:21,440-0500 INFO platterpus.ui.main_window_rip: computing SHA256 digests for ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:21,440-0500 INFO platterpus.rip_files: verifying 2 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:21,440-0500 INFO platterpus.rip_files: verifying 2 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:21,463-0500 INFO platterpus.ui.main_window_kernel_link: SATA link during the rip: the kernel logged no link error for this drive during this rip
+2026-12-27 22:32:21,464-0500 INFO platterpus.ui.main_window_rip: rewrote the EAC-layout log with CTDB's answer: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+2026-12-27 22:32:21,674-0500 DEBUG platterpus.adapters.metaflac: wrote 5 tag(s) to ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/01 - 7 words typed by hand.flac
+2026-12-27 22:32:21,917-0500 DEBUG platterpus.adapters.metaflac: wrote 5 tag(s) to ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/02 - Track 02.flac
+2026-12-27 22:32:21,917-0500 INFO platterpus.ui.main_window_rip: Tagging: 2 file(s) tagged from the track table.
+2026-12-27 22:32:21,917-0500 INFO platterpus.rip_files: verifying 2 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:22,943-0500 INFO platterpus.adapters.hdcd_detect: HDCD check: not_detected
+2026-12-27 22:32:22,944-0500 INFO platterpus.ui.main_window_rip: ✓ HDCD: not detected in any of the 2 track(s).
+2026-12-27 22:32:22,944-0500 INFO platterpus.rip_files: verifying 2 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:22,945-0500 INFO platterpus.workers.ctdb_worker: CTDB verify of ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48 not run: the rip has audio files for 2 of the disc's 16 tracks (data tracks in its log: none), and CTDB verifies whole discs
+2026-12-27 22:32:22,960-0500 DEBUG platterpus.rip_files: rip file list taken from ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.log (2 files)
+2026-12-27 22:32:22,963-0500 DEBUG platterpus.rip_files: rip file list taken from ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48/short unknown disc 20261228t032020 platterpus-fork-g178ed48.log (2 files)
+2026-12-27 22:32:22,964-0500 INFO platterpus.rip_files: verifying 2 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:22,965-0500 INFO platterpus.rip_files: verifying 2 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short unknown disc 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:32:22,968-0500 INFO platterpus.ui.main_window_rip: CTDB verify verdict: not_whole_disc
+2026-12-27 22:32:22,997-0500 INFO platterpus.ui.main_window_rip: digests: 2 file(s) hashed (SHA256), 2 FLAC audio MD5(s) read
+2026-12-27 22:32:24,130-0500 INFO platterpus.ui.main_window_rip: FLAC verify: all 2 file(s) decode cleanly.
+2026-12-27 22:32:27,070-0500 DEBUG platterpus.config: config carries setting(s) this version retired, ignored: ['disc_template', 'disc_template_unknown']
+2026-12-27 22:32:28,735-0500 WARNING platterpus.uiscript.runner: ui script L180 info: each later cyanrip step may take 600s before it is killed
+2026-12-27 22:32:28,861-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033228Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:32:34,174-0500 INFO platterpus.evidence_bundle: bundle written: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/ripbundles/platterpusReportbundle20261228t033221z.tar.gz (19 file(s) in, 3 excluded, 2350437 bytes)
+2026-12-27 22:32:42,710-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033242Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:32:56,710-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033256Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:33:03,903-0500 WARNING platterpus.tray_reading: /dev/sr0 took 1.1 s to say whether a disc is in (disc): the drive was busy, or Linux was recovering its connection
+2026-12-27 22:33:10,211-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033310Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:33:22,960-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033322Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:33:35,711-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033335Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:33:49,460-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033349Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:34:03,211-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033403Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:34:16,461-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033416Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:34:30,585-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033430Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:34:43,980-0500 DEBUG platterpus.workers: starting worker thread: RipWorker
+2026-12-27 22:34:43,981-0500 INFO platterpus.workers.rip_worker: [plan] This rip's settings, before anything runs (compare against the ripper's own 'Invoked as:' line afterwards):
+2026-12-27 22:34:43,981-0500 INFO platterpus.workers.rip_worker: [plan]   Secure re-read (-Z): ON at -Z 2 (3 identical reads to trust a track), in DYNAMIC mode — so the FIRST pass carries NO -Z and reads the whole disc once at speed. Only tracks that then miss AccurateRip are re-read with -Z 2.
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   → If you wanted -Z on EVERY track from the first read, turn ON 'Verify every track with a second read (EAC-style Test & Copy)' on Configure Platterpus…'s Accuracy tab. On a disc that fully matches AccurateRip, dynamic mode means -Z is never applied at all and the rip's secure-re-read counters stay at single-pass values.
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   Disc AccurateRip can't vouch for (not in its database, or the lookup failed): EVERY track is read again with -Z 2 and the reads compared ('reads agree' is not an AccurateRip verification).
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   'Partially accurate' tracks re-read: YES (dynamic mode only; a track where only one frame matched AccurateRip is re-read until reads agree)
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   Read speed (-S): adaptive ladder. Pass 1 sends NO -S (the drive's own maximum); slower rungs are only used if a pass finishes with unrecoverable read errors.
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   Read offset (-s): +667 samples
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   Overread into lead-in/lead-out (-O): off
+2026-12-27 22:34:43,982-0500 INFO platterpus.workers.rip_worker: [plan]   Prefer the disc's own ISRC (--prefer-disc-isrc): ON, where the ripper build supports it
+2026-12-27 22:34:43,983-0500 INFO platterpus.workers.rip_worker: [plan]   Keep the read AccurateRip matches at the re-read limit (--prefer-accuraterip-match): ON, where the build supports it. The securing pass stops a track's re-reads after the larger of 5x its length and 2x its first read (--reread-time-limit); every -Z pass reads past an agreement AccurateRip rejects (--reread-until-accuraterip 2), where the build takes each.
+2026-12-27 22:34:43,983-0500 INFO platterpus.workers.rip_worker: [plan]   Who drove the rip (--consumer platterpus/0.7.143): sent where the build supports it; cyanrip logs it as unverified.
+2026-12-27 22:34:43,983-0500 INFO platterpus.workers.rip_worker: [plan]   Retry ceiling (-r): 5 — per unreadable frame, and the most whole-track reads a secure re-read may take.
+2026-12-27 22:34:43,983-0500 INFO platterpus.workers.rip_worker: [plan]   → A re-read track may be read up to 5 times to find 3 identical reads: room for 2 read(s) that disagree.
+2026-12-27 22:34:43,984-0500 INFO platterpus.workers.rip_worker: [plan]   Cover art (-G suppresses it): embed
+2026-12-27 22:34:43,984-0500 INFO platterpus.workers.rip_worker: [plan]   Output (-o): flac
+2026-12-27 22:34:43,984-0500 INFO platterpus.workers.rip_worker: [plan]   Tracks (-l): only 1 of 16 — the rest of the disc is NOT read.
+2026-12-27 22:34:43,984-0500 INFO platterpus.workers.rip_worker: [plan]   MusicBrainz lookup (-N): ALWAYS disabled — Platterpus supplies the tags it already fetched (Critical rule #5).
+2026-12-27 22:34:43,985-0500 INFO platterpus.workers.rip_worker: [plan]   Diagnostics (--diagnostics, formerly -j): ALWAYS sent — every rip asks for a machine-readable record (cyanrip-diagnostics-<stamp>.json). cyanrip writes it in the rips folder, not the album folder, and this rip's report bundle collects it from there.
+2026-12-27 22:34:43,985-0500 INFO platterpus.workers.rip_worker: [plan]   Cache probe (--cache-probe): NEVER sent by a rip. Not part of our argv surface; run it directly against the ripper (Tools → Run tests…, or the rig-session harness) if you need that measurement.
+2026-12-27 22:34:43,985-0500 INFO platterpus.workers.rip_worker: [plan]   Time estimate: none, because the length of every track to rip is not known (the disc is not identified).
+2026-12-27 22:34:43,985-0500 INFO platterpus.output_writable: output folder: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips is a folder this user can write
+2026-12-27 22:34:43,985-0500 INFO platterpus.disk_space: free space not checked: the length of the audio is not known (the disc is not identified, or a track has no length)
+2026-12-27 22:34:43,986-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -V (cwd=inherited)
+2026-12-27 22:34:44,280-0500 INFO platterpus.adapters.cyanrip_backend: cyanrip rip starting: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance -t 1=title=7 words typed by hand:artist=Platterpus Acceptance -t 2=title=Track 02:artist=Platterpus Acceptance -t 3=title=Track 03:artist=Platterpus Acceptance -t 4=title=Track 04:artist=Platterpus Acceptance -t 5=title=Track 05:artist=Platterpus Acceptance -t 6=title=Track 06:artist=Platterpus Acceptance -t 7=title=Track 07:artist=Platterpus Acceptance -t 8=title=Track 08:artist=Platterpus Acceptance -t 9=title=Track 09:artist=Platterpus Acceptance -t 10=title=Track 10:artist=Platterpus Acceptance -t 11=title=Track 11:artist=Platterpus Acceptance -t 12=title=Track 12:artist=Platterpus Acceptance -t 13=title=Track 13:artist=Platterpus Acceptance -t 14=title=Track 14:artist=Platterpus Acceptance -t 15=title=Track 15:artist=Platterpus Acceptance -t 16=title=Track 16:artist=Platterpus Acceptance -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261228T033444Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:34:44,686-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Checking /dev/sr0 for cdrom...
+2026-12-27 22:34:44,687-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+2026-12-27 22:34:44,687-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:34:44,687-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:34:44,688-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Opening drive...
+2026-12-27 22:34:55,438-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AccurateRip has no entry for this disc.
+2026-12-27 22:34:55,439-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)
+2026-12-27 22:34:55,439-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a "album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance" -t "1=title=7 words typed by hand:artist=Platterpus Acceptance" -t "2=title=Track 02:artist=Platterpus Acceptance" -t "3=title=Track 03:artist=Platterpus Acceptance" -t "4=title=Track 04:artist=Platterpus Acceptance" -t "5=title=Track 05:artist=Platterpus Acceptance" -t "6=title=Track 06:artist=Platterpus Acceptance" -t "7=title=Track 07:artist=Platterpus Acceptance" -t "8=title=Track 08:artist=Platterpus Acceptance" -t "9=title=Track 09:artist=Platterpus Acceptance" -t "10=title=Track 10:artist=Platterpus Acceptance" -t "11=title=Track 11:artist=Platterpus Acceptance" -t "12=title=Track 12:artist=Platterpus Acceptance" -t "13=title=Track 13:artist=Platterpus Acceptance" -t "14=title=Track 14:artist=Platterpus Acceptance" -t "15=title=Track 15:artist=Platterpus Acceptance" -t "16=title=Track 16:artist=Platterpus Acceptance" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261228T033444Z.json
+2026-12-27 22:34:55,440-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Handshake:      round 47 lap 5 closed, verdict GO -- released build
+2026-12-27 22:34:55,441-0500 DEBUG platterpus.workers.rip_worker: cyanrip │                 (declared at build time, not verified by cyanrip)
+2026-12-27 22:34:55,441-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Consumer:       platterpus/0.7.143
+2026-12-27 22:34:55,441-0500 DEBUG platterpus.workers.rip_worker: cyanrip │                 (reported by the caller, not verified by cyanrip)
+2026-12-27 22:34:55,442-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+2026-12-27 22:34:55,442-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ System device:  /dev/sr0
+2026-12-27 22:34:55,442-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+2026-12-27 22:34:55,443-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Offset:         +667 samples
+2026-12-27 22:34:55,443-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Overread:       +2 frames
+2026-12-27 22:34:55,443-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Overread mode:  fill with silence in lead-in/lead-out
+2026-12-27 22:34:55,443-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Speed:          default (drive not asked whether it can change speed)
+2026-12-27 22:34:55,444-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+2026-12-27 22:34:55,444-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ C2 errors:      declared supported by drive (CD Read feature, not the capabilities page), not used
+2026-12-27 22:34:55,444-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Accurate stream: declared supported by drive (capabilities page, not measured)
+2026-12-27 22:34:55,444-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Recordable:     yes, CD-R (the disc's ATIP; the drive's current profile says CD-ROM)
+2026-12-27 22:34:55,445-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Tray lock:      held by cyanrip (--lock-tray)
+2026-12-27 22:34:55,445-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+2026-12-27 22:34:55,445-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+2026-12-27 22:34:55,446-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+2026-12-27 22:34:55,446-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Paranoia level: max
+2026-12-27 22:34:55,446-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Retry limit:    5 (per frame, and per whole-track re-read)
+2026-12-27 22:34:55,447-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Cache model:    1200 sectors (drive cache size not probed)
+2026-12-27 22:34:55,447-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ HDCD decoding:  disabled
+2026-12-27 22:34:55,447-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album Art:      none
+2026-12-27 22:34:55,447-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Outputs:        flac
+2026-12-27 22:34:55,447-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Disc number:    1
+2026-12-27 22:34:55,447-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Total discs:    1
+2026-12-27 22:34:55,448-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Disc tracks:    16
+2026-12-27 22:34:55,448-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Tracks to rip:  1
+2026-12-27 22:34:55,449-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+2026-12-27 22:34:55,449-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ CDDB ID:        D30E9010
+2026-12-27 22:34:55,449-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Disc MCN:       none (libcdio returned none)
+2026-12-27 22:34:55,449-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album:          short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:34:55,450-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album artist:   Platterpus Acceptance
+2026-12-27 22:34:55,450-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AccurateRip ID: 0024172e-01b08ad1-d30e9010
+2026-12-27 22:34:55,450-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AccurateRip:    not found
+2026-12-27 22:34:55,450-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AcoustID:       unsupported (built without libchromaprint)
+2026-12-27 22:34:55,451-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Total time:     62:08.02
+2026-12-27 22:34:55,451-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:34:55,451-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Gaps:
+2026-12-27 22:34:55,452-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 2, merging into track 1
+2026-12-27 22:34:55,452-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 3, merging into track 2
+2026-12-27 22:34:55,452-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 4, merging into track 3
+2026-12-27 22:34:55,452-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 5, merging into track 4
+2026-12-27 22:34:55,452-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 6, merging into track 5
+2026-12-27 22:34:55,453-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 7, merging into track 6
+2026-12-27 22:34:55,453-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 8, merging into track 7
+2026-12-27 22:34:55,453-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 9, merging into track 8
+2026-12-27 22:34:55,454-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 10, merging into track 9
+2026-12-27 22:34:55,454-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 11, merging into track 10
+2026-12-27 22:34:55,454-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 12, merging into track 11
+2026-12-27 22:34:55,454-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 13, merging into track 12
+2026-12-27 22:34:55,455-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 14, merging into track 13
+2026-12-27 22:34:55,455-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 15, merging into track 14
+2026-12-27 22:34:55,455-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 16, merging into track 15
+2026-12-27 22:34:55,455-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:34:55,455-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Pregap searches:
+2026-12-27 22:34:55,456-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 2: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,456-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 3: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,457-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 4: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,457-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 5: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,457-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 6: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,457-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 7: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,457-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 8: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,458-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 9: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,458-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 10: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,458-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 11: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,458-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 12: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,458-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 13: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,459-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 14: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,459-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 15: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,460-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 16: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:34:55,460-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:34:55,461-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Tracks:
+2026-12-27 22:34:59,711-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping and encoding track 1, progress - 0.00%, rest of rip read once - 11h 4m
+2026-12-27 22:35:10,082-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 11 progress redraws elided here …
+2026-12-27 22:35:10,082-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping and encoding track 1, progress - 31.34%, rest of rip read once - 29s  
+2026-12-27 22:35:18,166-0500 INFO platterpus.ui.dialogs.front_events: window to the front while it must not be (R346): activated ScriptConsoleDialog 'Edit script'
+2026-12-27 22:35:20,608-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 14 progress redraws elided here …
+2026-12-27 22:35:20,609-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping and encoding track 1, progress - 54.82%, rest of rip read once - 19s  
+2026-12-27 22:35:31,271-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 18 progress redraws elided here …
+2026-12-27 22:35:31,271-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping and encoding track 1, progress - 77.79%, rest of rip read once - 9s   
+2026-12-27 22:35:41,666-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 15 progress redraws elided here …
+2026-12-27 22:35:41,667-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping and encoding track 1, progress - 95.48%, rest of rip read once - 2s   
+2026-12-27 22:35:42,386-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 3 progress redraws elided here …
+2026-12-27 22:35:42,386-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping and encoding track 1, progress - 100.00%, rest of rip read once - 0s  
+2026-12-27 22:35:42,386-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Flushing encoders...
+2026-12-27 22:35:42,387-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Track 1 read with no error reported.
+2026-12-27 22:35:42,401-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Summary:
+2026-12-27 22:35:42,401-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,401-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Integrated loudness:
+2026-12-27 22:35:42,402-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     I:         -11.6 LUFS
+2026-12-27 22:35:42,402-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -22.1 LUFS
+2026-12-27 22:35:42,402-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,402-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Loudness range:
+2026-12-27 22:35:42,403-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA:        13.6 LU
+2026-12-27 22:35:42,403-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -32.1 LUFS
+2026-12-27 22:35:42,403-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA low:   -21.1 LUFS
+2026-12-27 22:35:42,403-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA high:   -7.5 LUFS
+2026-12-27 22:35:42,404-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,404-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Sample peak:
+2026-12-27 22:35:42,404-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.0 dBFS
+2026-12-27 22:35:42,404-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,404-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   True peak:
+2026-12-27 22:35:42,404-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.1 dBFS
+2026-12-27 22:35:42,405-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,405-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Preemphasis:   none detected
+2026-12-27 22:35:42,405-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Disc ISRC:     none (libcdio returned none, and a Q frame of the track carried an all-zero ISRC)
+2026-12-27 22:35:42,406-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,406-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Properties:
+2026-12-27 22:35:42,406-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Duration:    04:43.03
+2026-12-27 22:35:42,406-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Samples:     12482064
+2026-12-27 22:35:42,406-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Frames:      21228
+2026-12-27 22:35:42,407-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Sample peak level: 100.0% (0.0 dBFS)
+2026-12-27 22:35:42,407-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     True peak level:   0.1 dBFS
+2026-12-27 22:35:42,407-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Integrated loudness (R128): -11.6 LUFS
+2026-12-27 22:35:42,407-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Loudness range (R128):      13.6 LU (-21.1 to -7.5 LUFS)
+2026-12-27 22:35:42,408-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Extraction speed:  6.1x
+2026-12-27 22:35:42,408-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Elapsed:            46.63 s
+2026-12-27 22:35:42,408-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Kept read began:    2026-12-28T03:34:55Z
+2026-12-27 22:35:42,408-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap LSN:  0 (duration: 00:02.00)
+2026-12-27 22:35:42,408-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap length: 150 frames
+2026-12-27 22:35:42,409-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Pregap source: lead-in
+2026-12-27 22:35:42,409-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Start LSN:   0 (with offset: 1)
+2026-12-27 22:35:42,409-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     End LSN:     21227 (with offset: 21229)
+2026-12-27 22:35:42,409-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,410-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   EAC CRC32:     6C6DA296
+2026-12-27 22:35:42,410-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Secure re-read:  not attempted
+2026-12-27 22:35:42,411-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   AccurateRip:   not found
+2026-12-27 22:35:42,411-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     AccurateRip v1:  A5EF9BB3
+2026-12-27 22:35:42,411-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     AccurateRip v2:  9E52F7B5
+2026-12-27 22:35:42,411-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     AccurateRip 450: 39060BD9
+2026-12-27 22:35:42,412-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,412-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Metadata:
+2026-12-27 22:35:42,412-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TRACK:                         1
+2026-12-27 22:35:42,412-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TRACKTOTAL:                    16
+2026-12-27 22:35:42,413-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     MUSICBRAINZ_DISCID:            PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+2026-12-27 22:35:42,413-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     CDDB:                          D30E9010
+2026-12-27 22:35:42,414-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     MEDIA:                         CD
+2026-12-27 22:35:42,414-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     COMMENT:                       cyanrip 0.9.4-rc3+platterpus.41
+2026-12-27 22:35:42,414-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TOTALDISCS:                    1
+2026-12-27 22:35:42,414-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     TITLE:                         7 words typed by hand
+2026-12-27 22:35:42,414-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     DISC:                          1
+2026-12-27 22:35:42,414-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ALBUM:                         short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:35:42,415-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ALBUM_ARTIST:                  Platterpus Acceptance
+2026-12-27 22:35:42,415-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     ARTIST:                        Platterpus Acceptance
+2026-12-27 22:35:42,415-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     CREATION_TIME:                 2026-12-27T22:34:55-05:00
+2026-12-27 22:35:42,416-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_GAIN:         -6.45 dB
+2026-12-27 22:35:42,416-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     R128_TRACK_GAIN:               -370
+2026-12-27 22:35:42,416-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_RANGE:        13.57 dB
+2026-12-27 22:35:42,417-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_TRACK_PEAK:         1.008955
+2026-12-27 22:35:42,417-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+2026-12-27 22:35:42,418-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     DISCTOTAL:                     1
+2026-12-27 22:35:42,418-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,418-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Paranoia status counts:
+2026-12-27 22:35:42,419-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     READ:          1730
+2026-12-27 22:35:42,419-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     VERIFY:        120
+2026-12-27 22:35:42,419-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     OVERLAP:       27
+2026-12-27 22:35:42,419-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,419-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   File(s):
+2026-12-27 22:35:42,420-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/01 - 7 words typed by hand.flac
+2026-12-27 22:35:42,420-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,420-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album Loudness Summary:
+2026-12-27 22:35:42,421-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,421-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Integrated loudness:
+2026-12-27 22:35:42,421-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     I:         -11.6 LUFS
+2026-12-27 22:35:42,421-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -22.1 LUFS
+2026-12-27 22:35:42,421-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,421-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Loudness range:
+2026-12-27 22:35:42,422-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA:        13.6 LU
+2026-12-27 22:35:42,422-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Threshold: -32.1 LUFS
+2026-12-27 22:35:42,422-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA low:   -21.1 LUFS
+2026-12-27 22:35:42,423-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     LRA high:   -7.5 LUFS
+2026-12-27 22:35:42,423-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,423-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   Sample peak:
+2026-12-27 22:35:42,423-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.0 dBFS
+2026-12-27 22:35:42,424-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,424-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   True peak:
+2026-12-27 22:35:42,424-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     Peak:        0.1 dBFS
+2026-12-27 22:35:42,424-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,424-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album integrated loudness (R128): -11.6 LUFS
+2026-12-27 22:35:42,425-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album loudness range (R128):      13.6 LU (-21.1 to -7.5 LUFS)
+2026-12-27 22:35:42,425-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album sample peak level:          0.0 dBFS
+2026-12-27 22:35:42,425-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album true peak level:            0.1 dBFS
+2026-12-27 22:35:42,495-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Paranoia status counts:
+2026-12-27 22:35:42,496-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   READ:          1730
+2026-12-27 22:35:42,496-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   VERIFY:        120
+2026-12-27 22:35:42,496-0500 DEBUG platterpus.workers.rip_worker: cyanrip │   OVERLAP:       27
+2026-12-27 22:35:42,496-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:42,497-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping errors: 0
+2026-12-27 22:35:42,497-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Encoder errors: none; 1 track encoded
+2026-12-27 22:35:42,497-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Read stalls:    none (no read exceeded 10s)
+2026-12-27 22:35:42,497-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Lock at exit:   held (the drive's lock state, read before cyanrip released it)
+2026-12-27 22:35:42,497-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Rip completed:  yes (1 of 16 tracks)
+2026-12-27 22:35:42,498-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Output folder:  Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:35:42,498-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping finished at 2026-12-27T22:35:42-05:00
+2026-12-27 22:35:42,544-0500 INFO platterpus.workers.rip_worker: read-speed ladder: no step after pass 1: the drive reported no read errors
+2026-12-27 22:35:42,544-0500 INFO platterpus.workers.rip_worker: second read: AccurateRip has no entry for this disc; re-reading tracks [1]
+2026-12-27 22:35:42,545-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -V (cwd=inherited)
+2026-12-27 22:35:42,825-0500 INFO platterpus.adapters.cyanrip_backend: cyanrip rip starting: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 1416 --reread-until-accuraterip 2 --overwrite-existing --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance -t 1=title=7 words typed by hand:artist=Platterpus Acceptance -t 2=title=Track 02:artist=Platterpus Acceptance -t 3=title=Track 03:artist=Platterpus Acceptance -t 4=title=Track 04:artist=Platterpus Acceptance -t 5=title=Track 05:artist=Platterpus Acceptance -t 6=title=Track 06:artist=Platterpus Acceptance -t 7=title=Track 07:artist=Platterpus Acceptance -t 8=title=Track 08:artist=Platterpus Acceptance -t 9=title=Track 09:artist=Platterpus Acceptance -t 10=title=Track 10:artist=Platterpus Acceptance -t 11=title=Track 11:artist=Platterpus Acceptance -t 12=title=Track 12:artist=Platterpus Acceptance -t 13=title=Track 13:artist=Platterpus Acceptance -t 14=title=Track 14:artist=Platterpus Acceptance -t 15=title=Track 15:artist=Platterpus Acceptance -t 16=title=Track 16:artist=Platterpus Acceptance -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261228T033542Z.json (cwd=/tmp/platterpus-refix-gffyacse)
+2026-12-27 22:35:43,240-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Checking /dev/sr0 for cdrom...
+2026-12-27 22:35:43,240-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+2026-12-27 22:35:43,240-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:43,241-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:43,241-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Opening drive...
+2026-12-27 22:35:52,726-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AccurateRip has no entry for this disc.
+2026-12-27 22:35:52,727-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)
+2026-12-27 22:35:52,727-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 1416 --reread-until-accuraterip 2 --overwrite-existing --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a "album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance" -t "1=title=7 words typed by hand:artist=Platterpus Acceptance" -t "2=title=Track 02:artist=Platterpus Acceptance" -t "3=title=Track 03:artist=Platterpus Acceptance" -t "4=title=Track 04:artist=Platterpus Acceptance" -t "5=title=Track 05:artist=Platterpus Acceptance" -t "6=title=Track 06:artist=Platterpus Acceptance" -t "7=title=Track 07:artist=Platterpus Acceptance" -t "8=title=Track 08:artist=Platterpus Acceptance" -t "9=title=Track 09:artist=Platterpus Acceptance" -t "10=title=Track 10:artist=Platterpus Acceptance" -t "11=title=Track 11:artist=Platterpus Acceptance" -t "12=title=Track 12:artist=Platterpus Acceptance" -t "13=title=Track 13:artist=Platterpus Acceptance" -t "14=title=Track 14:artist=Platterpus Acceptance" -t "15=title=Track 15:artist=Platterpus Acceptance" -t "16=title=Track 16:artist=Platterpus Acceptance" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261228T033542Z.json
+2026-12-27 22:35:52,727-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Handshake:      round 47 lap 5 closed, verdict GO -- released build
+2026-12-27 22:35:52,728-0500 DEBUG platterpus.workers.rip_worker: cyanrip │                 (declared at build time, not verified by cyanrip)
+2026-12-27 22:35:52,728-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Consumer:       platterpus/0.7.143
+2026-12-27 22:35:52,728-0500 DEBUG platterpus.workers.rip_worker: cyanrip │                 (reported by the caller, not verified by cyanrip)
+2026-12-27 22:35:52,728-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+2026-12-27 22:35:52,729-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ System device:  /dev/sr0
+2026-12-27 22:35:52,729-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+2026-12-27 22:35:52,730-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Offset:         +667 samples
+2026-12-27 22:35:52,730-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Overread:       +2 frames
+2026-12-27 22:35:52,730-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Overread mode:  fill with silence in lead-in/lead-out
+2026-12-27 22:35:52,731-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Speed:          default (drive not asked whether it can change speed)
+2026-12-27 22:35:52,731-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+2026-12-27 22:35:52,731-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ C2 errors:      declared supported by drive (CD Read feature, not the capabilities page), not used
+2026-12-27 22:35:52,731-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Accurate stream: declared supported by drive (capabilities page, not measured)
+2026-12-27 22:35:52,731-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Recordable:     yes, CD-R (the disc's ATIP; the drive's current profile says CD-ROM)
+2026-12-27 22:35:52,732-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Tray lock:      held by cyanrip (--lock-tray)
+2026-12-27 22:35:52,732-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+2026-12-27 22:35:52,732-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+2026-12-27 22:35:52,732-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+2026-12-27 22:35:52,732-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Paranoia level: max
+2026-12-27 22:35:52,733-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Retry limit:    5 (per frame, and per whole-track re-read)
+2026-12-27 22:35:52,733-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Re-read limit:  1416 s a track, checked between whole-track reads
+2026-12-27 22:35:52,733-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Cache model:    1200 sectors (drive cache size not probed)
+2026-12-27 22:35:52,734-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ HDCD decoding:  disabled
+2026-12-27 22:35:52,734-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album Art:      none
+2026-12-27 22:35:52,735-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Outputs:        flac
+2026-12-27 22:35:52,736-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Disc number:    1
+2026-12-27 22:35:52,736-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Total discs:    1
+2026-12-27 22:35:52,736-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Disc tracks:    16
+2026-12-27 22:35:52,736-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Tracks to rip:  1
+2026-12-27 22:35:52,736-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+2026-12-27 22:35:52,737-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ CDDB ID:        D30E9010
+2026-12-27 22:35:52,737-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Disc MCN:       none (libcdio returned none)
+2026-12-27 22:35:52,737-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album:          short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:35:52,738-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Album artist:   Platterpus Acceptance
+2026-12-27 22:35:52,738-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AccurateRip ID: 0024172e-01b08ad1-d30e9010
+2026-12-27 22:35:52,738-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AccurateRip:    not found
+2026-12-27 22:35:52,738-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ AcoustID:       unsupported (built without libchromaprint)
+2026-12-27 22:35:52,738-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Total time:     62:08.02
+2026-12-27 22:35:52,739-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:52,739-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Gaps:
+2026-12-27 22:35:52,739-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 2, merging into track 1
+2026-12-27 22:35:52,739-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 3, merging into track 2
+2026-12-27 22:35:52,739-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 4, merging into track 3
+2026-12-27 22:35:52,740-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 5, merging into track 4
+2026-12-27 22:35:52,740-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 6, merging into track 5
+2026-12-27 22:35:52,740-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 7, merging into track 6
+2026-12-27 22:35:52,740-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 8, merging into track 7
+2026-12-27 22:35:52,740-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 9, merging into track 8
+2026-12-27 22:35:52,741-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 10, merging into track 9
+2026-12-27 22:35:52,741-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 11, merging into track 10
+2026-12-27 22:35:52,742-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 12, merging into track 11
+2026-12-27 22:35:52,742-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 13, merging into track 12
+2026-12-27 22:35:52,742-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 14, merging into track 13
+2026-12-27 22:35:52,744-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 15, merging into track 14
+2026-12-27 22:35:52,744-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     150 frame pregap in track 16, merging into track 15
+2026-12-27 22:35:52,744-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:52,745-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Pregap searches:
+2026-12-27 22:35:52,745-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 2: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,745-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 3: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,745-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 4: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,746-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 5: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,746-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 6: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,746-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 7: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,746-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 8: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,747-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 9: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,747-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 10: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,747-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 11: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,747-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 12: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,748-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 13: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,748-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 14: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,749-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 15: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,749-0500 DEBUG platterpus.workers.rip_worker: cyanrip │     track 16: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+2026-12-27 22:35:52,749-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ 
+2026-12-27 22:35:52,749-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Tracks:
+2026-12-27 22:35:57,012-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 1, progress - 0.00%, rest of rip read once - 11h 4m
+2026-12-27 22:35:57,013-0500 DEBUG platterpus.workers.rip_worker: securing pass: cyanrip's own opening estimate is 39840s left in the current read, outside the 0-21600s it can be, so no time is shown (read at 0.00%, measured over 0.0s; said once per pass)
+2026-12-27 22:36:07,992-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 11 progress redraws elided here …
+2026-12-27 22:36:07,992-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 1, progress - 33.41%, rest of rip read once - 28s  
+2026-12-27 22:36:17,461-0500 INFO platterpus.ui.main_window_rip: rip cancel requested by a step of the test script (`cancel-rip` (L201)); arming the 5s force-stop rescue
+2026-12-27 22:36:17,461-0500 INFO platterpus.workers.rip_worker: signalling the ripper to stop (SIGTERM, user cancel)
+2026-12-27 22:36:17,469-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ [platterpus] … 11 progress redraws elided here …
+2026-12-27 22:36:17,470-0500 DEBUG platterpus.workers.rip_worker: cyanrip │ Ripping track 1, progress - 55.45%, rest of rip read once - 18s  
+2026-12-27 22:36:17,470-0500 DEBUG platterpus.workers.rip_worker: ripper stop already signalled — NOT sending a second SIGTERM (before reaping a cancelled rip). A second signal makes cyanrip _exit(1) without writing its log's completion footer or checksum.
+2026-12-27 22:36:18,285-0500 WARNING platterpus.diagnostics: platterpus-diagnostic [warning] ripper.cancelled: the securing pass was cancelled; it exited 143, and it had printed 282 line(s), below
+  tool: cyanrip
+  exit code: 143
+  argv: ~/.local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -Z 2 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --reread-time-limit 1416 --reread-until-accuraterip 2 --overwrite-existing --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance -t 1=title=7 words typed by hand:artist=Platterpus Acceptance -t 2=title=Track 02:artist=Platterpus Acceptance -t 3=title=Track 03:artist=Platterpus Acceptance -t 4=title=Track 04:artist=Platterpus Acceptance -t 5=title=Track 05:artist=Platterpus Acceptance -t 6=title=Track 06:artist=Platterpus Acceptance -t 7=title=Track 07:artist=Platterpus Acceptance -t 8=title=Track 08:artist=Platterpus Acceptance -t 9=title=Track 09:artist=Platterpus Acceptance -t 10=title=Track 10:artist=Platterpus Acceptance -t 11=title=Track 11:artist=Platterpus Acceptance -t 12=title=Track 12:artist=Platterpus Acceptance -t 13=title=Track 13:artist=Platterpus Acceptance -t 14=title=Track 14:artist=Platterpus Acceptance -t 15=title=Track 15:artist=Platterpus Acceptance -t 16=title=Track 16:artist=Platterpus Acceptance -D {album_artist}/{album} -F {track} - {title} -G -U -W --diagnostics cyanrip-diagnostics-20261228T033542Z.json
+  where: workers.rip_worker.RipWorker._rip_once
+  detail:
+Checking /dev/sr0 for cdrom...
+		CDROM sensed: PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+
+
+Opening drive...
+AccurateRip has no entry for this disc.
+cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)
+Invoked as:     /usr/local/bin/cyanrip -d /dev/sr0 -s 667 -o flac -T unicode -r 5 -l 1 -N --consumer platterpus/0.7.143 --prefer-disc-isrc --prefer-accuraterip-match --lock-tray --stop-track-file /tmp/platterpus-stop-track-20261228T033443Z-xpgyx_i_.txt -c 1/1 -a "album=short securing cancel 20261228t032020 platterpus-fork-g178ed48:album_artist=Platterpus Acceptance" -t "1=title=7 words typed by hand:artist=Platterpus Acceptance" -t "2=title=Track 02:artist=Platterpus Acceptance" -t "3=title=Track 03:artist=Platterpus Acceptance" -t "4=title=Track 04:artist=Platterpus Acceptance" -t "5=title=Track 05:artist=Platterpus Acceptance" -t "6=title=Track 06:artist=Platterpus Acceptance" -t "7=title=Track 07:artist=Platterpus Acceptance" -t "8=title=Track 08:artist=Platterpus Acceptance" -t "9=title=Track 09:artist=Platterpus Acceptance" -t "10=title=Track 10:artist=Platterpus Acceptance" -t "11=title=Track 11:artist=Platterpus Acceptance" -t "12=title=Track 12:artist=Platterpus Acceptance" -t "13=title=Track 13:artist=Platterpus Acceptance" -t "14=title=Track 14:artist=Platterpus Acceptance" -t "15=title=Track 15:artist=Platterpus Acceptance" -t "16=title=Track 16:artist=Platterpus Acceptance" -D {album_artist}/{album} -F "{track} - {title}" -G -U -W --diagnostics cyanrip-diagnostics-20261228T033444Z.json
+Handshake:      round 47 lap 5 closed, verdict GO -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       platterpus/0.7.143
+                (reported by the caller, not verified by cyanrip)
+Drive used:     PIONEER  BD-RW   BDR-209D (revision 1.51)
+System device:  /dev/sr0
+Device model:   PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM
+Offset:         +667 samples
+Overread:       +2 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    16.4x to 40.0x declared by drive (GET PERFORMANCE), not measured
+C2 errors:      declared supported by drive (CD Read feature, not the capabilities page), not used
+Accurate stream: declared supported by drive (capabilities page, not measured)
+Recordable:     yes, CD-R (the disc's ATIP; the drive's current profile says CD-ROM)
+Tray lock:      held by cyanrip (--lock-tray)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 63.1.102, libavcodec 63.1.102 (9.0.2)
+Read libraries: libcdio 2.3.0 x86_64-redhat-linux-gnu; libcdio-paranoia 10.2+2.0.2 x86_64-redhat-linux-gnu
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    16
+Tracks to rip:  1
+DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+CDDB ID:        D30E9010
+Disc MCN:       none (libcdio returned none)
+  … [182 line(s) omitted] …
+Paranoia level: max
+Retry limit:    5 (per frame, and per whole-track re-read)
+Re-read limit:  1416 s a track, checked between whole-track reads
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc number:    1
+Total discs:    1
+Disc tracks:    16
+Tracks to rip:  1
+DiscID:         PKt4tUZ9zkm_5aEh6ButPQLlNs0-
+CDDB ID:        D30E9010
+Disc MCN:       none (libcdio returned none)
+Album:          short securing cancel 20261228t032020 platterpus-fork-g178ed48
+Album artist:   Platterpus Acceptance
+AccurateRip ID: 0024172e-01b08ad1-d30e9010
+AccurateRip:    not found
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     62:08.02
+
+Gaps:
+    150 frame pregap in track 2, merging into track 1
+    150 frame pregap in track 3, merging into track 2
+    150 frame pregap in track 4, merging into track 3
+    150 frame pregap in track 5, merging into track 4
+    150 frame pregap in track 6, merging into track 5
+    150 frame pregap in track 7, merging into track 6
+    150 frame pregap in track 8, merging into track 7
+    150 frame pregap in track 9, merging into track 8
+    150 frame pregap in track 10, merging into track 9
+    150 frame pregap in track 11, merging into track 10
+    150 frame pregap in track 12, merging into track 11
+    150 frame pregap in track 13, merging into track 12
+    150 frame pregap in track 14, merging into track 13
+    150 frame pregap in track 15, merging into track 14
+    150 frame pregap in track 16, merging into track 15
+
+Pregap searches:
+    track 2: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 3: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 4: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 5: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 6: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 7: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 8: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 9: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 10: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 11: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 12: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 13: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 14: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 15: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+    track 16: 3 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off
+
+Tracks:
+Ripping track 1, progress - 0.00%, rest of rip read once - 11h 4m
+[platterpus] … 23 progress redraws elided here …
+Ripping track 1, progress - 55.45%, rest of rip read once - 18s  
+Ripping track 1, progress - 55.98%, rest of rip read once - 19s  
+2026-12-27 22:36:18,428-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -V (cwd=inherited)
+2026-12-27 22:36:19,003-0500 INFO platterpus.ui.main_window_rip: rip finished: success=True log=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.log
+2026-12-27 22:36:19,004-0500 INFO platterpus.ui.main_window_rip: rip reported finished after a cancel — LEAVING the force-stop rescue armed, because the reaped process is the host wrapper and the in-container reader may still hold the drive
+2026-12-27 22:36:19,004-0500 INFO platterpus.ui.main_window_rip: rip elapsed (actual): 1m 35s
+2026-12-27 22:36:19,015-0500 INFO platterpus.ui.main_window_rip: read offset check: ✓ Read offset +667, matches the AccurateRip drive database for PIONEER BD-RW BDR-209D. no track of 1 matched AccurateRip, so this rip neither confirms nor refutes the offset (a disc not in the database, a CD-R and a wrong offset all look like this).
+2026-12-27 22:36:19,015-0500 INFO platterpus.ui.main_window_rip: disc identity: the disc ripped is the disc these tags were looked up for (disc ID PKt4tUZ9zkm_5aEh6ButPQLlNs0-)
+2026-12-27 22:36:19,018-0500 DEBUG platterpus.drive_profile_store: drive profiles saved to ~/.config/platterpus/drive_profiles.json
+2026-12-27 22:36:19,018-0500 INFO platterpus.ui.main_window_drive: drive reading speed learned from this rip: 283 s of audio in 47 s (6.07x); the drive's speed is now 2.72x, the middle of its last 5 of 406 rip(s)
+2026-12-27 22:36:19,024-0500 INFO platterpus.ui.main_window_rip: wrote EAC-layout companion log: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+2026-12-27 22:36:19,025-0500 INFO platterpus.ui.main_window_rip: completion notification skipped: the rip was cancelled
+2026-12-27 22:36:19,025-0500 INFO platterpus.ui.main_window_rip: post-rip processing in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48 (tag=True, cover-art embed=False save=False, lyrics=False, transcode=no)
+2026-12-27 22:36:19,025-0500 INFO platterpus.ui.main_window_rip: starting CTDB verify for ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,026-0500 INFO platterpus.ui.main_window_rip: starting FLAC verify for ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,027-0500 INFO platterpus.ui.main_window_rip: computing SHA256 digests for ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,027-0500 INFO platterpus.rip_files: verifying 1 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,027-0500 INFO platterpus.rip_files: verifying 1 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,049-0500 INFO platterpus.ui.main_window_kernel_link: SATA link during the rip: the kernel logged no link error for this drive during this rip
+2026-12-27 22:36:19,050-0500 INFO platterpus.ui.main_window_rip: rewrote the EAC-layout log with CTDB's answer: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48 (EAC-compatible).log
+2026-12-27 22:36:19,261-0500 DEBUG platterpus.adapters.metaflac: wrote 5 tag(s) to ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/01 - 7 words typed by hand.flac
+2026-12-27 22:36:19,261-0500 INFO platterpus.ui.main_window_rip: Tagging: 1 file(s) tagged from the track table.
+2026-12-27 22:36:19,262-0500 INFO platterpus.rip_files: verifying 1 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,291-0500 INFO platterpus.ui.main_window_rip: re-rip comparison: All 1 track(s) the two rips have in common are byte-for-byte identical. Note: this rip was cancelled before it finished, so it covers 1 track(s) against the previous rip's 2.
+2026-12-27 22:36:19,803-0500 INFO platterpus.adapters.hdcd_detect: HDCD check: not_detected
+2026-12-27 22:36:19,803-0500 INFO platterpus.ui.main_window_rip: ✓ HDCD: not detected in any of the 1 track(s).
+2026-12-27 22:36:19,804-0500 INFO platterpus.rip_files: verifying 1 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,805-0500 INFO platterpus.workers.ctdb_worker: CTDB verify of ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48 not run: the rip has audio files for 1 of the disc's 16 tracks (data tracks in its log: none), and CTDB verifies whole discs
+2026-12-27 22:36:19,813-0500 DEBUG platterpus.rip_files: rip file list taken from ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.log (1 files)
+2026-12-27 22:36:19,821-0500 DEBUG platterpus.rip_files: rip file list taken from ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48/short securing cancel 20261228t032020 platterpus-fork-g178ed48.log (1 files)
+2026-12-27 22:36:19,821-0500 INFO platterpus.rip_files: verifying 1 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,822-0500 INFO platterpus.rip_files: verifying 1 file(s) this rip wrote in ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips/Platterpus Acceptance/short securing cancel 20261228t032020 platterpus-fork-g178ed48
+2026-12-27 22:36:19,824-0500 INFO platterpus.ui.main_window_rip: CTDB verify verdict: not_whole_disc
+2026-12-27 22:36:19,840-0500 INFO platterpus.ui.main_window_rip: digests: 1 file(s) hashed (SHA256), 1 FLAC audio MD5(s) read
+2026-12-27 22:36:20,382-0500 INFO platterpus.ui.main_window_rip: FLAC verify: all 1 file(s) decode cleanly.
+2026-12-27 22:36:22,736-0500 INFO platterpus.ui.main_window_rip: post-cancel rescue: device-scoped SIGTERM to the cancelled rip's own reader on /dev/sr0 (its command line names cyanrip-diagnostics-20261228T033542Z.json), only if it still holds the drive after 120s; any other holder is left alone (no eject, no SIGKILL: a reader the cancel reached signs its log once the read in hand returns, and a second signal inside that read would end it first)
+2026-12-27 22:36:23,492-0500 INFO platterpus.cancel_rescue: post-cancel rescue: whatever held /dev/sr0 let go of it on its own, with no signal of the rescue's 1s into the rescue's wait, and no process was signalled. What held it during the wait, by command line: nothing: it was free when the rescue first asked
+2026-12-27 22:36:23,503-0500 INFO platterpus.cancel_rescue: post-cancel rescue ended: released on its own
+2026-12-27 22:36:29,826-0500 INFO platterpus.evidence_bundle: bundle written: ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/ripbundles/platterpusReportbundle20261228t033619z.tar.gz (18 file(s) in, 2 excluded, 2328536 bytes)
+2026-12-27 22:38:33,710-0500 WARNING platterpus.uiscript.runner: ui script L209 info: each later cyanrip step may take 600s before it is killed
+2026-12-27 22:38:33,835-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033833Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:38:50,960-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033850Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:39:05,085-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033905Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:39:20,835-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033920Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:39:35,461-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033935Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:39:50,586-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T033950Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:39:59,244-0500 WARNING platterpus.tray_reading: /dev/sr0 took 1.5 s to say whether a disc is in (disc): the drive was busy, or Linux was recovering its connection
+2026-12-27 22:40:05,710-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T034005Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:40:19,710-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T034019Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:40:32,711-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T034032Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:40:47,211-0500 DEBUG platterpus.adapters.rip_backend: cyanrip: ~/.local/bin/cyanrip -N -d /dev/sr0 -I --consumer platterpus/0.7.143 --diagnostics cyanrip-diagnostics-20261228T034047Z.json (cwd=~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips)
+2026-12-27 22:41:03,836-0500 WARNING platterpus.uiscript.runner: ui script L220 info: shortgaps: 0 kernel line(s) about ata2 and /dev/sr0 since the run began: none
+2026-12-27 22:41:04,210-0500 WARNING platterpus.uiscript.runner: ui script L223 info: ✓ the pregap lists agree: 4 log(s) compared
+disc PKt4tUZ9zkm_5aEh6ButPQLlNs0-: 4 logs compared, identical
+set aside (1): 'The Police/short eject button 20261228t032020 platterpus-fork-g178ed48': the only readable log of disc pNtImOkdBm9RMBIalzx0w9cfsYY-, so there is nothing to compare it with
+3 other .log file(s) from this run were not cyanrip's (the EAC-layout export, chiefly) and were not compared
+2026-12-27 22:41:04,341-0500 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-12-27 22:41:05,335-0500 INFO platterpus.uiscript.runner: ui script run finished: {'pass': 166, 'fail': 1, 'error': 0, 'skipped': 0, 'blocked': 14, 'unreachable': 0, 'info': 7}
+2026-12-27 22:41:05,335-0500 INFO platterpus.ui.dialogs.quiet_presentation: windows now open normally, in front and focused
+2026-12-27 22:41:05,338-0500 INFO platterpus.uiscript.section_history: recorded 3 section time(s) for the next estimate
+2026-12-27 22:41:05,347-0500 INFO platterpus.uiscript.runner: ui script run saved to ~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/evidence/run
+2026-12-27 22:41:05,364-0500 INFO platterpus.screen_inhibit: screen inhibitor: the screen hold has been released
+2026-12-27 22:41:05,365-0500 INFO platterpus.sleep_inhibit: sleep inhibitor: lock released (child terminated)
+2026-12-27 22:41:05,365-0500 INFO platterpus.ui.main_window_provision: acceptance session: the sleep lock has been released
+2026-12-27 22:41:05,365-0500 INFO platterpus.logging_setup: debug logging ENABLED
+2026-12-27 22:41:05,372-0500 DEBUG platterpus.config: config saved to ~/.config/platterpus/config.toml
+2026-12-27 22:41:05,372-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored your settings (the run had changed output_dir, auto_launch_picard, debug_logging, fetch_lyrics, max_retries, secure_rerip_matches, m3u_playlist, rip_goal, update_channel, ripper_channel)
+2026-12-27 22:41:05,372-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored output_dir: the run had '~/Downloads/output-platterpus/tests/platterpustestsession20261228t032020z/rips', yours is '~/Music/rips'
+2026-12-27 22:41:05,372-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored auto_launch_picard: the run had False, yours is True
+2026-12-27 22:41:05,372-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored debug_logging: the run had False, yours is True
+2026-12-27 22:41:05,372-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored fetch_lyrics: the run had False, yours is True
+2026-12-27 22:41:05,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored max_retries: the run had 5, yours is 10
+2026-12-27 22:41:05,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored secure_rerip_matches: the run had 2, yours is 3
+2026-12-27 22:41:05,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored m3u_playlist: the run had False, yours is True
+2026-12-27 22:41:05,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored rip_goal: the run had 'fast_verified', yours is 'custom'
+2026-12-27 22:41:05,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored update_channel: the run had 'stable', yours is 'beta'
+2026-12-27 22:41:05,373-0500 INFO platterpus.ui.main_window_provision: acceptance session: restored ripper_channel: the run had 'stable', yours is 'beta'
