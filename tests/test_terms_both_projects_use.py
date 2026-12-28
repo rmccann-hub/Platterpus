@@ -220,11 +220,21 @@ def _literals(source: str) -> list[tuple[int, str]]:
     ]
 
 
+def _files(repo: Path) -> list[str]:
+    """Every file of ours, a new one too that git is not yet told of. A lap is
+    checked before it is committed: our round 48 lap 6 passed here and failed in CI."""
+    return subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+
+
 def readable_texts(*, include_held: bool = False) -> list[tuple[str, int, str]]:
     """``(path, line, text)`` for every string and document line a reader sees."""
-    listed = subprocess.run(
-        ["git", "ls-files"], cwd=_REPO, capture_output=True, text=True, check=True
-    ).stdout.splitlines()
+    listed = _files(_REPO)
     out: list[tuple[str, int, str]] = []
     for path in listed:
         if _is_record(path) or (not include_held and _held(path)):
@@ -320,6 +330,15 @@ def test_our_laps_are_read_from_the_one_that_says_so(path: str, record: bool) ->
     """The fork's are its own to check, and a sent lap of before is a record."""
     assert _is_record(f"docs/handshake/{path}") is record
     assert not _is_record("docs/handshake-protocol.md"), "a living text"
+
+
+def test_a_file_git_is_not_yet_told_of_is_read(tmp_path: Path) -> None:
+    """Else a new lap passes on the machine that writes it and fails after the push."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_text("left-out.md\n", encoding="utf-8")
+    for name in ("new-lap.md", "left-out.md"):
+        (tmp_path / name).write_text("words\n", encoding="utf-8")
+    assert sorted(_files(tmp_path)) == [".gitignore", "new-lap.md"]
 
 
 def test_every_held_file_still_needs_its_fix() -> None:
