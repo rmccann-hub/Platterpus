@@ -19,6 +19,7 @@ real upload and running out of information.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from platterpus.parsers.rip_log import RipLog, TrackResult
@@ -57,19 +58,30 @@ def test_the_digest_is_of_the_bytes_on_disk_not_the_truncated_text(
     f.write_bytes(data)
     entry = build_artifact(f)
     assert entry["truncated"] is True
-    assert len(entry["text"]) == MAX_ARTIFACT_BYTES, "text is capped"
+    assert len(entry["text"]) <= MAX_ARTIFACT_BYTES + 200, "text is capped"
     assert entry["bytes"] == len(data), "size is the REAL size, not the capped one"
     assert entry["sha256"] == hashlib.sha256(data).hexdigest()
 
 
-def test_truncation_keeps_the_head_because_that_is_where_the_facts_are(
-    tmp_path: Path,
-) -> None:
-    """A rip log's header carries the drive, offset, paranoia level and disc
-    identity. Losing those costs more than losing the last few tracks."""
+def test_a_text_over_the_cap_keeps_its_start_and_its_end(tmp_path: Path) -> None:
+    """The start carries the drive, offset and disc; the end carries what stopped the
+    rip. Only the start was kept until 2026-12-28, and three filed reports lost the
+    end of the ripper's output (TASKS R473)."""
+    lines = [f"line {n} of what the ripper printed" for n in range(40_000)]
+    text = "HEADER: offset +667\n" + "\n".join(lines) + "\nError: the last word\n"
     f = tmp_path / "huge.log"
-    f.write_bytes(b"HEADER: offset +667\n" + b"y" * (MAX_ARTIFACT_BYTES + 100))
-    assert build_artifact(f)["text"].startswith("HEADER: offset +667")
+    f.write_text(text, encoding="utf-8")
+    for entry in (build_artifact(f), build_text_artifact(text, label="stdout")):
+        kept = entry["text"]
+        assert entry["truncated"] is True
+        assert kept.startswith("HEADER: offset +667")
+        assert kept.endswith("\nError: the last word\n")
+        head, marker, tail = re.split(r"\n(… \[\d+ byte\(s\) omitted.*\] …)\n", kept)
+        omitted = int(re.findall(r"\d+", marker)[0])
+        # Counted exactly, and no kept line is a piece of one.
+        assert len(head) + len(tail) + omitted == len(text.encode())
+        known = set(text.splitlines())
+        assert all(line in known for line in (head + tail).splitlines() if line)
 
 
 def test_an_absent_file_says_so_rather_than_vanishing(tmp_path: Path) -> None:

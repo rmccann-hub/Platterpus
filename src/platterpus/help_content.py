@@ -486,6 +486,11 @@ nearest goal, for example "Output format differs from Fast verified".
   when it could not be, why, and what you can do (clean the disc and rip again, or
   try another drive). Any copies in other formats are made again from the
   repaired FLAC. Off: a difference is reported and the files are left as ripped.
+  With it on, a track whose reads disagree is not read again and again when this
+  repair would put it right **and** AccurateRip confirms the result: that is
+  checked first, and saves about 20 minutes on a four-minute track. **Archival
+  exact** goes on reading for a genuine read first, and repairs only what it could
+  not read.
 - **Send verified rips to CTDB** — **off, and greyed out in this version.** It
   will send each whole-disc rip that AccurateRip verified on every track, with no
   read errors and nothing repaired from CTDB, to the CUETools database, as EAC's
@@ -967,7 +972,8 @@ passing run has to be started again.
 - **The press-the-eject-button prompt** (section X7), a few minutes after the
   disc you started with goes back: press the drive's own eject button once and
   click *I pressed the eject button*. The tray should stay shut; if it opens, leave
-  it open, because the test looks for that and closes it itself. It appears only
+  the same disc in it and leave it open, because the test looks for that, closes it
+  itself and reads that disc again. It appears only
   while the tray lock holds, as it did on the test rig on 2026-12-14. Then
   nothing else needs you until the run ends by itself.
 - **After the run**, with that disc still in: run **Close the

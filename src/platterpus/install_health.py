@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Final
 
 from platterpus import cache_check_plan, drive_setup_stamp
+from platterpus.diagnostics import bounded_chars
 from platterpus.drive_profiles import DriveProfile, has_measurements
 from platterpus.drive_setup_stamp import SetupStamp, Staleness
 
@@ -406,13 +407,16 @@ def host_setup_line(report: object | None, tools: list[Finding]) -> str:
 def find_tracebacks(lines: Iterable[str], limit: int = 5) -> list[str]:
     """The log lines that carry a Python traceback, up to ``limit``.
 
-    Each hit is shortened to its first 300 characters: enough to name the logger
-    and the message, which is what a reader needs to find it in the full log.
+    Each hit keeps its start (the logger and the message) and its end, because the
+    last line of a traceback is the one that names the error (TASKS R473: until
+    2026-12-28 it kept the first 300 characters, so a long one lost its error).
     """
     hits: list[str] = []
     for line in lines:
         if TRACEBACK_MARK in line:
-            hits.append(line.strip().replace("\n", " | ")[:300])
+            hits.append(
+                bounded_chars(line.strip().replace("\n", " | "), head=300, tail=300)
+            )
             if len(hits) >= limit:
                 break
     return hits

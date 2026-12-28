@@ -491,6 +491,16 @@ def test_a_source_over_the_cap_keeps_head_and_tail_and_counts_the_gap() -> None:
     assert len(carried) <= cap + 64, f"{len(carried)} characters kept"
 
 
+def test_a_whole_look_at_a_disc_is_carried_uncut() -> None:
+    """A `cyanrip -I` of a 16-track disc printed 23,083 characters on 2026-12-28, and
+    its middle was cut: the raw re-read the test was made for (TASKS R471)."""
+    from platterpus.uiscript.runner import _bounded_output
+
+    look = "\n".join(f"    track line {n}: {'x' * 40}" for n in range(400))
+    assert 23_000 < len(look) < 26_000, "the premise moved"
+    assert _bounded_output(look) == look
+
+
 # --- The names the runner will resolve at RUN time ------------------------
 
 

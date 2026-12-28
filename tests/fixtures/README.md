@@ -58,6 +58,17 @@ that was blocked is left out. `tests/test_uiscript_step_costs.py` holds the run
 estimate's price for that step to the last 20. To add one, take the step whose
 `source` is `cache-probe` from the new run's script report (`elapsed_s`).
 
+## rig_step_times.tsv (added 2026-12-28)
+
+**What every step of the filed test runs took** on the test rig, since round 45: one
+row for each script report and verb, with how many finished and each one's seconds.
+Steps that were skipped or blocked are left out, and `cyanrip` is split by what it was
+asked for (`-I` a look, `-f` the offset search, `-l` a read). It is a table because the
+fourteen reports are 20 MB and only this is used. `tests/test_uiscript_step_costs.py`
+holds every price in the run estimate to it, and fails when a script report named in
+`docs/evidence-manifest.tsv` is not in it (TASKS R473). Written by
+`python3 scripts/refresh_run_estimate.py --step-times <folder>`; never by hand.
+
 ## cyanrip_cancelled_at_track_one.log (added 2026-09-11)
 
 **A real cyanrip log from a rip cancelled during track 1**, lifted verbatim from

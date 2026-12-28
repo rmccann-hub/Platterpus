@@ -18,7 +18,10 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from platterpus.ctdb.submission_dry_run import NOT_A_WHOLE_ANSWERED_DISC
 from platterpus.ctdb.submission_eligibility import (
+    CHOICE_NOT_DETERMINED,
+    CHOSEN_BY_DATABASE,
     NO_CTDB_ANSWER,
     NOT_DETERMINED,
     NOT_FINISHED,
@@ -68,6 +71,32 @@ def _eligible() -> dict[str, Any]:
 
 def _codes(report: object) -> list[str]:
     return [r.code for r in submission_eligibility(report).refusals]
+
+
+def test_the_rip_of_2026_12_27_is_refused_for_the_reads_a_database_chose() -> None:
+    """It was marked fit to send (``ctdb.submission.eligible: true`` in the report,
+    evidence ``7454c96f``): track 3 kept at the read limit for AccurateRip's match,
+    track 5 the eleventh of its single re-reads. TASKS R472."""
+    report = _eligible()
+    report["tracks"][2]["record"]["kind"] = "kept_at_limit_for_accuraterip"
+    report["tracks"][4]["record"]["kind"] = "chase_attempt"
+    verdict = submission_eligibility(report)
+    assert _codes(report) == [CHOSEN_BY_DATABASE]
+    assert "the read of tracks 3, 5 was kept because a database matched it" in (
+        verdict.reason
+    )
+
+
+def test_a_read_nobody_says_the_choosing_of_is_refused_and_can_still_be_compared() -> (
+    None
+):
+    """Refused, since a missing fact is never a pass; and not by the code that means
+    "maybe not a whole disc", which would stop the dry run's comparison too."""
+    report = _eligible()
+    report["tracks"][6]["record"] = {}
+    assert _codes(report) == [CHOICE_NOT_DETERMINED]
+    assert CHOICE_NOT_DETERMINED not in NOT_A_WHOLE_ANSWERED_DISC
+    assert CHOSEN_BY_DATABASE not in NOT_A_WHOLE_ANSWERED_DISC
 
 
 def test_a_clean_verified_whole_disc_is_eligible() -> None:

@@ -57,6 +57,7 @@ from typing import TYPE_CHECKING, Final
 
 from PySide6.QtWidgets import QDialog, QMessageBox
 
+from platterpus.diagnostics import bounded_chars
 from platterpus.ui.dialogs.front_events import clear_front_events
 from platterpus.ui.dialogs.quiet_presentation import (
     present_quietly,
@@ -178,8 +179,9 @@ class UnansweredDialogGuardMixin:
             f" (the app asked it in answer to {asked})" if asked else "",
             text or "(no text)",
         )
-        quoted = text[:_QUOTED_TEXT_CHARS] + (
-            "…" if len(text) > _QUOTED_TEXT_CHARS else ""
+        # Its end too: a window's question is the last thing it says.
+        quoted = bounded_chars(
+            text, head=_QUOTED_TEXT_CHARS // 2, tail=_QUOTED_TEXT_CHARS // 2
         )
         step = self._deadline_step or self._steps[max(self._index - 1, 0)]
         if asked:

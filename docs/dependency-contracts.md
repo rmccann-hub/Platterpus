@@ -1087,6 +1087,12 @@ every track and prints it only for one AccurateRip did not match
 (`cyanrip@178ed480:src/cyanrip_log.c:1345-1348`), so the record gives it there and says which
 tracks lack it.
 
+**What would be fit to send**, to AccurateRip or to CTDB, is a reading of the disc made without
+looking at the answer (`PLANNING.md` KDD-55). So neither takes a track repaired from CTDB, nor
+one kept because a database matched it: cyanrip's own keep at the read limit
+(`--prefer-accuraterip-match`) and its early end (`--reread-until-accuraterip`) both choose that
+way, and so do our single re-reads (`read_choice.py`, TASKS R472).
+
 ## AccurateRip database — one disc's dBAR file (`adapters/accuraterip_db.py`)
 
 Asked once, after a CTDB repair commits, about the repaired audio (TASKS R138,

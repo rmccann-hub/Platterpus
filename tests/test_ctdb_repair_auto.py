@@ -49,7 +49,7 @@ from platterpus.adapters.flac_rewrite import CANCELLED as TOOL_CANCELLED
 from platterpus.adapters.flac_rewrite import FlacRewriter, run_bytes
 from platterpus.config import Config
 from platterpus.ctdb import decode
-from platterpus.ctdb.repair import PcmDecoder
+from platterpus.ctdb.repair_disc import PcmDecoder
 from platterpus.ctdb.repair_run import (
     accuraterip_answers,
     differs_from_strongest,

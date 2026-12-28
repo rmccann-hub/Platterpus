@@ -65,6 +65,7 @@ log = logging.getLogger(__name__)
 #: diagnostics list is text — but bounded, because a pathological session could
 #: otherwise make the dialog slow to open. Truncation is *stated*, never silent.
 _MAX_CHARS: int = 200_000
+_HEAD_CHARS: int = 80_000
 
 
 def _yes_no(value: object) -> str:
@@ -233,12 +234,14 @@ def build_diagnostics_text(
     text = "\n".join(lines) + "\n"
     if len(text) > _MAX_CHARS:
         dropped = len(text) - _MAX_CHARS
-        # Stated, and it keeps the HEAD here on purpose — unlike a tool's output,
-        # this document's most important parts (versions, environment, the counts)
-        # are at the top, and the diagnostics that follow are already ordered
-        # oldest-first with the collector's own head-and-tail cap applied.
-        text = text[:_MAX_CHARS] + (
-            f"\n… [{dropped} character(s) omitted — the full detail is in {LOG_PATH}]\n"
+        # Stated, and both ends kept. The top has the versions, the environment and
+        # the counts; the end has the NEWEST problems, the ones a person opened this
+        # window about, and where the logs are. Until 2026-12-28 only the top was
+        # kept, which dropped exactly those (TASKS R473).
+        text = (
+            text[:_HEAD_CHARS]
+            + f"\n… [{dropped} character(s) omitted — the full detail is in "
+            f"{LOG_PATH}]\n" + text[-(_MAX_CHARS - _HEAD_CHARS) :]
         )
     # Replaced AFTER the bound, so the marker's log path is replaced too and the
     # counts describe the text shown; then said, whatever the length (R405).

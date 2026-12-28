@@ -34,6 +34,8 @@ from platterpus.accuraterip_submission import (
 from platterpus.adapters.accuraterip_db import ACCURATERIP_HOST
 from platterpus.config import Config
 from platterpus.ctdb.submission_eligibility import (
+    CHOICE_NOT_DETERMINED,
+    CHOSEN_BY_DATABASE,
     NOT_DETERMINED,
     NOT_FINISHED,
     NOT_WHOLE_DISC,
@@ -181,6 +183,8 @@ def _with(path: str, value: object) -> dict[str, Any]:
         ("rip.rip_completed_tracks", 2, NOT_WHOLE_DISC),
         ("tracks.1.paranoia_counts", {"READERR": 1}, READ_ERRORS),
         ("tracks.1.record", {"repaired": True}, REPAIRED),
+        ("tracks.1.record", {"kind": "chase_attempt"}, CHOSEN_BY_DATABASE),
+        ("tracks.1.record", None, CHOICE_NOT_DETERMINED),
         ("tracks.1.accuraterip_contradiction", "differs", REJECTED),
         ("tracks.1.proof", {"kind": "none", "line": ""}, NO_SECOND_WITNESS),
         ("tracks.1.proof", None, NO_SECOND_WITNESS),

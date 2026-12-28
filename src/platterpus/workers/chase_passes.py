@@ -18,6 +18,13 @@ their round 39 lap 3 S15 for the album pass), whose reads would already have
 kept a verified read where the drive gave one. A track that option left
 verified is not chased; one it could not verify is, under the same budget.
 
+**A repair is asked about first** (``PLANNING.md`` KDD-55, TASKS R468), when the
+rip hands in ``repair_check``. Before any track is read again, CTDB is asked what
+its repair of the album as it stands would give. The tracks it would put right,
+AccurateRip confirming each, are not read again; the repair runs after the rip.
+The others are read again first, since a read that is kept changes the album, and
+the question is then asked anew.
+
 Plain functions with their collaborators handed in, run on the rip worker's
 thread, never the GUI's. Never raises.
 """
@@ -26,7 +33,9 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from platterpus.accuraterip_standing import (
@@ -38,11 +47,18 @@ from platterpus.chase_record import (
     CHASE_AFTER_SECURING_PASS,
     skipped_block,
 )
+from platterpus.ctdb.repair_first import (
+    RepairForecast,
+    check_block,
+    forecast_sentence,
+)
 from platterpus.read_speed_ladder import tracks_failing_accuraterip
 from platterpus.report_types import RetriedTrackBlock
 from platterpus.securing_pass import TRIGGER_ACCURATERIP
 from platterpus.verdict import REREAD_KEPT_FOR_ACCURATERIP
 from platterpus.verified_read_chase import (
+    CHASE_SKIPPED_REPAIR_CONFIRMED,
+    ChaseDecision,
     chase_log_path_for,
     plan_chase,
     securing_pass_read_checksums,
@@ -54,6 +70,61 @@ from platterpus.workers.verified_read_run import (
 )
 
 log = logging.getLogger(__name__)
+
+#: What a CTDB repair of the album would give: told which reads replaced the album
+#: pass's so far, and what to call as it works (``RepairFirstCheck.forecast``).
+RepairCheck = Callable[[Mapping[int, object], Callable[[], None]], RepairForecast]
+
+
+@dataclass(frozen=True)
+class _Waiting:
+    """One track the decision says to read again, and the read the album holds."""
+
+    entry: RetriedTrackBlock
+    decision: ChaseDecision
+    kept: object | None
+
+    @property
+    def number(self) -> int:
+        return self.entry["track"]
+
+
+def _next_to_read(waiting: list[_Waiting], forecast: RepairForecast | None) -> int:
+    """The place of the first track no repair would settle; -1 when there is none."""
+    if forecast is None:
+        return 0
+    for place, item in enumerate(waiting):
+        if forecast.why_not([item.number]) is not None:
+            return place
+    return -1
+
+
+def _checking(numbers: list[int]) -> str:
+    named = ", ".join(str(n) for n in numbers)
+    which = f"track {named}" if len(numbers) == 1 else f"tracks {named}"
+    return (
+        f"Asking CTDB whether a repair would put {which} right, before reading again…"
+    )
+
+
+def _ask(
+    check: RepairCheck,
+    kept: Mapping[int, object],
+    numbers: list[int],
+    status: Callable[[str], None],
+) -> RepairForecast:
+    """Ask, saying so now and again as each file is read. Never raises.
+
+    The caller's own guard would end every track's reads with the question's
+    failure; here a question that fails means the tracks are read again.
+    """
+    asking = partial(status, _checking(numbers))
+    asking()
+    try:
+        return check(kept, asking)
+    except Exception as exc:  # noqa: BLE001 — no answer means the tracks are read again
+        log.exception("asking CTDB for a repair first failed")
+        return RepairForecast(reason=f"the check failed ({exc})")
 
 
 def chase_tracks(
@@ -72,6 +143,7 @@ def chase_tracks(
     status: Callable[[str], None],
     clock: Callable[[], float] = time.monotonic,
     after: str = CHASE_AFTER_SECURING_PASS,
+    repair_check: RepairCheck | None = None,
 ) -> tuple[dict[int, object], list[str]]:
     """Chase each track the securing pass (or the album pass) just recorded.
 
@@ -88,9 +160,13 @@ def chase_tracks(
     pass itself, and so is ``first_pass_tracks``: the album's read is the one
     kept, its ``-Z`` loop gives the values compared, and its block CRC is not
     compared with itself, which would read one read as two that agreed.
+
+    ``repair_check`` is None for a rip that reads again without asking (Archival
+    exact, or a setting off: ``repair_first.why_not_repair_first``).
     """
     kept_reads: dict[int, object] = {}
     sections: list[str] = []
+    waiting: list[_Waiting] = []
     try:
         # The securing pass's own lookup: the newest answer for this disc.
         in_db = accuraterip_standing(rerip_log) == AR_STANDING_IN_DATABASE
@@ -120,14 +196,41 @@ def chase_tracks(
             if not decision.run:
                 entry["verified_read_chase"] = skipped_block(decision, after)
                 continue
+            waiting.append(_Waiting(entry, decision, kept))
+        forecast: RepairForecast | None = None
+        while waiting and not cancelled():
+            if repair_check is not None and forecast is None:
+                forecast = _ask(
+                    repair_check,
+                    {**shipped, **kept_reads},
+                    [item.number for item in waiting],
+                    status,
+                )
+                if cancelled():
+                    break
+            place = _next_to_read(waiting, forecast)
+            if forecast is not None and place < 0:
+                numbers = [item.number for item in waiting]
+                for item in waiting:
+                    block = skipped_block(
+                        item.decision, after, outcome=CHASE_SKIPPED_REPAIR_CONFIRMED
+                    )
+                    block["repair_check"] = check_block(forecast, numbers)
+                    item.entry["verified_read_chase"] = block
+                say(forecast_sentence(forecast, numbers))
+                break
+            item = waiting.pop(place)
+            number = item.number
+            if forecast is not None:
+                say(forecast_sentence(forecast, [number]))
             status(
                 f"Reading track {number} again, singly, for a read AccurateRip "
                 "verifies…"
             )
             run = run_chase(
                 number,
-                decision,
-                kept=kept,
+                item.decision,
+                kept=item.kept,
                 read_once=read_once,
                 parse_log=parse_log,
                 swap_in=swap_in,
@@ -135,13 +238,16 @@ def chase_tracks(
                 after=after,
                 clock=clock,
             )
-            entry["verified_read_chase"] = run.block
+            if forecast is not None:
+                run.block["repair_check"] = check_block(forecast, [number])
+            item.entry["verified_read_chase"] = run.block
             sections.extend(run.sections)
             say(chase_sentence(number, run.block))
             if run.kept_track is not None:
-                entry["replaced"] = True
-                entry["replaced_because"] = REREAD_KEPT_FOR_ACCURATERIP
+                item.entry["replaced"] = True
+                item.entry["replaced_because"] = REREAD_KEPT_FOR_ACCURATERIP
                 kept_reads[number] = run.kept_track
+                forecast = None  # the album has changed, so what a repair gives has
     except Exception:  # noqa: BLE001 — the chase must never crash the rip
         log.exception("verified-read chase failed; album unchanged from here")
     return kept_reads, sections

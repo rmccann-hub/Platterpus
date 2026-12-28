@@ -190,6 +190,9 @@ def test_the_time_box_is_bounded() -> None:
 
 def test_the_prompt_says_the_tray_should_not_open_and_it_is_safe() -> None:
     assert "should NOT open" in le.PRESS_PROMPT and "safe" in le.PRESS_PROMPT
+    # On 2026-12-28 the tray opened, another disc went in, and the checked rip that
+    # followed had nothing to rip: nothing had said to keep the disc (TASKS R470).
+    assert "LEAVE THE SAME DISC IN IT" in le.PRESS_PROMPT
     assert "I pressed the eject button" in le.PRESS_PROMPT
 
 

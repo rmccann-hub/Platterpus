@@ -70,6 +70,7 @@ from platterpus.cyanrip_cli import (
     secure_reread_problem,
     split_on_unescaped,
 )
+from platterpus.diagnostics import bounded_chars
 from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 from platterpus.parsers.cd_info import DiscInfo
 from platterpus.parsers.cyanrip_info import parse_cyanrip_info
@@ -877,9 +878,13 @@ class CyanripImpl(RipBackend):
             slot=slot,
         )
         if rc != 0:
-            # Truncated: cyanrip can dump a lot on a bad disc, and the log is a
-            # rotating file a bug report has to stay readable.
-            detail = combined.strip()[:600] or "(no output)"
+            # Bounded: cyanrip can dump a lot on a bad disc, and the log is a
+            # rotating file a bug report has to stay readable. More of the end than
+            # of the start, because what stopped it is what it printed last (until
+            # 2026-12-28 this kept the first 600 characters alone, TASKS R473).
+            detail = (
+                bounded_chars(combined.strip(), head=300, tail=900) or "(no output)"
+            )
             log.warning(
                 "cyanrip exited %d for args %s — its output was: %s",
                 rc,

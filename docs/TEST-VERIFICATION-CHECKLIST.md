@@ -119,6 +119,9 @@ surface it instead of hiding it.
 - [ ] **Negative/error path** — every `catch`/`except`/`if err != nil` branch has a test
 - [ ] **Integration** — every external dependency boundary exercised for real
 - [ ] **Regression** — a test now exists that would have caught the bug I just fixed
+- [ ] **Family** — the bug's family named by the mistake, not the place; the rest of it
+      looked for, with the number found; and one test over all of it, with a floor
+      (`docs/testing.md` §5.by)
 - [ ] **Coverage measured** — number reported, not estimated (Tier 1 ≥60% branch,
       Tier 2 ≥80% branch, Tier 3 100% branch + MC/DC on core)
 

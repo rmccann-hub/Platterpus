@@ -3015,7 +3015,7 @@ select-tracks all
 album drivecap console close (run) (ripper)
 rip
 wait 30
-log >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do.
+log >>> NOW: CLOSE THIS SCRIPT CONSOLE with its window's close button (the X), not Esc, while the rip is still reading. Any moment in the next few minutes will do. Leave Platterpus itself open and the disc in the drive.
 log >>> The run then ends, the rip is cancelled, and the results are packed once it has stopped. Send the bundle as the DONE lines above say.
 wait-for-rip 21600
 # Reached only if the console stayed open: the rip then ran to its end, and

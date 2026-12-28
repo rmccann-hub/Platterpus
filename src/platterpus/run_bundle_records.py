@@ -45,6 +45,7 @@ from platterpus import (
     rip_log_tally,
     ungraded_record,
 )
+from platterpus.diagnostics import bounded_chars
 from platterpus.drive_speed_compare import HISTORY_FILE_NAME
 from platterpus.kernel_log import KernelLine
 from platterpus.rip_log_tally import RipCount
@@ -353,7 +354,9 @@ def _record_state(
     if found:
         counts["refused"] += 1
         first = found[0]
-        why = " ".join(str(getattr(first, "reason", "")).split())[:200]
+        why = bounded_chars(
+            " ".join(str(getattr(first, "reason", "")).split()), head=200, tail=100
+        )
         return f"REFUSED as {getattr(first, 'name', '')}: {why}"
     counts["absent"] += 1
     path = records.file_paths.get(name)

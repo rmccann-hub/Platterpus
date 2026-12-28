@@ -212,11 +212,13 @@ evidence: its test bundle is the report on one drive.
 
 ## A round's short test, `round48short.txt`
 
-**`round48short.txt`, in this folder, tests only what round 48 still needs** (the owner,
-2026-12-28: *"can we just test what we need and anything else common to be sure?"*). It is
+**`round48short.txt`, in this folder, tested only what round 48 still needed** (the owner,
+2026-12-28: *"can we just test what we need and anything else common to be sure?"*). It was
+run that day, in 21 minutes, and showed both things it was made for (evidence `2e065e04`,
+`docs/handshake/artifactsround48short1228`). It is
 here and not in the app's list because it is about one build of cyanrip and is of no use
 after its round. Run it from **Tools → Run tests… → Script file**. What it covers, what it
-leaves out and why is at its top and on [`docs/rig-session.md`](../rig-session.md). Its
+leaves out and why is at its top; what came of it is on [`docs/rig-session.md`](../rig-session.md). Its
 steps are copied from the app's own blocks, and
 `tests/test_rig_scripts.py::test_every_script_file_we_send_is_one_the_app_can_run` checks
 every script in this folder as the app checks a file that you choose.

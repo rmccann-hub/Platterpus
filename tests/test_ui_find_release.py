@@ -506,7 +506,7 @@ def test_how_it_was_found_is_frozen_at_start_into_the_reports_disc_block(
         # Stop this track's two (TASKS R49), as the real worker declares them.
         stop_track_ready = track_stopped_on_request = _Sig()
 
-        def __init__(self, backend: object, params: object) -> None:
+        def __init__(self, backend: object, params: object, **_kwargs: object) -> None:
             pass
 
         def moveToThread(self, thread: object) -> None:

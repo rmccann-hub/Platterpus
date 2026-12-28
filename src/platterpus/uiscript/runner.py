@@ -281,8 +281,10 @@ _MBID_RE: Final[re.Pattern[str]] = re.compile(
 #: unattended batch cannot be stranded by a wedged drive.
 CYANRIP_VERB_TIMEOUT_S: float = 300.0
 
-#: Cap on captured tool output carried into a single transcript record.
-MAX_TOOL_OUTPUT_CHARS: int = 8000
+#: Cap on captured tool output carried into a single transcript record. It holds a
+#: whole ``cyanrip -I`` of a 16-track disc (23 KB). At 8,000 the middle was cut, and
+#: with it the one line the test of 2026-12-28 was made for (TASKS R471).
+MAX_TOOL_OUTPUT_CHARS: int = 32_000
 
 #: Grace on top of `CYANRIP_VERB_TIMEOUT_S` before the runner stops waiting for
 #: its own helper thread. `run_capture` enforces the timeout itself and kills the

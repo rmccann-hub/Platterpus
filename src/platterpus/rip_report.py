@@ -1109,6 +1109,21 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Also v61, unreleased, an addition (TASKS R459): `accuraterip_submission`,
 #      what a submission to AccurateRip would hold (`accuraterip_submission.py`).
 #      Nothing sends it: `sent` is always false.
+#      Also v61, unreleased (TASKS R473): an `artifacts` text over 512 KB keeps its
+#      start AND its end, a line between them counting the bytes left out; it kept
+#      the first 512 KB alone until now. `truncated`, `bytes` and `sha256` mean what
+#      they did.
+#      Also v61, unreleased (TASKS R472): two more `refusals` codes in
+#      `ctdb.submission` and `accuraterip_submission`, `read_chosen_by_a_database`
+#      and `read_choice_not_determined` (`read_choice.py`, KDD-55). A rip that had
+#      such a read was `eligible: true` until now.
+#      Also v61, unreleased (TASKS R468, KDD-55): `verified_read_chase.outcome` can
+#      be `skipped_repair_confirmed` (the track was not read again, because a CTDB
+#      repair puts it right and AccurateRip confirms the result), and the block can
+#      carry `repair_check`: whether the repair was confirmed, why not, the entry,
+#      the seconds it took, and per track the checksum the repair leaves and
+#      AccurateRip's confidence in it. Absent where the rip did not ask. The repair
+#      itself is `ctdb.repair`, as before.
 REPORT_SCHEMA_VERSION: int = 61
 
 

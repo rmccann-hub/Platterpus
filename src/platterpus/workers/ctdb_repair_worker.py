@@ -60,8 +60,8 @@ from platterpus.adapters.accuraterip_db import AccurateRipDbClient
 from platterpus.adapters.ctdb_client import CTDBClient
 from platterpus.adapters.flac_rewrite import FlacRewriter, killable_runner
 from platterpus.ctdb import decode
-from platterpus.ctdb.repair import PcmDecoder
 from platterpus.ctdb.repair_accuraterip import lookup_for_repair, with_accuraterip
+from platterpus.ctdb.repair_disc import PcmDecoder
 from platterpus.ctdb.repair_run import accuraterip_answers, repair_verified_rip
 from platterpus.ctdb.repair_types import RepairRecord, RepairStatus, failed, refused
 from platterpus.ctdb.repair_wording import CANCELLED

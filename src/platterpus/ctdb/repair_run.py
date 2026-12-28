@@ -36,7 +36,8 @@ from pathlib import Path
 from platterpus.adapters.flac_rewrite import FlacRewriter
 from platterpus.ctdb import decode
 from platterpus.ctdb.matching import match_disc
-from platterpus.ctdb.repair import PcmDecoder, repair_rip
+from platterpus.ctdb.repair import repair_rip
+from platterpus.ctdb.repair_disc import PcmDecoder
 from platterpus.ctdb.repair_types import refused
 from platterpus.ctdb.toc import SamplesProbe
 from platterpus.ctdb.verify import CtdbVerifyResult, Verdict

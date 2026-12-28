@@ -28,7 +28,7 @@ import statistics
 import subprocess
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -68,6 +68,7 @@ from platterpus.adapters.ripper_log_verify import LogVerification
 from platterpus.chase_record import CHASE_AFTER_ALBUM_PASS, CHASE_AFTER_SECURING_PASS
 from platterpus.chase_record_keep import keep_chase_record
 from platterpus.config import DEFAULT_RERIP_OFFSET_VARIANT
+from platterpus.ctdb.repair_first import RepairForecast
 from platterpus.folder_watch import FolderFate, FolderWatch, left_sentence
 from platterpus.isrc_provenance import IsrcReading, read_isrcs
 from platterpus.ladder_trigger import judge_step_down
@@ -137,10 +138,12 @@ from platterpus.verdict import (
     track_accuraterip_contradiction,
 )
 from platterpus.workers.chase_passes import (
+    RepairCheck,
     album_pass_entries,
     chase_tracks,
     keep_chase_logs,
 )
+from platterpus.workers.repair_first_check import RepairFirstCheck
 from platterpus.workers.verified_read_run import SingleRead
 
 log = logging.getLogger(__name__)
@@ -827,9 +830,14 @@ class RipWorker(QObject):
         backend: RipBackend,
         params: RipParameters,
         parent: QObject | None = None,
+        *,
+        repair_first: RepairFirstCheck | None = None,
     ) -> None:
         super().__init__(parent)
         self._backend: RipBackend = backend
+        #: Asks, before the long single re-reads, whether a CTDB repair would do
+        #: (KDD-55). None: this rip reads again without asking.
+        self._repair_first: RepairFirstCheck | None = repair_first
         #: The ripper's verdict on its own log. None until the verification step
         #: runs — a third state, not a failure (see `ripper_log_verification`).
         self._ripper_log_verification: LogVerification | None = None
@@ -3784,6 +3792,7 @@ class RipWorker(QObject):
             say=self.log_line.emit,
             status=self.status.emit,
             after=after,
+            repair_check=self._repair_check_for(album_log_path),
         )
         for number, track in kept.items():
             self._swapped_track_records[number] = track
@@ -3804,6 +3813,30 @@ class RipWorker(QObject):
                 f"{target.name}"
             )
         return list(kept)
+
+    def _repair_check_for(self, album_log_path: str) -> RepairCheck | None:
+        """The question the chase asks first, about this rip's album (KDD-55).
+
+        None when this rip reads again without asking. The album's log is read
+        back when the question is asked: it names the files the album holds.
+        """
+        check = self._repair_first
+        if check is None or not album_log_path:
+            return None
+        folder = Path(album_log_path).parent
+
+        def ask(
+            kept: Mapping[int, object], working: Callable[[], None]
+        ) -> RepairForecast:
+            return check.forecast(
+                folder,
+                self._parse_log(album_log_path),
+                kept,
+                disc_tracks_hint=self._params.disc_track_total,
+                working=working,
+            )
+
+        return ask
 
     def _say_stop_track_ready(self) -> None:
         """Tell the window whether the pass just spawned took the stop file."""
@@ -4461,6 +4494,8 @@ class RipWorker(QObject):
         is now true, but it was documentation describing an intention.
         """
         self._cancelled = True
+        if self._repair_first is not None:
+            self._repair_first.cancel()  # kills the `flac` it may be waiting for
         self._signal_stop("user cancel")
 
     def _signal_stop(self, why: str) -> None:

@@ -94,6 +94,7 @@ from pathlib import Path
 from typing import Final
 
 from platterpus.adapters import id3_lyrics, mp3_replaygain
+from platterpus.adapters.at_once import run_at_once
 from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
 from platterpus.derived_extras_blocks import DerivedFileBlock
 from platterpus.sibling_names import transcode_temp_name
@@ -452,6 +453,61 @@ def _build_argv(
     return base + ["-map", "0:a", "-c:a", "pcm_s16le", "-f", "wav", str(tmp)]
 
 
+@dataclass(frozen=True)
+class _Made:
+    """What became of one file: exactly one of the copy, a failure, or no ffmpeg."""
+
+    argv: tuple[str, ...] = ()
+    dest: Path | None = None
+    failure: TranscodeFailure | None = None
+    not_started: str = ""
+
+
+def _make_copy(
+    src: Path, tmp: Path, dest: Path, argv: list[str], fmt: str, run_cmd: Runner
+) -> _Made:
+    """Encode ``src`` into ``tmp`` and move it onto ``dest``. Never raises.
+
+    Runs on one of :func:`run_at_once`'s threads, so it shares nothing with the
+    other files: its own temporary name, its own ffmpeg, its own answer.
+    """
+    run = run_cmd(argv)
+    if not run.started:
+        # `started`, not `ran`: a timeout means ffmpeg works and wedged on this
+        # input, which is this file's failure and is handled below.
+        _safe_unlink(tmp)
+        return _Made(not_started=run.error or "ffmpeg could not run")
+    if not run.ok or not tmp.exists():
+        # Two DIFFERENT failures that must read differently:
+        #  * not ok — ffmpeg said it failed (or wedged). `run` carries its exit
+        #    code, argv and complete output, so the reason travels with the
+        #    result into the report instead of only into the log.
+        #  * ok but no temp — ffmpeg claimed success and wrote nothing. There is
+        #    no error output to quote, so the *absence* is the finding; it
+        #    usually means a bad argv (an unknown `-f` muxer) or a stub runner.
+        stage = (
+            ""
+            if not run.ok
+            else (
+                f"{Path(argv[0]).name} reported success (exit 0) but wrote no "
+                f"output file ({tmp.name}); the FLAC is untouched"
+            )
+        )
+        log.error(
+            "transcode to %s failed for %s: %s", fmt, src.name, stage or run.summary
+        )
+        _safe_unlink(tmp)
+        return _Made(failure=TranscodeFailure(path=src, run=run, stage_error=stage))
+    try:
+        os.replace(tmp, dest)  # atomic move into place (same directory)
+    except OSError as exc:
+        reason = f"transcode succeeded but the atomic move into place failed: {exc}"
+        log.error("could not move transcoded %s into place: %s", dest, exc)
+        _safe_unlink(tmp)
+        return _Made(failure=TranscodeFailure(path=src, stage_error=reason))
+    return _Made(argv=tuple(run.argv) or tuple(argv), dest=dest)
+
+
 def transcode_files(
     paths: Sequence[Path],
     *,
@@ -464,7 +520,8 @@ def transcode_files(
     runner: Runner | None = None,
 ) -> TranscodeResult:
     """Transcode each FLAC in ``paths`` to ``fmt`` (a sibling file); return a
-    :class:`TranscodeResult`.
+    :class:`TranscodeResult`. Several files at once (:func:`run_at_once`), so
+    ``runner`` is called from several threads; the result is in file order.
 
     Never raises. An unsupported ``fmt`` (e.g. "flac") is a clean no-op. A
     missing ``ffmpeg`` (or any failure to run it) aborts with ``error`` set,
@@ -484,75 +541,44 @@ def transcode_files(
         return TranscodeResult(error=refused)
 
     run_cmd = runner or _default_runner
-    failures: list[Path] = []
-    details: list[TranscodeFailure] = []
-    transcoded = 0
-    written: list[Path] = []
-    encoder_argv: tuple[str, ...] = ()
     ext = _FORMAT_EXT[fmt]
-    for src in paths:
+
+    def make(src: Path) -> _Made:
         dest = src.with_suffix(f".{ext}")
         tmp = dest.with_name(transcode_temp_name(dest.name))
         argv = _build_argv(
             binary, src, tmp, fmt, mp3_vbr_quality, opus_bitrate_kbps,
             vorbis_quality, aac_bitrate_kbps,
         )  # fmt: skip
-        run = run_cmd(argv)
-        if not run.started:
-            # ffmpeg is missing: a problem with the whole pass. `started`, not `ran`
-            # — a timeout means ffmpeg works and wedged on this input, handled below.
-            log.error(
-                "ffmpeg could not run (%s) — aborting the transcode to %s after "
-                "%d file(s)",
-                run.error,
-                fmt,
-                transcoded,
-            )
-            _safe_unlink(tmp)
-            return TranscodeResult(
-                transcoded=transcoded,
-                error=f"{run.error} — cannot transcode to {fmt}",
-                failures=tuple(failures),
-                failure_details=tuple(details),
-            )
-        if not run.ok or not tmp.exists():
-            # Two DIFFERENT failures that must read differently:
-            #  * not ok — ffmpeg said it failed (or wedged). `run` carries its exit
-            #    code, argv and complete output, so the reason travels with the
-            #    result into the report instead of only into the log.
-            #  * ok but no temp — ffmpeg claimed success and wrote nothing. There is
-            #    no error output to quote, so the *absence* is the finding; it
-            #    usually means a bad argv (an unknown `-f` muxer) or a stub runner.
-            if not run.ok:
-                stage = ""
-                log.error(
-                    "transcode to %s failed for %s: %s",
-                    fmt,
-                    src.name,
-                    run.summary,
-                )
-            else:
-                stage = (
-                    f"{Path(binary).name} reported success (exit 0) but wrote no "
-                    f"output file ({tmp.name}); the FLAC is untouched"
-                )
-                log.error("transcode to %s failed for %s: %s", fmt, src.name, stage)
-            _safe_unlink(tmp)
-            failures.append(src)
-            details.append(TranscodeFailure(path=src, run=run, stage_error=stage))
-            continue
-        try:
-            os.replace(tmp, dest)  # atomic move into place (same directory)
-        except OSError as exc:
-            reason = f"transcode succeeded but the atomic move into place failed: {exc}"
-            log.error("could not move transcoded %s into place: %s", dest, exc)
-            _safe_unlink(tmp)
-            failures.append(src)
-            details.append(TranscodeFailure(path=src, stage_error=reason))
-            continue
-        transcoded += 1
-        written.append(dest)
-        encoder_argv = encoder_argv or tuple(run.argv) or tuple(argv)
+        return _make_copy(src, tmp, dest, argv, fmt, run_cmd)
+
+    # Several at once (`at_once`, TASKS R469). ffmpeg that cannot start is a
+    # problem with the whole pass, so then no further file is tried.
+    done = [
+        made
+        for made in run_at_once(
+            make, paths, stop_after=lambda made: bool(made.not_started)
+        )
+        if made is not None
+    ]
+    written = [made.dest for made in done if made.dest is not None]
+    details = [made.failure for made in done if made.failure is not None]
+    failures = [failure.path for failure in details]
+    not_started = next((made.not_started for made in done if made.not_started), "")
+    if not_started:
+        log.error(
+            "ffmpeg could not run (%s) — aborting the transcode to %s after %d file(s)",
+            not_started,
+            fmt,
+            len(written),
+        )
+        return TranscodeResult(
+            transcoded=len(written),
+            error=f"{not_started} — cannot transcode to {fmt}",
+            failures=tuple(failures),
+            failure_details=tuple(details),
+        )
+    encoder_argv = next((made.argv for made in done if made.dest is not None), ())
     replaygain = None
     if fmt in REMEASURED_FORMATS and written:
         # Album figures only when every FLAC of the rip became a copy: an album
@@ -570,7 +596,7 @@ def transcode_files(
         # back into ffmpeg's TXXX one. A no-op for an MP3 with no lyrics.
         id3_lyrics.give_lyrics_frames(written)
     return TranscodeResult(
-        transcoded=transcoded,
+        transcoded=len(written),
         failures=tuple(failures),
         failure_details=tuple(details),
         replaygain=replaygain,
@@ -593,8 +619,8 @@ def transcode_formats(
     """Several formats in one rip (TASKS R216): each of ``fmts``, in turn.
 
     Every format is made from the same FLAC masters by :func:`transcode_files`,
-    one after another (never two ffmpeg encodes of one album at once), and each
-    keeps its own result, so one format failing says so without hiding the
+    one format after another (each already works on several files at once), and
+    each keeps its own result, so one format failing says so without hiding the
     others. Never raises; an unknown name is its own clean no-op.
 
     ``already_made`` names the formats this rip made before (the Output

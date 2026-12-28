@@ -7,6 +7,9 @@ anything short of an answer refuses the lap.
 
 from __future__ import annotations
 
+import ast
+import contextlib
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -29,12 +32,13 @@ held = pathlib.Path(__file__).parent.parent / "docs" / "handshake" / "lap.md"
 if not held.is_file():
     raise SystemExit("REFUSED: a cited lap is not held")
 print("1 statement(s)")
-if "bad" in text:
+# "wrong" and not "bad": the text holds a commit id, and an id can spell "bad".
+if "wrong" in text:
     print("REFUSED lap:1 S1: malformed")
     print("one\\ntwo\\nthree\\nfour\\nfive\\nsix\\n1 refusal(s)")
 else:
     print("well formed, 0 warning(s)")
-raise SystemExit(1 if "bad" in text else 0)
+raise SystemExit(1 if "wrong" in text else 0)
 """
 
 
@@ -87,7 +91,7 @@ def _lap(folder: Path, fork: Path, said: str) -> Path:
     return lap
 
 
-@pytest.mark.parametrize(("said", "refused"), [("good", False), ("bad", True)])
+@pytest.mark.parametrize(("said", "refused"), [("good", False), ("wrong", True)])
 def test_what_their_reader_says_is_the_answer(
     tmp_path: Path, said: str, refused: bool
 ) -> None:
@@ -168,3 +172,53 @@ def test_the_checker_the_lap_names_is_the_one_that_read_it(tmp_path: Path) -> No
     lap.write_text("S1 NOTE: good.\n", encoding="utf-8")
     (problem,) = peer_reader.reader_problems(lap, fork)
     assert "names no commit" in problem
+
+
+#: What puts an id nobody chose into a text: a real commit, or a random token.
+_MAKES_AN_ID: Final[re.Pattern[str]] = re.compile(
+    r"\"commit\"|uuid4\(|token_hex|os\.urandom|secrets\."
+)
+#: Seven and more is an id somebody wrote; fewer is a word, or a number.
+_SPELLABLE: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{1,6}")
+#: Judged: that text holds only ids the test wrote.
+_FIXED_TEXT: Final[frozenset[tuple[str, str]]] = frozenset(
+    {("test_handshake_approval.py", "21")}
+)
+
+
+def _spellable_words(source: str) -> set[str]:
+    """Words ``source`` looks for in a text that a commit id could spell by chance, in
+    the test itself and in any program it writes out, such as the stand-in above."""
+    trees = [ast.parse(source)]
+    for node in ast.walk(trees[0]):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if "\n" in node.value and " in " in node.value:
+                with contextlib.suppress(SyntaxError, ValueError):
+                    trees.append(ast.parse(node.value))
+    return {
+        node.left.value
+        for tree in trees
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Compare)
+        and isinstance(node.ops[0], (ast.In, ast.NotIn))
+        and isinstance(node.left, ast.Constant)
+        and isinstance(node.left.value, str)
+        and _SPELLABLE.fullmatch(node.left.value)
+        and isinstance(node.comparators[0], (ast.Name, ast.Attribute, ast.Subscript))
+    }
+
+
+def test_no_test_looks_for_a_word_a_commit_id_can_spell() -> None:
+    """2026-12-28: this file's stand-in looked for "bad", and a lap naming a commit
+    whose id held those letters was refused: about one run in a hundred, in CI."""
+    assert _spellable_words('x = """\nif "bad" in text:\n    pass\n"""\n') == {"bad"}
+    assert _spellable_words('assert "wrong" in text\n') == set()
+    found: set[tuple[str, str]] = set()
+    read = 0
+    for path in sorted((_REPO_ROOT / "tests").glob("test_*.py")):
+        source = path.read_text(encoding="utf-8")
+        if _MAKES_AN_ID.search(source):
+            read += 1
+            found |= {(path.name, word) for word in _spellable_words(source)}
+    assert read >= 25, "floor: the tests that make a commit or a random token"
+    assert found == _FIXED_TEXT

@@ -86,7 +86,9 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # Before R347, 3546368e…. R313 (2026-12-09): F's kill is `planned`. R312 (2026-12-08): G2 waits for
     # its rip before `record-accuracy`. Before R313, 3fbe369b…. Was
     # c5c7b0c7…; before R267's comments, a619549b….
-    "drivecap.txt": "30ac8e3d1b940afada7638d7bf91794977a930b5d211ff1f669e5cbc8a744979",
+    # 2026-12-28 (TASKS R473): drivecap's request to close the console also says to
+    # leave the app open and the disc in; one `log` line, no step. Was 30ac8e3d….
+    "drivecap.txt": "ecb4d6d14766cc8958770848b5019b72c92834208b92958868766e3775f3392c",
     "drivespeed.txt": "2f087e7bcfdfc2dab2e9845719abfd2e093620b2a471df4bd443f4a3251579c5",
     "drivemode.txt": "3e51d3dc392488705c8f2da44963a44bc5d8c9bbbf2855f4d80c4baee5eeeeb4",
     "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",

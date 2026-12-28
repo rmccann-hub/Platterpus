@@ -187,7 +187,7 @@ paste accident cannot strand an unattended run.
 | `max_overnight_wait_for_rip_seconds` | 57600 |
 | `cyanrip_timeout_seconds` | 300.0 |
 | `cyanrip_unreapable_grace_seconds` | 20.0 |
-| `max_captured_output_characters` | 8000 |
+| `max_captured_output_characters` | 32000 |
 | `step_interval_ms` | 120 |
 | `max_track_range_span` | 200 |
 | `max_cyanrip_arguments` | 64 |
@@ -1399,7 +1399,7 @@ found nothing wrong*.
     "max_overnight_wait_for_rip_seconds": 57600,
     "cyanrip_timeout_seconds": 300.0,
     "cyanrip_unreapable_grace_seconds": 20.0,
-    "max_captured_output_characters": 8000,
+    "max_captured_output_characters": 32000,
     "step_interval_ms": 120,
     "max_track_range_span": 200,
     "max_cyanrip_arguments": 64,

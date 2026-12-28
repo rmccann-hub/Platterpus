@@ -36,6 +36,18 @@ A row is one rip that finished, read each track once on its first pass, and was
 made by cyanrip ``platterpus.26`` or later (:data:`FIRST_FAST_BUILD`); only a
 report ``docs/evidence-manifest.tsv`` names is taken, so every row can be traced
 to a filed file. How many reports were left out, and why, goes to stderr.
+
+**What each kind of step takes** (TASKS R473). ``step_costs.VERB_COST_S`` prices
+the steps that wait on something slow, and a step it does not name counts as half a
+second. Seven slow ones were missing until 2026-12-28, so every finished step of
+the script reports filed since round 45 is kept as a table too, one row for each
+report and verb:
+
+    python3 scripts/refresh_run_estimate.py --step-times FOLDER \\
+        > tests/fixtures/rig_step_times.tsv
+
+``tests/test_uiscript_step_costs.py`` holds every price to it, and fails when a
+filed script report is not in it, so filing a run means running this again.
 """
 
 from __future__ import annotations
@@ -57,7 +69,12 @@ sys.path.insert(0, str(_REPO_ROOT / "src"))
 
 from platterpus.read_rate import first_pass_sample  # noqa: E402
 from platterpus.uiscript.run_estimate import MEASURED_OTHER_S  # noqa: E402
-from platterpus.uiscript.run_timing import PERSON_VERBS, section_of  # noqa: E402
+from platterpus.uiscript.run_timing import (  # noqa: E402
+    NOT_RUN,
+    PERSON_VERBS,
+    section_of,
+)
+from platterpus.uiscript.step_label import verb_of  # noqa: E402
 
 #: The verbs the table leaves out: estimated, or read from the script, instead.
 LEFT_OUT: frozenset[str] = frozenset({"rip", "wait-for-rip", "wait"}) | PERSON_VERBS
@@ -139,6 +156,64 @@ def first_reads(folder: Path) -> tuple[list[list[str]], Counter[str]]:
             left_out[found] += 1
         else:
             rows.append([name.removeprefix("docs/handshake/"), *found])
+    return rows, left_out
+
+
+#: The first round whose script reports the step table reads: the first run with
+#: 0.7.135, whose steps do what today's do.
+FIRST_STEP_ROUND = 45
+
+STEP_TIME_COLUMNS = ("report", "verb", "steps", "seconds")
+
+
+def filed_script_reports() -> list[str]:
+    """Every filed test run's script report since :data:`FIRST_STEP_ROUND`."""
+    with (_REPO_ROOT / "docs" / "evidence-manifest.tsv").open(encoding="utf-8") as f:
+        filed = {row["path"] for row in csv.DictReader(f, delimiter="\t")}
+    return sorted(
+        name
+        for name in filed
+        if name.endswith("scriptreport.json")
+        and (found := re.match(r"docs/handshake/artifactsround(\d{2})", name))
+        and int(found[1]) >= FIRST_STEP_ROUND
+    )
+
+
+def step_time_rows(name: str, report: Mapping[str, object]) -> list[list[str]]:
+    """One row for each verb of one run: how many finished, and what each took."""
+    raw = report.get("steps")
+    times: dict[str, list[float]] = {}
+    for step in raw if isinstance(raw, list) else []:
+        if not isinstance(step, Mapping) or step.get("structural"):
+            continue
+        source = str(step.get("source") or "")
+        verb = verb_of(source)
+        if verb == "cyanrip":  # four different things, each priced by itself
+            flag = next((w for w in source.split() if w in ("-f", "-I", "-l")), "")
+            verb = f"cyanrip {flag}".strip()
+        took = step.get("elapsed_s")
+        if (
+            verb
+            and step.get("outcome") not in NOT_RUN
+            and isinstance(took, int | float)
+        ):
+            times.setdefault(verb, []).append(float(took))
+    short = name.removeprefix("docs/handshake/")
+    return [
+        [short, verb, str(len(took)), " ".join(f"{t:.1f}" for t in took)]
+        for verb, took in sorted(times.items())
+    ]
+
+
+def step_times(folder: Path) -> tuple[list[list[str]], Counter[str]]:
+    """The step table's rows from the script reports under ``folder``."""
+    rows: list[list[str]] = []
+    left_out: Counter[str] = Counter()
+    for name in filed_script_reports():
+        if (folder / name).is_file():
+            rows += step_time_rows(name, load_report(folder / name))
+        else:
+            left_out["filed, but not in the folder"] += 1
     return rows, left_out
 
 
@@ -243,18 +318,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--first-reads", type=Path, help="print the drive's reading-speed table"
     )
     parser.add_argument(
+        "--step-times", type=Path, help="print what each kind of step took"
+    )
+    parser.add_argument(
         "--check", action="store_true", help="exit 1 if the table differs"
     )
     args = parser.parse_args(argv)
-    if args.first_reads is not None:
-        rows, left_out = first_reads(args.first_reads)
+    if args.first_reads is not None or args.step_times is not None:
+        if args.first_reads is not None:
+            columns: Sequence[str] = FIRST_READ_COLUMNS
+            rows, left_out = first_reads(args.first_reads)
+        else:
+            columns = STEP_TIME_COLUMNS
+            rows, left_out = step_times(args.step_times)
         for why, count in left_out.most_common():
             print(f"left out {count}: {why}", file=sys.stderr)
         writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
-        writer.writerows([FIRST_READ_COLUMNS, *rows])
+        writer.writerows([columns, *rows])
         return 0 if rows else 2
     if not args.runs:
-        parser.error("name at least one filed run, or --first-reads FOLDER")
+        parser.error(
+            "name at least one filed run, or --first-reads or --step-times FOLDER"
+        )
     reports = []
     for path in args.runs:
         try:

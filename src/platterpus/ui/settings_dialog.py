@@ -875,8 +875,11 @@ class SettingsDialog(CenteredDialog):
             "corrections, and the whole disc must then match CTDB. The original "
             "file is kept beside it, the rip's logs are not edited, and you are told "
             "what was repaired, or why nothing was. OFF: a difference is reported "
-            "and the files are left as ripped. Needs the CTDB check above, and "
-            "`flac` and `metaflac` 1.4 or later."
+            "and the files are left as ripped. ON also saves time: a track is not "
+            "read again and again when this repair would put it right and "
+            "AccurateRip confirms the result ('Archival exact' goes on reading "
+            "first). Needs the CTDB check above, and `flac` and `metaflac` 1.4 or "
+            "later."
         )
         form.addRow("CTDB repair:", self._ctdb_repair_check)
 

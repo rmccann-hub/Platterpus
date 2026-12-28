@@ -55,6 +55,7 @@ from platterpus.adapters.rip_backend import (
     ripper_failure_words,
     run_capture,
 )
+from platterpus.diagnostics import bounded_chars
 from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 
 log = logging.getLogger(__name__)
@@ -65,8 +66,9 @@ READ_VENDOR_SETTINGS_FLAG: Final[str] = "--read-vendor-settings"
 PROBE_TIMEOUT_S: Final[float] = 300.0
 #: A record bigger than this is not one cyanrip wrote (replies are capped at 8 KiB).
 _MAX_RECORD_BYTES: Final[int] = 4 * 1024 * 1024
-#: The most of cyanrip's own words in an error: its sentence and the step under it.
-_MAX_SAID_CHARS: Final[int] = 600
+#: The most of cyanrip's own words in an error: its sentence, and the step under it.
+_SAID_HEAD: Final[int] = 300
+_SAID_TAIL: Final[int] = 300
 
 
 def probe_args(device: str, build_tag: str) -> list[str]:
@@ -184,6 +186,10 @@ def probe(
         return drive_declarations.DeclarationsReading(
             disc_accuraterip_id=disc,
             error=f"cyanrip -I exited {rc} {outcome}"
-            + (f": {said[:_MAX_SAID_CHARS]}" if said else ""),
+            + (
+                f": {bounded_chars(said, head=_SAID_HEAD, tail=_SAID_TAIL)}"
+                if said
+                else ""
+            ),
         )
     return drive_declarations.DeclarationsReading(declared, disc)

@@ -42,6 +42,10 @@ log, and nothing depends on a CRC remembered from another read.
   once, ``4065BECC`` twice) and round 32's (``C96464AB`` once, ``E0036697`` three
   times, ``round32fullwholediscsecuringpass.txt``) both pass this test.
 
+**And only when no repair would do** (KDD-55, 2026-12-28): a track that passes all
+three is first asked of :mod:`platterpus.ctdb.repair_first`, except under Archival
+exact, and is not chased when both databases confirm the repair.
+
 **The threshold: confidence >= 1, the program's one definition of verified.**
 The brief offered ``>= 2``. We keep ``>= 1`` because three surfaces must agree:
 ``reread_supersedes`` already keeps a securing-pass read over a converged one at
@@ -101,6 +105,9 @@ CHASE_STOPPED: Final[str] = "stopped"
 CHASE_SKIPPED_READS_AGREED: Final[str] = "skipped_reads_agreed"
 #: Not attempted: no two values could be compared (tri-state: not "agreed").
 CHASE_SKIPPED_NOT_DETERMINED: Final[str] = "skipped_reads_not_determined"
+#: Not attempted: a CTDB repair puts the track right and AccurateRip confirms the
+#: result (`ctdb/repair_first.py`, KDD-55). The repair itself runs after the rip.
+CHASE_SKIPPED_REPAIR_CONFIRMED: Final[str] = "skipped_repair_confirmed"
 
 #: ``retried_tracks[].kept_read``: which read the album keeps.
 KEPT_FIRST_READ: Final[str] = "first_read"
@@ -260,6 +267,10 @@ def copy_chase_block(
         return None
     copied = block.copy()
     copied["attempts"] = [attempt.copy() for attempt in block["attempts"]]
+    if "repair_check" in block:
+        check = block["repair_check"].copy()
+        check["tracks"] = [track.copy() for track in check["tracks"]]
+        copied["repair_check"] = check
     return copied
 
 

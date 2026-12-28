@@ -562,6 +562,21 @@ def test_a_sets_discs_and_a_home_written_disc_have_filed_names() -> None:
     assert staged_name("album/Disc x/An Album.log") is None, "a guess, not a name"
 
 
+def test_the_four_rips_of_the_short_test_have_filed_names() -> None:
+    """Round 48's short test (filed 2026-12-28) was refused until these had names."""
+    from evidence_names import staged_name
+
+    stamp = "20261228T032020 platterpus-fork-g178ed48"
+    for album, name in (
+        ("short eject button", "shortejectbutton"),
+        ("short after eject", "shortaftereject"),
+        ("short unknown disc", "shortunknowndisc"),
+        ("short securing cancel", "shortsecuringcancel"),
+    ):
+        member = f"album/{album} {stamp}/{album} {stamp}.log"
+        assert staged_name(member) == f"{name}.log"
+
+
 def test_the_overwrite_steps_second_folder_is_named_either_way() -> None:
     """The rips folder names the overwrite step's second album ` (2)`; an older
     bundle wrote it `_2_`. Both file as `overwrite`, never over `wholedisc`."""
