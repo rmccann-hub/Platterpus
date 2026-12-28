@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from platterpus.adapters.at_once import run_at_once
 from platterpus.adapters.tool_run import ToolRunner, make_runner
 from platterpus.sibling_names import replaygain_temp_name
 
@@ -342,7 +343,8 @@ def apply(
     rip; without it no album figures are written. ``container`` (:data:`MUXERS`)
     says which copies these are and so which tags they take. ``runner`` is
     injectable for tests; by default each step gets a runner bounded for its own
-    size. Never raises."""
+    size. Several files at once, so a runner is called from several threads. Never
+    raises."""
     name = CONTAINER_NAMES.get(container, container)
     track_set = r128_track_tags if container == "opus" else track_tags
     album_set = r128_album_tags if container == "opus" else album_tags
@@ -360,9 +362,25 @@ def apply(
     )
     reasons: list[str] = []
     try:
+        # The album is measured in ONE run over every copy, which takes about as
+        # long as all the tracks together, so it starts first, beside them
+        # (`at_once`, TASKS R469). Its figures are used only if each track's are.
+        jobs: list[tuple[Path, ...]] = [(path,) for path in mp3s]
+        album_job = whole_album and bool(mp3s)
+        if album_job:
+            jobs.insert(0, tuple(mp3s))
+
+        def measure(job: tuple[Path, ...]) -> tuple[Loudness | None, str]:
+            is_album = album_job and job is jobs[0]
+            return _measure(binary, job, album_run if is_album else track_run)
+
+        answers = [
+            answer if answer is not None else (None, "not run")
+            for answer in run_at_once(measure, jobs)
+        ]
+        album_answer = answers.pop(0) if album_job else (None, "")
         per_track: dict[Path, dict[str, str]] = {}
-        for path in mp3s:
-            measured, why = _measure(binary, [path], track_run)
+        for path, (measured, why) in zip(mp3s, answers, strict=True):
             if measured is None:
                 reasons.append(f"{path.name}: not measured, left untagged: {why}")
             else:
@@ -377,19 +395,21 @@ def apply(
             )
         elif len(per_track) != len(mp3s):
             reasons.append("album figures not written: a track could not be measured")
+        elif album_answer[0] is None:
+            reasons.append(f"album figures not written: {album_answer[1]}")
         else:
-            measured, why = _measure(binary, list(mp3s), album_run)
-            if measured is None:
-                reasons.append(f"album figures not written: {why}")
-            else:
-                album = album_set(measured)
+            album = album_set(album_answer[0])
+
+        def retag(item: tuple[Path, dict[str, str]]) -> str:
+            path, tags = item
+            return _retag(binary, path, {**tags, **album}, track_run, container)
 
         tagged = 0
         album_written = bool(album)
-        for path, tags in per_track.items():
-            why = _retag(binary, path, {**tags, **album}, track_run, container)
-            if why:
-                reasons.append(f"{path.name}: measured but not tagged: {why}")
+        whys = run_at_once(retag, list(per_track.items()))
+        for path, why_not in zip(per_track, whys, strict=True):
+            if why_not != "":
+                reasons.append(f"{path.name}: measured but not tagged: {why_not}")
                 album_written = False
             else:
                 tagged += 1

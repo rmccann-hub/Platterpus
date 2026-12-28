@@ -1467,11 +1467,13 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **654 -> 727** (2026-12-07, the owner's "Do all" of 2026-12-05, TASKS R217: Opus bitrate and Vorbis quality as arguments with their bounds, `quality_problem` refusing an out-of-range setting at the argv, and Opus and Vorbis copies measured for ReplayGain)
     # **727 -> 816** (2026-12-16, TASKS R318: AAC, its argv, bitrate bounds and loss line, and `extension_clash`, the refusal where files are written of a second format with ALAC's `.m4a`; Critical rule #4 sends every derived encode through this one adapter)
     # **816 -> 822** (2026-12-16, TASKS R352): the MP3's lyrics. ffmpeg 6.1.1 writes the master's LYRICS as a TXXX frame named "USLT"; after the ReplayGain retag `transcode_files` hands each MP3 to `id3_lyrics.give_lyrics_frames`, which makes it the USLT frame players read. Here because this is where every MP3 is made and retagged (the CTDB repair's re-made copies too), and after the retag on purpose: its stream copy would turn a USLT frame back. The frame rewrite itself is `adapters/id3_lyrics.py`.
-    "adapters/transcode.py": 822,
+    # **822 -> 848** (2026-12-28, TASKS R469): one file's encode is a function of its own (`_make_copy`, its answer `_Made`), so several can be made at once; the threads are `adapters/at_once.py`.
+    "adapters/transcode.py": 848,
     # **new at 345** (2026-10-21): `adapters/mp3_replaygain.py` does one job, the ReplayGain of a derived MP3: drop the FLAC's figures, measure the MP3 with ebur128, write the figures in cyanrip's format. Over the heuristic by its docstring, which records why each choice was made (cyanrip's formulae, the 0.1 dB resolution, why no R128 tags, why a failure leaves a file untagged).
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     # **346 -> 413** (2026-12-07, the owner's "Do all", TASKS R217: Opus and Vorbis copies measured too, the R128 gains for Opus, and the retag on the Ogg stream)
-    "adapters/mp3_replaygain.py": 413,
+    # **413 -> 433** (2026-12-28, TASKS R469): the tracks and the album are measured side by side, and the copies tagged so, through `adapters/at_once.py`.
+    "adapters/mp3_replaygain.py": 433,
     # **1349 -> 1356 on 2026-09-12** (+7): `--rig-session`'s default output
     # directory moved out of `$HOME` and under the one deletable parent, and the
     # growth is the paragraph saying why plus the import of the shared helper.
