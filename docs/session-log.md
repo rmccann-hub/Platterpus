@@ -20,6 +20,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **The fork was right about us twice.** Our list of terms named an option of theirs by a letter it retired in October, `-j`; so did 30 other lines of our documents and help, now corrected. And the pre-emphasised disc had no row of its own (R464).
 - **Our lap 6 is written in the form, and held for the owner's word.** It accepts the form whole and version 15 with one paragraph added to S-21, since S-21 as drafted would have been untrue of R462's second log. It passes our checks and the fork's.
 - **Not done.** The lap is not sent; the text lands in both trees only with version 15; and nothing of ours looks for a retired spelling of the fork's options in our documents, which is how `-j` stayed.
+- **The list of terms caught our own lap, but only in CI.** It said *"this round's run"* twice. The test listed the files git knows, so a lap just written was not among them; it now reads a new file too.
 
 ## 2026-12-27, late afternoon — one way for both sides to test, lay out and word a lap
 
