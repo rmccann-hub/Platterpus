@@ -37,6 +37,7 @@ import ast
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Final
 
 import pytest
 
@@ -602,6 +603,106 @@ class TestTargetSize:
         assert cancel is not None and cancel.minimumHeight() < COMMIT_HEIGHT_PX
         for window in (settings, uninstall, drive):
             window.deleteLater()
+
+
+#: Every button the program builds by hand, and whether pressing it changes something
+#: at once: the album's files, the install or the drive. One that opens a window or a
+#: question that asks first does not. A new button has to be put here, so that a
+#: committing one cannot be left small by not being on a list (TASKS R520: *Set up*,
+#: which installs programs, was 23 px high for that reason).
+_BUTTONS: Final[dict[str, bool]] = {
+    "clean_up_dialog._clear_button": True,
+    "cover_again_row._button": True,
+    "dialogs/diagnostics_dialog._copy_button": False,
+    "dialogs/file_viewer._open_external_button": False,
+    "dialogs/run_tests_dialog._edit_button": False,
+    "dialogs/run_tests_dialog._run_button": True,
+    "dialogs/run_tests_dialog.choose": False,
+    "dialogs/script_console._damaged_button": False,
+    "dialogs/script_console._pressed_button": False,
+    "dialogs/script_console._run_button": False,
+    "dialogs/script_console._stop_button": False,
+    "dialogs/script_console.help_button": False,
+    "dialogs/script_console.save_button": False,
+    "dialogs/script_settings_box.clear": False,
+    "dialogs/script_settings_box.use_button": False,
+    "disc_info_panel._cover_button": False,
+    "disc_info_panel._ctdb_cover_button": False,
+    "drive_picker._eject_button": False,
+    "drive_picker._refresh_button": False,
+    "drive_picker._rescan_button": False,
+    "drive_report_dialog._copy": False,
+    "drive_setup_auto_check.button": False,
+    "drive_setup_dialog._detect_button": False,
+    "drive_setup_dialog._offset_button": False,
+    "drive_setup_dialog._save_offset_button": True,
+    "find_release_dialog._search_button": False,
+    "getting_started_dialog._pause_button": False,
+    "guide_navigation._next": False,
+    "guide_navigation._previous": False,
+    "host_setup_dialog._open_log_button": False,
+    "host_setup_dialog._setup_button": True,
+    "main_window_cache_check.dismiss": False,
+    "main_window_drive_review.dismiss": False,
+    "main_window_drive_review.later": False,
+    "main_window_drive_review.recheck": False,
+    "main_window_rip_on_insert.cancel": True,
+    "main_window_unfinished_tests.button": False,
+    "main_window_unfinished_tests.dismiss": False,
+    "main_window_update.button": False,
+    "main_window_update.dismiss": False,
+    "old_rip_dialog._check_button": False,
+    "old_rip_dialog._choose_button": False,
+    "old_rip_dialog._fix_button": False,
+    "old_rip_dialog._repair_button": False,
+    "old_rip_dialog._stop_button": False,
+    "rip_controls._cancel_button": True,
+    "rip_controls._force_stop_button": True,
+    "rip_controls._start_button": True,
+    "rip_controls._stop_track_button": True,
+    "rip_progress._bundle_button": False,
+    "rip_progress._open_cancelled_folder_button": False,
+    "rip_progress._open_failure_log_button": False,
+    "rip_progress._open_folder_button": False,
+    "rip_progress._view_cue_button": False,
+    "rip_progress._view_log_button": False,
+    "rip_progress._view_report_button": False,
+    "settings_dialog.button": False,
+    "setup_needed_notice._button": False,
+    "uninstall_dialog._uninstall_button": True,
+    "unknown_album._submit_button": False,
+    "unsure_positions_dialog._choose_button": False,
+    "unsure_positions_dialog._play_button": False,
+}
+
+
+def _buttons_built() -> dict[str, str]:
+    """``module.name`` of every ``name = QPushButton(…)`` in ``ui/``: its source."""
+    built: dict[str, str] = {}
+    for path in sorted(UI.rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        module = path.relative_to(UI).with_suffix("").as_posix()
+        calls = len(re.findall(r"\bQPushButton\(", source))
+        named = re.findall(
+            r"(?:self\.)?(\w+)(?:: QPushButton)? = QPushButton\(", source
+        )
+        assert calls == len(named), f"{module}: a QPushButton with no name of its own"
+        built.update({f"{module}.{name}": source for name in named})
+    return built
+
+
+def test_every_button_is_known_and_every_committing_one_is_44px() -> None:
+    built = _buttons_built()
+    assert sorted(built) == sorted(_BUTTONS), "say here whether the new button commits"
+    small = [
+        key
+        for key, commits in _BUTTONS.items()
+        if commits
+        and f"{key.rpartition('.')[2]}.setMinimumHeight(COMMIT_HEIGHT_PX)"
+        not in built[key]
+        and "commit_button.setMinimumHeight(COMMIT_HEIGHT_PX)" not in built[key]
+    ]
+    assert not small, f"these commit, and are not 44 px: {small}"
 
 
 class TestShortcutsSurviveAQtUpgrade:

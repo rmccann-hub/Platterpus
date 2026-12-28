@@ -36,7 +36,7 @@ from platterpus.deps.host_setup import HostSetup
 from platterpus.deps.setup_failure_text import explain_setup_failure
 from platterpus.deps.step_engine import StepResult, StepStatus
 from platterpus.paths import LOG_PATH
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.external_open import OpenUrlFn, open_path_externally
 from platterpus.ui.plain_text import plain_tooltip
@@ -223,6 +223,8 @@ class HostSetupDialog(CenteredDialog):
         root.addWidget(self._intro)
 
         self._setup_button: QPushButton = QPushButton(self._copy.action_label, self)
+        # It installs programs: a commit, so 44 px (TASKS R307, R520).
+        self._setup_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         self._setup_button.clicked.connect(self._on_setup_clicked)
         root.addWidget(self._setup_button)
 
