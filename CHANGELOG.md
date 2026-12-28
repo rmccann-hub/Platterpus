@@ -29,6 +29,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A missing `flac` or `ffmpeg` is said, and no longer blamed on your files.** Where the tool is reached through a small stand-in program that finds nothing behind it, the FLAC check's message gave no reason, the HDCD look asked for every track in turn, and copies in other formats read as tracks that could not be converted.
 - **A library on another disk never gets half an album** (TASKS R517). With *Move finished rips to* set to a second disk or a network folder, a disk that filled up kept part of the album under the album's own name, the next try added an `Album (2)` made of empty files, and the message was unreadable. The album is now copied under a hidden name, read back and compared, and only then given its name and deleted from where it was. If there is too little room, Platterpus says so before it starts. Your album was never lost: the original stayed in the output folder. The same care now covers moving the app itself to your applications folder.
 - **A track whose name begins with `#` is in the playlist again** (TASKS R521). Players take such a line for a comment, so they left the track out without a word.
 - **Setup says how long it takes in one way, and what it puts on your system** (TASKS R518, R519). Some places said a few minutes and others up to twenty for the same wait, and the setup window said that it never touches your system, above a list that begins by installing two programs on it.

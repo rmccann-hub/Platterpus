@@ -305,6 +305,10 @@ def test_exit_127_aborts_the_pass_instead_of_blaming_the_files() -> None:
     result = verify_flac_files([Path("a.flac"), Path("b.flac")], runner=runner)
     assert result.error, "a missing binary must set `error`, not mark files failed"
     assert "cannot verify FLAC integrity" in result.error
+    assert "/usr/bin/flac: not found" in result.error, (
+        "the tool's own words must reach the message (it began with a bare dash "
+        "until 2026-12-28: `error` is empty when it is the wrapper that ran)"
+    )
     assert result.failures == (), (
         "files were blamed for a tool that was never there — the archival claim "
         "the fork found in our own bundle"

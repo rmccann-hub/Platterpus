@@ -192,6 +192,22 @@ def test_ffmpeg_missing_stops_the_pass_and_says_so() -> None:
     assert report.state == NOT_DETERMINED and "not found" in report.error
 
 
+def test_a_wrapper_that_finds_no_ffmpeg_stops_the_pass_too() -> None:
+    """REGRESSION (2026-12-28): it did start, and exits 127, so every track was asked
+    in turn and each read as a track that could not be judged."""
+    asked: list[str] = []
+
+    def runner(argv: list[str]) -> ToolRun:
+        asked.append(argv[-1])
+        return ToolRun(
+            exit_code=127, output="ffmpeg: not found", argv=tuple(argv), started=True
+        )
+
+    report = detect_hdcd([Path(f"{n:02d}.flac") for n in range(1, 21)], runner=runner)
+    assert "ffmpeg: not found" in report.error and report.tracks == ()
+    assert len(asked) < 20  # those begun together may finish; the rest never start
+
+
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
 def test_real_ffmpeg_finds_no_hdcd_in_synthetic_noise(tmp_path: Path) -> None:
     flac = tmp_path / "01.flac"

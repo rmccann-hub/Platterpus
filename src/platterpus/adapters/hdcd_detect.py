@@ -259,7 +259,7 @@ def detect_hdcd(
     runs = run_at_once(
         lambda path: run_cmd(hdcd_argv(path, binary)),
         paths,
-        stop_after=lambda run: not run.started,
+        stop_after=lambda run: run.binary_missing,
     )
     for path, run in zip(paths, runs, strict=True):
         if run is None:  # never begun, because ffmpeg could not start
@@ -270,9 +270,10 @@ def detect_hdcd(
             code=_FAILED_CODE,
             where="adapters.hdcd_detect.detect_hdcd",
         )
-        if not run.started:
-            log.warning("HDCD check could not run ffmpeg: %s", run.error)
-            return HdcdReport(tracks=tuple(tracks), error=f"ffmpeg: {run.error}")
+        if run.binary_missing:
+            # Not `started`: a wrapper that found no ffmpeg did start, and exits 127.
+            log.warning("HDCD check could not run ffmpeg: %s", run.summary)
+            return HdcdReport(tracks=tuple(tracks), error=f"ffmpeg: {run.summary}")
         reading = parse_hdcd_output(run.output)
         reason = "" if run.ok else run.summary
         if run.ok and reading.state == NOT_DETERMINED:

@@ -909,12 +909,9 @@ class RipBackend(ABC):
         measure an offset leave this unimplemented — the drive-setup wizard
         treats :class:`NotImplementedError` as "this backend can't auto-detect"
         and relies on the bundled AccurateRip drive-model list + manual entry
-        instead. **cyanrip does NOT implement this** by decision, not absence:
-        its ``-f`` IS a "find drive offset" mode (verified against 0.9.3.1 +
-        master, 2026-07-21 — it needs an AccurateRip-listed disc in the drive),
-        but the earlier integration mis-scraped its output (read a default 0
-        and silently overrode the correct list value) and was removed — so the
-        impl inherits this default rather than trusting a probe that misled us.
+        instead. cyanrip implements it through its ``-f`` since 2026-11-25
+        (TASKS R150, KDD-50); a first integration was removed because it read a
+        default 0 and overrode the correct list value.
         """
         raise NotImplementedError
 

@@ -472,11 +472,12 @@ def _make_copy(
     other files: its own temporary name, its own ffmpeg, its own answer.
     """
     run = run_cmd(argv)
-    if not run.started:
-        # `started`, not `ran`: a timeout means ffmpeg works and wedged on this
-        # input, which is this file's failure and is handled below.
+    if run.binary_missing:
+        # Not `ran`: a timeout means ffmpeg works and wedged on this input, which is
+        # this file's failure and is handled below. Not `started`: a wrapper that
+        # found no ffmpeg did start, and exits 127, which is no fault of any file.
         _safe_unlink(tmp)
-        return _Made(not_started=run.error or "ffmpeg could not run")
+        return _Made(not_started=run.summary)
     if not run.ok or not tmp.exists():
         # Two DIFFERENT failures that must read differently:
         #  * not ok — ffmpeg said it failed (or wedged). `run` carries its exit

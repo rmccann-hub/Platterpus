@@ -173,12 +173,14 @@ def verify_flac_files(
             log.error(
                 "flac --test could not run (%s) — aborting the verify pass after "
                 "%d file(s)",
-                run.error,
+                run.summary,
                 checked,
             )
             return FlacVerifyResult(
                 checked=checked,
-                error=f"{run.error} — cannot verify FLAC integrity",
+                # `summary`, not `error`: a wrapper that found no flac (exit 127)
+                # leaves `error` empty and its reason in the output.
+                error=f"{run.summary} — cannot verify FLAC integrity",
                 failures=tuple(failures),
                 failure_details=tuple(details),
             )
