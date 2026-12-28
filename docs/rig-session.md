@@ -19,7 +19,26 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Round 48's run is the next one, and it can start now.** Round 48 opened on
+**A short test comes first: about 35 minutes, one disc change.** The owner asked on
+2026-12-28: *"can we just test what we need and anything else common to be sure?"* The
+one-disc run of 2026-12-27 took 0.7.143 with `.41` through everything one disc can show
+(1,095 steps passed, none failed), so what is left is two things about `.41` itself:
+the drive's button pressed while a rip reads, and the CD-R whose track 2 leaves two
+sectors of a gap undecided. `docs/rig-scripts/round48short.txt`
+([about it](rig-scripts/README.md#a-rounds-short-test-round48shorttxt)) does those
+two, with a checked rip after the button, an unknown album from the CD-R and a cancel. Run
+it from **Tools → Run tests… → Script file**: a CD MusicBrainz knows goes in first, the
+button is pressed within the first five minutes, and then the CD-R goes in.
+
+- **It is not the Full acceptance run**, and it counts toward no version: 0.8.1 still
+  needs the whole one.
+- **Whether it closes round 48 is for both sides to agree.** The round was opened to
+  close on a Full acceptance run (the fork's round 48 lap 1 S39), so the change will go to
+  the fork in our lap 6. Until it is agreed, what follows stands.
+- **The CD-R part is chance.** That disc has shown the two sectors in about 1 read in 6,
+  so the test looks 30 times. A run where none does says nothing against `.41`.
+
+**Round 48's Full acceptance run, as the round was opened.** Round 48 opened on
 2026-12-27 and reviews the fork's `.41` (`cyanrip@178ed48`). It closes on one Full
 acceptance run of `.41` with the Platterpus release that reads `.41`'s lines (0.7.143,
 released 2026-12-27). `.41` was published the same day, on the fork's stable channel and

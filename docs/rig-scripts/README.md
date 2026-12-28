@@ -210,6 +210,17 @@ your drive (about two to five hours at the rig's recorded speed). It is generate
 its blocks (`uiscript/blocks.py`, `ANY_DRIVE_ORDER`); edit those, never the file. Not
 evidence: its test bundle is the report on one drive.
 
+## A round's short test, `round48short.txt`
+
+**`round48short.txt`, in this folder, tests only what round 48 still needs** (the owner,
+2026-12-28: *"can we just test what we need and anything else common to be sure?"*). It is
+here and not in the app's list because it is about one build of cyanrip and is of no use
+after its round. Run it from **Tools → Run tests… → Script file**. What it covers, what it
+leaves out and why is at its top and on [`docs/rig-session.md`](../rig-session.md). Its
+steps are copied from the app's own blocks, and
+`tests/test_rig_scripts.py::test_every_script_file_we_send_is_one_the_app_can_run` checks
+every script in this folder as the app checks a file that you choose.
+
 ## Round 38's drive test, and `drivetest.sh`
 
 **Round 38's procedure, run 2026-11-09 and 2026-11-10, is kept as it was run in
