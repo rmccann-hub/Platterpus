@@ -399,15 +399,20 @@ def test_announce_releases_no_go_lap_without_the_ledger(
     # it reads today's lists, which a borrowed lap need not name, and a clone of the
     # fork, which CI does not have.
     monkeypatch.setattr("lap_lists.release_problems", lambda *_args: [])
+    # Nor is the fork's own reader, nor the words that send a lap (TASKS R463): both
+    # are asked from round 48 lap 6 on, so of the borrowed lap once round 48 has a
+    # `GO` of ours. The test after next holds them.
+    monkeypatch.setattr("peer_reader.reader_problems", lambda *_args: [])
     missing = _held_go_lap(hs, tmp_path / "missing" / "outbound", ledger=False)
     before = missing.read_bytes()
-    assert hs.announce_lap(missing, on="2026-12-19") == 2
+    assert hs.announce_lap(missing, on="2026-12-19", word="send it") == 2
     assert missing.read_bytes() == before, "--announce changed a lap it refused"
     err = capsys.readouterr().err
     assert "Nothing was announced" in err and _names_the_ledger(err), err
     # The positive control: with its ledger, the same lap is released.
     kept = _held_go_lap(hs, tmp_path / "kept" / "outbound", ledger=True)
-    assert hs.announce_lap(kept, on="2026-12-19") == 0, capsys.readouterr().err
+    announced = hs.announce_lap(kept, on="2026-12-19", word="send it")
+    assert announced == 0, capsys.readouterr().err
     assert hs.ready_to_read(kept.read_text(encoding="utf-8")) is True
 
 
