@@ -4268,6 +4268,12 @@ shares a root cause with an `ARCHIVAL` one, it is archival. That keeps the
 example, where seven failures across four sections were **one** duplicate-picker
 defect, and two of those sections are archival.
 
+**A run says it of itself** (2026-12-28, TASKS R165): the end of its transcript, its
+report (`section_results`), the bundle's manifest and the closing box give the failed
+sections in the two groups, by this table. The program's copy of it is
+`uiscript/section_results.py`, held to the rows below in both directions by
+`tests/test_section_results.py`, so a new section is graded in both or the test fails.
+
 <!-- ACCEPTANCE-SEVERITY-TABLE: swept by tests/test_rig_scripts.py -->
 
 | section | severity | why |

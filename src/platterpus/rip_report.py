@@ -1135,6 +1135,8 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      the seconds it took, and per track the checksum the repair leaves and
 #      AccurateRip's confidence in it. Absent where the rip did not ask. The repair
 #      itself is `ctdb.repair`, as before.
+#      Also v61, unreleased, an addition (TASKS R165): `ui_script.section_results`, a
+#      test run's results by section, each with the severity `docs/testing.md` fixed.
 REPORT_SCHEMA_VERSION: int = 61
 
 

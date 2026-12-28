@@ -879,7 +879,8 @@ to run afterwards; send that one file. **Where to send it:** open a new issue at
 https://github.com/rmccann-hub/Platterpus/issues/new, say what you ran, and
 attach the file. If GitHub says the file is too large to attach, put it on any
 file-sharing service and paste its link in the issue instead. The box at the end
-of the run says the same.
+of the run says the same. If steps failed, it names their sections in two
+groups: the ones a release must pass, and the ones that are only recorded.
 
 **If a test is cut short** by a closed window, a crash or a power cut, start
 Platterpus again: it packs what the test had, with the logs and every step up to
