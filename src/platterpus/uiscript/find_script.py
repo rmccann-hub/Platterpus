@@ -36,6 +36,7 @@ same name exists and whether the two differ.
 from __future__ import annotations
 
 import os
+import re
 import unicodedata
 from pathlib import Path
 from typing import Final
@@ -78,7 +79,7 @@ def is_packaged_copy(path: Path) -> bool:
     """
     try:
         return path.resolve().parent == packaged_scripts_dir().resolve()
-    except (OSError, RuntimeError):  # RuntimeError: a symlink loop
+    except (OSError, RuntimeError, ValueError):  # a symlink loop; a NUL in the name
         return False
 
 
@@ -183,6 +184,32 @@ def _which_copy(found: Path, keys: frozenset[str]) -> str:
         f"  (this is your copy, not the one packaged inside Platterpus at "
         f"{shipped[0]} — yours wins because it was found first; it is {verdict})"
     )
+
+
+#: What a browser adds to the name of a file downloaded twice: `full (1).txt`.
+_DOWNLOADED_AGAIN: Final[re.Pattern[str]] = re.compile(r" ?\(\d{1,4}\)$")
+
+
+def packaged_script_it_differs_from(path: Path, text: str) -> str:
+    """The packaged script that ``path`` has the name of and is not, else ``""``.
+
+    ``text`` is what ``path`` holds. A second download's name (`full (1).txt`) counts
+    as the first one's. ``""`` also when the packaged one cannot be read: this is
+    asked to WARN, and a warning needs a difference that was seen. Never raises.
+    """
+    if is_packaged_copy(path):
+        return ""
+    name = _DOWNLOADED_AGAIN.sub("", path.stem) + path.suffix
+    shipped = _candidates_in(
+        packaged_scripts_dir(), _keys_for(name, bare=not path.suffix)
+    )
+    if len(shipped) != 1:
+        return ""
+    try:
+        same = shipped[0].read_text(encoding="utf-8") == text.replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    return "" if same else shipped[0].name
 
 
 def resolve_script_path(raw: str) -> tuple[Path | None, str]:

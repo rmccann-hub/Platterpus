@@ -703,6 +703,25 @@ def lrclib_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 @pytest.fixture(autouse=True)
+def app_release_checks(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Record, never send, every "is a newer Platterpus out?" a window asks.
+
+    TASKS R165: the Run tests screen asks GitHub as it opens, so any test that
+    opens it would otherwise reach the internet. Autouse for
+    `accuraterip_requests`' reason. The answer is ``None``, what a machine with no
+    network gets; a test that wants a release patches the same name after this.
+    Returns the channels asked about.
+    """
+    asked: list[str] = []
+
+    def _offline(channel: str) -> None:
+        asked.append(channel)
+
+    monkeypatch.setattr("platterpus.workers.update_worker.latest_release", _offline)
+    return asked
+
+
+@pytest.fixture(autouse=True)
 def _no_test_leaves_the_crash_dialog_armed() -> Generator[None, None, None]:
     """No test may leave the PRODUCT's fatal-error excepthook installed.
 

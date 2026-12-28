@@ -185,6 +185,10 @@ class UpdateMixin(MainWindowShared):
     # Replaced whole, never mutated, so the shared class default stays empty.
     _updates_reply_actions: dict[QAbstractButton, str] = {}
 
+    if TYPE_CHECKING:
+
+        def _note_newest_release(self, info: object) -> None: ...  # RunTestsMixin
+
     def _offer_ripper_rebuild(self, rip_log: object) -> None:
         """After a rip: offer to rebuild an approved cyanrip built without the
         release option (`handshake_approval.rebuild_offer`). Once per launch, a
@@ -233,19 +237,27 @@ class UpdateMixin(MainWindowShared):
         if self._updates_check is not None:  # a check is already running
             return
         self._updates_check = PendingChecks()
-        if self._update_thread is None:
-            from platterpus.workers import start_worker_thread
-            from platterpus.workers.update_worker import UpdateCheckWorker
-
-            # The channel is read HERE, on the GUI thread, and handed to the
-            # worker as a plain string: the worker must not touch the config.
-            self._update_worker = UpdateCheckWorker(channel=self._update_channel())
-            self._update_thread = QThread(self)
-            self._update_worker.finished.connect(self._on_update_result)
-            start_worker_thread(
-                self._update_worker, self._update_thread, self._update_worker.run
-            )
+        self._start_app_update_check()
         self._on_check_ripper_updates()
+
+    def _start_app_update_check(self) -> None:
+        """Ask GitHub, on a worker thread, for our newest release; once at a time.
+
+        Asked by *Check for updates…* and by the Run tests screen (TASKS R165).
+        """
+        if self._update_thread is not None:  # already being asked
+            return
+        from platterpus.workers import start_worker_thread
+        from platterpus.workers.update_worker import UpdateCheckWorker
+
+        # The channel is read HERE, on the GUI thread, and handed to the
+        # worker as a plain string: the worker must not touch the config.
+        self._update_worker = UpdateCheckWorker(channel=self._update_channel())
+        self._update_thread = QThread(self)
+        self._update_worker.finished.connect(self._on_update_result)
+        start_worker_thread(
+            self._update_worker, self._update_thread, self._update_worker.run
+        )
 
     # --- The RIPPER's updates, which are a different question ----------------
     #
@@ -944,12 +956,13 @@ class UpdateMixin(MainWindowShared):
 
     def _on_update_result(self, info: object) -> None:
         """The app check's answer (``None`` when GitHub could not be reached):
-        kept for the one reply Check for updates gives (TASKS R262)."""
+        kept for the one reply Check for updates gives (TASKS R262), and told to
+        the Run tests screen, which may be the one that asked (TASKS R165)."""
         self._update_worker = None
         self._update_thread = None
+        self._note_newest_release(info)
         pending = self._updates_check
         if pending is None:
-            log.info("app update check answered with nobody waiting; dropped")
             return
         pending.app = info
         pending.app_landed = True

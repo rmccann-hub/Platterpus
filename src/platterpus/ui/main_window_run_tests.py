@@ -12,7 +12,9 @@ reachable as ``window._x``. What it does:
   sleep lock, the settings restore and the one bundle are unchanged;
 * opens the chosen script in the test-script console (`edit_chosen_test`);
 * estimates a choice against this window's disc and drive
-  (`_estimate_chosen_test`), with the estimate the runner itself logs.
+  (`_estimate_chosen_test`), with the estimate the runner itself logs;
+* asks GitHub, as the screen opens, whether a newer Platterpus is out, and has the
+  screen say so before hours of drive time are spent on an old one (TASKS R165).
 
 Nothing here blocks: each method builds a dialog, or hands values to methods
 that already run their slow parts off the GUI thread.
@@ -46,7 +48,13 @@ class RunTestsMixin(MainWindowShared):
     #: and the window can refresh its start-up settings. ``None`` otherwise.
     _run_tests_dialog: RunTestsDialog | None = None
 
+    #: "a newer Platterpus is out", as the last check that got an answer read it
+    #: (`_note_newest_release`); ``""`` when none is, or nothing has asked yet.
+    _newer_version_note: str = ""
+
     if TYPE_CHECKING:
+
+        def _start_app_update_check(self) -> None: ...  # UpdateMixin
 
         def run_acceptance_session(
             self,
@@ -92,8 +100,30 @@ class RunTestsMixin(MainWindowShared):
         # was opened window-modal (`open()`), so the main window, its menus and
         # the User Guide's buttons in it could not be used while choosing a test.
         dialog.setModal(False)
+        # What is known already is shown at once; GitHub is asked again behind the
+        # open screen (`_note_newest_release` brings the answer). No network, no
+        # line: the screen works as before.
+        dialog.show_version_note(self._newer_version_note)
         dialog.show()
+        self._start_app_update_check()
         return dialog
+
+    def _note_newest_release(self, info: object) -> None:
+        """Our newest release, as a check just read it (``None``: it could not).
+
+        Keeps the sentence for the next time the screen opens, and gives it to the
+        screen when that is open now. A check without an answer changes nothing: it
+        does not make an older answer untrue.
+        """
+        from platterpus import __version__
+        from platterpus.uiscript.chosen_test import newer_version_note
+
+        newest = getattr(info, "version", None)
+        if not isinstance(newest, str):
+            return
+        self._newer_version_note = newer_version_note(newest, __version__)
+        if self._run_tests_dialog is not None:
+            self._run_tests_dialog.show_version_note(self._newer_version_note)
 
     def _this_machine(self) -> ThisMachine:
         """What the estimate under the list reads, for its rows too (R413)."""

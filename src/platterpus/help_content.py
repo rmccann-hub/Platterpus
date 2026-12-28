@@ -862,7 +862,8 @@ Three steps, in this order:
 
 ## Running the full acceptance test
 
-**Tools → Run tests…** is the whole thing in one click. Choose a test
+**Tools → Run tests…** is the whole thing in one click. If a newer Platterpus is
+out, the screen says so before you start (it asks GitHub when it opens). Choose a test
 and press **Run**: Platterpus makes a session folder, holds off sleep, idle and
 lid-suspend for the duration, runs the test, drops the sleep lock again, and
 packs everything into **one** `.tar.gz`, the **test bundle**. It goes to the one
