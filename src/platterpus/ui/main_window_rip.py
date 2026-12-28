@@ -981,6 +981,7 @@ class RipMixin(OneStartMixin):
         self._force_stop_record = ""
 
         self._start_rip_worker(params)
+        self._ask_for_cover_ahead()  # beside the reading, not after it (R512)
 
     def _confirm_known_overwrite(self, params: RipParameters) -> RipParameters | None:
         """Guard a known-disc rip against silently overwriting an existing rip.
@@ -1424,6 +1425,7 @@ class RipMixin(OneStartMixin):
             _FORCE_STOP_COUNTDOWN_MS // 1000,
         )
         self._rip_cancelled = True
+        self._drop_cover_ahead()
         self._force_stop_done = False
         self._note_cancelled_rips_record()
         # Capture the device NOW, not when the timer fires. Prefer the drive this
@@ -2137,6 +2139,7 @@ class RipMixin(OneStartMixin):
             # manifest whose UI said "all 1 tracks ripped cleanly" (rig,
             # 2026-08-19). Arming only snapshots values; the build happens later.
             self._arm_evidence_bundle(success, log_path)
+            self._drop_cover_ahead()  # still here: no after-rip work took it
             self._rip_worker = None
             self._rip_thread = None
             self._active_rip_params = None
@@ -3130,6 +3133,9 @@ class RipMixin(OneStartMixin):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The pictures asked for while the disc was read (R512). A cover of the
+        # person's own is used instead of them, and then they are dropped.
+        ahead = None if local_cover_path else self._take_cover_ahead()
         # The embedded cover's size limit (R210), read here on the GUI thread so
         # a Settings save during the post-rip work cannot change it halfway.
         max_embed_px = self._config.cover_art_max_px
@@ -3224,8 +3230,10 @@ class RipMixin(OneStartMixin):
             #    two never touch a FLAC at the same time.
             if embed or save_file:
                 # A dropped connection is asked again, within one allowance for all
-                # of this rip's pictures (R425).
-                cover_retry = CoverRetry(self._cover_fetch_stop)
+                # of this rip's pictures (R425). What was heard early is not.
+                cover_retry = CoverRetry(
+                    self._cover_fetch_stop, early=ahead.early if ahead else None
+                )
                 try:
                     if local_cover_path:
                         # User-chosen image wins over the archive fetch.

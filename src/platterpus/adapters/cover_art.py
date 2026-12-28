@@ -32,7 +32,6 @@ Design rules:
 from __future__ import annotations
 
 import http.client
-import json
 import logging
 import time
 import urllib.error
@@ -43,7 +42,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from platterpus import cover_resize, diagnostics, rip_files
-from platterpus.adapters.cover_retry import FETCH_ERRORS, CoverRetry, times_words
+from platterpus.adapters.cover_list import (
+    MANIFEST_URL_TEMPLATE,
+    each_additional_cover,
+    image_url_is_ours,
+)
+from platterpus.adapters.cover_retry import (
+    FETCH_ERRORS,
+    CoverRetry,
+    Request,
+    times_words,
+)
 from platterpus.adapters.metaflac import MetaflacAdapter, MetaflacError
 
 log = logging.getLogger(__name__)
@@ -128,12 +137,6 @@ COVER_URL_TEMPLATE: str = "https://coverartarchive.org/release/{mbid}/front"
 # fetched for every disc put in. The rip still embeds the original (`/front`).
 PREVIEW_URL_TEMPLATE: str = "https://coverartarchive.org/release/{mbid}/front-500"
 
-# The typed-image manifest (JSON): lists every image for a release with its
-# `types` (Front / Back / Booklet / …) and full-size `image` URL. Used to grab
-# the back cover and booklet scans, which have no single-shot shortcut like
-# `/front` for booklets.
-MANIFEST_URL_TEMPLATE: str = "https://coverartarchive.org/release/{mbid}"
-
 # The Cover Art Archive asks clients to identify themselves, same
 # convention as MusicBrainz proper.
 USER_AGENT: str = "platterpus (https://github.com/rmccann-hub/Platterpus)"
@@ -182,6 +185,11 @@ def _get(url: str, fetcher: Fetcher | None, retry: CoverRetry | None) -> bytes:
     """GET ``url``: once, or through ``retry``. Raises what the last request raised."""
     if retry is None:
         return (fetcher or _default_fetcher)(url)
+    return retry.fetch(request_with(fetcher), url)
+
+
+def request_with(fetcher: Fetcher | None) -> Request:
+    """One request through ``fetcher``, or the archive's own when there is none."""
 
     def request(address: str, limit_s: float | None) -> bytes:
         # An injected fetcher takes the address alone; it has no connection to time.
@@ -189,7 +197,7 @@ def _get(url: str, fetcher: Fetcher | None, retry: CoverRetry | None) -> bytes:
             return fetcher(address)
         return _default_fetcher(address, limit_s)
 
-    return retry.fetch(request, url)
+    return request
 
 
 def _image_name(extension: str, *, save_file: bool) -> str:
@@ -295,13 +303,19 @@ def _fetch_front_cover_detailed(
     mbid = (release_id or "").strip()
     if not mbid:
         return None, "no-release", "no release id was chosen for this disc"
-    # URL-encode the id before interpolating it into the request path. It comes
-    # from a MusicBrainz response, so a value containing "/", "?" or "#" (a
-    # non-UUID or a tampered response) could otherwise rewrite which resource we
-    # fetch; quoting with safe="" turns those into %2F/%3F/%23 so the id can only
-    # ever address a (possibly non-existent → 404) release, never escape the path.
-    url = url_template.format(mbid=urllib.parse.quote(mbid, safe=""))
-    return _fetch_checked(url, mbid, fetcher, retry)
+    return _fetch_checked(release_url(mbid, url_template), mbid, fetcher, retry)
+
+
+def release_url(release_id: str, url_template: str = COVER_URL_TEMPLATE) -> str:
+    """Where the archive answers about a release; its front cover by default.
+
+    The id is URL-encoded before it goes into the request path. It comes from a
+    MusicBrainz response, so a value containing "/", "?" or "#" (a non-UUID or a
+    tampered response) could otherwise rewrite which resource we fetch; quoting with
+    safe="" turns those into %2F/%3F/%23 so the id can only ever address a (possibly
+    non-existent → 404) release, never escape the path.
+    """
+    return url_template.format(mbid=urllib.parse.quote(release_id.strip(), safe=""))
 
 
 def _fetch_checked(
@@ -383,51 +397,9 @@ def fetch_front_cover(release_id: str, fetcher: Fetcher | None = None) -> bytes 
     return data
 
 
-#: The most back-cover and booklet images one release's manifest may make us
-#: fetch. A real booklet runs to a few dozen pages; the file names are numbered
-#: to two digits. A manifest naming more is cut here and the cut is logged.
-MAX_EXTRA_IMAGES: int = 60
-
-#: Hosts the Cover Art Archive serves its images from: its own, and the Internet
-#: Archive that stores them (an image URL redirects there).
-_IMAGE_HOSTS: tuple[str, ...] = ("coverartarchive.org", "archive.org")
-
-
-def image_url_is_ours(url: str) -> bool:
-    """True for an ``http(s)`` URL on the Cover Art Archive's own hosts.
-
-    The manifest NAMES the URLs we then fetch, so a URL in it is an instruction
-    from a server, not a fact. ``urllib`` follows ``file://`` and any host, so an
-    answer naming ``file:///…`` or a machine on the user's own network would have
-    been fetched (peer review 2.8, 2026-10-26). Never raises.
-    """
-    try:
-        parsed = urllib.parse.urlsplit(url)
-    except ValueError:
-        return False
-    host = (parsed.hostname or "").lower()
-    return parsed.scheme in ("http", "https") and any(
-        host == ours or host.endswith("." + ours) for ours in _IMAGE_HOSTS
-    )
-
-
-def _manifest_images(raw: bytes) -> list[dict[str, object]]:
-    """The image entries of a Cover Art Archive manifest, or ``[]``. Never raises.
-
-    The manifest is a server's answer: any shape is possible, and every one that is
-    not ``{"images": [ {…}, … ]}`` is no images rather than an exception out of a
-    function documented never to raise (a non-list ``images``, or a document nested
-    deeper than the interpreter allows, both raised until 2026-10-26).
-    """
-    try:
-        manifest = json.loads(raw)
-    except (ValueError, RecursionError, TypeError) as exc:
-        log.info("cover-art manifest unreadable: %s", type(exc).__name__)
-        return []
-    images = manifest.get("images") if isinstance(manifest, dict) else None
-    if not isinstance(images, list):
-        return []
-    return [img for img in images if isinstance(img, dict)]
+def usable_picture(data: bytes) -> str:
+    """The extension of a picture small enough to use, or "" for anything else."""
+    return image_extension(data) if data and len(data) <= _MAX_BYTES else ""
 
 
 def picture_there(folder: Path, stem: str) -> Path | None:
@@ -463,73 +435,27 @@ def save_additional_covers(
     mbid = (release_id or "").strip()
     if not mbid:
         return []
-    url = MANIFEST_URL_TEMPLATE.format(mbid=urllib.parse.quote(mbid, safe=""))
-    try:
-        raw = _get(url, fetcher, retry)
-    except FETCH_ERRORS as e:
-        log.info("cover-art manifest fetch failed for %s: %s", mbid, e)
-        return []
-    images = _manifest_images(raw)
-
     saved: list[str] = []
-    have_back = False
-    booklet_n = 0
-    fetches = 0
-    for img in images:
-        raw_types = img.get("types")
-        types = (
-            [t.lower() for t in raw_types if isinstance(t, str)]
-            if isinstance(raw_types, list)
-            else []
-        )
-        image_url = img.get("image")
-        if not isinstance(image_url, str) or not image_url:
-            continue
-        if not image_url_is_ours(image_url):
-            log.warning(
-                "cover-art manifest for %s named an image off the archive's hosts; "
-                "not fetched: %r",
-                mbid,
-                diagnostics.bounded_chars(image_url, head=160, tail=40),
-            )
-            continue
-        if "back" in types and not have_back:
-            stem = "back"
-        elif "booklet" in types:
-            booklet_n += 1
-            stem = f"booklet-{booklet_n:02d}"
-        else:
-            continue
-        if keep_existing and picture_there(rip_dir, stem) is not None:
-            have_back = have_back or stem == "back"
-            continue
-        if fetches >= MAX_EXTRA_IMAGES:
-            log.warning(
-                "cover-art manifest for %s names more than %d back/booklet images; "
-                "fetched the first %d",
-                mbid,
-                MAX_EXTRA_IMAGES,
-                MAX_EXTRA_IMAGES,
-            )
-            break
-        fetches += 1
-        try:
-            data = _get(image_url, fetcher, retry)
-        except FETCH_ERRORS as exc:
-            log.info("cover image fetch failed (%s) for %s: %s", stem, mbid, exc)
-            continue
-        ext = image_extension(data or b"")
-        if not data or len(data) > _MAX_BYTES or not ext:
-            continue
-        target = rip_dir / f"{stem}{ext}"
+
+    def keep(stem: str, data: bytes) -> bool:
+        extension = usable_picture(data)
+        if not extension:
+            return False
+        target = rip_dir / f"{stem}{extension}"
         try:
             target.write_bytes(data)
         except OSError as exc:
             log.warning("could not write %s: %s", target, exc)
-            continue
+            return False
         saved.append(target.name)
-        if stem == "back":
-            have_back = True
+        return True
+
+    each_additional_cover(
+        release_url(mbid, MANIFEST_URL_TEMPLATE),
+        get=lambda url: _get(url, fetcher, retry),
+        there=lambda stem: keep_existing and picture_there(rip_dir, stem) is not None,
+        keep=keep,
+    )
     if saved:
         log.info("saved %d extra cover image(s) for %s: %s", len(saved), mbid, saved)
     return saved

@@ -938,9 +938,20 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   (`https://coverartarchive.org/release/{mbid}/{n}.jpg`); the link is refused
   before any request unless it is `http(s)` on the archive's own hosts
   (`image_url_is_ours`), and the answer gets the same checks as the front cover's.
+- **When:** the front cover and the additional images are asked for from the moment a
+  rip starts, while the disc is read (TASKS R512, `adapters/cover_ahead.py`): one
+  request at a time, nothing written before the rip has ended, at most 128 MB kept.
+  The step after the rip then uses each answer, and asks for what has none.
+  - *Still under way when the rip ends:* waited for as its first request.
+  - *Failed on the network while the disc was read:* asked for afresh after the rip,
+    by the rules below, and every failed try counted in the report.
+  - *A 404:* an answer, and not asked again.
+  - *Rip cancelled or failed, or a cover file of the user's own:* no further request
+    is made, and what came is let go.
+  - *Window closed:* likewise, and the exit waits for no request.
 - **A failed connection is asked again; an answer is not** (TASKS R425,
   `adapters/cover_retry.py`, `tests/test_cover_retry.py`), for the requests made
-  after a rip. The preview before the rip and CTDB's link are asked for once.
+  for a rip. The preview before the rip and CTDB's link are asked for once.
   - *Again:* no connection, a timeout, a certificate that does not match, a body
     shorter than its `Content-Length`, and HTTP 408, 425, 429, 500, 502, 503, 504.
   - *Never again:* 404 (the archive has no such picture) and every other status.
