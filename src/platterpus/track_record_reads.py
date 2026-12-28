@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
+from platterpus.rebuilt_track import rebuilt_of
 from platterpus.track_record_sources import int_or_none_strict
 
 
@@ -26,7 +27,8 @@ def reads_disagree(track: object, *, chased: bool = False) -> bool | None:
     AccurateRip; ``.30``'s ``Other read:`` lines (reads not kept, each unlike the
     kept one); a first pass that did not converge before a securing read replaced
     it (TASKS R114); or a verified-read chase, which runs only when the drive
-    returned more than one value (``verified_read_chase.plan_chase``). ``False``
+    returned more than one value (``verified_read_chase.plan_chase``); or a track
+    put together from several reads (TASKS R448), which had to differ. ``False``
     when two or more reads are recorded agreeing and nothing says otherwise.
     ``None`` for one read: nothing to compare.
     """
@@ -43,6 +45,7 @@ def reads_disagree(track: object, *, chased: bool = False) -> bool | None:
         or getattr(track, "secure_rerip_kept_read", None) is not None
         or (isinstance(others, (tuple, list)) and len(others) > 0)
         or did_not_converge(track)
+        or rebuilt_of(track) is not None
         or chased
     ):
         return True

@@ -1135,6 +1135,13 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      the seconds it took, and per track the checksum the repair leaves and
 #      AccurateRip's confidence in it. Absent where the rip did not ask. The repair
 #      itself is `ctdb.repair`, as before.
+#      Also v61, unreleased (TASKS R448): `verified_read_chase.outcome` can be
+#      `kept_rebuilt_track` (no read matched whole, and the file is the one mix of
+#      their seconds AccurateRip confirms), with `kept_attempt` the attempt after
+#      which the reads made it (0: the reads before the chase did); the block's
+#      `rebuild` says how many reads and mixes, where each disputed second came
+#      from, or why there is none; and a track's `record.kind` can be
+#      `rebuilt_from_reads`.
 REPORT_SCHEMA_VERSION: int = 61
 
 

@@ -131,13 +131,13 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (248):
+**`src/platterpus/`, the top level** (252):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
 `c2_declaration.py`, `c2_positions.py`, `c2_result.py`, `cache_check_plan.py`, `cancel_cause.py`,
 `cancel_rescue.py`, `cd_text_offer.py`, `chase_budget.py`, `chase_log_tally.py`, `chase_record.py`,
-`chase_record_keep.py`, `checksums.py`, `classical_tags.py`, `cli_compare.py`, `colour_tokens.py`,
+`chase_record_keep.py`, `chase_words.py`, `checksums.py`, `classical_tags.py`, `cli_compare.py`, `colour_tokens.py`,
 `composition.py`, `config.py`, `container_gate.py`, `container_scope.py`, `copies_made.py`, `cover_again.py`,
 `cover_again_job.py`, `cover_preview.py`, `cover_resize.py`, `cover_swap.py`, `crash_trace.py`, `ctdb_disagreement.py`, `ctdb_metadata_offer.py`, `ctdb_user_id.py`,
 `cue_emphasis.py`, `cue_validate.py`, `cyanrip_cli.py`, `data_tracks.py`, `derived_extras.py`,
@@ -163,7 +163,7 @@ Platterpus/
 `paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
 `pregap_reread.py`, `pregap_search.py`, `problem_log.py`, `qt_messages.py`, `read_choice.py`,
 `read_offset_check.py`, `read_rate.py`,
-`read_speed_ladder.py`, `read_speed_lock.py`, `reader_release.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
+`read_speed_ladder.py`, `read_speed_lock.py`, `reader_release.py`, `rebuild_from_reads.py`, `rebuilt_record.py`, `rebuilt_track.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
 `record_drive_declared.py`, `record_embed.py`, `record_encode_failures.py`,
 `record_failed_reads.py`, `record_fate.py`, `record_reads.py`, `record_system.py`,
 `record_track_v11.py`, `record_track_v17.py`, `record_vendor_settings.py`, `redraw_run.py`,
@@ -282,12 +282,12 @@ Platterpus/
 `script_console.py`, `script_settings_box.py`, `stacking.py`, `tag_view_dialog.py`,
 `tick_box_columns.py`.
 
-**`src/platterpus/workers/`** (20):
+**`src/platterpus/workers/`** (22):
 `chase_passes.py`, `ctdb_repair_worker.py`, `ctdb_worker.py`, `dependency_worker.py`,
 `derived_verify_worker.py`, `disc_info_worker.py`, `drive_list_worker.py`, `drive_setup_worker.py`,
 `flac_verify_worker.py`, `host_setup_worker.py`, `mb_search_worker.py`, `mb_worker.py`,
-`old_files_worker.py`, `old_rip_worker.py`, `repair_first_check.py`, `rip_worker.py`, `ripper_update_worker.py`,
-`uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
+`old_files_worker.py`, `old_rip_worker.py`, `rebuild_tools.py`, `repair_first_check.py`, `rip_worker.py`,
+`ripper_update_worker.py`, `track_rebuild.py`, `uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
 
 Beside the top-level modules, `src/platterpus/` holds `rig_session.sh`, whose line is in §2's *Files that are not package modules*.
 
@@ -913,12 +913,18 @@ module's `QThread` keep working) and connects its own result slots first.
 - **`rip_worker.py`** — `RipWorker(QObject)` moved to a `QThread`. Owns the rip subprocess. Emits `log_line(str)` for each line of cyanrip output, `progress(...)` for parseable progress events, `finished(success, rip_log_path)` on exit, `error(message)` on failure. Supports cancel via subprocess terminate + child-process cleanup.
 - **`chase_budget.py`** — how far a re-read may go (round 39, gate G1; TASKS R49). Rule 1: the chase's attempt limit, 16 for a track whose AccurateRip top entry has confidence >= 10 and whose length is stated, the user's `-r` (at most 5) otherwise. Rule 2: the time budget, max(5 x the track's length, 2 x its album-pass read time), which the chase checks between its single reads and the securing pass sends as the fork's `--reread-time-limit` (`securing_time_limit.py`). Rule 3: whether a chase read flushes the drive's 255-sector cache itself (a whole-track read of 567 sectors or more). The arithmetic behind each number is in its docstring. Pure, never raises.
 - **`chase_record.py`** — the verified-read chase's report record (round 39, schema 45): `attempt_block` (each attempt's CRC, AccurateRip result, exit, kept, and its `seconds`, `chase_elapsed_seconds`, `read_seconds`), `chase_block` / `skipped_block` (the budget's inputs and result, `stopped_reason`, `after`, `cache_defeat`), and the `STOPPED_*` and `CHASE_AFTER_*` words. Split from `verified_read_chase.py` so the decision and the record each stay focused. Pure, never raises.
+- **`chase_words.py`** — the log pane's one line about a track's chase, split from `workers/verified_read_run.py` on 2026-12-28. Pure.
+- **`rebuild_from_reads.py`** (2026-12-28, TASKS R448) — one right track from several wrong reads: `ReadPool` keeps what each read gave for every second they dispute, and `find` answers the one mix whose AccurateRip v1 and v2 are both in the database, or why there is none. Each second's part in the two sums is worked out once, so a million mixes take a moment; past that it stops and says so. Two mixes that both match give nothing: the sums are linear, so equal and opposite faults can cancel. Pure; needs numpy.
+- **`rebuilt_track.py`** (2026-12-28, TASKS R448) — what a rebuilt track is, and how the log, the report and the window say it: how many reads and mixes, and which seconds they disputed. No numpy, so `parsers/rip_log.py` can hold it. Pure.
+- **`rebuilt_record.py`** (2026-12-28, TASKS R448) — the rebuilt track's own record: it keeps what is said of the track and drops all that is said of a read, since no log of the ripper's describes the new file. Pure; needs numpy.
 - **`chase_record_keep.py`** — keeps each verified-read chase read's `--diagnostics` record (the fork's round 39 lap 1 S10, BLOCKING): a chase read runs in a temporary folder the chase deletes, so its record, the one with the wrong or right read's `block_crcs` that round 39's G4 compares, was lost unsaid. `keep_chase_record` copies it into the rips root as `cyanrip-diagnostics-<stamp>-chase-tNN.json`, where the test bundle's scan and `drivetest.sh`'s upload find it; never overwrites, never raises, logs a missing record. Called from `RipWorker._read_once_for_chase`. TASKS R147.
 - **`securing_time_limit.py`** — `securing_pass_time_limit`: the securing pass's one `--reread-time-limit` value, the largest of its tracks' rule-2 budgets, so no track is cut below its own; none when a track's length is not stated (round 39, TASKS R49). From 2026-12-16 (the owner's "Same limit on the album pass") `album_pass_time_limit` gives the archival album pass's `-Z` the same rule's first term, 5 x the longest track it reads, from the scanned TOC (`toc_track_seconds`). Pure, never raises.
 - **`ctdb_user_id.py`** (2026-12-16, TASKS R43, the owner's "Random, made once per install") — the user ID a CTDB submission carries: 32 random bytes from `secrets`, stored once at `paths.CTDB_USER_ID_PATH` (read at call time), never anything of the machine; `valid_user_id` is the one check, a damaged file is kept aside, an unreadable one never replaced. Never raises.
 - **`verified_read_run.py`** — the verified-read chase's loop (TASKS R7): for each track `verified_read_chase.plan_chase` lets through, single reads (`-l N`, no `-Z`) through `RipWorker._read_once_for_chase`, so the argv chokepoint and `cancel()` cover them, until one AccurateRip verifies (kept through `verdict.reread_supersedes`) or the limit; plain functions with their collaborators handed in, so the loop is tested without Qt. Bounded by `chase_budget.py`'s count and time budget (round 39). Never raises.
 - **`chase_passes.py`** — the verified-read chase over a pass's tracks (`chase_tracks`): after the securing pass, or, from round 39, after Archival Exact's `-Z` album pass (`album_pass_entries`, `after: album_pass`, TASKS R7's open item); and `keep_chase_logs`, which appends when one rip chases twice. From 2026-12-28 (TASKS R468) it asks `repair_check` first, when the rip has one: tracks a CTDB repair would put right are not read again, the others are read first, and the question is asked anew once a read is kept. Never raises.
 - **`repair_first_check.py`** (2026-12-28, TASKS R468) — `RepairFirstCheck`: one rip's question to CTDB and AccurateRip while the disc is still in the drive, from the files as they are now and the reads kept so far. On the rip worker's thread; `cancel()` kills the `flac` it waits for. Never raises.
+- **`track_rebuild.py`** (2026-12-28, TASKS R448) — `TrackRebuild`: one track's reads so far, asked after each one whether some mix of their seconds is the track AccurateRip confirms (`rebuild_from_reads`), and its new file when one is: encoded, given the album file's tags and cover, decoded again and compared. A read whose file does not have the AccurateRip checksums its log gives is left out. `rebuilds_for` gives a chase its rebuilds, the album's own read and the securing pass's taken in. On the rip worker's thread. Never raises.
+- **`rebuild_tools.py`** (2026-12-28, TASKS R448) — `TrackRebuilder`: one rip's AccurateRip lookup, decoder and `flac` writer for those rebuilds, on one `KillableJob` that `RipWorker.cancel()` ends; and `place_on_the_disc`, a track's place among the disc's audio tracks.
 - **`disc_info_worker.py`** — `DiscInfoWorker`: reads the inserted disc's TOC and MusicBrainz disc id off the GUI thread. `RipBackend.disc_info()` shells out (cyanrip `-I`), which on a cold Distrobox container takes seconds — the never-block-the-GUI-thread rule (Critical rule #9) makes a worker mandatory, not a nicety.
 - **`drive_list_worker.py`** — `DriveListWorker`: runs `list_drives()` off the GUI thread for the same reason — the probe can enter the container, and a cold exec was measured at 3.45 s.
 - **`mb_worker.py`** — `MusicBrainzWorker(QObject)` moved to a `QThread`. Drives `MusicBrainzClient` calls (which can take a few seconds and shouldn't block input). Emits `releases_returned(list)` or `error(message)`. The one *persistent* worker (window lifetime), so it's wired by hand rather than via `start_worker_thread`.

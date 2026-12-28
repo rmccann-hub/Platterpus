@@ -503,6 +503,11 @@ nearest goal, for example "Output format differs from Fast verified".
   not read. That repair is made a minute or two after the rip, so if you start
   another disc before then, Platterpus asks first. If it cannot be made, you are
   told which track it was.
+- A track read again and again is also put together from its reads, when no
+  one read of it is right all through. A scratch can spoil a different second each
+  time, so between them the reads often hold every second right once. Platterpus
+  keeps the result only when AccurateRip confirms that exact audio by both of its
+  checksums; the log then says how many reads it took and which seconds they gave.
 - **Send verified rips to CTDB** — **off, and greyed out in this version.** It
   will send each whole-disc rip that AccurateRip verified on every track, with no
   read errors and nothing repaired from CTDB, to the CUETools database, as EAC's

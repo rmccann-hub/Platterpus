@@ -67,6 +67,13 @@ DISAGREED_VERIFIED_VERDICT: str = (
     "(see Record above)"
 )
 
+#: As :data:`DISAGREED_VERIFIED_VERDICT`, for a track put together from its reads
+#: (TASKS R448): no read was kept, so none is what AccurateRip verifies.
+REBUILT_VERDICT: str = (
+    "Copy finished — the reads disagreed, and AccurateRip verifies what was put "
+    "together from them (see Record above)"
+)
+
 #: The per-track verdict for a track no re-read could secure (TASKS R49): nothing
 #: verifies it, its re-reads ended at a bound, and paranoia counted what it could
 #: not read (``unreadable_track.py`` decides; ``unreadable_words.py`` words it).
@@ -114,6 +121,7 @@ def status_line(
     reads_disagree: bool | None = None,
     accuraterip_verified: bool = False,
     unreadable: bool = False,
+    rebuilt: bool = False,
 ) -> str:
     """Render the track status the way EAC does — but never `Copy OK` for a track
     whose re-reads disagreed.
@@ -191,7 +199,8 @@ def status_line(
     ``reads_disagree`` is :func:`platterpus.track_record.reads_disagree`, and only
     ``True`` changes anything: :data:`DISAGREED_VERIFIED_VERDICT` when
     ``accuraterip_verified`` (the ``Proof:`` row's kind is AccurateRip or a
-    verified re-read), else :data:`DISAGREED_VERDICT`. After ``contradicted``,
+    verified re-read), or :data:`REBUILT_VERDICT` when ``rebuilt`` says the file
+    was put together from the reads; else :data:`DISAGREED_VERDICT`. After ``contradicted``,
     whose bare ``Copy finished`` already reads not clean. **No branch but the
     last can return an ``OK``**, which ``tests/test_track_record.py`` sweeps.
 
@@ -232,7 +241,9 @@ def status_line(
     if contradicted:
         return CONTRADICTED_VERDICT
     if reads_disagree is True:
-        return DISAGREED_VERIFIED_VERDICT if accuraterip_verified else DISAGREED_VERDICT
+        if not accuraterip_verified:
+            return DISAGREED_VERDICT
+        return REBUILT_VERDICT if rebuilt else DISAGREED_VERIFIED_VERDICT
     # EAC writes "Copy OK"; our backends use phrases like "ripped successfully".
     normalized = status.strip().lower()
     if normalized in ("copy ok", "ripped successfully"):

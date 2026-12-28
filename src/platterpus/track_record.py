@@ -21,6 +21,8 @@ EAC-layout log nor the report's track row said so; the repair lived only in
   :data:`platterpus.track_record_sources.AR_GUIDED_CONVERGENCE_BUILDS`; a later
   build we cannot read says *not determined*, never a guess;
 * **chase attempt k** — our verified-read chase (TASKS R7) kept its ``k``-th read;
+* **rebuilt from reads** — none of them was right in every second, and AccurateRip
+  confirms one mix of their seconds (TASKS R448, :mod:`platterpus.rebuilt_track`);
 * **repaired from CTDB** — with the entry id, the Copy CRC before and after, a
   fresh CTDB check, and AccurateRip v1 and v2 each stated against the database
   the repair asked (matched at a confidence, not in the database, or not
@@ -44,6 +46,7 @@ from dataclasses import dataclass, replace
 from typing import Final
 
 from platterpus.data_tracks import is_data_track
+from platterpus.rebuilt_track import rebuilt_of, rebuilt_words
 from platterpus.report_types import TrackRecordBlock
 from platterpus.session_gap import end_sentence
 from platterpus.track_proof import (
@@ -76,6 +79,8 @@ RECORD_KEPT_AT_LIMIT: Final[str] = "kept_at_limit_for_accuraterip"
 RECORD_AR_GUIDED: Final[str] = "accuraterip_guided_convergence"
 #: Our verified-read chase kept one of its single reads (TASKS R7).
 RECORD_CHASE: Final[str] = "chase_attempt"
+#: Put together from reads that were each wrong somewhere (TASKS R448).
+RECORD_REBUILT: Final[str] = "rebuilt_from_reads"
 #: Rewritten from a CTDB entry after the read (TASKS R43, R133).
 RECORD_REPAIRED: Final[str] = "repaired_from_ctdb"
 #: Nothing verifies the copy.
@@ -89,6 +94,7 @@ RECORD_KINDS: Final[frozenset[str]] = frozenset(
         RECORD_KEPT_AT_LIMIT,
         RECORD_AR_GUIDED,
         RECORD_CHASE,
+        RECORD_REBUILT,
         RECORD_REPAIRED,
         RECORD_NOT_VERIFIED,
     }
@@ -195,6 +201,13 @@ def _verified_record(
             )
         proof = track_proof(track, verified_reread=chased, ctdb_track=ctdb_track)
         verified = _verification(proof.kind, proof.line, track)
+        if (rebuilt := rebuilt_of(track)) is not None:
+            return TrackRecord(
+                RECORD_REBUILT,
+                f"{rebuilt_words(rebuilt)} (TASKS R448); {verified}",
+                disagree,
+                False,
+            )
         if chased:
             which = (
                 f"chase attempt {chase_attempt}" if chase_attempt else "a chase attempt"

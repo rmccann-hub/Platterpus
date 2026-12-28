@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from platterpus.chase_words import chase_sentence
 from platterpus.parsers.cyanrip_log import (
     parse_cyanrip_log,
     secure_rerip_limit_kept_read,
@@ -40,7 +41,7 @@ from platterpus.verified_read_chase import (
     plan_chase,
     securing_pass_read_checksums,
 )
-from platterpus.workers.verified_read_run import SingleRead, chase_sentence, run_chase
+from platterpus.workers.verified_read_run import SingleRead, run_chase
 
 # --- Fixtures ---------------------------------------------------------------
 
