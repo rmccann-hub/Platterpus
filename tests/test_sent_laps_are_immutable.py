@@ -346,6 +346,9 @@ SENT_LAPS: dict[str, str] = {
     # Round 48 lap 4: the fork's lap 5 holds it (HANDSHAKE-INBOUND-HELD, filed
     # byte for byte at `cyanrip@f104de6a`), declaring this sha256 and 20,469 bytes.
     "outbound/round-48-lap-04.md": "8f49176df0674e8bbb68be63172f6f1e01f1de50a05cbc15425e2f1d37887d8c",
+    # Round 48 lap 6: the fork's lap 7 holds it (HANDSHAKE-INBOUND-HELD, filed
+    # byte for byte in its tree), declaring this sha256 and 36,066 bytes.
+    "outbound/round-48-lap-06.md": "9150e572b0435574c0980068ebff814c0335847788df6af582a31fb2ff555f03",
     # **Eighteen rows graduated from `PEER_CONFIRMED_UNPINNED` on 2026-09-27**
     # (TASKS row C8). Each value is the sha256 of our copy, and each was MEASURED
     # equal to the fork's own filed copy in their committed tree, at

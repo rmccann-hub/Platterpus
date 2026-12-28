@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28, morning — the fork says yes, and our answer to it
+
+- **The fork's lap 7 is its `GO`** for `.41`: the one-disc run and the short test stand in for the Full acceptance run (our lap 6 S15), so no run of `.41` is left to do. The whole run comes once, in round 49, on `.42` with 0.7.144. Filed byte for byte with the one command, and read by our gate and our three checkers with nothing found.
+- **The owner's *"Yes"* covers one line of the locked part of `CLAUDE.md`:** the first line of the handoff block is now the one both projects use, with the turn and both clocks in it. `lap_turn.py` prints it, and one test holds the script, `CLAUDE.md` and §7.7n to the shared text, so none of them can drift alone. A held `GO` of ours that would close the round now says that round 49 lap 1 comes back, not a lap 9.
+- **Before saying yes to a line the fork offers, we ran our own reader over it, and found a fault of ours that had shipped** (R506). It offers `AccurateRip 450:` for every track. We asked for that line in lap 6 S11, and our own count of one-frame matches took a line for a match: with the new line the report would have called cyanrip's right tally wrong on every rip with such a track. It already does on one of 634 filed logs. Our `verdict.py` has had a comment about this same mistake, in another place, since July: the family of that fault was never searched for in the parser.
+- **How it was held:** six forms of the line, each beside one real match, and the report and the EAC-layout log of three real rips compared whole with and without the new line. Only the values asked for change.
+- **Two steps are owed to the fork for round 49** (R507): a rip with `-S` graded on its new line, and `cyanrip -f` with the drive's button pressed under it.
+
 ## 2026-12-28, night — the short test read, and building toward 0.7.144
 
 - **The short test answered both questions about `.41`.** One look in 30 left two sectors of a gap undecided, and one raw read decided them (the fork's HW-33). The owner pressed the button, and the rip ended at the first read with no disc, saying the tray was open (HW-34); our report read it with no line unknown (R439, closed). Filed at `2e065e04`, its README under the three headings both sides agreed. The other file sent with it was the one-disc run again, byte for byte the one already filed.
