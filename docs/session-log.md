@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28, later — a short test in place of a long one, if both sides agree
+
+- **The owner asked** *"can we just test what we need and anything else common to be sure?"* Yes: the one-disc run had already shown everything one disc can. Two things about `.41` were left, the button under a rip (HW-34) and a gap of two undecided sectors (HW-33).
+- **`docs/rig-scripts/round48short.txt`**, about 35 minutes with one disc change, sent to the owner the same day. Read by 0.7.143's own check and started there with no drive, where it stopped at its first check as it should. Not run on a drive yet.
+- **The first draft was wrong, and was caught by reading, not by a test:** it opened and closed the tray between looks, and each time the app would have asked about the unknown album with no step to answer. The order that the 2026-12-25 run used on the same CD-R replaced it.
+- **How often that CD-R shows it was counted, not guessed:** 2 of about 13 filed reads, one on the disc just put in and one straight after a rip. A look takes 13 seconds and rips nothing, so the test takes 30, in three groups.
+- **Not changed:** what round 48 closes on. That was set in its lap 1, so the change goes to the fork in lap 6, which is still held.
+- **Two suggestions came from the owner's other session**, both read and recounted here and neither built. Several derived copies at once: twelve MP3s encoded in 3.8 s against 14.4 s, the same bytes, in this container. CTDB's repair before the long re-reads: of 101 re-reads of track 5, one was right, and the repair put all seven others right. The second changes how a track is proven, so it is the owner's choice.
+
 ## 2026-12-28 — the one-disc run of `.41`, and three faults it showed
 
 - **The run.** The owner's one-disc run of `.41` with 0.7.143: 1,095 steps passed, none failed, one cannot run on this drive. Every whole-disc rip of the eight ended at CTDB's exact checksum, one by AccurateRip and seven by repair. Filed at `7454c96f`, in a folder of its own with its reading as the README, the first in the form both sides agreed. It closes nothing: round 48 waits for the Full acceptance run.

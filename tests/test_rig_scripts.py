@@ -43,7 +43,7 @@ from conftest import ROUND_STATES, repo_files, supply_round_state
 from platterpus.config import Config
 from platterpus.goal_presets import GOAL_CUSTOM, apply_preset
 from platterpus.uiscript import script as uiscript
-from platterpus.uiscript import verbs
+from platterpus.uiscript import script_files, verbs
 from platterpus.uiscript.runner import _coerce_setting
 
 #: The scripts themselves, INSIDE the package so the running program can open
@@ -105,6 +105,28 @@ def test_every_step_names_a_verb_that_exists_and_is_built(path: Path) -> None:
         if step.verb not in built
     ]
     assert not problems, f"{path.name}\n" + "\n".join(problems)
+
+
+def test_every_script_file_we_send_is_one_the_app_can_run() -> None:
+    """A script kept outside the package is checked as the app checks a chosen file.
+
+    `docs/rig-scripts/` holds a round's own script, sent to the owner to run from
+    Run tests → Script file. Nothing in the package lists it, so no test above
+    reads it: a step the app does not know would be met on the owner's machine.
+    The settings it names are checked too, which the app's own check does not do.
+    """
+    sent = sorted((DOCS / "rig-scripts").glob("*.txt"))
+    assert sent, "no script file under docs/rig-scripts/: drop this test with them"
+    fields = set(Config.__dataclass_fields__)
+    for path in sent:
+        check = script_files.check_script_file(path)
+        assert not check.problems, f"{path.name}: {check.problems}"
+        unknown = [
+            f"line {step.line_no}: {step.args[0]}"
+            for step in uiscript.parse(check.text)
+            if step.verb in SETTING_VERBS and step.args[0] not in fields
+        ]
+        assert not unknown, f"{path.name} names no setting of ours: {unknown}"
 
 
 #: Steps that end a `rip` the script started: it finished, it was cancelled, or

@@ -1,0 +1,232 @@
+# =============================================================================
+# ROUND 48, THE SHORT TEST: only what .41 changed that no run has shown yet
+# =============================================================================
+#   Run it:   Tools -> Run tests... -> Script file, choose this file, Run.
+#   Costs:    about 35 minutes. Be there for the first five, and to change the
+#             disc once.
+#   Needs:    disc 1, any CD MusicBrainz knows with 5 or more tracks; then the
+#             CD-R of disc ID PKt4tUZ9zkm_5aEh6ButPQLlNs0-.
+#
+# WHY IT IS SHORT (the owner, 2026-12-28: "can we just test what we need and
+# anything else common to be sure?"). The one-disc run of 2026-12-27 took this
+# same pair, 0.7.143 with .41, through every step one disc can show: 1,095
+# passed and none failed. Two things were left, both about .41's own changes:
+#   HW-34  a rip whose tray opens under it ends at that read (part C);
+#   HW-33  a gap of two to four undecided sectors is read again raw (F, H and J).
+# Around them, the everyday paths that run had no disc for: a rip straight after
+# the tray opened, and an unknown album from a CD-R (parts D, G and I).
+#
+# IT IS NOT the Full acceptance run and counts toward no version (0.8.1).
+# HW-33 IS CHANCE: that disc has shown the two sectors in about 1 read in 6, so
+# parts F, H and J look 30 times. A run where none of them does has not shown
+# it, and says nothing against .41.
+# =============================================================================
+
+log =============================================================
+log ROUND 48, THE SHORT TEST: about 35 minutes, one disc change
+log First it asks you to press the drive's eject button, once.
+log Then it asks for the CD-R, and after that it runs alone.
+log =============================================================
+
+set rip_goal fast_verified
+set track_template %A/%d/%t - %n
+set track_template_unknown %A/%d/%t - %n
+set auto_launch_picard off
+set auto_eject_after_rip off
+set rip_on_insert off
+set notify_on_completion on
+set cover_art embed
+set save_additional_art on
+set cover_art_max_px 0
+set fetch_lyrics off
+set disc_image off
+set deemphasised_copy on
+set hdcd_check_after_rip on
+set max_retries 5
+set force_overread off
+set prefer_disc_isrc on
+set secure_rerip_matches 2
+set secure_rerip_dynamic on
+set rerip_offset_variant on
+set second_read_without_accuraterip on
+set read_speed_mode auto_ladder
+set read_speed 0
+set ctdb_verify_after_rip on
+set ctdb_repair_after_rip on
+set ctdb_submit_after_rip off
+set verify_flac_after_rip on
+set write_eac_log_after_rip on
+set output_format flac
+set mp3_vbr_quality 0
+set extra_output_formats ""
+set m3u_playlist off
+set opus_bitrate_kbps 160
+set vorbis_quality 6
+set aac_bitrate_kbps 256
+set update_channel stable
+set ripper_channel stable
+keep output_dir
+keep library_dir
+keep read_offset
+keep override_read_offset
+keep metaflac_path
+keep test_script_path
+keep test_script_autorun
+set debug_logging on
+expect debug_logging on
+snapshot atstart
+
+log --- A. identity: the right app and the right cyanrip ---
+cyanrip --version
+expect-exit 0
+expect-cyanrip platterpus-fork
+expect-ripper-under-test
+expect-newest-pair
+snapshot identity
+abort-if-failed the installed cyanrip is not the build round 48 tests, or the pair is not the newest; the failing step above says which
+
+log --- B. the drive's offset, and disc 1 ---
+set-drive-offset
+expect-drive-offset
+expect override_read_offset on
+abort-if-failed the read offset for this drive is not known; set the drive up once (Settings, Set up drive), then run again
+rescan
+pick-release 1 120
+expect-dialog none
+expect-tracks 5+
+expect-identified
+start-disc
+abort-if-failed disc 1 was not identified, or has fewer than 5 tracks; put in a CD MusicBrainz knows, then run again
+
+# Part C is X7's second half (blocks/lockedeject.txt), with a longer wait. The
+# first half, the eject asked for by software, was measured on 2026-12-27.
+log --- C. BY HAND: press the drive's eject button while a rip reads (HW-34) ---
+select-tracks 1-3
+album short eject button (run) (ripper)
+rip
+wait 20
+press-eject-button 240
+expect-no-rip
+record-accuracy shorteject
+
+log --- D. a normal rip straight after it, with every check ---
+pick-release started 600
+expect-tracks 5+
+skip-rest-if-failed disc 1 is not in the drive again, so there is nothing to rip here; the test goes on to the CD-R
+select-tracks 1-2
+album short after eject (run) (ripper)
+rip
+wait-for-rip 3600
+snapshot afterejectrip
+expect-rip-complete
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+rig-check
+
+# next-disc, a look, then rescan and the unknown-album answer: the order that the
+# Full acceptance run of 2026-12-25 used on this same CD-R (its disc3).
+log --- E. the CD-R goes in: your last disc change ---
+log >>> PUT IN THE CD-R YOU BURNED (disc ID PKt4tUZ9zkm_5aEh6ButPQLlNs0-). The next step's list names other discs too; this test wants only that one.
+next-disc 720
+snapshot cdrin
+
+# The three groups of looks stand at the disc's first read, after a rip and after
+# a cancelled one, because the two sectors were left undecided once on a disc
+# just put in (2026-12-04) and once straight after a rip (2026-12-25).
+log --- F. its gaps, 10 looks on the disc just put in; nothing is ripped (HW-33) ---
+if-disc is PKt4tUZ9zkm_5aEh6ButPQLlNs0- only this disc is known to leave two sectors of a gap undecided
+cyanrip-timeout 600
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+
+log --- G. two tracks of the CD-R as an unknown album, with every check ---
+rescan
+answer-dialog ok 180 Rip as unknown album
+expect-tracks 2+
+expect-unidentified
+skip-rest-if-failed the disc is not ready to rip as an unknown album, so nothing is ripped here
+select-tracks 1-2
+album short unknown disc (run) (ripper)
+album-artist Platterpus Acceptance
+track-title 1 7 words typed by hand
+rip
+wait-for-rip 3600
+snapshot afterunknownrip
+expect-rip-complete
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+expect-cover-art
+expect-unknown-record
+expect-recordable-disc
+rig-check
+
+log --- H. 10 looks after that rip (HW-33) ---
+if-disc is PKt4tUZ9zkm_5aEh6ButPQLlNs0- only this disc is known to leave two sectors of a gap undecided
+cyanrip-timeout 600
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+
+log --- I. cancel a rip while it reads a second time ---
+expect-unidentified
+skip-rest-if-failed the disc is not ready to rip as an unknown album, so nothing is ripped here
+select-tracks 1
+album short securing cancel (run) (ripper)
+album-artist Platterpus Acceptance
+rip
+wait-for-status 900 to secure it
+wait 20
+cancel-rip
+wait 135
+expect-status cancelled
+expect-log-well-formed
+expect-drive-free 600
+
+log --- J. 10 looks after that cancel (HW-33) ---
+if-disc is PKt4tUZ9zkm_5aEh6ButPQLlNs0- only this disc is known to leave two sectors of a gap undecided
+cyanrip-timeout 600
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+cyanrip -N -d (device) -I (consumer) (diagnostics)
+record-kernel-log shortgaps
+
+log --- K. every rip of one disc: do the gap lists agree? ---
+expect-pregaps-agree
+set debug_logging off
+expect-dialog none
+snapshot atend
+
+log =============================================================
+log DONE. Send the ONE file this run made: its test bundle, in
+log ~/Downloads/output-platterpus/bundles/. The window opens that
+log folder when the run ends. No audio is in it.
+log =============================================================
