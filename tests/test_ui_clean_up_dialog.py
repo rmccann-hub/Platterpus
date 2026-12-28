@@ -9,7 +9,15 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QLabel
 
-from platterpus.old_files import DAY_S, ClearResult, Group, OldFile, Places
+from platterpus.old_files import (
+    DAY_S,
+    ClearResult,
+    FoundFiles,
+    Group,
+    LeftOut,
+    OldFile,
+    Places,
+)
 from platterpus.ui import clean_up_dialog, main_window_provision
 from platterpus.ui.clean_up_dialog import AGES, CleanUpDialog
 from platterpus.ui.main_window_provision import ProvisioningMixin
@@ -41,12 +49,16 @@ FILES = (
 
 @pytest.fixture()
 def places(tmp_path: Path) -> Places:
-    return Places(tmp_path, tmp_path, tmp_path, tmp_path, tmp_path, None)
+    return Places(*[tmp_path] * 6, None)
 
 
-def _dialog(qapp: QApplication, files: tuple[OldFile, ...] = FILES) -> CleanUpDialog:
+def _dialog(
+    qapp: QApplication,
+    files: tuple[OldFile, ...] = FILES,
+    left_out: tuple[LeftOut, ...] = (),
+) -> CleanUpDialog:
     dialog = CleanUpDialog(scan_on_open=False, now=lambda: NOW)
-    dialog._on_scanned(files)
+    dialog._on_scanned(FoundFiles(files, left_out))
     dialog._on_look_finished(None)
     return dialog
 
@@ -72,7 +84,7 @@ def test_the_age_narrows_and_widens_and_keeps_the_persons_own_ticks(
     dialog._age.setCurrentIndex(1)  # a month
     assert _names(dialog) == ["run1", "log.txt.1"]
     dialog._age.setCurrentIndex(2)  # everything not in use
-    assert [w for w, _d in AGES][2] == "Everything not in use"
+    assert [w for w, _d in AGES][2] == "Everything Platterpus does not need"
     assert _names(dialog) == ["run1", "run3", "log.txt.1"], "the untick was forgotten"
 
 
@@ -101,10 +113,50 @@ def test_with_nothing_old_it_says_so(qapp: QApplication) -> None:
     )
 
 
+def _shown_rows(dialog: CleanUpDialog) -> list[tuple[str, bool]]:
+    """Every row under a heading: its text, and whether it has a box to tick."""
+    rows: list[tuple[str, bool]] = []
+    for at in range(dialog._tree.topLevelItemCount()):
+        head = dialog._tree.topLevelItem(at)
+        assert head is not None
+        for n in range(head.childCount()):
+            row = head.child(n)
+            box = bool(row.flags() & Qt.ItemFlag.ItemIsUserCheckable)
+            rows.append((row.text(0), box))
+    return rows
+
+
+def test_what_is_not_offered_is_shown_with_the_reason(qapp: QApplication) -> None:
+    """97 MB was missing from the list without a word (the owner, 2026-12-28, R509)."""
+    why = "it changed 4 minutes ago, so it may be in use. Look again in an hour"
+    dialog = _dialog(qapp, left_out=(LeftOut(Path("/data/run9"), why),))
+    assert (f"/data/run9\n{why}", False) in _shown_rows(dialog)
+    assert "1 is not offered now; the end of the list says why." in (
+        dialog._status_label.text()
+    )
+    # And it cannot be cleared, whatever is pressed.
+    dialog._age.setCurrentIndex(len(AGES) - 1)
+    for row, _file in dialog._rows():
+        row.setCheckState(0, Qt.CheckState.Checked)
+    assert "run9" not in _names(dialog)
+
+
+def test_an_empty_list_still_says_what_was_left_out(qapp: QApplication) -> None:
+    dialog = _dialog(qapp, (), (LeftOut(Path("/data/run9"), "your music is in it"),))
+    text = dialog._status_label.text()
+    assert "1 is not offered now" in text
+    assert ("/data/run9\nyour music is in it", False) in _shown_rows(dialog)
+
+
+def test_it_says_how_many_are_not_ticked(qapp: QApplication) -> None:
+    """The one left standing on 2026-12-28 was unticked on purpose, and it did not say."""
+    assert "1 is not ticked." in _dialog(qapp)._status_label.text()
+
+
 def test_it_says_music_is_never_listed(qapp: QApplication) -> None:
     dialog = _dialog(qapp)
     said = " ".join(label.text() for label in dialog.findChildren(QLabel))
-    assert "Your music, your settings and the app itself are never listed" in said
+    assert "Your music, your settings, the app itself and what it still uses" in said
 
 
 def test_no_button_clears_on_a_bare_enter(qapp: QApplication) -> None:
@@ -117,7 +169,7 @@ def test_the_result_is_on_the_rows_and_in_the_last_line(qapp: QApplication) -> N
     dialog._on_cleared(ClearResult((FILES[0],), ((FILES[1], "it is still there"),)))
     shown = [r.text(0) for r, _f in dialog._rows()]
     assert not any("run1" in text for text in shown)
-    assert "⚠ /data/run2: it is still there" in shown
+    assert "⚠ /data/run2\nit is still there" in shown
     assert "1 item is still there; the list says why." in dialog._status_label.text()
 
 
@@ -135,9 +187,9 @@ def test_look_then_clear_through_real_threads(
     threads: list[str] = []
     cleared: list[tuple[OldFile, ...]] = []
 
-    def scan(_places: Places, stopped: object = None) -> tuple[OldFile, ...]:
+    def scan(_places: Places, stopped: object = None) -> FoundFiles:
         threads.append(threading.current_thread().name)
-        return FILES
+        return FoundFiles(FILES)
 
     def clear(files, _places, _trash, progress, stopped):  # type: ignore[no-untyped-def]  # a stand-in
         threads.append(threading.current_thread().name)
@@ -172,12 +224,12 @@ def test_closing_stops_the_look(
     looking = threading.Event()
     ended = threading.Event()
 
-    def scan(_places: Places, stopped) -> tuple[OldFile, ...]:  # type: ignore[no-untyped-def]  # a stand-in
+    def scan(_places: Places, stopped) -> FoundFiles:  # type: ignore[no-untyped-def]  # a stand-in
         looking.set()
         while not stopped():
             threading.Event().wait(0.005)
         ended.set()
-        return ()
+        return FoundFiles()
 
     monkeypatch.setattr(old_files_worker.old_files, "scan", scan)
     dialog = CleanUpDialog(build_worker=lambda files: OldFilesWorker(places, files))
@@ -201,7 +253,7 @@ def test_a_crash_in_either_job_still_finishes(
     worker.finished.connect(finished.append)
     worker.scan()
     worker.clear()
-    assert scanned == [()] and finished == [None, None]
+    assert scanned == [FoundFiles()] and finished == [None, None]
 
 
 def test_the_trash_is_the_desktops_own(

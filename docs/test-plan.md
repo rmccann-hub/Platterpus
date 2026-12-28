@@ -1524,12 +1524,13 @@ same words as the status line in the window. It lasts a few seconds.
 
 ### By hand 5 — [ ] Clear old files, and see them in the Trash
 
-*New on 2026-12-26; `TASKS.md` R446.* Tests hold which files are listed and that the
+*New on 2026-12-26, amended 2026-12-28; `TASKS.md` R446 and R509.* Tests hold which files are listed and that the
 music never is, with a stand-in for the Trash. Only a real desktop shows that the files
 arrive there and can be put back. No disc is needed.
 
-1. Open **Tools → Clean up old files…** and read the list. Your music, your settings and
-   the app must not be in it.
+1. Open **Tools → Clean up old files…**, set **List** to *Everything Platterpus does not
+   need*, and read the list. Your music, your settings and the app must not be in it, and
+   what is under *Not offered now* must say why.
 2. Leave one test run ticked, untick everything else, and press **Move to the Trash**.
 3. Open the desktop's Trash and use its *Restore*.
 4. Start a rip, open **Tools → Clean up old files…** again, then cancel the rip.

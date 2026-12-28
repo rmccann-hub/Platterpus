@@ -468,21 +468,15 @@ def _member_slug(name: str) -> str:
     return cleaned.strip("._-") or "unnamed"
 
 
-def _link_or_copy(source: Path, destination: Path) -> None:
-    """Put ``source``'s content at ``destination``, cheaply where possible.
+def _copy(source: Path, destination: Path) -> None:
+    """Put ``source``'s content at ``destination``, as a file of its own.
 
-    A hard link first: staging a session's files should not double a
-    multi-megabyte log on a machine that has just finished ripping. Falls back to
-    a copy when a link is impossible (a different filesystem, a directory that
-    already holds the name, a filesystem with no link support).
-
-    Nothing here ever *writes* to a staged file, so sharing an inode with the
-    user's real log is safe — it is read, archived, and left alone.
+    **Never a hard link.** Up to 0.7.143 it was one, to save a few megabytes. The
+    staged log was then the log in use under a second name, so the finished test's
+    folder changed with every line the app wrote, and *Clean up old files* took it for
+    one in use, for as long as the app was open (TASKS R509).
     """
-    try:
-        os.link(source, destination)
-    except OSError:
-        shutil.copy2(source, destination)
+    shutil.copy2(source, destination)
 
 
 def _is_within(path: Path, root: Path) -> bool:
@@ -637,7 +631,7 @@ def _stage(layout: SessionLayout, sources: Sequence[Path]) -> _Staged:
         destination = folder / source.name
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            _link_or_copy(source, destination)
+            _copy(source, destination)
         except OSError as exc:
             failed += 1
             lines.append(f"  {source}\n      COULD NOT COLLECT: {exc}")

@@ -673,8 +673,9 @@ logs (`logs`), and one folder per test run (`tests`). The app needs none of it, 
 you can delete the whole folder at any time, and it comes back when there is
 something to put in it. The logs themselves are in `~/.local/state/platterpus/`,
 where Linux programs keep theirs. This window lists the old files of both places, by
-kind, with their size and when they last changed. Pick how old with **List**, untick
-anything you want to keep, and press **Move to the Trash**.
+kind, with their size and when they last changed. Pick how old with **List**, or
+*Everything Platterpus does not need* for all of it, untick anything you want to keep,
+and press **Move to the Trash**.
 You can restore a file from the Trash until you empty it, and emptying it is what
 frees the space. The one exception is the group of temporary files a crash left
 behind: those are deleted, because nothing in them can be used again.
@@ -684,9 +685,11 @@ behind: those are deleted, because nothing in them can be used again.
 - Files Platterpus did not make, or whose name could be anyone's, start
   **unticked** too, with the reason beside them.
 - What older versions left elsewhere is listed too, such as `~/platterpus-rig`.
-- **Never listed:** your music, your settings, the app and what it needs, the log
-  in use, and anything that changed in the last hour. The window does not open
-  while a rip or a test runs.
+- **Never listed:** your music, your settings, the app, and what it still uses: the
+  log in use, its record of rip times and drive speeds, and each drive's newest setup
+  result. The window does not open while a rip or a test runs.
+- **Not offered now**, at the end of the list, is what was left out and why: a test
+  that still runs, or a folder that changed in the last hour and may be in use.
 
 ## Uninstalling (Tools → Uninstall Platterpus…)
 

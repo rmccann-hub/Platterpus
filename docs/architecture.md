@@ -1440,6 +1440,9 @@ folder at the first start.
 **Extending it:** a new kind of generated file goes in one of the three, and gets a
 line in `old_files.py` so *Tools → Clean up old files…* can clear it; a file the app
 reads back goes in the state folder, and one it must never lose goes with the settings.
+**A copy in there is a copy, never a link to a file in use** (TASKS R509): a hard link to
+the log made a finished test's folder change with every line the app wrote, and the
+clean-up took it for one in use for as long as the app was open.
 **Not in it,
 on the owner's word the same day:** the app, its dependencies, the settings and the
 music, each in its usual place or the one the person chose. Nothing may remove the

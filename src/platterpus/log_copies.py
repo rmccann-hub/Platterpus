@@ -56,6 +56,11 @@ LAST_COPY_S: Final[float] = 2.0
 #: One at a time: two could write the same temporary name.
 _refreshing: Final[threading.Lock] = threading.Lock()
 
+#: Set when the person has just cleared the copies. The one at the app's end would put
+#: them straight back, seconds after they were told that the files are gone; the next
+#: start, or the next file to send, makes them again.
+_paused: Final[threading.Event] = threading.Event()
+
 
 @dataclass(frozen=True)
 class Done:
@@ -113,6 +118,7 @@ def refresh(master: Path | None = None, copies: Path | None = None) -> Done:
     copies = paths.LOG_COPIES_DIR if copies is None else copies
     done: list[str] = []
     failed: list[str] = []
+    _paused.clear()
     with _refreshing:
         try:
             if master == copies:
@@ -141,11 +147,18 @@ def refresh_within(seconds: float) -> bool:
     """:func:`refresh`, waited for no longer than ``seconds``: for the app's last act.
 
     Says whether it ended. One that did not is a thread the process ends with; the
-    next start makes the copies.
+    next start makes the copies. Does nothing after :func:`pause`.
     """
+    if _paused.is_set():
+        return True
     thread = refresh_soon()
     thread.join(max(0.0, seconds))
     return not thread.is_alive()
+
+
+def pause() -> None:
+    """The person cleared the copies: leave them away until something asks for them."""
+    _paused.set()
 
 
 def refresh_soon() -> threading.Thread:

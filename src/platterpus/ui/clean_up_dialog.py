@@ -9,6 +9,8 @@ logs, not the app, dependencies, or music files"*. What is listed and why is
 **The list is the preview.** On opening, a worker looks and the window lists every
 file and folder that could go, by kind, with its size and when it last changed. The
 choice of age narrows the list; a tick box on each row, and on each heading, decides.
+**What it recognises and does not offer is at the end of the list, with the reason**
+(TASKS R509): a folder that is only missing from a list looks like a fault.
 
 **No "are you sure" box.** Everything goes to the desktop's Trash, where it can be
 restored from, so a second question would only teach people to click past questions.
@@ -45,7 +47,14 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus import old_files
-from platterpus.old_files import ClearResult, Group, OldFile, Places
+from platterpus.old_files import (
+    ClearResult,
+    FoundFiles,
+    Group,
+    LeftOut,
+    OldFile,
+    Places,
+)
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.failure_text import LOG_POINTER
@@ -60,7 +69,7 @@ log = logging.getLogger(__name__)
 AGES: Final[tuple[tuple[str, float], ...]] = (
     ("Not changed for a week", 7),
     ("Not changed for a month", 30),
-    ("Everything not in use", 0),
+    ("Everything Platterpus does not need", 0),
 )
 
 #: Builds the worker for one job, given the files to clear (none for a look).
@@ -92,6 +101,8 @@ class CleanUpDialog(CenteredDialog):
         self._build_worker: WorkerFactory = build_worker or _default_build_worker
         self._now: Callable[[], float] = now
         self._files: tuple[OldFile, ...] = ()
+        #: What the look recognised and does not offer, with the reasons.
+        self._left_out: tuple[LeftOut, ...] = ()
         #: Every box the person changed, so narrowing the age and widening it
         #: again gives them their own ticks back and not the suggested ones.
         self._ticks: dict[Path, bool] = {}
@@ -109,8 +120,9 @@ class CleanUpDialog(CenteredDialog):
         intro = QLabel(
             "Old test runs, files to send and logs, which Platterpus made and no "
             "longer uses. Ticked ones go to the Trash, except temporary files a crash "
-            "left behind, which are deleted. Your music, your settings and the app "
-            "itself are never listed.",
+            "left behind, which are deleted. Your music, your settings, the app itself "
+            "and what it still uses (the log in use, its rip times and each drive's "
+            "newest setup result) are never listed.",
             self,
         )
         intro.setTextFormat(Qt.TextFormat.PlainText)
@@ -195,15 +207,31 @@ class CleanUpDialog(CenteredDialog):
             for file in files:
                 head.addChild(self._row(file))
             head.setExpanded(True)
+        self._add_left_out()
         self._tree.blockSignals(False)
         self._say_total()
 
+    def _add_left_out(self) -> None:
+        """What is not offered and why, at the end: rows with no box to tick."""
+        if not self._left_out:
+            return
+        head = QTreeWidgetItem([f"Not offered now ({len(self._left_out)})", "", ""])
+        self._tree.addTopLevelItem(head)
+        for thing in self._left_out:
+            shown = f"{_shown(thing.path)}\n{thing.why}"
+            row = QTreeWidgetItem([shown, "", ""])
+            row.setToolTip(0, plain_tooltip(shown))
+            row.setFlags(row.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
+            head.addChild(row)
+        head.setExpanded(True)
+
     def _row(self, file: OldFile) -> QTreeWidgetItem:
         shown = _shown(file.path)
+        # A reason has a line of its own: behind a long path it was the part cut out.
         if file.note:
-            shown = f"{shown} ({file.note})"
+            shown = f"{shown}\n{file.note}"
         if file.path in self._why:
-            shown = f"⚠ {shown}: {self._why[file.path]}"
+            shown = f"⚠ {shown}\n{self._why[file.path]}"
         day = (
             datetime.fromtimestamp(file.changed, UTC).astimezone().strftime("%Y-%m-%d")
         )
@@ -221,8 +249,11 @@ class CleanUpDialog(CenteredDialog):
             head = self._tree.topLevelItem(i)
             for j in range(head.childCount() if head is not None else 0):
                 row = head.child(j) if head is not None else None
-                if row is not None:
-                    rows.append((row, row.data(0, Qt.ItemDataRole.UserRole)))
+                file = (
+                    row.data(0, Qt.ItemDataRole.UserRole) if row is not None else None
+                )
+                if row is not None and file is not None:  # not one that is left out
+                    rows.append((row, file))
         return rows
 
     def ticked(self) -> tuple[OldFile, ...]:
@@ -249,9 +280,17 @@ class CleanUpDialog(CenteredDialog):
         else:
             size = old_files.size_text(sum(f.size for f in ticked))
             text = f"ⓘ {len(ticked)} ticked, {size}."
+            kept = len(self._listed()) - len(ticked)
+            if kept:
+                text += f" {kept} {'is' if kept == 1 else 'are'} not ticked."
         if newer:
             text += (
                 f" {newer} newer {'one is' if newer == 1 else 'ones are'} not listed."
+            )
+        if count := len(self._left_out):
+            text += (
+                f" {count} {'is' if count == 1 else 'are'} not offered now; the end of "
+                "the list says why."
             )
         self._status_label.setText(text)
 
@@ -288,9 +327,10 @@ class CleanUpDialog(CenteredDialog):
         self._age.setEnabled(True)
         self._tree.setEnabled(True)
 
-    def _on_scanned(self, files: tuple[OldFile, ...]) -> None:
+    def _on_scanned(self, found: FoundFiles) -> None:
         if not self._closing:
-            self._files = files
+            self._files = found.files
+            self._left_out = found.left_out
 
     def _on_look_finished(self, _nothing: object) -> None:
         if self._closing:

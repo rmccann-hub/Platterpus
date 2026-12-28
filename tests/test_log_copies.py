@@ -354,3 +354,23 @@ def test_the_app_makes_the_copies_at_its_start_and_as_its_last_act() -> None:
 def test_the_real_folders_are_two() -> None:
     assert not paths.LOG_DIR.is_relative_to(paths.OUTPUT_DIR)
     assert paths.LOG_COPIES_DIR.parent == paths.OUTPUT_DIR
+
+
+def test_copies_the_person_cleared_stay_away_until_something_asks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """*Clean up old files* clears them; closing the app a moment later must not put
+    them back (TASKS R509). The next file to send, or the next start, does."""
+    master, copies = tmp_path / "state", tmp_path / "logs"
+    master.mkdir()
+    (master / "log.txt").write_text("lines", encoding="utf-8")
+    monkeypatch.setattr(paths, "LOG_DIR", master)
+    monkeypatch.setattr(paths, "LOG_COPIES_DIR", copies)
+    log_copies.pause()
+    assert log_copies.refresh_within(5)
+    assert not copies.exists()
+    log_copies.refresh()
+    assert (copies / "log.txt").exists()
+    (copies / "log.txt").unlink()
+    assert log_copies.refresh_within(5)
+    assert (copies / "log.txt").exists(), "it stayed paused after a copy was asked for"
