@@ -32,6 +32,8 @@
 #      the disc reset it?
 #   G2 the tray asked to open while a rip holds it locked (HW-26, live; R265):
 #      a software request, then YOU press the drive's own eject button
+#   G3 YOU press the drive's own eject button while cyanrip searches for the
+#      drive's offset, with nothing locking the tray (the fork's HW-36; R507)
 #   H  this boot's kernel messages about the drive (a SATA reset between two
 #      probes), then `compare-drive-speed` over every probe and rip record
 #   J  BY HAND, LAST: you close this console while a whole-disc rip reads,
@@ -217,6 +219,33 @@ record-accuracy lockedeject
 pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterlockedeject
+
+# --- G3. THE BUTTON PRESSED WHILE cyanrip SEARCHES (TASKS R507) -------------
+# A PERSON IS NEEDED, for about two minutes. Nobody there is "not measured".
+#
+# The fork's round 48 lap 7 S23, their HW-36. Until `.42`, `cyanrip -f`, the
+# search for the drive's offset, read on from an empty drive when its disc went,
+# until it was killed; `.42` ends it as it ends a rip: it says that the disc has
+# gone, and exits 74. Only a drive can show that, and only a hand can press its
+# button. Nothing locks the tray here (`-f` is sent alone), so it SHOULD open.
+#
+# THREE STEPS. `ready-to-press` asks you to come to the drive and say so, and
+# asks nobody where the installed build is older than `.42`. The search lasts a
+# minute at most, too short to notice and walk over, so only your answer starts
+# it. `press-eject-in-search` starts it and shows the words to press once cyanrip
+# says it is reading a track: a press before that would meet the drive being
+# opened, not the search. `record-search-stopped` says how the search ended,
+# closes the tray and waits for the disc, which is then asked for again.
+#
+# A MEASUREMENT (docs/testing.md, Acceptance severity, X8). Two things alone
+# fail, since the output settles them without the person: cyanrip said the disc
+# had gone and did not exit 74, or it read on from an open drive until killed.
+
+log --- G3. the drive's eject button pressed while cyanrip searches for the offset (HW-36; BY HAND: press it when told to) ---
+ready-to-press 180
+press-eject-in-search
+record-search-stopped
+pick-release d14a7546-815b-43c6-8af6-35cff6cee1d0 600
 
 # --- H. THE KERNEL'S LOG, AND THE COMPARISON -------------------------------
 

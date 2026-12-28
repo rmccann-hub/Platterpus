@@ -62,9 +62,11 @@ import os
 import signal
 import subprocess
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 from platterpus.container_gate import FIRST_ENTRY
+from platterpus.live_read import LiveRead
 
 log = logging.getLogger(__name__)
 
@@ -257,6 +259,7 @@ class KillableCommand:
         timeout: float,
         stdin_devnull: bool = True,
         cwd: Path | None = None,
+        on_line: Callable[[str], None] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Run `argv` to completion, capturing text output. Cancellable.
 
@@ -276,6 +279,11 @@ class KillableCommand:
         `cyanrip` verb's `-D`, 2026-09-28). A `cwd` that cannot be entered raises
         from `Popen` with the folder as ``exc.filename``, which is how a caller
         tells it apart from a missing binary.
+
+        `on_line` is called with each line as the child writes it, on a reading
+        thread, for a caller that must know how far the child has got before it
+        ends (:class:`~platterpus.live_read.LiveRead`). It must be quick and must not raise. The result
+        is the same either way.
         """
         # Claim a sequence number BEFORE spawning, so a cancel racing this call
         # can tell "the run that is starting" from "a run that starts later".
@@ -291,7 +299,12 @@ class KillableCommand:
         )
         try:
             return self._spawn_and_wait(
-                argv, seq, timeout=timeout, stdin_devnull=stdin_devnull, cwd=cwd
+                argv,
+                seq,
+                timeout=timeout,
+                stdin_devnull=stdin_devnull,
+                cwd=cwd,
+                on_line=on_line,
             )
         finally:
             if first:
@@ -445,6 +458,7 @@ class KillableCommand:
         timeout: float,
         stdin_devnull: bool,
         cwd: Path | None,
+        on_line: Callable[[str], None] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Spawn run ``seq`` and wait for it; the body of :meth:`run`."""
         proc = subprocess.Popen(  # noqa: S603 — callers pass a resolved binary
@@ -460,8 +474,9 @@ class KillableCommand:
         )
         if self._register(proc, seq):
             self._kill_group(proc)
+        reader = proc if on_line is None else LiveRead(proc, on_line)
         try:
-            stdout, stderr = proc.communicate(timeout=timeout)
+            stdout, stderr = reader.communicate(timeout=timeout)
         except subprocess.TimeoutExpired as timed_out:
             # `subprocess.run` kills on timeout; do the same, group-wide, so a
             # timed-out probe does not keep the drive busy. Then re-raise so
@@ -486,7 +501,7 @@ class KillableCommand:
                 # drains, and re-raises with the output attached. We were the only
                 # path that did not, which is why swapping `run` for this class
                 # silently lost the capture.
-                late_stdout, late_stderr = proc.communicate(timeout=REAP_TIMEOUT_S)
+                late_stdout, late_stderr = reader.communicate(timeout=REAP_TIMEOUT_S)
                 # typeshed types these `bytes | None` because it models only the
                 # bytes-mode child; ours is `text=True`, so `communicate` really
                 # returns `str` and CPython stores whatever it is given. Narrowed
@@ -578,6 +593,7 @@ class KillableJob(KillableCommand):
         timeout: float,
         stdin_devnull: bool = True,
         cwd: Path | None = None,
+        on_line: Callable[[str], None] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """:meth:`KillableCommand.run`, or a cancelled result once the job is cancelled."""
         if self._job_cancelled.is_set():
@@ -585,7 +601,13 @@ class KillableJob(KillableCommand):
             return CancelledRun(
                 args=argv, returncode=-signal.SIGKILL, stdout="", stderr=""
             )
-        return super().run(argv, timeout=timeout, stdin_devnull=stdin_devnull, cwd=cwd)
+        return super().run(
+            argv,
+            timeout=timeout,
+            stdin_devnull=stdin_devnull,
+            cwd=cwd,
+            on_line=on_line,
+        )
 
     def run_bytes(
         self, argv: list[str], *, stdin: bytes | None, timeout: float

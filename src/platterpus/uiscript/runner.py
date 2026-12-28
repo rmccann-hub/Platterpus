@@ -139,6 +139,8 @@ from platterpus.uiscript.scripted_rip_dirs import (
     run_albums_and_records,
     started_posix,
 )
+from platterpus.uiscript.search_eject import PRESS_VERB
+from platterpus.uiscript.search_eject_verbs import SearchEjectVerbsMixin
 from platterpus.uiscript.step_label import verb_of
 from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
@@ -400,6 +402,9 @@ class _CyanripJob:
     #: What a `--read-c2` command learned about the drive (R322), read off the GUI
     #: thread with the result. ``None`` when it did not ask.
     c2: C2Result | None = None
+    #: The ripper's lines as they came, kept only for a step that must know how far
+    #: it has got (`press-eject-in-search`, R507). Appended on a reading thread.
+    heard: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -516,6 +521,7 @@ class ScriptRunner(
     AlongsideVerbsMixin,
     FolderFilesVerbsMixin,
     LockedEjectVerbsMixin,
+    SearchEjectVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
     BurstVerbsMixin,
@@ -685,6 +691,8 @@ class ScriptRunner(
         #: command; it gets its own field so no assertion's bookkeeping can
         #: reach it.
         self._ripper_build_tag: str = ""
+        #: The fork's own number for that build (41 for ``.41``), latched with it.
+        self._ripper_build_number: int | None = None
         #: The `cyanrip` verb currently running on a helper thread, if any. While
         #: this is set the tick services it instead of advancing, which is what
         #: keeps a five-minute ripper call off the GUI thread.
@@ -771,7 +779,7 @@ class ScriptRunner(
         self._declared_snapshots = {}
         self._folder_snapshots = {}
         self._last_ctdb_dry_run = None  # R43: the dry run expect-ctdb-submission reads
-        self._hand_prompt = ""
+        self._reset_search_press()
         self._same_build_skip = ""
         self._accuracies = {}
         self._reset_swap_state()
@@ -2160,6 +2168,7 @@ class ScriptRunner(
         )
 
         timeout_s = job.timeout_s
+        on_line = job.heard.append if step.verb == PRESS_VERB else None
 
         def _work() -> None:
             # Everything this closure touches is either local or a field of
@@ -2181,6 +2190,7 @@ class ScriptRunner(
                     cwd=workdir,
                     slot="script",  # its own slot, never the disc probe's (R371)
                     kill_is_planned=job.kill_planned,
+                    on_line=on_line,
                 )
                 job.c2 = c2_result.of_step(argv, workdir, started_at)
             except RipError as exc:
@@ -2310,11 +2320,14 @@ class ScriptRunner(
         if not text:
             return
         from platterpus.ripper_identity import identify_from_banner, version_banner_in
+        from platterpus.track_record_sources import fork_build_number
 
         # Only a banner line names a build (round 35 lap 17 S10).
-        tag = identify_from_banner(version_banner_in(text)).build_tag
+        banner = version_banner_in(text)
+        tag = identify_from_banner(banner).build_tag
         if tag:
             self._ripper_build_tag = tag
+            self._ripper_build_number = fork_build_number(banner)
 
     def _do_rig_check(self, step: Step) -> None:
         """Run the cyanrip seam check on a helper thread; the tick collects it.

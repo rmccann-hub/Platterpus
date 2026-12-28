@@ -883,8 +883,9 @@ of the run says the same.
   back a disc this run has already read): whatever is still wanted is declined,
   not failed, so a run with only one disc is not made harder. The run then asks
   for the disc you started with, back (if it is in already, nothing happens),
-  your last disc change, and a few minutes later may ask you to press the
-  drive's eject button once while a rip holds the tray locked. Then you can go:
+  your last disc change, and a few minutes later may ask you twice to press the
+  drive's eject button once: while cyanrip searches for the drive's offset, and
+  while a rip holds the tray locked. Then you can go:
   it rips that disc twice (once fast, once reading every track at least twice)
   plus shorter partial rips and five repeat rips, runs every other test that
   reads it (Disc ISRC, the over-read probe and Read-speed cap; Drive mode and
@@ -894,8 +895,8 @@ of the run says the same.
   its script at your drive's own speed, learned from its last five rips.
   Before your drive has made a rip here, the list uses the project test rig's
   speed, says so, and gives a wider range: at the project test rig's recorded
-  speed the Full acceptance run is about 5 to 16 hours with every kind of disc
-  it asks for (5 to 17 while a newer cyanrip build is being tested, when it also
+  speed the Full acceptance run is about 5 to 17 hours with every kind of disc
+  it asks for (5 to 18 while a newer cyanrip build is being tested, when it also
   compares that build with the approved one; less with fewer discs; the rig's
   last four runs on one disc alone took 11½ to 12½ hours),
   plus the time you take to change discs and a damaged disc's reads: the
@@ -973,12 +974,16 @@ passing run has to be started again.
 - **Your other discs** (sections Z7 and Z8): one at a time, in any order, as
   above; close the tray with nothing in it when you have no more. Then the run
   asks for the disc you started with, back (section Z17): your last disc change.
-- **The press-the-eject-button prompt** (section X7), a few minutes after the
-  disc you started with goes back: press the drive's own eject button once and
-  click *I pressed the eject button*. The tray should stay shut; if it opens, leave
-  the same disc in it and leave it open, because the test looks for that, closes it
-  itself and reads that disc again. It appears only
-  while the tray lock holds, as it did on the test rig on 2026-12-14. Then
+- **Two presses of the drive's own eject button**, a few minutes after the disc
+  you started with goes back. **First** (section X8), a window asks you to come to
+  the drive: click *I am at the drive* when you are there. A search for the drive's
+  offset then starts; when the window says to press, press once. The tray should
+  open. There is nothing to click. This one is asked only where the installed
+  cyanrip is the fork's `.42` or later. **Then** (section X7), while a rip reads:
+  press once and click *I pressed the eject button*. This time the tray should stay
+  shut; it is asked only while the tray lock holds, as it did on the test rig on
+  2026-12-14. **Whenever the tray opens, leave the same disc in it and leave it
+  open**: the test looks for that, closes it itself and reads that disc again. Then
   nothing else needs you until the run ends by itself.
 - **After the run**, with that disc still in: run **Close the
   console mid-rip** (about two minutes: close its test window with its close

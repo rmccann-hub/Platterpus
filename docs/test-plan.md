@@ -1019,9 +1019,11 @@ has happened here:
    were declined and why. Then it asks for the disc you started with, back
    (Z17, your last disc change and the run's one return; nothing if it is in
    already), probes it once more (Z14, the fork's A: the loop's two ends are
-   each a change of disc minutes apart), and a few minutes later asks for one
-   press of the drive's eject button under a locked rip (X7; if the tray opens,
-   leave it open with the same disc in it: the step looks for that and closes it). **Then you can
+   each a change of disc minutes apart), and a few minutes later asks for two
+   presses of the drive's eject button: one while `cyanrip -f` searches (X8, on
+   `.42` or later; click *I am at the drive* first, and the tray should open) and
+   one under a locked rip (X7). Whenever the tray opens, leave it open with the
+   same disc in it: the step looks for that and closes it. **Then you can
    go**: that disc runs F to Q alone, about eleven hours on the rig on
    2026-12-14, and the run **ends by itself** at Q. If you are not there, the
    loop ends after twelve hours with no disc, its needs are declined, and Z17
@@ -1373,6 +1375,7 @@ User Guide's *Running the full acceptance test* carries a short version
 | A restart, a full power-off and a suspend of this computer, each followed by a Disc census | A test run cannot carry on across a reboot or a suspend of its own computer: the app, its runner and the session end with the machine, and nothing restarts them. The cap moving across deep sleeps (HW-12) is what each would measure | **By hand, after the run** (Z17's by-hand lines, Z1's until TASKS R388; TASKS R265 F4): suspend and wake, then run *Disc census*; restart, then *Disc census*; power off fully, then *Disc census*. Send each run's bundle: three bundles, each `record-drive-speed census` and the kernel's lines |
 | The Walkthrough pictures (`walkthrough.txt`) | They must be taken in a fresh Linux account after first-run setup, so no real name, path or library shows in a picture (KDD-42 W2). A run in the owner's account cannot be that, and the pictures are not acceptance evidence | Run *Walkthrough pictures* in a `demo` account on the rig, on a commercial disc AccurateRip and CTDB both know (KDD-42 W5) |
 | The drive's own eject button under a tray lock (X7's second step), with nobody at the drive | A script cannot press a button. The lock itself reads `held` in every log that asked since 2026-12-10 (`.38` on; our round 46 lap 8 S40), where every `Tray lock:` row of the owner's run of 2026-12-04 read `not held` (the fork's round 44 lap 7 S7; HW-26). Pressed once, on 2026-12-19: the tray opened under the held lock and cyanrip stopped the rip (S30). In the one-disc run of 2026-12-22 nobody was there, so the press was not measured | Be at the drive when X7 asks, a few minutes after the disc you started with is back, press the button once, and click *I pressed the eject button* in the console |
+| The drive's own eject button under `cyanrip -f` (X8, the fork's HW-36), with nobody at the drive | The same: a script cannot press a button, and a software eject is refused by the kernel while cyanrip has the drive open. No run has carried X8 yet | Be at the drive when X8 asks, just before X7, on the fork's `.42` or later: click *I am at the drive*, then press the button once when the window says so |
 | Discs the owner may not have: pre-emphasis, a track before track 1 (HTOA), CD-TEXT, an MCN, a data track or Enhanced CD, a non-ISO ISRC | Each needs a disc that carries it. Full's census (Z7) reads every disc the owner has and records each of these when present; the census of 2026-12-04 found none | Lend or buy such a disc and run Full (or *Disc census* then the test that uses it); a pre-emphasised disc also lets P3 grade real de-emphasis |
 | The offset refusal (E2's graded path, the one N/A step) | It needs a drive AccurateRip does not list; the rig's BDR-209D is listed, so the step changes nothing there | Run Full on a drive AccurateRip does not list |
 | A second machine and a second distro | 0.8.1's bar is every test green in one run, twice, on two machines and two distros (`CLAUDE.md`, KDD-35); one rig cannot be two | Run Full on a second computer with another distro |

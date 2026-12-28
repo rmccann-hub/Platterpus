@@ -92,6 +92,14 @@ VERB_COST_S: Final[dict[str, float]] = {
     "expect-rip-argv": 1.7,
     "rig-check": 1.3,
     "probe-ripper-wrapper": 1.1,
+    # Not measured: no run has carried these three (TASKS R507). The person's way to
+    # the drive is taken as a minute; the search as any other that finds the offset
+    # (`OFFSET_FINDER_S`), though a press ends it early; and the tray is closed and the
+    # disc started again as in `cycle-tray`, after a look at it. The first five filed
+    # runs replace them.
+    "ready-to-press": 60.0,
+    "press-eject-in-search": 59.5,
+    "record-search-stopped": 20.0,
 }
 
 #: A ``cyanrip`` probe that finds the drive's offset (``-f``), the same mean of the

@@ -21,7 +21,7 @@ import os
 import signal
 import subprocess
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal
@@ -219,6 +219,7 @@ def run_capture(
     cwd: Path | None = None,
     slot: ProbeSlot = "info",
     kill_is_planned: bool = False,
+    on_line: Callable[[str], None] | None = None,
 ) -> tuple[int, str]:
     """Run a one-shot ripper subprocess; return (returncode, combined output).
 
@@ -261,12 +262,19 @@ def run_capture(
     ``error`` an unplanned timeout is: the owner's run of 2026-12-18 had its
     worst level set to error by its own planned kill. Declared, never read off
     the argv: the same command line can be killed on purpose or by accident.
+
+    ``on_line`` hears each line as the ripper writes it, on a reading thread
+    (:meth:`platterpus.killable.KillableCommand.run`); the result is the same.
     """
     argv: list[str] = [binary, *args]
     log.debug("%s: %s (cwd=%s)", tool_name, " ".join(argv), cwd or "inherited")
     try:
         proc = _slot(slot).run(
-            argv, timeout=timeout, stdin_devnull=stdin_devnull, cwd=cwd
+            argv,
+            timeout=timeout,
+            stdin_devnull=stdin_devnull,
+            cwd=cwd,
+            on_line=on_line,
         )
     except (NotADirectoryError, PermissionError) as exc:
         # Only a folder we were asked to enter is ours to explain; anything else

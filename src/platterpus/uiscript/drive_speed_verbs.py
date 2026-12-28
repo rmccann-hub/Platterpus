@@ -36,6 +36,7 @@ from typing import TYPE_CHECKING
 
 from platterpus import drive_speed_compare as dsc
 from platterpus import drive_speed_state as dss
+from platterpus.uiscript import probe_grading
 from platterpus.uiscript.report import Outcome
 
 if TYPE_CHECKING:
@@ -74,6 +75,8 @@ class DriveSpeedVerbsMixin:
         _window: QWidget
         _report: RunReport
         _last_cyanrip_argv: list[str]
+        _last_cyanrip_output: str
+        _ripper_build_number: int | None
 
         def _record(
             self,
@@ -151,6 +154,18 @@ class DriveSpeedVerbsMixin:
             detail += f" ({note})"
         log.info("drive speed %s", detail)
         self._record(step, Outcome.INFO, detail)
+
+    def _do_record_speed_at_exit(self, step: Step) -> None:
+        """What `.42` says came of asking for the drive's best speed again (R507)."""
+        self._record(
+            step,
+            Outcome.INFO,
+            probe_grading.speed_at_exit_words(
+                self._last_cyanrip_argv,
+                self._last_cyanrip_output,
+                self._ripper_build_number,
+            ),
+        )
 
     def _do_compare_drive_speed(self, step: Step) -> None:
         probes = list(getattr(self, "_drive_speed_probes", []))

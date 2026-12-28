@@ -2,11 +2,12 @@
 # TASKS R362, the owner's "Your turns first (Recommended)" of 2026-12-16, and
 # TASKS R388, the owner's "keep it to one return at most" of 2026-12-19. Every
 # step that needs you comes first, while you are there: the disc loop (Z7, Z8,
-# each disc's parts), this, and the eject-button press (X7). This is your last
-# disc change and the run's ONE return: the tray opens, you put back the disc
-# you started with (if it is in already, nothing happens), and a few minutes
-# later X7 may ask you to press the drive's eject button once (only while the
-# tray lock holds). After that the run reads that disc alone for many hours (F
+# each disc's parts), this, and the two eject-button presses (X8 and X7). This is
+# your last disc change and the run's ONE return: the tray opens, you put back the
+# disc you started with (if it is in already, nothing happens), and a few minutes
+# later you are asked to press the drive's eject button twice: while cyanrip
+# searches for the offset (X8, only on `.42` or later) and while a rip reads (X7,
+# only while the tray lock holds). After that the run reads that disc alone for many hours (F
 # to Q) and ENDS BY ITSELF.
 #
 # WHY THERE IS A RETURN AT ALL. The long part (F to Q, about eleven hours on the
@@ -33,9 +34,9 @@
 # the log), which is asserted too.
 #
 # AFTER THE RUN, BY HAND: said here, the last moment you are at the drive.
-log --- Z17. the disc you started with, back: your last disc change; after X7 the run goes on alone ---
+log --- Z17. the disc you started with, back: your last disc change; after X8 and X7 the run goes on alone ---
 run-size full
-log >>> YOUR LAST DISC CHANGE: when the tray opens, put back the disc you started with (if it is in already, the tray stays shut). Stay about five minutes more: X7 may ask you to press the drive's eject button once. Then the run reads that disc alone for many hours and ends by itself; nothing after that needs you.
+log >>> YOUR LAST DISC CHANGE: when the tray opens, put back the disc you started with (if it is in already, the tray stays shut). Stay about ten minutes more: X8 and then X7 may each ask you to press the drive's eject button once, when they say so. Then the run reads that disc alone for many hours and ends by itself; nothing after that needs you.
 log >>> AFTER THE RUN, BY HAND, with that disc still in: run the Close the console mid-rip test (about two minutes). Then suspend the PC and wake it, then run Disc census; restart it, then run Disc census; power it off fully, then run Disc census. Send each test bundle. (The User Guide, Running the full acceptance test, By hand, says each.)
 swap-disc 720 back the disc you started with: the rest of the run reads it alone
 pick-release started 600
