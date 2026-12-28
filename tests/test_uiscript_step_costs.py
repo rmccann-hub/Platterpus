@@ -134,10 +134,31 @@ def test_a_secure_read_is_n_plus_one_reads_up_to_the_retry_ceiling() -> None:
     assert "no length is known" in str(
         step_costs.cyanrip_cost(["-l", "9"], lengths, 1.0)
     )
-    assert step_costs.cyanrip_cost(["-I"], lengths, 1.0) == (
+    assert step_costs.cyanrip_cost(["--version"], lengths, 1.0) == (
         step_costs.PER_STEP_S,
         step_costs.PER_STEP_S,
     )
+
+
+def test_a_section_of_looks_is_priced_by_its_looks() -> None:
+    """The test of 2026-12-28 looked at a disc 30 times in three sections: 6.9
+    minutes, estimated at 5 seconds a section (TASKS R471). A look costs the same
+    with no speed known: it reads the disc's contents, not a track."""
+    source = "\n".join(
+        ["log --- H. ten looks ---", "run-size full"]
+        + ["cyanrip -N -d /dev/sr0 -I (consumer) (diagnostics)"] * 10
+    )
+    figure = run_estimate.estimate_run(
+        parse(source),
+        run_size="full",
+        config=Config(),
+        track_lengths={},
+        rate=None,
+        tick_s=TICK_MS / 1000,
+        wait_cap_s=MAX_WAIT_S,
+    )
+    assert figure.reads_unpriced == 0 and 120 <= figure.low_s <= 160, figure
+    assert run_estimate.MEASURED_OTHER_S["H"] == 5.0, "the premise moved"
 
 
 def test_a_section_code_reused_for_reads_is_priced_by_its_reads() -> None:

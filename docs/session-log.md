@@ -11,6 +11,14 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28, night — the short test read, and building toward 0.7.144
+
+- **The short test answered both questions about `.41`.** One look in 30 left two sectors of a gap undecided, and one raw read decided them (the fork's HW-33). The owner pressed the button, and the rip ended at the first read with no disc, saying the tray was open (HW-34); our report read it with no line unknown (R439, closed). Filed at `2e065e04`, its README under the three headings both sides agreed. The other file sent with it was the one-disc run again, byte for byte the one already filed.
+- **Its one failure was ours, and it was in a sentence.** The request to press the button did not say to keep the same disc in, so the next disc of the test went in and 13 steps were held back (R470). A step that asks a person for something says what must stay as it is, not only what to do.
+- **The transcript had cut out the one line the test was made for** (R471). The ripper's own record had it. The bound was 8,000 characters and the answer 23,083: a bound on output has to be measured against the longest answer worth keeping.
+- **The owner's direction, the same day:** *"what happenes if we are the master application submitting to these sourced? how do we get to be archival quality? this is the answer we want, and we might as well keep to it now"*, and then *"what can you do before i submit my quick run? do that, no release yet"*. It is being built as R468 (the repair before the long re-reads), R469 (copies at once) and R472 (a read chosen for a match is no witness).
+- **Not done:** whether the two shorter runs stand in for the Full acceptance run is still the owner's word to send, and then both sides' to agree. Lap 6 is held.
+
 ## 2026-12-28, later — a short test in place of a long one, if both sides agree
 
 - **The owner asked** *"can we just test what we need and anything else common to be sure?"* Yes: the one-disc run had already shown everything one disc can. Two things about `.41` were left, the button under a rip (HW-34) and a gap of two undecided sectors (HW-33).

@@ -79,6 +79,10 @@ VERB_COST_S: Final[dict[str, float]] = {
 #: A ``cyanrip`` probe that finds the drive's offset (``-f``): 34 s on 2026-10-13.
 OFFSET_FINDER_S: Final[float] = 34.0
 
+#: A ``cyanrip -I``, which reads the disc's contents and searches its gaps and rips
+#: nothing: the median of the 48 filed on 2026-12-28, of 11.7 to 25.6 s (TASKS R471).
+LOOK_S: Final[float] = 14.0
+
 
 def reference_lengths() -> dict[int, float]:
     """``{track: seconds}`` for the reference disc."""
@@ -108,13 +112,16 @@ def cyanrip_cost(
 ) -> tuple[float, float] | str:
     """``(low, high)`` seconds for a ``cyanrip`` step, or why it has none.
 
-    A step that reads no tracks (``-I``, ``--version``, ``-f``) is a probe: the
-    offset finder at :data:`OFFSET_FINDER_S`, any other at :data:`PER_STEP_S`.
+    A step that reads no tracks is a probe: the offset finder (``-f``) at
+    :data:`OFFSET_FINDER_S`, a look at the disc (``-I``) at :data:`LOOK_S`, and one
+    that asks the drive nothing (``--version``) at :data:`PER_STEP_S`.
     """
     if "-f" in args or "--find-drive-offset" in args:
         return OFFSET_FINDER_S, OFFSET_FINDER_S
+    if "-I" in args:
+        return LOOK_S, LOOK_S
     spec = _flag_value(args, "-l")
-    if spec is None or "-I" in args:
+    if spec is None:
         return PER_STEP_S, PER_STEP_S
     if multiple is None or not math.isfinite(multiple) or multiple <= 0:
         return "this drive's reading speed is not known"

@@ -49,6 +49,12 @@ ALBUMS: tuple[tuple[str, str], ...] = (
     ("second reader", "secondreader"),
     ("securing cancel", "securingcancel"),
     ("unknown disc", "unknowndisc"),
+    # The short test of round 48 (`docs/rig-scripts/round48short.txt`, filed
+    # 2026-12-28): its four rips.
+    ("short eject button", "shortejectbutton"),
+    ("short after eject", "shortaftereject"),
+    ("short unknown disc", "shortunknowndisc"),
+    ("short securing cancel", "shortsecuringcancel"),
     # 0.7.141's Full acceptance run (filed 2026-12-26), the first to be given a
     # home-written disc and two discs of one set: a set's disc keeps the name of
     # its own folder, `Disc 3`, inside the album's (TASKS R330, R431).
