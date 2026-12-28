@@ -17,6 +17,7 @@ from platterpus.failed_reads_report import TrackDriveReadsFields
 from platterpus.kept_tracks import KeptTracksBlock
 from platterpus.media_change import MediaChangeBlock
 from platterpus.other_reads import OtherReadsBlock
+from platterpus.parsers.cyanrip_final_tags import FinalTagsBlock
 from platterpus.parsers.pregap_peak import PregapPeakBlock
 from platterpus.pregap_reread import PregapRereadBlock
 from platterpus.pregap_search import PregapSearchBlock
@@ -143,6 +144,9 @@ class RipBlock(TypedDict):
     lock_at_exit: LockAtExitBlock
     #: v61 (R475): `.42`'s `Speed at exit:` as printed; null when it was not.
     speed_at_exit: str | None
+    #: v61 (R515): `.42`'s `Final tags:` and the files its last step failed on;
+    #: null where the log states neither, never "every file has them".
+    final_tags: FinalTagsBlock | None
     #: v60 (R439): what the log says of a disc that left the drive under the rip
     #: (`media_change.py`); `not_printed` is never "the disc stayed".
     media_change: MediaChangeBlock

@@ -64,6 +64,10 @@ from platterpus.kept_read import NOT_PRESENT as KEPT_READ_NOT_PRESENT
 from platterpus.kernel_link import link_report_block
 from platterpus.paranoia_scope import counts_block
 from platterpus.parsers import pregap_peak
+from platterpus.parsers.cyanrip_final_tags import (
+    final_tags_block,
+    final_tags_findings,
+)
 from platterpus.parsers.cyanrip_run_notes import speed_at_exit_findings
 from platterpus.parsers.rip_log import (
     DRIVE_FACT_NOT_PRESENT,
@@ -121,6 +125,7 @@ from platterpus.track_proof import (
 from platterpus.track_record import record_block, track_record, track_record_among
 from platterpus.track_record_sources import (
     chase_attempts_by_track,
+    keeps_finished_tracks,
     repaired_tracks_by_number,
 )
 from platterpus.tray_lock_report import findings as tray_lock_findings
@@ -1112,6 +1117,9 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Nothing sends it: `sent` is always false.
 #      Also v61, unreleased (TASKS R475): `rip.speed_at_exit`, `.42`'s `Speed at
 #      exit:` line as printed, and the info issue `drive_speed_not_put_back`.
+#      Also v61, unreleased (TASKS R515): `rip.final_tags`, `.42`'s count of the
+#      files given the tags only a rip's end knows and the files that failed, the
+#      issue `album_replaygain_missing`, and `final_tag_writes_failed`.
 #      Also v61, unreleased (TASKS R473): an `artifacts` text over 512 KB keeps its
 #      start AND its end, a line between them counting the bytes left out; it kept
 #      the first 512 KB alone until now. `truncated`, `bytes` and `sha256` mean what
@@ -2453,6 +2461,14 @@ def _build(
             health_findings(rip_log)
             + unreadable_findings(unreadable)
             + written_whole.findings(rip_log)
+            # `.42`: files without the album's ReplayGain (R515). A log with finished
+            # tracks and no end is a killed rip's, and only such a build keeps them.
+            + final_tags_findings(
+                getattr(rip_log, "final_tags", None),
+                killed_with_finished_tracks=bool(getattr(rip_log, "tracks", ()))
+                and getattr(rip_log, "rip_completed", None) is None
+                and keeps_finished_tracks(getattr(rip_log, "log_creator", "") or ""),
+            )
             # A second format's failure is as visible as the first's (R216).
             + extra_format_findings(_derived_extras(derived_extras_result))
         ),
@@ -2926,6 +2942,8 @@ def _rip_block(
         "lock_at_exit": lock_at_exit_block(getattr(rip_log, "lock_at_exit", None)),
         # v61 (R475): what came of asking for the drive's best speed again.
         "speed_at_exit": getattr(rip_log, "speed_at_exit", "") or None,
+        # v61 (R515): which files got the tags cyanrip adds at the end.
+        "final_tags": final_tags_block(getattr(rip_log, "final_tags", None)),
         # v60 (R439): the lines a disc that leaves the drive mid-rip brings.
         "media_change": media_change.report_block(
             getattr(rip_log, "media_change", None)

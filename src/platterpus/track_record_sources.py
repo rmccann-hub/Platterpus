@@ -147,6 +147,24 @@ def fork_build_number(ripper_version: str) -> int | None:
     return int(match.group("n")) if match else None
 
 
+#: The first fork build that writes each track's file when the track is done (its
+#: US-102; round 48 laps 8 and 9, condition G5). Before it every file was written after
+#: the album's last track, so a kill emptied them all, the finished ones too. A build of
+#: the same number at `cyanrip@7ba72e8c` lacks the cure and was never published.
+KEEPS_FINISHED_TRACKS_FROM: Final[int] = 42
+
+
+def keeps_finished_tracks(ripper_version: str) -> bool:
+    """Does this build keep the finished tracks of a rip that is killed?
+
+    False for an older fork build, stock cyanrip, and a build nobody could name: the
+    greater cost is then said, so no one presses *Force stop* on a promise the
+    installed ripper does not keep. Never raises.
+    """
+    build = fork_build_number(ripper_version)
+    return build is not None and build >= KEEPS_FINISHED_TRACKS_FROM
+
+
 def prints_every_other_read(ripper_version: str) -> bool:
     """Does this build print an ``Other read:`` line for every ``-Z`` read not kept?
 

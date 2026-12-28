@@ -11,6 +11,16 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28, afternoon — the fork's lap 9, and `.42` built here
+
+- **The fork accepts the one condition we kept the round open for** (its lap 9 S4): `.42` writes each track when it is done, and again at the end with the album's ReplayGain. The owner: *"lap 9 is out, read it and write the closing lap"*, and *"merge, do all you can, test all. make january 4th easy"*.
+- **`.42` was built here and tried before our `GO` was written**, from `cyanrip@1cac8a8a`: its three kill tests pass on our build, and their logs are what our tests now read, not lines typed from the lap.
+- **The log of our own run found what the lap could not say**: with the reader as it was, `Final tags:` was an unrecognised line on every good `.42` rip, so each report would have been marked (R515). The fork had run our parser too and saw rightly that nothing broke; that is a smaller question than whether anything is said wrongly.
+- **What a sudden stop costs goes by the build that is installed** (R513), and by the greater cost where the build is not known.
+- **Two faults of ours, caught by going through the real thing.** The audit asked the report for the ripper's version in a block that does not hold it, so the new wording would never have been used; a test that builds the report from the log found it, and one with a report typed by hand would have passed. And the button's tooltip was set when a rip starts, though the button is only there after a cancel; it is set where it is offered now.
+- **The whole suite found three things the chosen tests had not**: the new tooltip went round the helper that keeps text plain, a list of test cases was computed where our rule wants it written out, and the three new logs retired an exemption (`read_libraries`). Three window checks failed only because a file was edited while they ran; run again on a still tree, all pass.
+- **The fork's pull request with lap 9 was stopped by one check**, and the cause was not in `.42`: a test that plants a fault looked for one place in the source by its text, and that text was there twice. The fork has given it a marker of its own, and brought the unmerged lap 9 up to date with that.
+
 ## 2026-12-28, midday — lap 8 goes out, and the round stays open
 
 - **One look for the owner's public projects comes in 0.7.145** (R514), on their word: *"yes, do the shared look in 0.7.145"*. The session that keeps their skills had sent it, with the places it had seen. A search of our windows for the same thing found two dates and clocks more than its two.
