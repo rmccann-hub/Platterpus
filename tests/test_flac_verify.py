@@ -13,13 +13,81 @@ from pathlib import Path
 
 import pytest
 
+from platterpus import diagnostics
+from platterpus.adapters import at_once, tool_run
 from platterpus.adapters import flac_verify as fv
-from platterpus.adapters import tool_run
 from platterpus.adapters.flac_verify import FlacVerifyResult, verify_flac_files
 from platterpus.adapters.tool_run import ToolRun
 from platterpus.workers.flac_verify_worker import verify_rip_dir
 
 # --- adapter: verify_flac_files -------------------------------------------
+
+
+def _out_of_order(failing: dict[str, ToolRun], count: int) -> tool_run.ToolRunner:
+    """A runner whose first file ends last, so completion order is not file order."""
+    others_done = threading.Semaphore(0)
+
+    def runner(argv: list[str]) -> ToolRun:
+        name = Path(argv[-1]).name
+        if name == "01.flac":
+            for _ in range(count - 1):
+                assert others_done.acquire(timeout=10)
+        others_done.release()
+        return failing.get(name, ToolRun.of(0))
+
+    return runner
+
+
+def test_several_at_once_give_the_one_at_a_time_answer_and_record(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The result AND the report's diagnostics, in the files' order (TASKS R512).
+
+    Two files fail and the first ends last. The answer, and what went on the
+    record, must be what a plain loop gave.
+    """
+    files = [Path(f"{n:02d}.flac") for n in range(1, 9)]
+    failing = {
+        "01.flac": ToolRun.of(1, "01: got error while decoding"),
+        "06.flac": ToolRun.of(1, "06: MD5 signature mismatch"),
+    }
+    seen: dict[int, tuple[FlacVerifyResult, list[str]]] = {}
+    for at_a_time in (1, 4):
+        monkeypatch.setattr(at_once, "files_at_once", lambda n=at_a_time: n)
+        diagnostics.default_log().clear()
+        # Alone, the first file cannot wait for the others: it is first.
+        runner = _out_of_order(failing, 8 if at_a_time > 1 else 1)
+        result = verify_flac_files(files, runner=runner)
+        seen[at_a_time] = (
+            result,
+            [d.detail for d in diagnostics.default_log().items()],
+        )
+    assert seen[1] == seen[4]
+    assert seen[4][0].checked == 8
+    assert [p.name for p in seen[4][0].failures] == ["01.flac", "06.flac"]
+    assert ["01" in seen[4][1][0], "06" in seen[4][1][1]] == [True, True]
+
+
+@pytest.mark.parametrize("at_a_time", [1, 2, 4])
+def test_flac_gone_half_way_blames_no_file_however_many_are_in_hand(
+    monkeypatch: pytest.MonkeyPatch, at_a_time: int
+) -> None:
+    """The third file finds no `flac`. Later files that were begun beside it are
+    not counted, not blamed, and not on the record: a plain loop never saw them."""
+    monkeypatch.setattr(at_once, "files_at_once", lambda: at_a_time)
+    diagnostics.default_log().clear()
+
+    def runner(argv: list[str]) -> ToolRun:
+        number = int(Path(argv[-1]).stem)
+        if number < 3:
+            return ToolRun.of(0)
+        return ToolRun.failed_to_run("'flac' not found", tuple(argv))
+
+    files = [Path(f"{n:02d}.flac") for n in range(1, 13)]
+    result = verify_flac_files(files, runner=runner)
+    assert result.checked == 2 and result.failures == ()
+    assert "'flac' not found" in (result.error or "")
+    assert len(diagnostics.default_log().items()) == 1
 
 
 def test_the_real_runner_captures_exit_code_argv_and_complete_output(
@@ -41,6 +109,10 @@ def test_the_real_runner_captures_exit_code_argv_and_complete_output(
     monkeypatch.setattr(tool_run.subprocess, "run", lambda *a, **k: _Proc())
     with caplog.at_level(logging.WARNING):
         run = fv._default_runner(["flac", "--test", "x.flac"])
+        # The pass puts it on the record, not the runner: once, in the files' order.
+        diagnostics.default_log().clear()
+        fv.verify_flac_files([Path("x.flac")])
+    assert len(diagnostics.default_log().items()) == 1
 
     assert run.exit_code == 1
     assert run.argv == ("flac", "--test", "x.flac")

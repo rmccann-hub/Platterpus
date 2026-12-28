@@ -17,6 +17,13 @@ it did: a copy in progress is a hidden temporary file, never a half-made one.
 **The files' order is kept where it shows.** Results come back in the order of
 the files, whichever finished first, so a report or a log reads the same as when
 the work was done one file at a time.
+
+**One allowance for the whole program** (TASKS R512). After a rip, several steps
+that work this way run beside each other (the FLAC check, the CTDB check). Each
+taking its own few threads would fill every core twice over and make the computer
+crawl. So the helping threads share one allowance (:data:`TURNS`): each step always
+has the thread it was started on, and the helpers take turns, a file each, so a
+step that is alone gets them all and one that ends hands them on.
 """
 
 from __future__ import annotations
@@ -48,51 +55,54 @@ def files_at_once() -> int:
     return max(1, min(MOST_AT_ONCE, usable - 1))
 
 
-def run_at_once[In, Out](
-    work: Callable[[In], Out],
-    items: Sequence[In],
-    *,
-    limit: int | None = None,
-    stop_after: Callable[[Out], bool] | None = None,
-) -> list[Out | None]:
-    """``work(item)`` for each item, at most ``limit`` at a time; results in order.
+class HelperTurns:
+    """How many helping threads may be at work at one moment, in the whole program.
 
-    ``limit`` defaults to :func:`files_at_once`. When ``stop_after`` says yes to a
-    result, no further item starts; those already started finish. An item that
-    never started is ``None`` in the list, so a caller cannot take it for done.
-
-    An exception from ``work`` also stops new items, and the first one (in item
-    order) is raised here once every started item has ended, as a plain loop
-    would have raised it.
+    One fewer than :func:`files_at_once`, because the thread that asked works too.
+    ``changed`` guards the count and, for every user, the list its helpers take
+    from, so "is there work?" and "is it my turn?" are asked in one breath and no
+    thread sleeps through the answer changing. It is held only for that question,
+    never while a file is worked on.
     """
-    results: list[Out | None] = [None] * len(items)
-    errors: list[tuple[int, BaseException]] = []
-    lock = threading.Lock()
-    waiting = iter(range(len(items)))
-    stopped = threading.Event()
 
-    def take() -> int | None:
-        with lock:
-            return None if stopped.is_set() else next(waiting, None)
+    def __init__(self) -> None:
+        self.changed: threading.Condition = threading.Condition()
+        self._working: int = 0
 
-    def loop() -> None:
-        while (index := take()) is not None:
-            try:
-                result = work(items[index])
-            except BaseException as exc:  # noqa: BLE001 — raised again by the caller's thread
-                with lock:
-                    errors.append((index, exc))
-                stopped.set()
-                return
-            results[index] = result
-            if stop_after is not None and stop_after(result):
-                stopped.set()
+    def next_item(
+        self, take: Callable[[], int | None], over: Callable[[], bool]
+    ) -> int | None:
+        """Wait for a turn and an item; the item's number, or None when it is over.
 
-    # This thread works too, so one file at a time needs no other thread, and a
-    # system that will give us no more threads still gets every file done.
-    count = min(len(items), max(1, files_at_once() if limit is None else limit))
+        ``take`` gives the next item's number and marks it as begun, or None when
+        there is none just now. ``over`` says that there never will be. Both are
+        asked with ``changed`` held. Pair it with :meth:`give_back`.
+        """
+        with self.changed:
+            while not over():
+                if self._working < files_at_once() - 1:
+                    index = take()
+                    if index is not None:
+                        self._working += 1
+                        return index
+                self.changed.wait()
+        return None
+
+    def give_back(self) -> None:
+        """This helper's file is done: the turn is anybody's."""
+        with self.changed:
+            self._working -= 1
+            self.changed.notify_all()
+
+
+#: The one allowance (see the module docstring).
+TURNS: Final[HelperTurns] = HelperTurns()
+
+
+def start_helpers(count: int, loop: Callable[[], None]) -> list[threading.Thread]:
+    """``count`` daemon threads running ``loop``, or as many as the system gives."""
     helpers: list[threading.Thread] = []
-    for number in range(1, count):
+    for number in range(1, count + 1):
         helper = threading.Thread(
             target=loop, name=f"platterpus-file-{number}", daemon=True
         )
@@ -102,6 +112,81 @@ def run_at_once[In, Out](
             log.warning("no thread for a file at once; going on with %d", number)
             break
         helpers.append(helper)
+    return helpers
+
+
+def run_at_once[In, Out](
+    work: Callable[[In], Out],
+    items: Sequence[In],
+    *,
+    limit: int | None = None,
+    stop_after: Callable[[Out], bool] | None = None,
+) -> list[Out | None]:
+    """``work(item)`` for each item, a few at a time; the results in item order.
+
+    A few is :func:`files_at_once`, helpers shared with whatever else works this
+    way just then (:data:`TURNS`). ``limit`` instead gives this one call that many
+    threads of its own. When ``stop_after`` says yes to a
+    result, no further item starts; those already started finish. An item that
+    never started is ``None`` in the list, so a caller cannot take it for done.
+    Items start in order, so every item before one that started has started too.
+
+    An exception from ``work`` also stops new items, and the first one (in item
+    order) is raised here once every started item has ended, as a plain loop
+    would have raised it.
+    """
+    results: list[Out | None] = [None] * len(items)
+    errors: list[tuple[int, BaseException]] = []
+    waiting = 0  # the first item nobody has begun
+    stopped = False
+
+    # Asked with `TURNS.changed` held, as are the two names above.
+    def over() -> bool:
+        return stopped or waiting >= len(items)
+
+    def take() -> int | None:
+        nonlocal waiting
+        if over():
+            return None
+        waiting += 1
+        if over():
+            TURNS.changed.notify_all()  # no more: the helpers waiting may go
+        return waiting - 1
+
+    def take_now() -> int | None:
+        with TURNS.changed:
+            return take()
+
+    def do(index: int) -> None:
+        nonlocal stopped
+        stop = False
+        try:
+            result = work(items[index])
+            results[index] = result
+            stop = stop_after is not None and stop_after(result)
+        except BaseException as exc:  # noqa: BLE001 — raised again by the caller's thread
+            errors.append((index, exc))
+            stop = True
+        if stop:
+            with TURNS.changed:
+                stopped = True
+                TURNS.changed.notify_all()
+
+    def loop() -> None:
+        while (index := take_now()) is not None:
+            do(index)
+
+    def help_out() -> None:
+        while (index := TURNS.next_item(take, over)) is not None:
+            try:
+                do(index)
+            finally:
+                TURNS.give_back()
+
+    # This thread works too, so one file at a time needs no other thread, and a
+    # system that will give us no more threads still gets every file done.
+    count = min(len(items), max(1, files_at_once() if limit is None else limit))
+    helpers = start_helpers(count - 1, help_out if limit is None else loop)
     loop()
     for helper in helpers:
         helper.join()
@@ -110,4 +195,11 @@ def run_at_once[In, Out](
     return results
 
 
-__all__ = ["MOST_AT_ONCE", "files_at_once", "run_at_once"]
+__all__ = [
+    "MOST_AT_ONCE",
+    "TURNS",
+    "HelperTurns",
+    "files_at_once",
+    "run_at_once",
+    "start_helpers",
+]

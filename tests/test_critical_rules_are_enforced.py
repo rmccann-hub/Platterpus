@@ -1215,7 +1215,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     "adapters/flac_rewrite.py": 329,
     # 318 (2026-12-03, TASKS R201-R203): born over 300 by `pcm_digest_of_files` (TASKS R201), the whole-disc image's proof: the tracks' PCM hashed end to end as one stream through the same decoder `_default_hasher` already is, so it lives beside it.
     # **318 -> 322** (2026-12-05, TASKS R217: the lossless list is the transcode adapter's, so ALAC and AIFF are proved bit-identical the day they are made)
-    "adapters/derived_verify.py": 322,
+    # **322 -> 330** (2026-12-28, TASKS R512: a few files at a time, so each file's outcome is a value put back in the files' order)
+    "adapters/derived_verify.py": 330,
     # 383 (2026-10-26, TASKS R88, the owner's interim): born over 300. **Kept as one module deliberately**: one job,
     # predicting every name a rip needs and refusing one over 255 bytes. Most of
     # its length is the citation for each thing cyanrip adds that the renderer

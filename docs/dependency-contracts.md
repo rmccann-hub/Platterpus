@@ -724,7 +724,8 @@ mix-up came from.)*
   stored MD5. Exit 0 = clean. `--silent` is deliberately not passed: it would
   suppress the message that explains a failure, which is kept per file. A
   missing `flac` binary aborts the pass with `error` set (reported, never
-  raised, and never read as a corrupt file). Bounded by a timeout.
+  raised, and never read as a corrupt file). Bounded by a timeout. A few files
+  at a time (`adapters/at_once.py`), the result and the record in the files' order.
 
 *(A `flac -8` re-compression adapter was listed here. It was removed on
 2026-10-07 with the "Re-compress FLACs" setting: cyanrip already writes FLAC at
@@ -880,6 +881,9 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
 
 - `ffmpeg -nostdin -hide_banner -nostats -i <flac> -map 0:a -af <hdcd filter> -f null -`
   writes nothing; the `hdcd` filter's own summary line on stderr is read, and never raises.
+- A few files at a time (`adapters/at_once.py`), the answers in the files' order. The line
+  begins with the filter's address in memory (`[Parsed_hdcd_1 @ 0x55ddbbb0f440]`), which is
+  new at every start of ffmpeg: two looks at one file differ there, and nowhere else.
 
 ## ffmpeg — derived-file verification (`adapters/derived_verify.py`)
 
@@ -887,7 +891,8 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   derived WavPack, WAV, ALAC or AIFF (and the FLAC master) to canonical CD PCM
   (s16le) on stdout and hash it, proving the derived file bit-identical to the
   master; MP3, AAC, Opus and Vorbis are checked as decoding cleanly to the end
-  (lossy by design — Critical rule #4). Watchdog timeout; never raises.
+  (lossy by design — Critical rule #4). Watchdog timeout; never raises. A few
+  files at a time (`adapters/at_once.py`), each derived file with its master.
 
 ## sigstore — release build-attestation check (`update_attestation.py`)
 
