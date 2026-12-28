@@ -31,16 +31,23 @@ echo; echo "== preflight =="
 optional ~/Applications/platterpus-x86_64.AppImage --doctor > "$OUT/doctor.txt" 2>&1
 optional tail -3 "$OUT/doctor.txt"
 
-# Where the app keeps its log and a script run's folder: the one folder in
-# Downloads since TASKS R442, the hidden one before it.
-APPLOGS="$(xdg-user-dir DOWNLOAD 2>/dev/null || true)"
-if [ -z "$APPLOGS" ] || [ "${APPLOGS%/}" = "$HOME" ]; then APPLOGS="$HOME/Downloads"; fi
-APPLOGS="$APPLOGS/output-platterpus/logs"
+# Where the app keeps a script run's folder, in the one folder in Downloads, and
+# its log, in the state folder (TASKS R508). 0.7.143 kept the log in Downloads too,
+# and older versions kept both in ~/.local/share.
+OUTPUT="$(xdg-user-dir DOWNLOAD 2>/dev/null || true)"
+if [ -z "$OUTPUT" ] || [ "${OUTPUT%/}" = "$HOME" ]; then OUTPUT="$HOME/Downloads"; fi
+OUTPUT="$OUTPUT/output-platterpus"
+APPLOGS="${XDG_STATE_HOME:-$HOME/.local/state}/platterpus"
+[ -f "$APPLOGS/log.txt" ] || APPLOGS="$OUTPUT/logs"
 [ -d "$APPLOGS" ] || APPLOGS="$HOME/.local/share/platterpus"
 
 echo; echo "== script transcripts =="
-if [ -d "$APPLOGS/uiscript" ]; then
-  cp -r "$APPLOGS/uiscript" "$OUT/uiscript"   # required: it is the point
+for run in "$OUTPUT"/tests/scriptrun* "$APPLOGS/uiscript"; do
+  [ -d "$run" ] || continue
+  mkdir -p "$OUT/uiscript"
+  cp -r "$run" "$OUT/uiscript/"   # required: it is the point
+done
+if [ -d "$OUT/uiscript" ]; then
   find "$OUT/uiscript" -type f | sed "s|$OUT/|  |"
 else
   echo "  none found — was a script run on this machine?"

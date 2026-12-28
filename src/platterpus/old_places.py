@@ -3,9 +3,9 @@
 
 Until 2026-12-26 the app's log, its rotations and the small histories beside it
 (drive speeds, setup runs, a run's section times, each drive's setup record) were
-in a hidden folder, ``~/.local/share/platterpus``. They are now in ``logs/`` in the
-one folder of files Platterpus makes (`paths.OUTPUT_DIR`; the owner: *"bundles,
-logs, etc, should all be in 1 location"*, TASKS R442).
+in ``~/.local/share/platterpus``. They are now in the state folder (`paths.LOG_DIR`,
+TASKS R508), with copies in the one folder of files Platterpus makes. 0.7.143 kept them
+in that one folder; `log_copies.take_back` is what moves those.
 
 Called once, as logging starts and before the log file is opened, so the history
 goes on instead of beginning again. **Only files directly in the old folder move.**

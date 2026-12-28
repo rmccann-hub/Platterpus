@@ -667,11 +667,14 @@ in the folder of files to send (Help → Report a problem → Open the folder of
 
 ## Cleaning up old files (Tools → Clean up old files…)
 
-Everything Platterpus makes that is not music or a setting is in one folder,
-`~/Downloads/output-platterpus/`: the files to send (`bundles`), the app's log and
-its histories (`logs`), and one folder per test run (`tests`). This window lists
-the old ones, by kind, with their size and when they last changed. Pick how old
-with **List**, untick anything you want to keep, and press **Move to the Trash**.
+Everything Platterpus makes for you to look at or send is in one folder,
+`~/Downloads/output-platterpus/`: the files to send (`bundles`), copies of the app's
+logs (`logs`), and one folder per test run (`tests`). The app needs none of it, so
+you can delete the whole folder at any time, and it comes back when there is
+something to put in it. The logs themselves are in `~/.local/state/platterpus/`,
+where Linux programs keep theirs. This window lists the old files of both places, by
+kind, with their size and when they last changed. Pick how old with **List**, untick
+anything you want to keep, and press **Move to the Trash**.
 You can restore a file from the Trash until you empty it, and emptying it is what
 frees the space. The one exception is the group of temporary files a crash left
 behind: those are deleted, because nothing in them can be used again.
@@ -810,10 +813,10 @@ older setup.
   test run's **test bundle**, every one named for what it is and when
   (`platterpusReportbundle…`, `platterpusDisccensus…`). Each already carries
   the app log, so one file is all you attach. **Help → Report a problem → Open logs folder** opens
-  the folder containing `log.txt` itself, and `problems.txt`: only the warnings,
-  errors and crashes, which is the quicker one to read. That one is kept in
-  `~/.local/state/platterpus/` too, where Linux programs keep their logs, so
-  emptying your Downloads folder does not lose it. For a *verbose* log, turn on
+  a folder with a fresh copy of `log.txt`, and of `problems.txt`: only the warnings,
+  errors and crashes, which is the quicker one to read. The app keeps its own in
+  `~/.local/state/platterpus/`, where Linux programs keep their logs, so emptying
+  your Downloads folder loses nothing. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then send the next
   bundle — the log records every step (off by default to keep the log light).
 - **If a rip failed** → the album folder also holds a `.platterpus.json`. A rip that

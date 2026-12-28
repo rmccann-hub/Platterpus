@@ -381,7 +381,7 @@ def test_sizes_read_as_people_write_them(count: int, text: str) -> None:
 
 def test_the_real_places_are_the_ones_the_app_writes_to() -> None:
     real = Places.current(None)
-    assert real.logs == paths.LOG_DIR
+    assert real.logs == paths.LOG_COPIES_DIR
     assert real.to_send == paths.SEND_DIR
     assert real.tests == paths.TESTS_DIR
     assert paths.OLD_LOG_DIR in real.old_folders()

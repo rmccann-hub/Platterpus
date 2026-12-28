@@ -2,13 +2,14 @@
 """A log file that says which build wrote it, and that comes back when it is deleted.
 
 Both of the app's logs are this class: ``log.txt`` (`logging_setup`) and the problem
-log with its copy (`problem_log`).
+log (`problem_log`).
 
 **Why it comes back.** A program goes on writing to a file after the file is deleted:
-the lines land in something no name leads to, and vanish when the program ends. The
-logs are in the person's own Downloads folder since TASKS R442, which people empty,
-so an emptied Downloads folder used to end the log of everything after it, without a
-word (TASKS R462). Now each record first checks that the file is still there.
+the lines land in something no name leads to, and vanish when the program ends. In
+0.7.143 the logs were in the person's own Downloads folder, which people empty, and an
+emptied one ended the log of everything after it, without a word (TASKS R462). Now each
+record first checks that the file is still there, and a missing one is made again, folder
+and all, from its copy when there is one (`log_copies`).
 
 **Why it must also be told to stop.** An uninstall removes these folders for good
 while the app is running. A log that came back then would leave a folder behind after
@@ -23,7 +24,11 @@ import os
 import shutil
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from typing import TextIO
+from typing import Final, TextIO
+
+#: The Base Directory Specification asks for a missing folder of its own to be made
+#: for its owner alone.
+FOLDER_MODE: Final[int] = 0o700
 
 
 class LogFile(RotatingFileHandler):

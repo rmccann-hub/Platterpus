@@ -2104,10 +2104,12 @@ class MainWindow(
         open_path_externally(folder, parent=self, what="folder of files to send")
 
     def _on_open_logs_folder(self) -> None:
-        """Help → Report a problem → Open logs folder: reveal the app's log directory.
+        """Help → Report a problem → Open logs folder: reveal the copies of the logs.
 
-        Opens the folder (not the file) so the user can grab `log.txt` and any
-        rotated logs to share when reporting a problem — no terminal needed.
+        Opens the folder (not the file) so the user can grab `log.txt` to share when
+        reporting a problem — no terminal needed. The copies, not the folder the app
+        writes in: that one is hidden, so an "attach a file" window does not show it
+        (TASKS R508). They are made again now, off this thread.
         Hands off to the desktop's file manager via QDesktopServices (which is
         non-blocking: it spawns the file manager and returns). Falls back to a
         dialog showing the path if no file manager is wired up — that fallback
@@ -2115,13 +2117,15 @@ class MainWindow(
         viewer's "Open externally" get it too; they were written without it and
         were silently dead on a desktop with no handler.
         """
-        from platterpus.paths import LOG_DIR
+        from platterpus import log_copies, paths
         from platterpus.ui.external_open import open_path_externally
 
-        # The dir may not exist yet if nothing has been logged — create it so the
-        # file manager has something to open (cheap: one mkdir, GUI-thread safe).
+        # It may have been deleted — create it so the file manager has something to
+        # open (cheap: one mkdir, GUI-thread safe).
+        folder = paths.LOG_COPIES_DIR
         try:
-            LOG_DIR.mkdir(parents=True, exist_ok=True)
+            folder.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            log.warning("could not create log dir %s: %s", LOG_DIR, exc)
-        open_path_externally(LOG_DIR, parent=self, what="logs folder")
+            log.warning("could not create %s: %s", folder, exc)
+        log_copies.refresh_soon()
+        open_path_externally(folder, parent=self, what="logs folder")

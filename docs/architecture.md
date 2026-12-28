@@ -693,8 +693,9 @@ comments accurate too — they document *which* mixin owns each concern).
   `x is not None` / `isinstance(...)` for mypy, and
   `tests/test_critical_rules_are_enforced.py::test_asserts_in_src_only_narrow_types`
   refuses anything else.
-- **Use the `logging` module, never `print`.** The user's log lives at
-  `~/Downloads/output-platterpus/logs/log.txt` — the first thing to ask for in a bug
+- **Use the `logging` module, never `print`.** The app's log is
+  `~/.local/state/platterpus/log.txt`; a person finds a copy of it in
+  `~/Downloads/output-platterpus/logs/`, the first thing to ask for in a bug
   report (the Settings *debug logging* toggle raises it to verbose DEBUG). Log
   at the right level: `debug` for probe detail, `info` for lifecycle,
   `warning` for recoverable failures, `exception` for unexpected ones.
@@ -718,7 +719,7 @@ comments accurate too — they document *which* mixin owns each concern).
 - **Two audiences, two artifacts (maintainer's call, 2026-07-01).** Platterpus's
   app log lands in exactly two places — *not* redundant — and there is **no**
   standalone `.platterpus.log` sidecar:
-  1. **Global** `~/Downloads/output-platterpus/logs/log.txt` — a `LogFile` (`log_files.py`)
+  1. **Global** `~/.local/state/platterpus/log.txt` — a `LogFile` (`log_files.py`)
      installed once at startup by `logging_setup.configure_logging`, capturing
      every line since launch across *all* rips and *before any rip starts*. It's
      the cross-session catch-all for **program-level failures** — the only record
@@ -874,13 +875,22 @@ captured, enumerated in the JSON, and *invisible* in the one file most bug repor
 contain. Failure records land at ERROR or WARNING; `tests/test_diagnostics.py`
 asserts the level, not merely that something was logged.
 
-**`problems.txt` — the problems alone, in two places** (`problem_log.py`; the owner,
-2026-12-27, TASKS R462). Every record at WARNING and above, in
-`~/.local/state/platterpus/`, where the XDG specification puts logs, and beside
-`log.txt`. Either file is made again from the other, at the start and while the app
-runs, because people empty Downloads. **A log file is opened again when it is deleted
-under us** (`log_files.LogFile`): until then the records went on into a file with no
-name and vanished. **So what removes a folder of ours for good first calls
+**`problems.txt` — the problems alone** (`problem_log.py`; the owner, 2026-12-27, TASKS
+R462): every record at WARNING and above, beside `log.txt`.
+
+**The app works from its own folder; Downloads holds copies** (`log_copies.py`; the
+owner, 2026-12-28, TASKS R508). Both logs and every history are written and read in
+`paths.LOG_DIR` alone, `~/.local/state/platterpus/`, where the XDG specification puts
+logs. `log_copies.refresh` puts duplicates in `paths.LOG_COPIES_DIR` when the app
+starts, after each file to send, and as it closes; nothing reads them back except
+`take_back`, at the start, for a file the app's own folder has lost. So either folder
+can be deleted, open or closed: what is left makes the other again, and with both gone
+the app starts from nothing. **A new history file goes in `LOG_DIR`** and is copied by
+its name (`log_copies.is_ours`); read it as if it may not be there.
+
+**A log file is opened again when it is deleted under us** (`log_files.LogFile`), from
+its copy when there is one: until R462 the records went on into a file with no name and
+vanished. **So what removes a folder of ours for good first calls
 `log_files.let_go`**, or the log puts the folder back after the uninstaller said that
 everything was gone.
 
@@ -1417,15 +1427,18 @@ location"*; TASKS R442, `PLANNING.md` KDD-54):
 | Folder | What is in it | Constant |
 |---|---|---|
 | `bundles/` | the files to send, each one named for what it is and when | `paths.SEND_DIR` |
-| `logs/` | the app's log, its histories, and cyanrip's record of each rip | `paths.LOG_DIR` |
+| `logs/` | copies of the app's logs and histories; the app's own are in the state folder (§3.7a) | `paths.LOG_COPIES_DIR` |
 | `tests/` | one folder per test run | `paths.TESTS_DIR` |
 
+**It is output only** (the owner, 2026-12-28, R508): nothing the app needs is kept here,
+and any part of it may be deleted at any time.
+
 Downloads is where the desktop says it is (`user_dirs.py`), not a name we assume.
-`old_places.py` moves an older version's log there at the first start.
+`old_places.py` and `log_copies.take_back` move an older version's logs to the state
+folder at the first start.
 **Extending it:** a new kind of generated file goes in one of the three, and gets a
 line in `old_files.py` so *Tools → Clean up old files…* can clear it; a file the app
-must not lose goes with the settings, because people empty Downloads; the one log
-kept for that reason, `problems.txt`, is in the standard state folder as well (§3.7a).
+reads back goes in the state folder, and one it must never lose goes with the settings.
 **Not in it,
 on the owner's word the same day:** the app, its dependencies, the settings and the
 music, each in its usual place or the one the person chose. Nothing may remove the

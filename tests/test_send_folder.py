@@ -459,6 +459,7 @@ def test_a_script_runs_own_bundle_carries_what_a_session_bundle_does(
     config = tmp_path / "config.toml"
     config.write_text('output_format = "flac"\n', encoding="utf-8")
     monkeypatch.setattr(paths, "LOG_PATH", data / "log.txt")
+    monkeypatch.setattr(paths, "TESTS_DIR", tmp_path / "tests")
     monkeypatch.setattr(paths, "CONFIG_PATH", config)
     monkeypatch.setattr(paths, "SEND_DIR", tmp_path / "send")
 

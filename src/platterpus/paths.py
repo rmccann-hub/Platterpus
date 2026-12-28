@@ -79,20 +79,32 @@ CTDB_USER_ID_PATH: Path = CONFIG_DIR / "ctdb_user_id"
 # it without the TOML writer `config` imports.
 DEFAULT_OUTPUT_DIR: Path = Path.home() / "Music" / "rips"
 
-# THE ONE FOLDER OF FILES PLATTERPUS MAKES (the owner, 2026-12-26: *"bundles, logs,
-# etc, should all be in 1 location"*; TASKS R442, PLANNING.md KDD-54). The app's log,
-# the files to send and every test run are in here and nowhere else, so there is one
-# place to look, one place to clean (Tools → Clean up old files…) and one place the
-# cyanrip fork's own tools write to as well.
-#
-# Until then there were two: a hidden folder for the log (`~/.local/share/platterpus`)
-# and `~/platterpus-rig/` for the tests, loose in the home folder.
+# WHERE THE APP KEEPS WHAT IT NEEDS: its log, the log of problems, its small histories
+# (drive speeds, setup runs, a run's section times), each drive's setup record and
+# cyanrip's record of each rip. The state folder is the Base Directory Specification's
+# own place for logs and history, and nobody empties it by hand (the owner, 2026-12-28:
+# *"keep the master copy somewhere that makes sense near the app"*; TASKS R508,
+# PLANNING.md KDD-54). Each run's own small file, where a crash writes its trace
+# (`crash_trace.py`), is in it too.
+STATE_DIR: Path = _XDG_STATE_HOME / APP_NAME
+LOG_DIR: Path = STATE_DIR
+LOG_PATH: Path = LOG_DIR / "log.txt"
+# Warnings, errors and crashes alone (`problem_log.py`, TASKS R462).
+PROBLEM_LOG_NAME: Final[str] = "problems.txt"
+PROBLEM_LOG_PATH: Path = LOG_DIR / PROBLEM_LOG_NAME
+
+# THE ONE FOLDER OF FILES PLATTERPUS MAKES FOR A PERSON (the owner, 2026-12-26:
+# *"bundles, logs, etc, should all be in 1 location"*; TASKS R442, PLANNING.md KDD-54).
+# The files to send, every test run and copies of the logs are in here and nowhere
+# else, so there is one place to look, one place to clean (Tools → Clean up old files…)
+# and one place the cyanrip fork's own tools write to as well. **Output only**: the app
+# never needs anything in it, so all of it can be deleted at any time (TASKS R508).
 #
 # Why Downloads: it is visible in every file manager and in every "attach a file"
 # window, and it is where people expect files that come and go. ASCII letters, digits
 # and one hyphen, so the path can be typed.
 #
-# **What is NOT here, on purpose** (the owner, the same day): the settings, the app,
+# **What is NOT here, on purpose** (the owner, 2026-12-26): the settings, the app,
 # its dependencies and the music, each in its usual place or the one the person chose.
 DOWNLOADS_DIR: Path = user_dirs.downloads_folder(_XDG_CONFIG_HOME, Path.home())
 OUTPUT_DIR_NAME: Final[str] = "output-platterpus"
@@ -102,23 +114,13 @@ OUTPUT_DIR: Path = DOWNLOADS_DIR / OUTPUT_DIR_NAME
 #: A window that names it shows the real path instead.
 OUTPUT_DIR_DISPLAY: Final[str] = f"~/Downloads/{OUTPUT_DIR_NAME}"
 
-# Where our log file lives (rotated by logging_setup.py), with the small histories
-# the app keeps beside it (drive speeds, setup runs, a run's section times).
-LOG_DIR: Path = OUTPUT_DIR / "logs"
-LOG_PATH: Path = LOG_DIR / "log.txt"
+# The copies of the logs and histories in it (`log_copies.py`). 0.7.143 kept the
+# masters here; the first start of a later version takes them back.
+LOG_COPIES_DIR_NAME: Final[str] = "logs"
+LOG_COPIES_DIR: Path = OUTPUT_DIR / LOG_COPIES_DIR_NAME
 
-# The log of problems alone, in two places (the owner, 2026-12-27, TASKS R462): the
-# folder the Base Directory spec gives to logs, which nobody empties by hand, and a
-# copy beside the main log. `problem_log.py` keeps the two alike. The same folder holds
-# each run's own small file, where a crash writes its trace (`crash_trace.py`).
-STATE_DIR: Path = _XDG_STATE_HOME / APP_NAME
-PROBLEM_LOG_NAME: Final[str] = "problems.txt"
-PROBLEM_LOG_PATH: Path = STATE_DIR / PROBLEM_LOG_NAME
-PROBLEM_LOG_COPY_PATH: Path = LOG_DIR / PROBLEM_LOG_NAME
-
-# Where older versions kept what is now in the one folder. `old_places` moves the log
-# folder's files at the first start; the clean-up window and the uninstaller remove
-# what is left of either.
+# Where versions before 0.7.143 kept the log. `old_places` moves its files at the first
+# start; the clean-up window and the uninstaller remove what is left.
 OLD_LOG_DIR: Path = _XDG_DATA_HOME / APP_NAME
 OLD_RIG_DIR_NAME: Final[str] = "platterpus-rig"
 

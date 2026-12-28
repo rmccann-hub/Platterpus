@@ -155,12 +155,10 @@ def test_expect_tags_writes_the_first_flacs_tags_as_text_to_the_run_folder(
 ) -> None:
     """The fork's round 30 lap 3 S24: the bundle carries no audio, so the tags
     travel as text, read by the same reader the grade uses."""
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     step = _run(_rip(tmp_path, _load("overwrite")), qapp, process_until, "expect-tags")
     assert step.outcome is Outcome.PASS, step.detail
-    saved = list((tmp_path / "share" / "uiscript").rglob("tags*.txt"))
+    saved = list((tmp_path / "share").rglob("tags*.txt"))
     assert len(saved) == 1, saved
     text = saved[0].read_text("utf-8")
     assert text.startswith("# track 1: ")
@@ -174,13 +172,11 @@ def test_expect_tags_writes_the_tags_even_when_the_grade_fails(
     qapp, process_until, tmp_path, monkeypatch
 ) -> None:
     """The text is evidence of what the file holds, most of all when it is wrong."""
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     win = _rip(tmp_path, _load("overwrite"), titles={1: "Roxane", 2: _TITLES[2]})
     step = _run(win, qapp, process_until, "expect-tags")
     assert step.outcome is Outcome.FAIL
-    (saved,) = (tmp_path / "share" / "uiscript").rglob("tags*.txt")
+    (saved,) = (tmp_path / "share").rglob("tags*.txt")
     assert "TITLE=Roxane\n" in saved.read_text("utf-8")
 
 

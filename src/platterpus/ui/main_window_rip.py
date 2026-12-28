@@ -4019,7 +4019,7 @@ class RipMixin(OneStartMixin):
         fast". A plain daemon rather than a ``QThread``: it owns no Qt object and
         guards its own emit, so it adds no ``closeEvent`` teardown obligation.
         """
-        from platterpus import evidence_bundle, rip_records_folder
+        from platterpus import evidence_bundle, log_copies, rip_records_folder
         from platterpus.paths import LOG_DIR, SEND_DIR
 
         album_dir = pending.album_dir
@@ -4052,6 +4052,7 @@ class RipMixin(OneStartMixin):
             )
             if not result.error:  # the bundle has them: out of the music folder
                 rip_records_folder.file_away(pending.records_to_file)
+            log_copies.refresh()
             try:
                 self.evidence_bundle_done.emit(result)
             except RuntimeError:  # window destroyed while we worked

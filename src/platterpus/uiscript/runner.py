@@ -283,6 +283,9 @@ _MBID_RE: Final[re.Pattern[str]] = re.compile(
 #: unattended batch cannot be stranded by a wedged drive.
 CYANRIP_VERB_TIMEOUT_S: float = 300.0
 
+#: What a script run's own folder in `paths.TESTS_DIR` is called, before its time.
+RUN_DIR_PREFIX: Final[str] = "scriptrun"
+
 #: Cap on captured tool output carried into a single transcript record. It holds a
 #: whole ``cyanrip -I`` of a 16-track disc (23 KB). At 8,000 the middle was cut, and
 #: with it the one line the test of 2026-12-28 was made for (TASKS R471).
@@ -4786,7 +4789,7 @@ class ScriptRunner(
         sources_head = run_bundle_records.script_run_sources_head(directory)
 
         def work() -> None:
-            from platterpus import diagnostics_record, reader_release
+            from platterpus import diagnostics_record, log_copies, reader_release
 
             # A stopped `cyanrip` step's reader may still be finishing its log:
             # pack only once it has let go, or the bound has run out (R258).
@@ -4824,6 +4827,7 @@ class ScriptRunner(
                     until=datetime.now(UTC),
                 ),
             )
+            log_copies.refresh()
             if result.ok and result.path is not None:
                 log.info(
                     "SEND THIS ONE FILE: %s (%d file(s) in, %d excluded; no audio)",
@@ -4878,10 +4882,11 @@ class ScriptRunner(
                 log.error("cannot make %s again: %r", self._artifact_dir, exc)
                 return None
             return self._artifact_dir
-        from platterpus.paths import LOG_PATH
+        from platterpus.paths import TESTS_DIR
 
-        stamp = self._report.started_at.replace(":", "").replace("-", "")
-        directory = self._contained_dir or LOG_PATH.parent / "uiscript" / stamp
+        # With the other test runs, in the folder a person can reach (TASKS R508).
+        stamp = re.sub("[:-]", "", self._report.started_at).lower()
+        directory = self._contained_dir or TESTS_DIR / f"{RUN_DIR_PREFIX}{stamp}"
         self._look_at_run_folders(now=True)  # before a new one takes its name
         try:
             directory.mkdir(parents=True, exist_ok=True)

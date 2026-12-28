@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28, late morning — our own files move out of Downloads
+
+- **The owner set the rule for the folder in Downloads** (R508): *"this folder should only be an output folder, copies of needed files. if logs are important for the function of the app, keep the master copy somewhere that makes sense near the app. only send duplicates here"*. The logs, the histories and each drive's setup record are now in `~/.local/state/platterpus`, and Downloads gets copies of them at the start, after each file to send, and at the end. It undoes the half of R442 that had moved the logs themselves (KDD-54, second amendment).
+- **Then they deleted the whole folder, and asked that it can be rebuilt.** Tried on 0.7.143 first, in a home of its own: with the app closed it came back at the next start; with the app open, its log was lost until a restart. Now either folder is made again from the other while the app runs, and both from nothing.
+- **Taking files back has a wrong side, found by reading it back:** a record the app had removed on purpose came back from its copy at every start. Two kinds do that, the rotated logs and a drive's older setup records, and both now come back only when nothing newer of theirs is left.
+- **The undo check showed two calls that no test held.** The tests started the app's own two steps themselves, so either could leave `app.py` unseen, and each covered for the other. One test now reads `app.py` for both and for their order.
+- **A folder we said was safe to clear never appeared in the list, and our reason for it was wrong.** We told the owner that the one-hour rule had kept it. The test folder held a second name of the live log (a hard link), so it changed with every line the app wrote, and the rule kept it for good. Read in the code, and still to be fixed (R509).
+- **The fork confirmed the lost tracks** (its US-102, on a disc image): a sudden kill leaves every track of that rip at 0 bytes, because each is written after the last is read. An orderly stop and a disc that goes keep the finished ones.
+
 ## 2026-12-28, morning — the fork says yes, and our answer to it
 
 - **The fork's lap 7 is its `GO`** for `.41`: the one-disc run and the short test stand in for the Full acceptance run (our lap 6 S15), so no run of `.41` is left to do. The whole run comes once, in round 49, on `.42` with 0.7.144. Filed byte for byte with the one command, and read by our gate and our three checkers with nothing found.

@@ -590,9 +590,7 @@ def test_a_wait_for_rip_that_runs_out_ends_the_run_and_cancels_its_rip(
     Since R253 (2026-12-01) it is the CEILING that runs out, not the step's own
     number, so the ceiling is made one second long here.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 1.0)
     win = _window()
     runner = ScriptRunner(win)
@@ -633,9 +631,7 @@ def test_a_rip_past_what_the_script_expected_is_waited_for_not_cancelled(
     reading past it is waited for, up to the ceiling, the step passes when it
     finishes and says it ran over, and the run goes on.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 60.0)
     win = _window()
     runner = ScriptRunner(win)
@@ -678,9 +674,7 @@ def test_an_overnight_wait_outlasts_the_ordinary_ceiling_and_says_so(
     rip still reading past the ORDINARY ceiling is waited for, not cancelled.
     The ceilings are shortened here so the same shape runs in seconds.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 1.0)
     monkeypatch.setattr("platterpus.uiscript.runner.MAX_OVERNIGHT_RIP_WAIT_S", 60.0)
     win = _window()
@@ -707,9 +701,7 @@ def test_an_overnight_wait_still_ends_at_its_own_ceiling(
 ) -> None:
     """The allowance is longer, not unbounded: at the overnight ceiling the run
     ends and its rip is cancelled, as at the ordinary one (R253)."""
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     monkeypatch.setattr("platterpus.uiscript.runner.MAX_RIP_WAIT_S", 0.5)
     monkeypatch.setattr("platterpus.uiscript.runner.MAX_OVERNIGHT_RIP_WAIT_S", 1.5)
     win = _window()
@@ -792,9 +784,7 @@ def test_a_run_that_reaches_its_end_leaves_a_rip_it_did_not_wait_for(
     """Only an early stop cancels. A script that starts a rip and ends without
     waiting has said what it wants; the session then waits for the rip before
     it packs (`_acceptance_rip_at_end`)."""
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     win = _window()
     controls = win._rip_controls
 
@@ -958,9 +948,7 @@ def test_a_finished_run_writes_its_transcript_and_json_to_disk(
     button — a human, after an unattended run. On the 2026-08-12 pass the
     transcript came back pasted into a chat message instead.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     report = _finished_report(runner, qapp, process_until)
 
@@ -987,9 +975,7 @@ def test_the_writer_is_reachable_from_both_ends_of_a_run(
     This is the revert-proof: deleting either `_persist()` call site leaves the
     other passing, so each is asserted through the path that reaches it.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     emitted: list[Any] = []
     runner.finished.connect(emitted.append)
@@ -1011,9 +997,7 @@ def test_a_write_failure_is_logged_and_does_not_lose_the_run(
 ) -> None:
     """A full disk at the end of an hour-long disc pass must not also take the
     transcript still sitting in the window. `_persist` reports and returns."""
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
 
     def boom(self: Any, *args: Any, **kwargs: Any) -> None:
         raise OSError("no space left on device")
@@ -2267,9 +2251,7 @@ def test_abort_if_failed_does_not_stop_a_clean_run(
     A precondition guard that stops a healthy run is worse than no guard — it
     would cost exactly the night it exists to protect.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     report = _run_to_end(
         runner, "log first\nabort-if-failed\nlog after the guard", process_until
@@ -2296,9 +2278,7 @@ def test_abort_if_failed_stops_the_batch_once_something_has_failed(
     (round 14 lap 11 §J7), which is how a false promise in our own header became
     an instruction someone was about to follow.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     # `expect` on a setting that does not hold is a FAIL, which is the shape the
     # identity assertions produce on the wrong build.
@@ -2346,9 +2326,7 @@ def test_abort_if_failed_ignores_blocked_steps(qapp, tmp_path, monkeypatch) -> N
     """
     from platterpus.uiscript.report import StepRecord
 
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     runner.start(parse("log seed"), source="log seed")
     stopped: list[str] = []
@@ -2391,9 +2369,7 @@ def test_the_quit_helpers_predicate_has_a_real_subject(
     may finish first, and asserting liveness would be a race the test loses on a
     quick machine.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     _run_to_end(runner, "log hello", process_until)
 
@@ -2431,9 +2407,7 @@ def test_the_bundle_thread_does_not_keep_the_runner_alive(
 
     from platterpus import evidence_bundle
 
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     release = threading.Event()
     entered = threading.Event()
     real_build = evidence_bundle.build_bundle
@@ -2475,9 +2449,7 @@ def test_a_contained_run_writes_into_its_folder_and_packs_no_bundle(
     Before this, every acceptance run also packed a second archive under the
     app's data directory, and both were logged as "SEND THIS ONE FILE".
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     folder = tmp_path / "session" / "evidence" / "run"
     runner = ScriptRunner(_window())
     runner.contain_in(folder)
@@ -2486,13 +2458,13 @@ def test_a_contained_run_writes_into_its_folder_and_packs_no_bundle(
     assert (folder / "transcript.txt").is_file()
     assert (folder / "report.json").is_file()
     assert runner._bundle_thread is None, "a contained run packed its own bundle"
-    assert not (tmp_path / "share" / "uiscript").exists(), "it wrote elsewhere too"
+    assert not (tmp_path / "share").exists(), "it wrote elsewhere too"
     # Non-triviality: an UNcontained run on the same machine still does both,
     # or the assertions above describe a runner that never writes anything.
     other = ScriptRunner(_window())
     _run_to_end(other, "log hello", process_until)
     assert other._bundle_thread is not None
-    assert (tmp_path / "share" / "uiscript").is_dir()
+    assert (tmp_path / "share").is_dir()
     other._bundle_thread.join(timeout=30)
 
 
@@ -2519,9 +2491,7 @@ def test_the_run_placeholder_expands_to_a_filesystem_safe_stamp(
     carrying `:` and `+`, which the album sanitiser renders as `∶` (U+2236), so a
     raw expansion would name a folder `22∶57∶21+00∶00`.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     runner.start(parse("log seed"), source="log seed")
 
@@ -2844,9 +2814,7 @@ def test_abort_if_failed_is_scoped_to_its_own_section(
     *"the disc was never identified"*. Each is about ITS OWN section's
     precondition.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     report = _run_to_end(
         runner,
@@ -2889,9 +2857,7 @@ def test_abort_if_failed_still_stops_on_a_failure_in_its_OWN_section(
     guard's own section. Without it, the scoping change would pass its sibling
     while disabling the verb entirely.
     """
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     report = _run_to_end(
         runner,
@@ -2930,9 +2896,7 @@ def test_a_stop_quotes_the_failed_steps_first_line_not_its_whole_text(
     """
     from platterpus.uiscript.report import render
 
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     runner = ScriptRunner(_window())
     # The state a `cyanrip --version` step leaves: an upstream banner, which no
     # handshake record names, so the verb below fails as it did on the rig.

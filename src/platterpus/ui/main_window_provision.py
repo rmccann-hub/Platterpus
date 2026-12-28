@@ -1867,7 +1867,7 @@ class ProvisioningMixin(MainWindowShared):
         )
 
         def work() -> None:
-            from platterpus import reader_release
+            from platterpus import log_copies, reader_release
 
             result = BundleResult()
             try:
@@ -1904,6 +1904,7 @@ class ProvisioningMixin(MainWindowShared):
             except Exception as exc:  # noqa: BLE001 — must never crash the session
                 log.exception("could not pack the acceptance session")
                 result = BundleResult(error=f"{type(exc).__name__}: {exc}")
+            log_copies.refresh()
             try:
                 self.acceptance_bundle_done.emit(result)
             except RuntimeError:  # window destroyed while we worked

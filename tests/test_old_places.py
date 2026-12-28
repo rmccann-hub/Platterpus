@@ -12,19 +12,37 @@ from pathlib import Path
 
 import pytest
 
-from platterpus import logging_setup, old_places, paths, rip_records_folder, user_dirs
+from platterpus import (
+    logging_setup,
+    old_places,
+    paths,
+    rip_records_folder,
+    setup_runs,
+    user_dirs,
+)
 from platterpus.deps import system_packages_marker
+from platterpus.uiscript import section_history
 
 # --- The one folder ---------------------------------------------------------
 
 
-def test_everything_we_make_is_in_the_one_folder() -> None:
-    for place in (paths.LOG_DIR, paths.LOG_PATH, paths.SEND_DIR, paths.TESTS_DIR):
+def test_what_is_for_a_person_is_in_the_one_folder_and_what_we_need_is_not() -> None:
+    """TASKS R442, and R508: *"this folder should only be an output folder"*."""
+    for place in (paths.LOG_COPIES_DIR, paths.SEND_DIR, paths.TESTS_DIR):
         assert place.is_relative_to(paths.OUTPUT_DIR), place
     assert paths.OUTPUT_DIR == paths.DOWNLOADS_DIR / "output-platterpus"
-    assert rip_records_folder.rip_records_dir().is_relative_to(paths.OUTPUT_DIR)
-    # ...and what the person picks, or the app needs, is NOT in a folder people empty.
-    for place in (paths.CONFIG_DIR, paths.CONFIG_PATH, paths.DEFAULT_OUTPUT_DIR):
+    # What the person picks, or the app needs, is NOT in a folder people empty.
+    for place in (
+        paths.CONFIG_DIR,
+        paths.CONFIG_PATH,
+        paths.DEFAULT_OUTPUT_DIR,
+        paths.LOG_DIR,
+        paths.LOG_PATH,
+        paths.PROBLEM_LOG_PATH,
+        rip_records_folder.rip_records_dir(),
+        section_history.history_path(),
+        setup_runs.history_path(),
+    ):
         assert not place.is_relative_to(paths.DOWNLOADS_DIR), place
     assert system_packages_marker.MARKER_PATH.is_relative_to(paths.CONFIG_DIR)
 

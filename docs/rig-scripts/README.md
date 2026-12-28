@@ -442,7 +442,7 @@ The transcript is the evidence, not the screen. Every step records `PASS`,
 the complete output for anything that ran the ripper. A failing step does **not**
 stop the batch — only `abort` does — so read to the end rather than watching.
 
-Artifacts land under `~/Downloads/output-platterpus/logs/uiscript/<timestamp>/`.
+Artifacts land in `~/Downloads/output-platterpus/tests/scriptrun<timestamp>/`.
 
 ## What the script surface can and cannot reach
 

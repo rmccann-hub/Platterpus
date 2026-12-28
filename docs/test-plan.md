@@ -125,7 +125,8 @@ Container backend: podman ___  / docker ___  (distrobox list)
 ```
 
 A run is only meaningful with the **log** attached:
-`~/Downloads/output-platterpus/logs/log.txt` (and the rip's `.log` next to the FLACs).
+`~/Downloads/output-platterpus/logs/log.txt` (a copy; **Help → Report a problem → Open
+logs folder** makes it fresh), and the rip's `.log` next to the FLACs.
 For a hard-to-reproduce issue, turn on **Debug logging** (Settings → Configure Platterpus…, Advanced tab) first — it
 raises the log file to verbose DEBUG.
 
@@ -191,7 +192,7 @@ for this procedure:
 | Box | What it does | For this procedure |
 |---|---|---|
 | *Keep* → **My settings and measured drive data** | Keeps `~/.config/platterpus`: settings, the drive's offset and cache verdict, the first-run answers | **Unticked (Recommended).** A reinstall that keeps them never asks the first-run questions or shows Set up drive finding the offset, which are what this run tests |
-| *Keep* → **Logs, test runs and report bundles** | Keeps `~/Downloads/output-platterpus`: the app's log, the test runs and the files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `bundles/` in it holds a bundle you have not sent yet |
+| *Keep* → **Logs, test runs and report bundles** | Keeps `~/.local/state/platterpus`, the app's logs and histories, and `~/Downloads/output-platterpus`: copies of the logs, the test runs and the files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `bundles/` in it holds a bundle you have not sent yet |
 | *Keep* → **MusicBrainz Picard** | Keeps Picard (a Flatpak) and its settings | **Unticked (Recommended)**, so the first run offers Picard again; ticked saves the download |
 | *Also remove* → **Distrobox and podman** | Shown only when Platterpus installed them | Not shown on Bazzite, where they are the system's. Left unticked wherever it shows |
 
@@ -206,7 +207,7 @@ uninstaller removes that file too.
 
 | Check | Who checks | Expected |
 |---|---|---|
-| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/Downloads/output-platterpus`, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
+| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/Downloads/output-platterpus`, `~/.local/state/platterpus`, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
 | Your rips are intact | **The app** after A5: **File → Check an old rip…**, choose one album's folder, **Check** | Every track *verified* as it was |
 | Distrobox and podman still work, and any other container is still there | **Setup**, in A4 | Setup does not offer to install Distrobox or podman, and asks for no password on Bazzite |
 | The menu entry is gone from the launcher | **You**: only your desktop can show this | No Platterpus in the application launcher. The uninstaller asks KDE to refresh its menu; if an entry lingers, it goes at the next log-in |

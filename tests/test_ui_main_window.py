@@ -5539,11 +5539,19 @@ def test_help_menu_has_open_logs_folder(teardown_threads) -> None:
     assert any("logs folder" in lbl.lower() for lbl in labels)
 
 
-def test_open_logs_folder_opens_the_log_dir(teardown_threads, monkeypatch) -> None:
-    """Help → Open logs folder hands the LOG_DIR path to the file manager."""
+def test_open_logs_folder_opens_fresh_copies(teardown_threads, monkeypatch) -> None:
+    """Help → Open logs folder opens the folder an "attach a file" window shows, even
+    when it was deleted, and has its copies made again (TASKS R508)."""
+    import shutil
+
     from PySide6.QtGui import QDesktopServices
 
-    from platterpus.paths import LOG_DIR
+    from platterpus import log_copies
+    from platterpus.paths import LOG_COPIES_DIR
+
+    asked: list[str] = []
+    monkeypatch.setattr(log_copies, "refresh_soon", lambda: asked.append("copies"))
+    shutil.rmtree(LOG_COPIES_DIR, ignore_errors=True)
 
     opened: list[str] = []
     monkeypatch.setattr(
@@ -5553,7 +5561,8 @@ def test_open_logs_folder_opens_the_log_dir(teardown_threads, monkeypatch) -> No
     )
     window = teardown_threads()
     window._on_open_logs_folder()
-    assert opened == [str(LOG_DIR)]
+    assert opened == [str(LOG_COPIES_DIR)]
+    assert LOG_COPIES_DIR.is_dir() and asked == ["copies"]
 
 
 def test_force_stop_during_scan_frees_without_eject(
