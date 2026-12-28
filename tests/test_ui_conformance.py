@@ -438,6 +438,11 @@ def _measurement_font(text_scale: float) -> object:
 
     font = QFont(MEASURE_FONT_FAMILY)
     font.setPointSizeF(MEASURE_FONT_POINT_SIZE * text_scale)
+    # Grey letter edges on every machine. Ubuntu 24.04 smooths them with red and blue
+    # ones, so a pixel beside a letter was a shade off the palette there and four
+    # colour checks failed on a move of the build machine alone (TASKS R450). A width
+    # is the same either way.
+    font.setStyleStrategy(QFont.StyleStrategy.NoSubpixelAntialias)
     # QFontInfo reports what the font database actually matched, which is the
     # family every width below is measured in; QFont.family() only echoes back
     # the name we asked for.

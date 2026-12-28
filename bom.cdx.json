@@ -2115,7 +2115,7 @@
         },
         {
           "name": "platterpus:constraint",
-          "value": ">=2.4,<2.5"
+          "value": ">=2.5,<2.6"
         },
         {
           "name": "platterpus:imported-by",
@@ -2448,7 +2448,7 @@
         },
         {
           "name": "platterpus:constraint",
-          "value": ">=0.11.0.1,<0.12"
+          "value": ">=0.12.0.1,<0.13"
         }
       ]
     },
@@ -3036,11 +3036,11 @@
     },
     {
       "type": "library",
-      "bom-ref": "apt:libglib2.0-0",
-      "name": "libglib2.0-0",
+      "bom-ref": "apt:libglib2.0-0t64",
+      "name": "libglib2.0-0t64",
       "description": "A system library PySide6 needs to run headless in CI.",
       "scope": "excluded",
-      "purl": "pkg:deb/ubuntu/libglib2.0-0",
+      "purl": "pkg:deb/ubuntu/libglib2.0-0t64",
       "properties": [
         {
           "name": "platterpus:category",
@@ -3102,8 +3102,8 @@
     },
     {
       "type": "operating-system",
-      "bom-ref": "runner:ubuntu-22.04",
-      "name": "ubuntu-22.04",
+      "bom-ref": "runner:ubuntu-24.04",
+      "name": "ubuntu-24.04",
       "description": "GitHub-hosted runner image.",
       "scope": "excluded",
       "properties": [

@@ -56,7 +56,7 @@ jobs:
     # on GitHub's schedule (to 26 from 2026-10-19), and this job runs once per
     # release, so it would meet the new image at a release. Held by
     # tests/test_workflow_permissions.py::test_every_job_names_its_runner_image.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     # Bounded like every other job — see tests/test_ci_jobs_are_bounded.py. Short,
     # because this job builds a wheel and uploads it; if it is still going at 30
     # minutes the upload is wedged, and a wedged publish is worth failing fast so
@@ -96,7 +96,7 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ "$REF_TYPE" != "tag" ] || ! printf '%s' "$REF_NAME" | grep -qE '^v[0-9]'; then
+          if [ "$REF_TYPE" != "tag" ] || [[ "$REF_NAME" != v[0-9]* ]]; then
             echo "::error::This workflow publishes a release tag only, and it was dispatched on $REF_TYPE '$REF_NAME'. Dispatch it on the vX.Y.Z tag, as release.yml does."
             exit 1
           fi

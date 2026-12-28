@@ -45,7 +45,7 @@ echo; echo "== script transcripts =="
 for run in "$OUTPUT"/tests/scriptrun* "$APPLOGS/uiscript"; do
   [ -d "$run" ] || continue
   mkdir -p "$OUT/uiscript"
-  cp -r "$run" "$OUT/uiscript/"   # required: it is the point
+  cp -R "$run" "$OUT/uiscript/"   # required: it is the point
 done
 if [ -d "$OUT/uiscript" ]; then
   find "$OUT/uiscript" -type f | sed "s|$OUT/|  |"

@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   outdated:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -58,7 +58,7 @@ jobs:
         with:
           # 0.13.4 fixed GHSA-hq85-5cpj-mr62 (a trusted root whose intermediate
           # was compromised); 0.13.5 resolved by git ls-remote, 2026-10-26.
-          version: "0.13.10"
+          version: "0.14.0"
           # No cache: this job holds `issues: write`, and a cache is input another
           # run wrote. setup-uv's default, `auto`, turns caching ON for a
           # GitHub-hosted runner, so it is switched off by name (the second
@@ -75,7 +75,7 @@ jobs:
           uvx --python 3.15 --from "$SKILLCHECK" skillcheck --outdated . > "$RUNNER_TEMP/outdated.txt"
           found=$?
           set -e
-          if ! tail -n 1 "$RUNNER_TEMP/outdated.txt" | grep -q '^skillcheck: '; then
+          if [[ "$(tail -n 1 "$RUNNER_TEMP/outdated.txt")" != 'skillcheck: '* ]]; then
             echo "::error::skillcheck --outdated did not finish"
             cat "$RUNNER_TEMP/outdated.txt"
             exit 1
@@ -157,7 +157,7 @@ jobs:
   # uv at the version every lock's header records (tests/test_dependency_locks.py
   # holds the two equal). No cache anywhere in this job: it pushes.
   relock:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write # push the relock branch, and delete the ones it supersedes
@@ -175,7 +175,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
 
       - name: Regenerate every lock with releases at least seven days old
