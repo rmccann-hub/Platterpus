@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Final
 
-#: The refusal's window title, as ``RipMixin._on_rip_requested`` sets it.
+#: The refusal's window title, as ``RipMixin._ask_and_start_rip`` sets it.
 #:
 #: **A second description of one fact, safe only because a test ties them**:
 #: ``tests/test_uiscript_offset_refusal.py`` reads the title out of the real

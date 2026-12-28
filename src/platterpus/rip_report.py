@@ -1106,7 +1106,7 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      stopped asking for slower passes (null while it was free to); and in each
 #      `read_speed.attempts` row `measured_speed_x`, the middle of the clean tracks'
 #      `Extraction speed:` beside the `speed` asked for, and `slowed_down`, whether
-#      that fell from the pass before (null: not asked, or nothing to compare).
+#      that fell from the pass before (null: not asked, or nothing says either way).
 #      Also v61, unreleased, an addition (TASKS R459): `accuraterip_submission`,
 #      what a submission to AccurateRip would hold (`accuraterip_submission.py`).
 #      Nothing sends it: `sent` is always false.

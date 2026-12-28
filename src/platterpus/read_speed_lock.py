@@ -23,7 +23,15 @@ on every drive, and from ``.28`` no slower pass ever ran.
    not evidence. What is: each track's own ``Extraction speed:``, this pass against
    the pass before. Where it has not fallen, two more whole-disc passes would buy
    nothing, so the lock closes and the ladder goes on to ``-Z``, which reads harder
-   instead of slower and works on any drive.
+   instead of slower and works on any drive. **A small fall is neither** (TASKS
+   R480): a disc read at 8.8x has little to lose at 8x, and 7.7x from a drive that
+   obeyed was called "no slower", so 4x and 2x were never tried. It is more than the
+   same speed read twice gives, so the next rung is asked for, and that one shows it.
+   **A known limit, kept on purpose:** a disc that the drive already reads at about 8x
+   or below shows no fall at 8x either, so there the lock closes even on a drive that
+   would have obeyed 4x. Asking on regardless would cost the BDR-209D, which measures 1
+   to 3x at full speed, two whole passes for nothing on every such disc. Knowing the
+   drive ends it (TASKS R457), not a guess from the pass.
 
 Pure, no Qt, no I/O, and never raises. A wrong "it did not slow down" costs the
 slower passes, which is where every drive stood before; a wrong "it did" costs a
@@ -52,6 +60,10 @@ _NOT_ASKED: Final[str] = "default (drive not asked"
 #: well clear of a drive that did nothing, and a ladder rung halves the speed.
 SLOWER_SHARE: Final[float] = 0.85
 
+#: And as no slower at this share or more, a little below the 0.97 of those repeats.
+#: Between the two, nobody can say (TASKS R480).
+SAME_SPEED_SHARE: Final[float] = 0.95
+
 
 @dataclass(frozen=True)
 class SpeedLock:
@@ -61,7 +73,8 @@ class SpeedLock:
     #: Why it is locked, as the words before *"— re-reading until …"*; "" when open.
     reason: str = ""
     #: Whether this pass read more slowly than the one before it, by the tracks' own
-    #: speeds. None: no speed was asked for, or the two share no track to compare.
+    #: speeds. None: no speed was asked for, the two share no track to compare, or the
+    #: fall was too small to say.
     slowed: bool | None = None
 
 
@@ -96,7 +109,8 @@ def slowed_down(before: Mapping[int, float], after: Mapping[int, float]) -> bool
     """Whether ``after`` read the same tracks more slowly than ``before``.
 
     The middle of the per-track shares, over the tracks both passes read cleanly, so
-    one odd track decides nothing. ``None`` where the two share no such track.
+    one odd track decides nothing. ``None`` where the two share no such track, or the
+    middle one is between :data:`SLOWER_SHARE` and :data:`SAME_SPEED_SHARE`.
     """
     shares = [
         after[number] / before[number]
@@ -105,7 +119,10 @@ def slowed_down(before: Mapping[int, float], after: Mapping[int, float]) -> bool
     ]
     if not shares:
         return None
-    return statistics.median(shares) <= SLOWER_SHARE
+    middle = statistics.median(shares)
+    if SLOWER_SHARE < middle < SAME_SPEED_SHARE:
+        return None
+    return middle <= SLOWER_SHARE
 
 
 def judge_speed_lock(

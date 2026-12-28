@@ -17,6 +17,7 @@ the window said that everything was gone, so the uninstaller calls :func:`let_go
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import shutil
@@ -79,15 +80,36 @@ class LogFile(RotatingFileHandler):
         super().emit(record)
 
     def doRollover(self) -> None:  # noqa: N802 — RotatingFileHandler's own name
-        super().doRollover()
+        """Begin a new file, or go on in the full one when it cannot be moved aside.
+
+        A folder that turned read-only refuses the move and not the writing, and a log
+        that is too long is worth more than one that loses each record from then on.
+        """
+        try:
+            super().doRollover()
+        except OSError:
+            if self.stream is None:
+                self.stream = self._open()
+            return
         self._write_line(self._banner)
 
     def finish(self) -> None:
-        """Close the file and never open it again: its folder is being removed."""
+        """Close the file and do not open it again: its folder is being removed."""
         self.acquire()
         try:
             self._finished = True
-            self.close()
+            # A full disk refuses the last bytes. That must not keep the folder.
+            with contextlib.suppress(OSError):
+                self.close()
+            self.stream = None  # logging's own way of saying "closed"
+        finally:
+            self.release()
+
+    def go_on(self) -> None:
+        """Undo :meth:`finish`: the folder could not be removed after all."""
+        self.acquire()
+        try:
+            self._finished = False
         finally:
             self.release()
 
@@ -100,12 +122,15 @@ class LogFile(RotatingFileHandler):
                 self.stream.close()
                 self.stream = None  # logging's own way of saying "closed"
             self.path.parent.mkdir(mode=self._folder_mode, parents=True, exist_ok=True)
+            was_there = self.path.exists()
             brought_back = bring_back(self.path, self._restore_from)
             self.stream = self._open()
         except OSError:
             return False
         self._write_line(self._banner)
         self._banner_due = False
+        if was_there:
+            return True  # it was only closed (`go_on`, or a rotation that failed)
         self._write_line(
             "(this file was deleted while Platterpus was running, and was "
             + (
@@ -147,31 +172,48 @@ def bring_back(missing: Path, source: Path | None) -> bool:
 
     Through a temporary name, so a copy cut short is never taken for the log.
     """
-    if source is None or missing.exists() or not source.is_file():
+    if source is None:
         return False
     part = missing.with_name(f"{missing.name}.part")
     try:
+        # Inside the `try`: before Python 3.14 both questions raise for a folder we
+        # may not look into, and this runs before the app has a window (TASKS R481).
+        if missing.exists() or not source.is_file():
+            return False
         missing.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, part)
         os.replace(part, missing)
     except OSError:
-        part.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
         return False
     return True
 
 
+def _logs_in(folder: Path) -> list[LogFile]:
+    """The open logs under ``folder``."""
+    within = Path(os.path.realpath(folder))
+    return [
+        handler
+        for handler in logging.getLogger().handlers
+        if isinstance(handler, LogFile)
+        and Path(os.path.realpath(handler.path)).is_relative_to(within)
+    ]
+
+
 def let_go(folder: Path) -> int:
-    """Close every log file in ``folder`` for good, and say how many.
+    """Close every log file in ``folder``, and say how many.
 
     For the uninstaller, just before it removes the folder (see the module's own
     description). The terminal and the in-memory log go on.
     """
-    gone = Path(os.path.realpath(folder))
-    count = 0
-    for handler in list(logging.getLogger().handlers):
-        if isinstance(handler, LogFile) and Path(
-            os.path.realpath(handler.path)
-        ).is_relative_to(gone):
-            handler.finish()
-            count += 1
-    return count
+    logs = _logs_in(folder)
+    for handler in logs:
+        handler.finish()
+    return len(logs)
+
+
+def take_up(folder: Path) -> None:
+    """Undo :func:`let_go`, so that a log can say why its folder was not removed."""
+    for handler in _logs_in(folder):
+        handler.go_on()

@@ -9,6 +9,7 @@ import subprocess
 import sys
 import textwrap
 from pathlib import Path
+from typing import Any
 
 import pytest
 from hypothesis import given
@@ -330,3 +331,144 @@ def test_the_place_is_the_one_the_specification_names(
         "/elsewhere/platterpus/problems.txt",
     ]
     assert paths.PROBLEM_LOG_COPY_PATH.parent == paths.LOG_PATH.parent
+
+
+# --- what looks like a freeze and is not (TASKS R483) ---------------------------------
+
+
+@pytest.fixture
+def this_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> crash_trace._ThisRun:
+    """A run of our own, with `faulthandler`'s countdown replaced by a list."""
+    run = crash_trace._ThisRun(tmp_path / "state", "Platterpus 9.9.9")
+    run.traces = True
+    monkeypatch.setattr(crash_trace, "_this_run", run)
+    counting: list[float] = []
+    monkeypatch.setattr(
+        crash_trace.faulthandler,
+        "dump_traceback_later",
+        lambda seconds, **_k: counting.append(seconds),
+    )
+    monkeypatch.setattr(
+        crash_trace.faulthandler, "cancel_dump_traceback_later", counting.clear
+    )
+    run.counting = counting  # type: ignore[attr-defined]  # read by the tests
+    return run
+
+
+_TRACE = "Timeout (0:00:20)!\nThread 0x1 (most recent call first):\n  File x\n"
+
+
+@pytest.mark.parametrize(
+    ("since_the_last_beat", "stays"),
+    [(5.0, False), (crash_trace.FREEZE_S - 0.1, False), (crash_trace.FREEZE_S, True)],
+)
+def test_a_night_asleep_is_not_a_window_that_stopped(
+    this_run: crash_trace._ThisRun,
+    monkeypatch: pytest.MonkeyPatch,
+    since_the_last_beat: float,
+    stays: bool,
+) -> None:
+    """Python's countdown can run on the wall clock, which goes on while the computer
+    sleeps: at the moment it woke, a freeze was written of a window that never froze."""
+    now = [1000.0]
+    monkeypatch.setattr(crash_trace.time, "monotonic", lambda: now[0])
+    crash_trace.beat()
+    crash_trace.note("a line of ours")
+    now[0] += 5.0
+    crash_trace.beat()
+    this_run.write(_TRACE.rstrip())
+    now[0] += since_the_last_beat
+    crash_trace.beat()
+    crash_trace.note("written afterwards")
+    text = this_run.path.read_text("utf-8")
+    assert ("Timeout" in text) is stays
+    assert "a line of ours\n" in text and text.endswith("written afterwards\n")
+    assert "\0" not in text, "what follows a cut must join on"
+    assert this_run.counting == [crash_trace.FREEZE_S]  # type: ignore[attr-defined]
+
+
+def test_a_line_of_ours_is_never_taken_for_a_freeze(
+    this_run: crash_trace._ThisRun,
+) -> None:
+    crash_trace.beat()
+    crash_trace.note("Qt stopped the program: a sentence")
+    crash_trace.beat()
+    assert "Qt stopped the program" in this_run.path.read_text("utf-8")
+
+
+def test_the_wait_after_the_window_closed_is_not_a_freeze(
+    this_run: crash_trace._ThisRun,
+) -> None:
+    """Quitting during a slow read of a damaged disc: the reader can take a minute to
+    let go, and the next start said that the window had stopped answering."""
+    from platterpus import exit_work
+
+    crash_trace.beat()
+    assert this_run.counting, "floor: the countdown runs"  # type: ignore[attr-defined]
+    exit_work.wait()
+    assert this_run.counting == []  # type: ignore[attr-defined]
+    crash_trace.beat()
+    assert this_run.counting == [], "and it stays off"  # type: ignore[attr-defined]
+
+
+def test_a_start_that_cannot_keep_its_file_leaves_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(*_args: object) -> None:
+        raise OSError(37, "No locks available")
+
+    monkeypatch.setattr(crash_trace.fcntl, "flock", refuse)
+    with pytest.raises(OSError, match="locks"):
+        crash_trace._ThisRun(tmp_path, "Platterpus 9.9.9")
+    assert list(tmp_path.iterdir()) == []
+
+
+# --- another copy is open (TASKS R482) --------------------------------------------------
+
+
+def test_another_open_copy_is_seen_and_this_one_is_not(
+    this_run: crash_trace._ThisRun, tmp_path: Path
+) -> None:
+    folder = this_run.path.parent
+    assert crash_trace.others_open(folder) == ()
+    (folder / "run-20260101T000000Z-1.txt").write_text("one that ended\n", "utf-8")
+    assert crash_trace.others_open(folder) == ()
+    other = tmp_path / "other"
+    running = crash_trace._ThisRun(other, "Platterpus 8.8.8")
+    os.rename(running.path, folder / running.path.name.replace("run-", "run-0"))
+    found = crash_trace.others_open(folder)
+    assert len(found) == 1 and found[0].startswith("Platterpus 8.8.8, process ")
+    running.file.close()
+    assert crash_trace.others_open(folder) == ()
+    assert crash_trace.others_open(tmp_path / "no such folder") == ()
+
+
+@pytest.mark.parametrize("unreadable", ["run-00.txt", "run-zz.txt"])
+def test_a_run_file_that_cannot_be_opened_hides_no_open_copy(
+    this_run: crash_trace._ThisRun,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    unreadable: str,
+) -> None:
+    """TASKS R491. The search ended at the first file it could not open, so the
+    uninstaller went on beside an open Platterpus. Root may read anything, so the
+    refusal is given here; one file sorts before the open copy's and one after."""
+    folder = this_run.path.parent
+    (folder / unreadable).write_text("another user's\n", "utf-8")
+    running = crash_trace._ThisRun(tmp_path / "other", "Platterpus 8.8.8")
+    os.rename(running.path, folder / "run-5.txt")
+    really_open = Path.open
+
+    def refuse(path: Path, *args: Any, **named: Any) -> Any:
+        if path.name == unreadable:
+            raise PermissionError(13, "Permission denied", str(path))
+        return really_open(path, *args, **named)
+
+    monkeypatch.setattr(Path, "open", refuse)
+    try:
+        found = crash_trace.others_open(folder)
+        assert len(found) == 1 and found[0].startswith("Platterpus 8.8.8, process ")
+        assert unreadable in caplog.text, "and the one that could not be read is named"
+    finally:
+        running.file.close()

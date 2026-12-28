@@ -178,7 +178,9 @@ def test_a_killed_reader_on_its_way_out_is_not_reported_as_left_behind(
 def test_what_is_still_there_after_the_wait_is_reported_with_how_long(
     caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(exit_audit, "_with_age", lambda reader: f"{reader}, aged")
+    monkeypatch.setattr(
+        exit_audit, "_with_age", lambda reader, _proc: f"{reader}, aged"
+    )
     run = _host(fuser_rc=0, pgrep_rc=0, pgrep_out="4242 cyanrip\n")
     with caplog.at_level("WARNING", logger="platterpus.exit_audit"):
         result = exit_audit.audit("/dev/sr0", runner=run, **_FakeTime().kwargs)
@@ -245,7 +247,7 @@ def test_the_exit_check_names_a_ripper_left_running_and_warns(
     caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     run = _host(fuser_rc=0, pgrep_rc=0, pgrep_out="4242 cyanrip\n")
-    monkeypatch.setattr(exit_audit, "_with_age", lambda reader: reader)
+    monkeypatch.setattr(exit_audit, "_with_age", lambda reader, _proc: reader)
     with caplog.at_level("WARNING", logger="platterpus.exit_audit"):
         result = exit_audit.audit("/dev/sr0", runner=run, **_FakeTime().kwargs)
     assert result.clean is False
@@ -355,3 +357,45 @@ def test_the_real_steps_are_the_drive_control_ones() -> None:
     assert "drive_control.free_device_holders(" in probe
     assert "free_drive(" not in probe.replace("free_drive(s)", "")
     assert "drive_control.stop_reader_gracefully(" in rip
+
+
+@pytest.mark.parametrize(
+    ("began", "ours"),
+    [(1110.0, False), (1000.0, True)],
+    ids=["the new copy's reader", "a reader this copy left"],
+)
+def test_after_a_restart_only_what_this_copy_left_is_blamed_on_it(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, began: float, ours: bool
+) -> None:
+    """TASKS R484: the new copy reads the disc within seconds of its start, while the
+    old one still looks at who has the drive. It named that reader as its own."""
+    proc = _proc_with(tmp_path, "D", started_s=began, uptime_s=1112.0)
+    fake = _FakeTime()
+    with caplog.at_level("INFO", logger="platterpus.exit_audit"):
+        result = exit_audit.audit(
+            "/dev/sr0",
+            runner=_host(fuser_rc=0, pgrep_rc=0, pgrep_out="14487 cyanrip\n"),
+            replaced_at=fake.now - 5.0,
+            proc=proc,
+            **fake.kwargs,
+        )
+    warned = [r for r in caplog.records if r.levelname == "WARNING"]
+    if ours:
+        assert result.clean is False and len(warned) == 1
+        assert "a ripper is STILL RUNNING (14487 cyanrip, running 112 s" in caplog.text
+    else:
+        assert result.clean is True and warned == [] and fake.now == 100.0
+        assert "the new copy of Platterpus has /dev/sr0 open" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("device", "pgrep_rc", "level"),
+    [("", 1, "INFO"), ("", None, "WARNING"), ("/dev/sr0", 1, "WARNING")],
+)
+def test_a_close_with_no_drive_in_use_is_not_a_problem(
+    caplog: pytest.LogCaptureFixture, device: str, pgrep_rc: int | None, level: str
+) -> None:
+    """The log of problems had a line for every close on a computer with no drive."""
+    with caplog.at_level("INFO", logger="platterpus.exit_audit"):
+        exit_audit.audit(device, runner=_host(None, pgrep_rc))
+    assert [record.levelname for record in caplog.records] == [level]

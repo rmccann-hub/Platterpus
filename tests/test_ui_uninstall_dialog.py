@@ -137,6 +137,11 @@ def test_confirm_yes_runs_the_engine_with_the_boxes(
     asked: list[str] = []
 
     class _Engine:
+        still_open = "Another Platterpus is open. Close that one, then try again."
+
+        def open_copies(self) -> str:
+            return self.still_open
+
         def run(self, choices, progress=None, cancelled=None):
             seen.append(choices)
             return _report()
@@ -155,6 +160,14 @@ def test_confirm_yes_runs_the_engine_with_the_boxes(
             asked.append(text) or QMessageBox.StandardButton.Yes
         ),
     )
+    # Another copy is open: its logs would make the folders again (TASKS R482).
+    dialog._on_uninstall_clicked()
+    assert dialog._worker is None and seen == []
+    assert dialog._status_label.text() == f"⚠ {_Engine.still_open}"
+    assert dialog._uninstall_button.isEnabled(), "to press again once it is closed"
+    asked.clear()
+
+    _Engine.still_open = ""
     dialog._on_uninstall_clicked()
     dialog._stop()  # joins the worker without pumping global events
 

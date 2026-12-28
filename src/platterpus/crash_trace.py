@@ -28,6 +28,7 @@ import fcntl
 import logging
 import os
 import sys
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import Enum
@@ -112,17 +113,52 @@ class _ThisRun:
         # Under another name until it is locked and has its first line, so another
         # Platterpus that starts now cannot take it for one that was left behind.
         early = folder / f"{name}.new"
-        self.file: TextIO = early.open("w", encoding="utf-8")
+        # To append: `take_back` cuts the end off, and what comes after must follow it.
+        self.file: TextIO = early.open("a", encoding="utf-8")
+        self.path: Path = folder / name
         self.ended: bool = False
         #: Whether `faulthandler` is ours to use in this process.
         self.traces: bool = False
-        fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        self.write(f"{what}, process {os.getpid()}, started {now:%Y-%m-%dT%H:%M:%SZ}")
-        os.replace(early, folder / name)
+        #: Whether the window's sign of life is waited for (:func:`beat`).
+        self.watching: bool = True
+        #: When the last one came, on a clock that stands still while the computer
+        #: sleeps, and how long the file was then.
+        self.beat_at: float = 0.0
+        self.beat_size: int = 0
+        try:
+            fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.write(
+                f"{what}, process {os.getpid()}, started {now:%Y-%m-%dT%H:%M:%SZ}"
+            )
+            os.replace(early, self.path)
+        except OSError:
+            early.unlink(missing_ok=True)
+            raise
 
     def write(self, line: str) -> None:
         self.file.write(line + "\n")
         self.file.flush()
+
+    def size(self) -> int:
+        return os.fstat(self.file.fileno()).st_size
+
+    def take_back_a_freeze_that_was_not(self) -> None:
+        """Cut off a freeze written although the window answered in time.
+
+        Python's countdown may run on the wall clock, which goes on while the computer
+        sleeps, so it is over at the moment the computer wakes, before the window can
+        say anything (TASKS R483). The other clock stood still, so it tells the two
+        apart. Only a freeze at the very end goes: a line of ours stays.
+        """
+        if self.size() <= self.beat_size:
+            return
+        if time.monotonic() - self.beat_at >= FREEZE_S:
+            return
+        with self.path.open("rb") as handle:
+            handle.seek(self.beat_size)
+            if handle.read(len(_FREEZE_LINE)) != _FREEZE_LINE.encode():
+                return
+        os.ftruncate(self.file.fileno(), self.beat_size)
 
 
 _this_run: _ThisRun | None = None
@@ -169,11 +205,59 @@ def beat() -> None:
     `faulthandler`'s own, which needs nothing from the stuck one, writes down where
     every thread is. The window may go on afterwards, and so does the watch.
     """
-    if _this_run is None or not _this_run.traces or _this_run.ended:
+    run = _this_run
+    if run is None or not run.traces or not run.watching or run.ended:
         return
+    # It waits for a trace being written, so the file holds all of it or nothing.
     faulthandler.cancel_dump_traceback_later()
-    if os.fstat(_this_run.file.fileno()).st_size < _ENOUGH:
-        faulthandler.dump_traceback_later(FREEZE_S, file=_this_run.file)
+    try:
+        run.take_back_a_freeze_that_was_not()
+        run.beat_at, run.beat_size = time.monotonic(), run.size()
+    except OSError as exc:
+        log.debug("could not look at this run's own file: %s", exc)
+    if run.beat_size < _ENOUGH:
+        faulthandler.dump_traceback_later(FREEZE_S, file=run.file)
+
+
+def window_gone() -> None:
+    """Expect no more signs of life: the window has closed, and what is left to do
+    may take longer than a freeze (a damaged disc's last read, TASKS R483).
+
+    A crash is still recorded, and so is a stop from outside.
+    """
+    if _this_run is None:
+        return
+    _this_run.watching = False
+    if _this_run.traces:
+        faulthandler.cancel_dump_traceback_later()
+
+
+def others_open(folder: Path | None = None) -> tuple[str, ...]:
+    """The first line of each other Platterpus that is running now. Never raises.
+
+    A run holds the lock on its file for as long as it lives. The uninstaller asks:
+    an open window would make the folders again that it removes (TASKS R482).
+    """
+    folder = paths.STATE_DIR if folder is None else folder
+    mine = _this_run.path if _this_run is not None else None
+    found: list[str] = []
+    try:
+        files = sorted(folder.glob(_PATTERN))
+    except OSError as exc:
+        log.warning("could not tell whether another Platterpus is open: %s", exc)
+        return ()
+    for path in files:
+        if path == mine:
+            continue
+        try:  # for each file: one that may not be read hides no other (TASKS R491)
+            with path.open("r", encoding="utf-8", errors="replace") as handle:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    found.append(handle.readline().strip() or path.name)
+        except OSError as exc:
+            log.warning("could not tell whether %s is a run still open: %s", path, exc)
+    return tuple(found)
 
 
 def end() -> None:

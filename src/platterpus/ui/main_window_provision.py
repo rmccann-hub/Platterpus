@@ -2181,16 +2181,22 @@ class ProvisioningMixin(MainWindowShared):
         """
         if not complete:
             return
-        choice = message_boxes.question(
-            self,
-            "Uninstall complete",
-            "Platterpus has been removed from this computer.\n\n"
-            "Close the app now? (Recommended — staying open could "
-            "recreate settings files.)",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if choice == QMessageBox.StandardButton.Yes:
+        if self._ask_before_closing(
+            "Closing",
+            lambda stops: message_boxes.question(
+                self,
+                "Uninstall complete",
+                "Platterpus has been removed from this computer.\n\n"
+                + (f"⚠ {stops}\n\n" if stops else "")
+                + "Close the app now? (Recommended — staying open could "
+                "recreate settings files.)",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+                if stops
+                else QMessageBox.StandardButton.Yes,
+            ),
+            app_stays=False,
+        ):
             self.close()
 
     def _on_host_setup_finished(self, ready: bool) -> None:

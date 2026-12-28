@@ -9,8 +9,8 @@ and AccurateRip's answer. It runs on the rip worker's thread, never the GUI's.
 **One per rip, and it can be stopped.** ``RipWorker.cancel()`` calls
 :meth:`RepairFirstCheck.cancel`, which kills the ``flac`` or ``metaflac`` it is
 waiting for and refuses every later one (:class:`~platterpus.killable.KillableJob`).
-What a cancel cannot interrupt is a database's reply on its way, which each
-client bounds with its own time limit, as in the repair after the rip.
+What a cancel cannot interrupt is a database's reply on its way, 15 seconds at the
+most: neither database is asked again once the rip is stopped (TASKS R479).
 """
 
 from __future__ import annotations
@@ -78,9 +78,10 @@ class RepairFirstCheck:
     ) -> RepairForecast:
         """What a repair of ``rip_dir`` would give, as its files are now.
 
-        ``working`` is called as each file is about to be read, so the window can
-        tell a check that is going on from a drive that has stopped: it says "the
-        drive may be stuck" after 45 seconds without a word from the rip.
+        ``working`` is called as each file is about to be read, and before each try at
+        a database, so the window can tell a check that is going on from a drive that
+        has stopped: it says "the drive may be stuck" after 45 seconds without a word
+        from the rip.
 
         ``album_log`` is the album pass's parsed log and ``kept`` the parsed
         records of the reads swapped in since, by track number: AccurateRip's
@@ -128,8 +129,12 @@ class RepairFirstCheck:
             working()
             return self._decoder(path)
 
+        def go_on() -> bool:
+            working()
+            return not self._job.cancelled
+
         result = verify_rip_dir(
-            self._ctdb,
+            self._ctdb.watched(go_on),
             rip_dir,
             rip_log=album_log,
             disc_tracks_hint=disc_tracks_hint,
@@ -150,7 +155,10 @@ class RepairFirstCheck:
             track_frames=[self._probe(path) for path in paths],
             accuraterip_verified=answers,
             accuraterip_lookup=lambda count: lookup_for_repair(
-                self._accuraterip, album_log, count, self._job.cancelled
+                self._accuraterip.watched(go_on),
+                album_log,
+                count,
+                self._job.cancelled,
             ),
             decoder=decoder,
             missing_tool=FlacRewriter(runner=killable_runner(self._job)).missing(),

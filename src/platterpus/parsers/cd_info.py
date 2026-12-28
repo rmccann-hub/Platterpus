@@ -59,7 +59,7 @@ _MB_URL = re.compile(r"^MusicBrainz lookup URL\s+(?P<value>\S+)\s*$")
 # at most 99 tracks, so four digits is already two more than the format allows.
 # Parsers of external output must be bounded in time as well as never-raising —
 # this input is a subprocess's stdout, so its length is not ours to trust.
-_NUM_TRACKS = re.compile(r"(?P<value>\d{1,4})\s+audio\s+tracks")
+_NUM_TRACKS = re.compile(r"(?P<value>\d{1,4})\s+audio\s+tracks?")
 
 
 @dataclass(frozen=True)

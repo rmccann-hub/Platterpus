@@ -81,6 +81,7 @@ from platterpus.read_speed_ladder import (
     next_step,
     read_errors_present,
     recovery_secure_rerip_ceiling,
+    slowest_taken,
     unstable_tracks,
 )
 from platterpus.read_speed_lock import OPEN as SPEED_LOCK_OPEN
@@ -2236,6 +2237,7 @@ class RipWorker(QObject):
                 current_secure_rerip=secure_rerip,
                 speed_locked=self._speed_lock.locked,
                 lock_reason=self._speed_lock.reason,
+                slowest=slowest_taken(self._speed_attempts),
                 # The user's -Z is the ceiling when they set one — the ladder never
                 # escalates beyond the number they picked. When they left it at 0
                 # (no secure re-rip requested), the read-error recovery still needs
@@ -3819,9 +3821,13 @@ class RipWorker(QObject):
 
         None when this rip reads again without asking. The album's log is read
         back when the question is asked: it names the files the album holds.
+
+        None too when the album pass did not end with exit 0, as it does when the
+        drive failed a read: ``finished`` then says the rip failed, and nothing runs
+        after it, the repair included (TASKS R476).
         """
         check = self._repair_first
-        if check is None or not album_log_path:
+        if check is None or not album_log_path or self._ripper_exit_code != 0:
             return None
         folder = Path(album_log_path).parent
 

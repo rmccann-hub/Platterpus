@@ -235,7 +235,8 @@ class DriveReviewMixin(MainWindowShared):
             return False
 
     def _begin_drive_review(self, reasons: tuple[str, ...]) -> None:
-        """Remember the profile before a review run, for the review's "before"."""
+        """Remember the drive, and its profile before a review for the "before"."""
+        self._drive_set_up = self._drive_now()
         drive = self._drive_picker.current_drive()
         profile = (
             self._drive_profiles.get(self._fingerprint_for(drive)[0])
@@ -248,9 +249,8 @@ class DriveReviewMixin(MainWindowShared):
     def _end_drive_review_window(self) -> None:
         """Set up drive closed. A review still owed is postponed to next start."""
         if self._drive_review_reasons:
-            drive = self._drive_picker.current_drive()
-            if drive is not None:
-                self._postpone_drive_review(self._fingerprint_for(drive)[0])
+            # The drive the window was about, which need not be the selected one.
+            self._postpone_drive_review(self._drive_set_up[1])
         self._drive_review_before = None
         self._drive_review_reasons = ()
 
@@ -292,7 +292,7 @@ class DriveReviewMixin(MainWindowShared):
         from platterpus import drive_report
 
         drive = self._drive_picker.current_drive()
-        if drive is None:
+        if drive is None or not self._drive_set_up_is_selected():
             return
         fingerprint = self._fingerprint_for(drive)[0]
         before = self._drive_review_before

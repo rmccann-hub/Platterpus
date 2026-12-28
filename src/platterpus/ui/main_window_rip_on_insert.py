@@ -26,6 +26,9 @@ where the rip HAPPENS, not only where it was scheduled):
 * a rip is running, or a test run (an acceptance session or a test script);
 * Start rip itself is not available (it says why in its own tooltip).
 
+While the last album's CTDB repair is still to be made the count stands still, and
+the line says so: starting would cost that album its repair.
+
 **Where the signal comes from, and why no new poll.** The insertion is the media
 watcher's ``INSERTED`` event (``TrayPollMixin._poll_disc_media``); the disc read and
 the MusicBrainz lookup that follow already run on worker threads, and their
@@ -67,6 +70,10 @@ RIP_ON_INSERT_DELAY_S: Final[int] = 10
 #: The button that stops a pending automatic rip. It commits (the rip does not
 #: start), so it is 44 px tall (`CLAUDE.md` accessibility rule 3).
 CANCEL_AUTOMATIC_RIP: Final[str] = "Cancel automatic rip"
+
+# What the count stands still for, as the line says it.
+AFTER_THE_REPAIR: Final[str] = "when the last disc's repair ends"
+AFTER_THE_QUESTION: Final[str] = "once the open question is answered"
 
 # Why an automatic rip does not start. Each is a phrase the log line and the
 # status line carry as written.
@@ -210,6 +217,15 @@ class RipOnInsertMixin(MainWindowShared):
         if refusal:
             self.cancel_rip_on_insert(refusal)
             return
+        if self._start_in_hand:
+            # For the disc before this one: its answer decides first (TASKS R487).
+            self._show_rip_on_insert_line(announce_it=False, when=AFTER_THE_QUESTION)
+            return
+        if self._a_new_rip_would_cost() is not None:
+            # The count stands still until the last album's repair is made: nobody
+            # may be here to answer the question Start would ask (TASKS R477).
+            self._show_rip_on_insert_line(announce_it=False, when=AFTER_THE_REPAIR)
+            return
         self._rip_on_insert_left -= 1
         if self._rip_on_insert_left > 0:
             self._show_rip_on_insert_line(announce_it=False)
@@ -246,7 +262,7 @@ class RipOnInsertMixin(MainWindowShared):
 
     # --- the line ------------------------------------------------------------
 
-    def _show_rip_on_insert_line(self, *, announce_it: bool) -> None:
+    def _show_rip_on_insert_line(self, *, announce_it: bool, when: str = "") -> None:
         """Show (or update) the countdown line in the status bar.
 
         Marked ``ⓘ`` so it is not colour alone; PlainText, because the album's
@@ -261,10 +277,10 @@ class RipOnInsertMixin(MainWindowShared):
             self._rip_on_insert_note = label.parentWidget()
         album = self._track_table.album_metadata()
         what = " — ".join(part for part in (album.artist, album.title) if part)
-        seconds = self._rip_on_insert_left
+        when = when or f"in {self._rip_on_insert_left} s"
         text = (
-            f"ⓘ Rip on insert: starting the rip of {what or 'this disc'} in "
-            f"{seconds} s. Press {CANCEL_AUTOMATIC_RIP} to stop it."
+            f"ⓘ Rip on insert: starting the rip of {what or 'this disc'} {when}. "
+            f"Press {CANCEL_AUTOMATIC_RIP} to stop it."
         )
         self._rip_on_insert_label.setText(text)
         if self._rip_on_insert_note is not None:

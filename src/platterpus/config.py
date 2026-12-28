@@ -553,7 +553,11 @@ def load() -> Config:
     always describes *this* load and can't accumulate across repeated loads.
     """
     _LOAD_RESETS.clear()
-    if not CONFIG_PATH.exists():
+    try:
+        missing = not CONFIG_PATH.exists()
+    except OSError:
+        missing = False  # a folder we may not look into: said below, as unreadable
+    if missing:
         log.info("config file missing; creating defaults at %s", CONFIG_PATH)
         cfg = Config()
         save(cfg)

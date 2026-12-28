@@ -42,7 +42,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Final
 
-from platterpus import log_files
+from platterpus import crash_trace, log_files
 from platterpus.deps import system_packages_marker
 from platterpus.deps.flatpak_footprint import FlatpakFootprint
 from platterpus.deps.host_setup import _last_meaningful_line, _os_release_ids
@@ -58,6 +58,7 @@ from platterpus.deps.uninstall_plan import (
 )
 from platterpus.deps.uninstall_runner import REMOVE_TIMEOUT_S, TeardownRunner
 from platterpus.deps.user_locations import Locations, would_take_music
+from platterpus.paths import APP_NAME
 
 log = logging.getLogger(__name__)
 
@@ -76,7 +77,11 @@ def _default_remove_tree(path: Path) -> None:
     # that came back here would leave a folder behind after the window said that
     # everything was removed (TASKS R462).
     log_files.let_go(path)
-    shutil.rmtree(path)
+    try:
+        shutil.rmtree(path)
+    except OSError:
+        log_files.take_up(path)
+        raise
 
 
 def _default_refresh_menu() -> None:
@@ -165,6 +170,20 @@ class HostTeardown:
             appimage=self.appimage,
             venv=self.venv,
             system_packages=system_packages_marker.read_installed(self.install_note),
+        )
+
+    def open_copies(self) -> str:
+        """What to say when another Platterpus is running, or "" (TASKS R482).
+
+        Asked just before removing: an open copy writes its logs until it closes, and
+        makes their folders again, after the uninstaller said that nothing was left.
+        """
+        running = crash_trace.others_open(self.locations.state_home / APP_NAME)
+        if not running:
+            return ""
+        return (
+            "Another Platterpus is open. Close that one, then uninstall again; nothing "
+            "was removed.\n" + "\n".join(f"  {line}" for line in running)
         )
 
     # --- Scan ----------------------------------------------------------------

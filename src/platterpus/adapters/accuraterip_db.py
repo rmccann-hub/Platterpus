@@ -36,6 +36,7 @@ repair worker); a lookup is one GET bounded by :data:`HTTP_TIMEOUT_S` per try.
 
 from __future__ import annotations
 
+import copy
 import enum
 import http.client
 import logging
@@ -174,6 +175,10 @@ class AccurateRipDbClient(ABC):
         """The database's answer for ``disc``. Never raises."""
         raise NotImplementedError
 
+    def watched(self, go_on: Callable[[], bool]) -> AccurateRipDbClient:
+        """This client, asking ``go_on`` before each try (``CTDBClient.watched``)."""
+        return self
+
 
 def _default_fetcher(url: str) -> bytes:
     """GET ``url`` with our User-Agent and a timeout, reading at most the cap + 1."""
@@ -238,6 +243,13 @@ class AccurateRipHttpImpl(AccurateRipDbClient):
     ) -> None:
         self._fetcher: Fetcher | None = fetcher
         self._sleep: Callable[[float], None] = sleep
+        self._go_on: Callable[[], bool] | None = None
+
+    def watched(self, go_on: Callable[[], bool]) -> AccurateRipHttpImpl:
+        """A copy that asks ``go_on`` before each try; False ends the lookup."""
+        client = copy.copy(self)
+        client._go_on = go_on
+        return client
 
     def lookup(self, disc: AccurateRipDiscId, track_count: int) -> DbarLookup:
         try:
@@ -250,6 +262,10 @@ class AccurateRipHttpImpl(AccurateRipDbClient):
         for attempt, backoff in enumerate(RETRY_BACKOFFS_S, start=1):
             if backoff:
                 self._sleep(backoff)  # off the GUI thread (the repair worker)
+            if self._go_on is not None and not self._go_on():
+                return DbarLookup(
+                    LookupState.FAILED, url=url, reason="the lookup was stopped"
+                )
             try:
                 raw = fetch(url)
             except urllib.error.HTTPError as exc:

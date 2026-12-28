@@ -196,6 +196,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._device: str = device
         self._known_offset: int | None = known_offset
         self._offset_saved: bool | None = offset_saved
+        #: Set by the main window's answer to a Save offset it did not carry out.
+        self._save_refused: bool = False
         # The value this drive keeps, and whether a second source confirmed it:
         # what the known-offset line says, kept true as saves happen while the
         # window is open (`_render_known_offset_line`, TASKS R345).
@@ -852,6 +854,16 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._show_results(f"{current}\n{line}" if current else line)
         announce(self._status_label, line)
 
+    def show_not_saved(self, line: str) -> None:
+        """Say that what this window has was not saved, and why (TASKS R499)."""
+        self._save_refused = True
+        self._clear_saved_mark()
+        self._status_label.setText(line)
+        current = self._results_label.toPlainText()
+        if current and line not in current:
+            self._show_results(f"{current}\n{line}")
+        announce(self._status_label, line)
+
     def check_holds_drive(self) -> str:
         """The device this window's check is reading now, or "" when none runs.
 
@@ -874,7 +886,10 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
     def _on_save_offset_clicked(self) -> None:
         """Persist a hand-entered offset via the main window (--offset path)."""
         value = self._offset_spin.value()
-        self.manual_offset_saved.emit(value)
+        self._save_refused = False
+        self.manual_offset_saved.emit(value)  # answered before it returns
+        if self._save_refused:
+            return  # "Saved" was said of a refused one too, until R499
         # Saving an offset turns it on (`_set_read_offset_override`), so the
         # tick-box follows without emitting a second, redundant change.
         self._apply_offset_check.blockSignals(True)

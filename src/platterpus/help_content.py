@@ -491,7 +491,9 @@ nearest goal, for example "Output format differs from Fast verified".
   repair would put it right **and** AccurateRip confirms the result: that is
   checked first, and saves about 20 minutes on a four-minute track. **Archival
   exact** goes on reading for a genuine read first, and repairs only what it could
-  not read.
+  not read. That repair is made a minute or two after the rip, so if you start
+  another disc before then, Platterpus asks first. If it cannot be made, you are
+  told which track it was.
 - **Send verified rips to CTDB** — **off, and greyed out in this version.** It
   will send each whole-disc rip that AccurateRip verified on every track, with no
   read errors and nothing repaired from CTDB, to the CUETools database, as EAC's
@@ -693,7 +695,8 @@ Platterpus installed is ever removed; one from your app store stays, with its
 settings). **Your music is never removed**, and neither is any folder that holds
 it. If Platterpus installed *Distrobox and podman*, a box under **Also remove**
 offers to take them out too (left alone, other containers keep working). The list below the boxes shows exactly what will go, and you confirm
-before anything is removed.
+before anything is removed. If another Platterpus window is open, you are asked to
+close it first.
 
 **Uninstalling to test a clean reinstall?** The project's test plan has the whole
 run, three steps and the Full acceptance run, with every check and who makes it:

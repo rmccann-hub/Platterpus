@@ -240,6 +240,11 @@ class UninstallDialog(CenteredDialog):
         )
         if choice != QMessageBox.StandardButton.Yes:
             return
+        engine, _runner = self._build_engine()
+        if still_open := engine.open_copies():
+            self._status_label.setText(f"⚠ {still_open}")
+            announce(self._status_label, self._status_label.text())
+            return
         for box in self._choice_boxes():
             box.setEnabled(False)
         self._uninstall_button.setEnabled(False)

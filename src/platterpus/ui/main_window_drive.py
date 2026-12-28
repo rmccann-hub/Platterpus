@@ -90,7 +90,7 @@ from platterpus.ui.main_window_helpers import (
     NO_DRIVE_TITLE,
     friendly_disc_scan_error,
 )
-from platterpus.ui.main_window_shared import MainWindowShared
+from platterpus.ui.main_window_selected_drive import SelectedDriveMixin
 from platterpus.ui.window_modality import run_window_modal
 
 log = logging.getLogger(__name__)
@@ -101,7 +101,7 @@ log = logging.getLogger(__name__)
 TRAY_ANSWER_WAIT_MS: Final[int] = 3000
 
 
-class DriveMixin(MainWindowShared):
+class DriveMixin(SelectedDriveMixin):
     """Drive setup wizard, read-offset auto-apply/override, access diagnostics."""
 
     #: The "No CD drive found" line under the drive picker, built the first time
@@ -268,13 +268,17 @@ class DriveMixin(MainWindowShared):
             self._on_drive_setup()
 
     def _on_manual_offset_saved(self, value: int) -> None:
-        """Save a hand-entered read offset for the selected drive.
+        """Save a hand-entered read offset for the drive being set up.
 
         Recorded as MANUAL — a deliberate user entry, which always wins in the
         ledger (`reconcile_offset`), so the value typed is the value applied.
         """
+        if not self._drive_set_up_is_selected():
+            return
         if self._set_read_offset_override(value, OffsetSource.MANUAL):
             log.info("manual read offset saved: %+d", value)
+        elif self._drive_setup_dialog is not None:
+            self._drive_setup_dialog.show_not_saved("⚠ The read offset was not saved.")
 
     def _on_detection_recorded(self, result: object) -> None:
         """Persist a wizard auto-detect result and record its provenance.
@@ -287,7 +291,7 @@ class DriveMixin(MainWindowShared):
         a measured value (HIGH confidence).
         """
         drive = self._drive_picker.current_drive()
-        if drive is None:
+        if drive is None or not self._drive_set_up_is_selected():
             return
         offset = getattr(result, "offset", None)
         cache = getattr(result, "can_defeat_cache", None)

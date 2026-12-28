@@ -734,6 +734,10 @@ def test_what_was_measured_from_the_replaced_files_never_stays_in_the_record(
     window = repair_window()
     record = window._open_post_rip_record()
     generation = window._rip_generation
+    # Its MP3s hold the track as it was first read, and nothing makes them again.
+    window._note_finished_rip(dataclasses.replace(_context(disc), transcode_fmt="mp3"))
+    said: list[str] = []
+    monkeypatch.setattr(window._rip_progress, "append_log_line", said.append)
     record.checksums = {"01.flac": "0" * 64}
     record.audio_md5 = {1: "0" * 32}
     record.flac_verify = object()
@@ -767,6 +771,9 @@ def test_what_was_measured_from_the_replaced_files_never_stays_in_the_record(
     window._land_ctdb_repair(worker.outcome, closing=closing)
     assert record.ctdb.repair.status is RepairStatus.REPAIRED
     assert left == [None, None, None, None]
+    # And that is said, whichever of the two it was (TASKS R490).
+    [line] = [text for text in said if "were not made again" in text]
+    assert "(MP3)" in line and ("Platterpus was closed first" in line) == closing
 
 
 def test_the_derived_copies_are_made_again_from_the_repaired_flac(

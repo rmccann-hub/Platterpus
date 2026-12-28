@@ -4695,7 +4695,7 @@ def test_update_install_success_offers_restart(
         message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
     )
     # The check on the way out runs `fuser` and `pgrep`, through this stand-in too.
-    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device: None)
+    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device, **_k: None)
     launched: list[list[str]] = []
     monkeypatch.setattr(
         subprocess_mod, "Popen", lambda argv, **kw: launched.append(argv)
@@ -4756,12 +4756,21 @@ def test_the_restart_after_an_update_finishes_freeing_the_drive_first(
         order.append(f"freed {device}")
 
     monkeypatch.setattr(exit_work, "probe_reader_stop", slow_stop)
-    monkeypatch.setattr(
-        exit_audit, "audit", lambda device: order.append(f"checked {device}")
-    )
+    new_copy_since: list[float | None] = []
+
+    def audit(device: str, *, replaced_at: float | None = None) -> None:
+        order.append(f"checked {device}")
+        new_copy_since.append(replaced_at)
+
+    monkeypatch.setattr(exit_audit, "audit", audit)
+    before = time_mod.monotonic()
     with pytest.raises(HardExitCalled):
         window._on_update_install_finished(True, str(tmp_path / "new.AppImage"))
     assert order == ["freed /dev/sr0", "checked /dev/sr0"]
+    # And the check knows when the new copy began, so it does not take that one's
+    # look at the disc for a reader this copy left (TASKS R484).
+    [since] = new_copy_since
+    assert since is not None and before <= since <= time_mod.monotonic() - 0.2
 
 
 def test_update_install_failure_changes_nothing(teardown_threads, monkeypatch) -> None:
@@ -4889,7 +4898,7 @@ def test_update_relaunch_passes_scrubbed_env_and_new_session(
         calls.append({"argv": argv, "kw": kw})
 
     # The check on the way out runs `fuser` and `pgrep`, through this stand-in too.
-    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device: None)
+    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device, **_k: None)
     monkeypatch.setattr(subprocess_mod, "Popen", record)
 
     class _FakeDialog:
@@ -7951,6 +7960,28 @@ def test_read_speed_summary_never_says_slower_of_a_drive_that_was_not(
     assert len(said) == 1 and f"without slowing down ({held})" in said[0], lines
     assert "slower re-read" not in said[0] and "slowing to" not in said[0]
     assert ("still had read errors" in said[0]) is not clean
+
+
+def test_read_speed_summary_says_slower_of_a_drive_that_was_until_its_floor(
+    teardown_threads,
+) -> None:
+    """TASKS R480: it obeyed 8x and ignored 4x, and the window said "without slowing"."""
+    from platterpus.read_speed_ladder import SpeedAttempt
+
+    window = teardown_threads()
+    lines: list[str] = []
+    window._rip_progress.append_log_line = lines.append  # type: ignore[method-assign]
+    held = "asked for 4×, and the drive read no slower (7.7× before, 7.7× now)"
+    window._last_speed_attempts = [
+        SpeedAttempt(1, 0, 0, clean=False),
+        SpeedAttempt(2, 8, 0, clean=False, slowed=True),
+        SpeedAttempt(3, 4, 0, clean=False, slowed=False, speed_lock=held),
+        SpeedAttempt(4, 8, 2, clean=True, speed_lock=held),
+    ]
+    window._append_read_speed_summary()
+    said = [line for line in lines if "Read-speed ladder" in line]
+    assert len(said) == 1 and "slower re-read (down to 8×, its slowest)" in said[0]
+    assert "without slowing" not in said[0]
 
 
 def test_read_speed_summary_silent_on_clean_single_pass(teardown_threads) -> None:

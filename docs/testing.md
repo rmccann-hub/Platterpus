@@ -284,7 +284,11 @@ tiers. "I added a happy-path test" is not done.
    below the newest release tag's. **Set it to CI's count, not a working tree's**
    (2026-11-16): local-only files can add tests CI never collects, and a merge
    that took a local count of 10873 failed every leg at CI's 10871. Take `main`'s
-   CI-verified floor and add the tests the change adds, counted per file.
+   CI-verified floor and add the tests the change adds, counted per file; or, in a
+   clean tree, count as the legs do, without the UI conformance matrix:
+   `PLATTERPUS_TEST_COUNT_FILE=<file> pytest --collect-only -q
+   --ignore=tests/test_ui_conformance.py` (2026-12-28: a count that left the
+   `--ignore` out was 40 too high, and failed #713).
 5. **Version matrix.** CI runs the suite on every supported Python (3.12–3.14;
    3.11 until 2026-11-02, `PLANNING.md` KDD-46),
    each leg in parallel (`pytest -n auto`). The coverage floor runs on the 3.14
@@ -4093,6 +4097,35 @@ instance of its family is a fault of the sweep too, and the sweep is widened wit
 4. **Keep it fed.** A test that reads measured data goes stale without failing. The step
    table's test fails when a filed run is not in it.
 5. **Where no test can hold the family, say so**, and say what was read by hand.
+
+### §5.bz — Work skipped on a promise needs every way the promise can fail
+
+**2026-12-28, TASKS R476 and R477.** A new rule left a damaged track unread, because a
+repair after the rip would put it right. Its tests held the promise to what the repair
+then did, over five kinds of damage, and all of them were green. Two reviewers who had
+not written it asked the other question: *what if the repair is never started?*
+`cyanrip` ends the rip of a damaged disc with exit 1, and nothing runs after such a rip.
+So on just the discs the rule was for, the track was not read again and not repaired,
+and nothing said so. The next disc going in did the same.
+
+**When code leaves something out because a later step will do it:**
+
+1. **Check, where it is left out, that the later step can still start.** Not that it
+   would succeed: that it is reached at all, from this exit code and in this state.
+2. **List every way the chance can go** between the promise and the step: the step is
+   not started, crashes, is overtaken, is cut off by closing, finds no network. One
+   test, one case for each (`tests/test_promised_repair.py`, seven of them; the seventh was found by a revert
+   that no test caught).
+3. **Each way out says it once, and names what was left undone.** A record that says
+   *waiting for a repair* is a false statement from the moment nothing is waiting.
+
+**And have a change read by somebody who did not write it before asking for a release.**
+Ten faults were found that way in one evening, behind green checks (R476 to R485).
+**Then have the fixes read too.** Three more readers, each given only the fixes for what
+the last one found, came back with seven faults each (R487 to R504). About half were made
+by a fix and half were older and beside one. Four of the tests written with those fixes
+could not see the next fault, always for the same reason: the test met one state of
+several (one answer of two, one setting, two questions of three, the newest rip only).
 
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 

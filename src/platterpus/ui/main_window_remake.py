@@ -22,10 +22,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from platterpus import derived_extras, rip_files
+from platterpus import derived_extras, diagnostics, rip_files
 from platterpus.adapters import transcode
 from platterpus.adapters.transcode import TranscodeResult, transcode_files
+from platterpus.copies_made import copies_of
 from platterpus.cover_again import CoverPlan
+from platterpus.ctdb.repair_promise import copies_left_text
 from platterpus.ui.main_window_shared import MainWindowShared
 
 if TYPE_CHECKING:
@@ -95,7 +97,9 @@ class RemakeMixin(MainWindowShared):
         kept = {**self._finished_rips, self._rip_generation: rip}
         self._finished_rips = {n: kept[n] for n in sorted(kept)[-_RIPS_KEPT:]}
 
-    def _rerun_after_masters_changed(self, generation: int, masters: str) -> None:
+    def _rerun_after_masters_changed(
+        self, generation: int, masters: str, *, closing: bool = False
+    ) -> None:
         """Re-make the derived copies and re-check what is on disk now.
 
         ``masters`` names what the copies are made from, for the lines the person
@@ -103,19 +107,24 @@ class RemakeMixin(MainWindowShared):
 
         Only for the album on screen: every launcher below registers against the
         current rip (``_launch_post_rip_daemon``), so for an album the window has
-        moved on from the copies are left, and that is said in the log.
+        moved on from the copies are left, and that is said (`_tell_copies_left`). A
+        window that is ``closing`` starts nothing either.
         """
         context = self._finished_rips.get(generation)
         record = self._post_rip_record(generation)
-        if context is None or record is None:
+        if context is None:
             return
-        if generation != self._rip_generation:
+        if closing or generation != self._rip_generation:
             log.warning(
-                "a newer rip started first: the derived copies and checksums of %s "
-                "were not made again from %s",
+                "%s first: the derived copies and checksums of %s were not made "
+                "again from %s",
+                "the window closed" if closing else "a newer rip started",
                 context.rip_dir,
                 masters,
             )
+            self._tell_copies_left(generation, masters, closing=closing)
+            return
+        if record is None:
             return
         if record.log_file is not None:
             # Where the album is NOW. A cover can be asked for after the move to the
@@ -136,6 +145,51 @@ class RemakeMixin(MainWindowShared):
         self._start_checksums(context.rip_dir, wait_for=rederive)
         if context.flac_verify:
             self._start_flac_verify(context.rip_dir, wait_for=None)
+
+    def _copies_beside(
+        self, generation: int, *, with_cover: bool = False
+    ) -> tuple[str, ...]:
+        """The copies this rip has, by name: made, not only asked for (TASKS R492).
+
+        ``with_cover``: only those that can hold the album's cover (R503).
+        """
+        rip = self._finished_rips.get(generation)
+        if rip is None:
+            return ()
+        record = self._post_rip_record(generation)
+        return copies_of(
+            rip.transcode_fmt,
+            rip.extras_plan,
+            rip.rip_log,
+            transcoded=record.transcode if record is not None else None,
+            extras=record.derived_extras if record is not None else None,
+            with_cover=with_cover,
+        )
+
+    def _tell_copies_left(
+        self, generation: int, masters: str, *, closing: bool
+    ) -> None:
+        """Say which copies still come from the files that were replaced (R490).
+
+        Until 0.7.144 only the log file knew: the album read as repaired, and its
+        MP3s held the track as it was first read.
+        """
+        only_the_cover = masters == FLAC_WITH_COVER
+        text = copies_left_text(
+            self._finished_rips[generation].rip_dir.name,
+            ", ".join(self._copies_beside(generation, with_cover=only_the_cover)),
+            masters,
+            closing=closing,
+        )
+        if not text:
+            return
+        diagnostics.record(
+            diagnostics.WARNING,
+            "copies.not_made_again",
+            text,
+            where="ui.main_window_remake",
+        )
+        self._rip_progress.append_log_line(text)
 
     def _start_rederive(self, context: FinishedRip, masters: str) -> threading.Thread:
         """Transcode the whole album again from the FLACs on disk now, on a daemon.
