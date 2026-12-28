@@ -75,7 +75,8 @@ from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 from platterpus.parsers.cd_info import DiscInfo
 from platterpus.parsers.cyanrip_info import parse_cyanrip_info
 from platterpus.parsers.drive_list import DriveDescriptor
-from platterpus.ripper_identity import identify_from_banner
+from platterpus.ripper_identity import RipperIdentity, identify_from_banner
+from platterpus.ripper_path_names import cuts_long_names
 
 if TYPE_CHECKING:
     # Type-only import — the runtime call stays duck-typed (the backend must not
@@ -227,6 +228,9 @@ class CyanripImpl(RipBackend):
         # `consumer_tag_for_build`. Defaulting to empty is what makes the safe
         # behaviour the default rather than something a caller must remember.
         ripper_build_tag: str = "",
+        # Does this build cut a name over 255 bytes (`.28` and later)? False for an
+        # unknown one: an over-long folder name is then refused, as it always was.
+        ripper_cuts_names: bool = False,
     ) -> list[str]:
         """Build the cyanrip rip argv (pure — unit-tested).
 
@@ -409,9 +413,10 @@ class CyanripImpl(RipBackend):
         if file_scheme is not None:
             argv += ["-F", file_scheme]
         # NAME_MAX (TASKS R88): refuse a rip whose folder, log or track file name
-        # would be over 255 bytes. cyanrip does not shorten such a name, so the
-        # track was read in full and then could not be created. The track table
-        # says this to the person before Start; this is the backstop for every
+        # would be too long. A build before `.28` does not cut one, so the track was
+        # read in full and then could not be created; a later one does, and then only
+        # the names we add an ending to, or no cut can help, are refused. The track
+        # table says this to the person before Start; this is the backstop for every
         # other route to the ripper, rendered from the schemes just computed.
         from platterpus.adapters.cyanrip_name_lengths import (
             assert_names_fit,  # imports this module, so it is imported here
@@ -422,6 +427,7 @@ class CyanripImpl(RipBackend):
             metadata,
             disc_track_total=disc_track_total,
             only_tracks=only_tracks,
+            ripper_cuts_names=ripper_cuts_names,
         )
         # `-G` UNCONDITIONALLY. It used to be `if not cover_art`, which read as
         # "let the ripper embed art when the user wants art" — but nothing else in
@@ -550,9 +556,11 @@ class CyanripImpl(RipBackend):
         # track_template, so no second template exists for them (TASKS R431).
         # cyanrip rips CD-Rs without a flag and continues past bad tracks by
         # design.
-        # Read ONCE and used twice: to gate the argv's flags and, on the handle,
-        # to read the exit code by the build that ran (`ripper_exit_class`).
-        build_tag = self._observed_build_tag()
+        # Read ONCE and used three times: to gate the argv's flags, to say whether a
+        # long folder name is cut, and, on the handle, to read the exit code by the
+        # build that ran (`ripper_exit_class`).
+        identity = self._observed_identity()
+        build_tag = identity.build_tag
         argv = self._build_rip_argv(
             drive,
             unknown=unknown,
@@ -588,6 +596,7 @@ class CyanripImpl(RipBackend):
             # `_observed_build_tag()` is best-effort: an unreadable banner yields `""`,
             # which withholds it. It runs on the worker's thread, never the GUI's.
             ripper_build_tag=build_tag,
+            ripper_cuts_names=cuts_long_names(identity.version),
         )
         # cyanrip writes under the current directory (its -D/-F schemes are
         # relative), so run it from the output dir.
@@ -681,18 +690,22 @@ class CyanripImpl(RipBackend):
             writer_finished=writer_finished,
         )
 
-    def _observed_build_tag(self) -> str:
-        """The parenthetical build tag from this binary's version banner, or ``""``.
+    def _observed_identity(self) -> RipperIdentity:
+        """What this binary's version banner says it is, its number and build tag.
 
-        Best-effort and never raises: an unreadable banner yields ``""``, which the
-        classifier treats as *unknown support* and therefore as `not_determined`,
-        which is the fail-safe direction.
+        Best-effort and never raises: an unreadable banner yields the unknown build,
+        with ``""`` for both, which every reader takes as *unknown support* and
+        therefore as `not_determined`, which is the fail-safe direction.
         """
         try:
             banner = self.version()
         except Exception:  # noqa: BLE001 — a probe must not break a rip's report
-            return ""
-        return identify_from_banner(banner.split("\n", 1)[0]).build_tag
+            banner = ""
+        return identify_from_banner(banner.split("\n", 1)[0])
+
+    def _observed_build_tag(self) -> str:
+        """The parenthetical build tag from this binary's version banner, or ``""``."""
+        return self._observed_identity().build_tag
 
     def native_output_formats(self) -> frozenset[str]:
         # cyanrip CAN emit WAV/MP3/WavPack (among others) natively via `-o`. We
@@ -2141,7 +2154,9 @@ CYANRIP_DEFAULT_FOLDER_SCHEME: Final[str] = (
 DEFAULT_FOLDER_FOR_OUR_RIP: Final[str] = "{album} [FLAC]"
 
 
-def predicted_album_folder(track_template: str, metadata: RipMetadata | None) -> str:
+def predicted_album_folder(
+    track_template: str, metadata: RipMetadata | None, *, name_rules: bool = True
+) -> str:
     """The album folder, relative to the output directory, this rip would write.
 
     :func:`album_folder_scheme` rendered with the tags cyanrip is handed, cleaned
@@ -2151,12 +2166,17 @@ def predicted_album_folder(track_template: str, metadata: RipMetadata | None) ->
     returned ``None`` there until 2026-09-28, and the overwrite guard skipped the
     check with only a log line while the rip overwrote ``<album> [FLAC]``.
 
+    ``name_rules``: with what fork builds from `.28` do to a name, the cut at 255
+    bytes among it (:mod:`platterpus.ripper_path_names`). False is the folder an
+    older build or stock cyanrip writes.
+
     **A prediction, never the answer.** The look-alike table cannot say which of
     two glyphs a ``"`` becomes (P7d), so the overwrite guard resolves this against
     what is on disk (``ui.main_window_helpers.resolve_sanitised_paths``).
     """
-    from platterpus import naming, tag_hygiene
+    from platterpus import ripper_path_names, tag_hygiene
 
     scheme = album_folder_scheme(track_template, metadata) or DEFAULT_FOLDER_FOR_OUR_RIP
-    meta = tag_hygiene.clean_tag_only_fields(metadata).metadata
-    return naming.render_scheme(scheme, _album_level_tags(meta))
+    tags = _album_level_tags(tag_hygiene.clean_tag_only_fields(metadata).metadata)
+    names = ripper_path_names.path_names(scheme, tags, rules=name_rules)
+    return "/".join(item.name for item in names)

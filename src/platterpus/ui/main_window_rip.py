@@ -132,6 +132,7 @@ from platterpus.report_types import ArtifactsBlock, DebugBlock, TimingBlock
 from platterpus.rip_addendum import read_log_with_addendum
 from platterpus.rip_pass_exit import PassExits, securing_fact
 from platterpus.ripper_ending import status_suffix
+from platterpus.ripper_path_names import cuts_long_names
 from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
 from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
@@ -810,9 +811,10 @@ class RipMixin(OneStartMixin):
         if params.unknown:
             # Names from Settings and the track table, in a folder of its own.
             params = self._as_unknown_params(params)
-        # With the names the rip will need (TASKS R88): a folder, log or track
-        # file name over 255 bytes is refused HERE, before any read time is
-        # spent, rather than by cyanrip after it has read the track. An unknown
+        # With the names the rip will need (TASKS R88): a log or track file name
+        # too long for what we add to it, or a folder name over 255 bytes that the
+        # installed ripper does not cut, is refused HERE, before any read time is
+        # spent, rather than after cyanrip has read the track. An unknown
         # disc is checked too since its typed titles name its files (R430); its
         # blanks are not faults, because each stands as its placeholder.
         ok, message = self._track_table.validate(
@@ -1220,7 +1222,8 @@ class RipMixin(OneStartMixin):
         same track selection (`_only_tracks_for_rip`) and the disc's own track
         count, so the names it checks are the names the argv will produce. The
         derived format's extension is included because the transcoder writes that
-        file beside each FLAC under the same name.
+        file beside each FLAC under the same name, and whether the installed ripper
+        cuts a long folder name because then such a name is no reason to refuse.
         """
         output_format = str(getattr(self._config, "output_format", "flac"))
         derived = (
@@ -1234,6 +1237,7 @@ class RipMixin(OneStartMixin):
             disc_track_total=params.disc_track_total,
             only_tracks=self._only_tracks_for_rip(),
             derived_extension=derived,
+            ripper_cuts_names=cuts_long_names(self._installed_ripper_banner()),
         )
 
     def _start_rip_worker(self, params: RipParameters) -> None:
@@ -1452,18 +1456,23 @@ class RipMixin(OneStartMixin):
         self._rip_controls.set_force_stop_keeps(self._ripper_keeps_finished())
         self._rip_controls.set_cancel_requested(True)
 
-    def _ripper_keeps_finished(self) -> bool:
-        """Does the ripper in use keep the finished tracks of a killed rip (R513)?
+    def _installed_ripper_banner(self) -> str:
+        """The installed ripper's version line, or "" when no check has read one.
 
         The banner the newest dependency check captured, as Help → About shows it: held
-        in memory, so nothing waits. No check yet, or no banner: False, the greater cost.
+        in memory, so nothing waits.
         """
         from platterpus.deps import build_notes
         from platterpus.deps import manager as dep_manager
 
-        report = dep_manager.latest_report()
-        banner = build_notes.ripper_banner(report) if report is not None else None
-        return keeps_finished_tracks(banner or "")
+        return build_notes.ripper_banner(dep_manager.latest_report()) or ""
+
+    def _ripper_keeps_finished(self) -> bool:
+        """Does the ripper in use keep the finished tracks of a killed rip (R513)?
+
+        No check yet, or no banner: False, the greater cost.
+        """
+        return keeps_finished_tracks(self._installed_ripper_banner())
 
     def _auto_force_stop(self) -> None:
         """Countdown elapsed after Cancel — free the DEVICE, and never eject.
