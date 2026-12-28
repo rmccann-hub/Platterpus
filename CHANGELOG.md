@@ -29,6 +29,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **Closing Platterpus while it makes the copies of an album leaves nothing running and nothing half-made** (TASKS R522). `ffmpeg` used to work on by itself, for a minute or more, and left files such as `01.mp3.transcode.tmp` beside your music. Now the close ends every program that checks or copies the album, and what they had half written goes with them. Those programs only read your FLAC files. What a crash or a power cut left is removed when a later rip into that folder makes its cover or its copies.
 - **One file with an impossible date no longer stops the list in *Clean up old files*** (TASKS R514). Its date is shown as "unknown".
 - **The note on a test that was cut short no longer gives 1970 when the day is not known** (TASKS R514).
 - **A missing `flac` or `ffmpeg` is said, and no longer blamed on your files.** Where the tool is reached through a small stand-in program that finds nothing behind it, the FLAC check's message gave no reason, the HDCD look asked for every track in turn, and copies in other formats read as tracks that could not be converted.

@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from platterpus import after_rip_programs
 from platterpus.adapters.at_once import run_at_once
 from platterpus.adapters.transcode import LOSSLESS_FORMATS
 from platterpus.tool_paths import resolve_tool
@@ -177,12 +178,16 @@ def _default_hasher(
         "-",  # write the raw PCM to stdout
     ]
     digest = digest if digest is not None else hashlib.sha256()
+    job = after_rip_programs.job()
+    if job.cancelled:
+        return None  # the window is closing: no more is started (TASKS R522)
     try:
         proc = subprocess.Popen(  # noqa: S603 — a list argv built here: the decoder and our own file path, no shell
             argv,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,
+            start_new_session=True,  # `job.watching` signals its whole group
         )
     except (FileNotFoundError, OSError) as exc:
         log.warning("derived-verify: could not launch %s: %s", binary, exc)
@@ -206,14 +211,15 @@ def _default_hasher(
     watchdog = threading.Timer(_DECODE_TIMEOUT_S, _on_deadline)
     watchdog.start()
     try:
-        while True:
-            chunk = proc.stdout.read(_PCM_CHUNK)
-            if not chunk:
-                break
-            digest.update(chunk)
-        # The read loop has ended (real EOF, or the watchdog closed the pipe), so
-        # the process is exiting; this wait just reaps it and shouldn't linger.
-        rc = proc.wait(timeout=_DECODE_TIMEOUT_S)
+        with job.watching(proc):
+            while True:
+                chunk = proc.stdout.read(_PCM_CHUNK)
+                if not chunk:
+                    break
+                digest.update(chunk)
+            # The read loop has ended (real EOF, or the watchdog closed the pipe), so
+            # the process is exiting; this wait just reaps it and shouldn't linger.
+            rc = proc.wait(timeout=_DECODE_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         log.warning("derived-verify: decode timed out on %s", path)
         _kill_and_reap(proc)
@@ -231,6 +237,9 @@ def _default_hasher(
         # partial digest.
         log.warning("derived-verify: decode exceeded deadline on %s", path)
         _kill_and_reap(proc)
+        return None
+    if rc != 0 and job.cancelled:
+        log.info("derived-verify: %s was not read to the end: we are closing", path)
         return None
     if rc != 0:
         # Don't swallow the failure silently. (stderr is left at DEVNULL rather

@@ -19,7 +19,8 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
-from platterpus.killable import KillableCommand
+from platterpus import after_rip_programs
+from platterpus.killable import KillableCommand, was_cancelled
 from platterpus.tool_paths import find_tool
 
 log = logging.getLogger(__name__)
@@ -73,20 +74,20 @@ def _stderr_tail(stderr: str | bytes | None, lines: int = 3) -> str:
 
 
 def _default_runner(argv: list[str]) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(  # noqa: S603 — callers pass a list argv for the flac decoder, no shell
-        argv, capture_output=True, timeout=_DECODE_TIMEOUT_S, check=False
-    )
+    # Ended with the window (`after_rip_programs`, TASKS R522).
+    job = after_rip_programs.job()
+    return job.run_bytes(argv, stdin=None, timeout=_DECODE_TIMEOUT_S)
 
 
 def killable_runner(command: KillableCommand) -> Runner:
     """A decode :data:`Runner` whose ``flac`` another thread can kill.
 
-    The default runner goes through ``subprocess.run``, which hands out no
-    process to signal; a worker that offers a ``cancel()`` passes this instead,
+    The default runner's ``flac`` ends only when the window closes; a worker that
+    offers a ``cancel()`` of its own passes this instead,
     so the cancel reaches a decode in flight (the CTDB repair worker). Same
     timeout as the default. A run the job's own cancel ended comes back with
     its SIGKILL exit status, which :func:`decode_flac_to_pcm` reports as a
-    failed decode; the worker, which knows it cancelled, says "cancelled".
+    stopped decode; the worker, which knows it cancelled, says "cancelled".
     """
 
     def _runner(argv: list[str]) -> subprocess.CompletedProcess[bytes]:
@@ -117,6 +118,20 @@ def flac_available() -> bool:
     return _which("flac") is not None
 
 
+def _pcm_of(proc: subprocess.CompletedProcess[bytes], path: Path, what: str) -> bytes:
+    """What the decoder wrote, or ``RuntimeError`` with the decoder's own words."""
+    if proc.returncode == 0:
+        return proc.stdout or b""
+    if was_cancelled(proc):  # ended by us, so nothing is wrong with the file
+        log.info("%s of %s was stopped", what, path.name)
+        raise RuntimeError(f"{what} of {path.name} was stopped")
+    detail = _stderr_tail(proc.stderr) or f"rc={proc.returncode}"
+    # Log as well as raise: the caller turns the exception into a one-line
+    # verdict, so without this the tool's own words never reach the log file.
+    log.warning("%s failed on %s (rc=%s): %s", what, path.name, proc.returncode, detail)
+    raise RuntimeError(f"flac decode failed on {path.name}: {detail}")
+
+
 def decode_flac_to_pcm(path: Path, runner: Runner | None = None) -> bytes:
     """Decode one FLAC to headerless little-endian 16-bit stereo PCM.
 
@@ -138,16 +153,7 @@ def decode_flac_to_pcm(path: Path, runner: Runner | None = None) -> bytes:
         "-c",
         str(path),
     ]
-    proc = run(argv)
-    if proc.returncode != 0:
-        detail = _stderr_tail(proc.stderr) or f"rc={proc.returncode}"
-        # Log as well as raise: the caller turns the exception into a one-line
-        # verdict, so without this the tool's own words never reach the log file.
-        log.warning(
-            "flac decode failed on %s (rc=%s): %s", path.name, proc.returncode, detail
-        )
-        raise RuntimeError(f"flac decode failed on {path.name}: {detail}")
-    return proc.stdout or b""
+    return _pcm_of(run(argv), path, "flac decode")
 
 
 def decode_flac_span_to_pcm(
@@ -189,17 +195,7 @@ def decode_flac_span_to_pcm(
         "-c",
         str(path),
     ]
-    proc = run(argv)
-    if proc.returncode != 0:
-        detail = _stderr_tail(proc.stderr) or f"rc={proc.returncode}"
-        log.warning(
-            "flac span decode failed on %s (rc=%s): %s",
-            path.name,
-            proc.returncode,
-            detail,
-        )
-        raise RuntimeError(f"flac decode failed on {path.name}: {detail}")
-    return proc.stdout or b""
+    return _pcm_of(run(argv), path, "flac span decode")
 
 
 # --- metaflac sample-count probe -------------------------------------------
@@ -208,15 +204,7 @@ ProbeRunner = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 
 
 def _default_probe_runner(argv: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(  # noqa: S603 — callers pass a list argv for metaflac, no shell
-        argv,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=_PROBE_TIMEOUT_S,
-        check=False,
-    )
+    return after_rip_programs.job().run(argv, timeout=_PROBE_TIMEOUT_S)
 
 
 def total_samples(path: Path, runner: ProbeRunner | None = None) -> int:

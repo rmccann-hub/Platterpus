@@ -26,12 +26,14 @@ which a broken dependency is a *result*, never an exception into the GUI.
 
 from __future__ import annotations
 
+import logging
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, ClassVar, Final
 
-from platterpus import diagnostics
+from platterpus import after_rip_programs, diagnostics
+from platterpus.killable import was_cancelled
 
 #: What we say instead of a real exit code when the child was never reaped. Kept as
 #: a named constant so the tri-state is visible at every comparison site rather
@@ -121,6 +123,21 @@ class ToolRun:
         return not self.started or self.exit_code == self.NOT_FOUND_EXIT
 
     @property
+    def ended_by_close(self) -> bool:
+        """The closing window ended it (``after_rip_programs``): no one's failure."""
+        return self.error == after_rip_programs.ENDED_BY_CLOSE
+
+    @property
+    def failure_level(self) -> int:
+        """The log level for "this did not work": a close is no error of anyone's."""
+        return logging.INFO if self.ended_by_close else logging.ERROR
+
+    @property
+    def ends_the_pass(self) -> bool:
+        """No later file would fare better: there is no tool, or the app is closing."""
+        return self.binary_missing or self.ended_by_close
+
+    @property
     def summary(self) -> str:
         """One line naming what happened, for a status label or an issue message.
 
@@ -206,18 +223,15 @@ def run_tool(
     ``record_failure`` puts a non-zero exit (or a failure to run) in the text log
     **and** the report's ``diagnostics``. ``False`` only where the caller records it
     itself (:func:`record_failed_run`), or a second entry would double-count.
+
+    A closing window ends the run (:attr:`ToolRun.ended_by_close`, TASKS R522).
     """
     frozen_argv = tuple(argv)
     try:
-        proc = subprocess.run(  # noqa: S603 — callers pass a resolved binary
+        proc = after_rip_programs.job().run(
             argv,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,  # merged: the interleaving is evidence
-            stdin=subprocess.DEVNULL,
             timeout=timeout_s,
-            text=True,
-            encoding="utf-8",
-            errors="replace",  # a stray non-UTF-8 byte must not raise here
+            merge_stderr=True,  # the interleaving is evidence
         )
     except FileNotFoundError:
         run = ToolRun.failed_to_run(
@@ -239,6 +253,7 @@ def run_tool(
     else:
         run = ToolRun(
             exit_code=proc.returncode,
+            error=after_rip_programs.ENDED_BY_CLOSE if was_cancelled(proc) else "",
             output=diagnostics.bounded_output(proc.stdout or ""),
             # As spawned, never re-derived: the argv the OS received.
             argv=tuple(proc.args)
@@ -255,7 +270,7 @@ def record_failed_run(run: ToolRun, *, tool: str, code: str, where: str = "") ->
 
     For a step that runs several at once and records them after, in its own order.
     """
-    if not run.ok:
+    if not run.ok and not run.ended_by_close:
         diagnostics.record_command_failure(
             code,
             tool,

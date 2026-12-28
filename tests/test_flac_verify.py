@@ -8,6 +8,7 @@ binary. The contract: never raise; distinguish "couldn't run" (error) from
 from __future__ import annotations
 
 import logging
+import os
 import threading
 from pathlib import Path
 
@@ -91,7 +92,7 @@ def test_flac_gone_half_way_blames_no_file_however_many_are_in_hand(
 
 
 def test_the_real_runner_captures_exit_code_argv_and_complete_output(
-    monkeypatch: pytest.MonkeyPatch, caplog
+    monkeypatch: pytest.MonkeyPatch, caplog, tmp_path: Path
 ) -> None:
     """The real runner must carry flac's own words OUT, not merely log them.
 
@@ -101,17 +102,21 @@ def test_the_real_runner_captures_exit_code_argv_and_complete_output(
     output, and a readable sentence — plus that it still reaches the log.
     """
 
-    class _Proc:
-        returncode = 1
-        args = ["flac", "--test", "x.flac"]
-        stdout = "some warning\nERROR: got error while decoding\n"
-
-    monkeypatch.setattr(tool_run.subprocess, "run", lambda *a, **k: _Proc())
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    fake = folder / "flac"
+    fake.write_text(
+        "#!/bin/sh\necho some warning\n"
+        "echo ERROR: got error while decoding >&2\nexit 1\n",
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{folder}:{os.environ['PATH']}")
     with caplog.at_level(logging.WARNING):
         run = fv._default_runner(["flac", "--test", "x.flac"])
         # The pass puts it on the record, not the runner: once, in the files' order.
         diagnostics.default_log().clear()
-        fv.verify_flac_files([Path("x.flac")])
+        fv.verify_flac_files([Path("x.flac")], binary=str(fake))
     assert len(diagnostics.default_log().items()) == 1
 
     assert run.exit_code == 1

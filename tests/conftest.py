@@ -57,7 +57,7 @@ with open(
         f'XDG_DOWNLOAD_DIR="{os.environ["PLATTERPUS_TEST_HOME"]}/Downloads"\n'
     )
 
-from platterpus import hard_exit  # noqa: E402 — after the file `paths` reads
+from platterpus import after_rip_programs, hard_exit  # noqa: E402 — after the file `paths` reads
 from platterpus.ui import message_boxes  # noqa: E402 — the same
 
 #: The per-process folder standing in for the user's config and data homes.
@@ -1563,6 +1563,14 @@ def _cyclic_gc_paused_during_each_test():
         # worker. The full, all-generations sweep happens once, in
         # `tests/test_qt_teardown_fitness.py`, which is also the detector.
         gc.collect(0)
+
+
+@pytest.fixture(autouse=True)
+def _programs_may_start_again() -> None:
+    """A test closes its window, and that ends every later after-rip program.
+
+    In the app nothing comes after a close; here the next test does."""
+    after_rip_programs.begin_again()
 
 
 @pytest.fixture(autouse=True)
