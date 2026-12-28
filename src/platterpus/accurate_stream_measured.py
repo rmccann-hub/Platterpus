@@ -84,8 +84,8 @@ STATES: Final[frozenset[str]] = frozenset(
 #: with (``cyanrip@6366c078:src/drive_caps.c:471-474``). Searched for at the END of
 #: the value; it starts with ``(<digit>``, so a search is cheap at every position.
 _TRAILER: Final[re.Pattern[str]] = re.compile(
-    r" \((?P<reads>\d{1,3}) reads of (?P<sectors>\d{1,6}) sectors, starting 0 to "
-    r"(?P<back>\d{1,3}) sectors before LSN (?P<span_lsn>-?\d{1,9}), each after "
+    r" \((?P<reads>\d{1,3}) reads? of (?P<sectors>\d{1,6}) sectors?, starting 0 to "
+    r"(?P<back>\d{1,3}) sectors? before LSN (?P<span_lsn>-?\d{1,9}), each after "
     r"reading (?P<flush_sectors>\d{1,9}) sectors? from LSN (?P<flush_lsn>-?\d{1,9})\)$"
 )
 #: The measured form's first sentence (``:450-452``): ``re-read`` is singular

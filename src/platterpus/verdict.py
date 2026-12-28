@@ -121,7 +121,7 @@ def accuraterip_counts(rip_log: object) -> tuple[int, int, int]:
 
 
 _SUMMARY: Final[re.Pattern[str]] = re.compile(
-    r"^(?P<hit>\d{1,3})/(?P<total>\d{1,3}) tracks ripped accurately(?P<rest>.{0,80})$"
+    r"^(?P<hit>\d{1,3})/(?P<total>\d{1,3}) tracks? ripped accurately(?P<rest>.{0,80})$"
 )
 
 

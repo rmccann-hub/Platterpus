@@ -57,14 +57,15 @@ from platterpus.safe_int import int_or_none, present_int_or_none
 #: shift, then the two optional clauses in the order the source appends them.
 #: Every number is bounded to nine digits, so the pattern is linear on any input,
 #: and a count with a sign is not a count (``%i`` of a non-negative tally prints
-#: none). Applied with ``fullmatch`` to a value already capped in length.
+#: none). A count of one is read in either form (TASKS R486). Applied with
+#: ``fullmatch`` to a value already capped in length.
 _VALUE: Final[re.Pattern[str]] = re.compile(
-    r"(?P<asked>\d{1,9}) sectors asked; "
-    r"(?P<crc_failed>\d{1,9}) reads failed the CRC; "
-    r"(?P<no_frame>\d{1,9}) sectors gave no frame passing it; "
-    r"(?P<elsewhere>\d{1,9}) frames were another sector's; "
+    r"(?P<asked>\d{1,9}) sectors? asked; "
+    r"(?P<crc_failed>\d{1,9}) reads? failed the CRC; "
+    r"(?P<no_frame>\d{1,9}) sectors? gave no frame passing it; "
+    r"(?P<elsewhere>\d{1,9}) frames? (?:was|were) another sector's; "
     r"(?P<no_address>\d{1,9}) had no address; "
-    r"frames answer (?P<shift>[+-]\d{1,9}) sectors off"
+    r"frames answer (?P<shift>[+-]\d{1,9}) sectors? off"
     r"(?P<harder>; 200-retry pass ran)?"
     r"(?:; LSN (?P<undecided_from>-?\d{1,9}) to (?P<undecided_to>-?\d{1,9}) "
     r"undecided)?"

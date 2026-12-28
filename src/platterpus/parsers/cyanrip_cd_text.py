@@ -132,7 +132,7 @@ _HEADER: Final[re.Pattern[str]] = re.compile(r"^CD-TEXT:[ \t]+(?P<value>\S[^\n]*
 # for a .toc or a CUE sheet's inline text); no parenthesis, since the form uses them.
 _PRESENT: Final[re.Pattern[str]] = re.compile(
     r"^present \((?P<language>[^()\n]{1,80}), (?P<disc>\d{1,3}) disc fields?, "
-    r"(?P<tagged>\d{1,3}) of (?P<total>\d{1,3}) tracks tagged\)$"
+    r"(?P<tagged>\d{1,3}) of (?P<total>\d{1,3}) tracks? tagged\)$"
 )
 _NONE: Final[re.Pattern[str]] = re.compile(r"^none reported\b")
 # A track block's heading: exactly two spaces, as cyanrip prints it.
