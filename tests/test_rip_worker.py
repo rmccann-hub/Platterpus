@@ -935,6 +935,75 @@ def test_a_disc_with_read_errors_is_read_slower_on_a_drive_that_obeys(
         assert reason in said[1 if drive != _FLOOR_AT_8 else 2], said
 
 
+def _ladder(
+    tmp_path: Path, drive: str, known: bool | None, **params: object
+) -> tuple[list[tuple[int, int]], RipWorker, list[str]]:
+    """A damaged disc on ``drive``, with ``known`` from drive setup: what was sent."""
+    backend = _per_pass_backend(tmp_path, [(_damaged_disc_on_dot28(), 1)], drive=drive)
+    settings: dict[str, object] = {"read_speed_mode": "auto_ladder", **params}
+    worker = RipWorker(backend, _params(tmp_path, drive_obeys_speed=known, **settings))
+    lines: list[str] = []
+    worker.log_line.connect(lines.append)
+    worker.start_rip()
+    sent = [(c["read_speed"], c["secure_rerip_matches"]) for c in backend.rip_calls]
+    return sent, worker, lines  # type: ignore[return-value]  # the fake's calls are ints
+
+
+def test_a_drive_known_to_ignore_a_speed_is_not_asked_for_one(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """TASKS R457: the whole-disc pass that used to find it out is not read."""
+    from platterpus.read_speed_ladder import attempts_to_report
+
+    sent, worker, lines = _ladder(tmp_path, _IGNORES, False)
+    assert sent == [(0, 0), (0, 2), (0, 3)], "one pass fewer than not knowing"
+    report = attempts_to_report(worker.speed_attempts)
+    assert report is not None
+    why = "drive setup found that this drive reads no slower when asked"
+    assert report["speed_lock_reason"] == why
+    said = " ".join(lines)
+    assert f"{why} — re-reading until" in said
+    # And the plan said so before the disc was read.
+    plan = next(line for line in lines if "Read speed (-S)" in line)
+    assert "no later pass sends one either" in plan
+
+
+def test_a_drive_known_to_obey_is_asked_on_a_disc_it_already_reads_slowly(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """The limit R480 kept: this disc is read at 1.2x whatever is asked for, so no
+    pass can show that the drive obeys. Setup showed it, on another disc."""
+    sent, worker, lines = _ladder(tmp_path, _IGNORES, True)
+    assert sent == [(0, 0), (8, 0), (4, 0), (2, 0), (2, 2), (2, 3)]
+    assert all(not a.speed_lock for a in worker.speed_attempts)
+    assert any("reads slower when asked" in ln for ln in lines if "(-S)" in ln)
+
+
+def test_a_drive_nothing_is_known_about_is_found_out_as_before(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    sent, _worker, lines = _ladder(tmp_path, _IGNORES, None)
+    assert sent == [(0, 0), (8, 0), (0, 2), (0, 3)]
+    assert not any("rive setup found" in line for line in lines)
+
+
+def test_a_drive_that_refuses_is_believed_over_what_setup_found(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    sent, _worker, _lines = _ladder(tmp_path, _REFUSES, True)
+    assert sent == [(0, 0), (8, 0), (0, 2), (0, 3)]
+
+
+def test_a_fixed_speed_is_the_persons_choice_and_is_still_sent(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """What setup found decides the slower passes, not a speed set in Settings."""
+    sent, _worker, _lines = _ladder(
+        tmp_path, _IGNORES, False, read_speed_mode="fixed", read_speed=8
+    )
+    assert [speed for speed, _z in sent] == [8]
+
+
 # --- The securing pass after a pass the drive could not read cleanly ---------
 #
 # Ruling C1 (PLANNING.md KDD-41): the securing pass, which re-reads the tracks

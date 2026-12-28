@@ -85,7 +85,12 @@ from platterpus.read_speed_ladder import (
     unstable_tracks,
 )
 from platterpus.read_speed_lock import OPEN as SPEED_LOCK_OPEN
-from platterpus.read_speed_lock import SpeedLock, clean_track_speeds, judge_speed_lock
+from platterpus.read_speed_lock import (
+    SpeedLock,
+    clean_track_speeds,
+    judge_speed_lock,
+    lock_at_start,
+)
 from platterpus.record_embed import (
     DESCRIBES_ALBUM,
     DESCRIBES_SECURING,
@@ -193,6 +198,9 @@ class RipParameters:
     # user's config values (auto_ladder by default) explicitly.
     read_speed_mode: str = "fixed"
     read_speed: int = 0
+    # Whether this drive reads slower when asked, as drive setup found it (TASKS R457):
+    # False, the ladder asks for no speed; None, it finds out from its passes.
+    drive_obeys_speed: bool | None = None
     # When set, applied as the read offset for the rip (cyanrip's `-s`).
     read_offset_override: int | None = None
     # How many tracks the DISC's TOC reports. Handed to the backend so it can
@@ -2010,6 +2018,7 @@ class RipWorker(QObject):
             max_retries=self._params.max_retries,
             read_speed_mode=self._params.read_speed_mode,
             read_speed=self._params.read_speed,
+            drive_obeys_speed=self._params.drive_obeys_speed,
             force_overread=self._params.force_overread,
             prefer_disc_isrc=self._params.prefer_disc_isrc,
             read_offset_override=self._params.read_offset_override,
@@ -2061,6 +2070,8 @@ class RipWorker(QObject):
         self._rip_started_at = time.time()
 
         auto_ladder = self._params.read_speed_mode == "auto_ladder"
+        if auto_ladder:
+            self._speed_lock = lock_at_start(self._params.drive_obeys_speed)
         # Dynamic secure-rerip: rip the FIRST pass fast (no `-Z`) and secure only
         # the tracks that don't match AccurateRip afterwards (below). Only active
         # when the user both enabled it AND set a `-Z` level to use for the
@@ -2176,6 +2187,7 @@ class RipWorker(QObject):
                     asked_speed=speed,
                     before=speeds_before,
                     asked_before=speed_before,
+                    drive_obeys=self._params.drive_obeys_speed,
                 )
                 slowed = self._speed_lock.slowed
             speeds_now = clean_track_speeds(parsed_log)

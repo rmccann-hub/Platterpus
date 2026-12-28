@@ -27,11 +27,22 @@ on every drive, and from ``.28`` no slower pass ever ran.
    R480): a disc read at 8.8x has little to lose at 8x, and 7.7x from a drive that
    obeyed was called "no slower", so 4x and 2x were never tried. It is more than the
    same speed read twice gives, so the next rung is asked for, and that one shows it.
-   **A known limit, kept on purpose:** a disc that the drive already reads at about 8x
-   or below shows no fall at 8x either, so there the lock closes even on a drive that
-   would have obeyed 4x. Asking on regardless would cost the BDR-209D, which measures 1
-   to 3x at full speed, two whole passes for nothing on every such disc. Knowing the
-   drive ends it (TASKS R457), not a guess from the pass.
+
+**What drive setup knows comes first (TASKS R457).** A disc that the drive already reads
+at about 8x or below shows no fall at 8x either, so the passes alone cannot tell a drive
+that ignores the request from one that has not had to act on it yet. Setup can: it times
+the drive once, on a disc it reads fast, and the answer is kept with the drive
+(``speed_answer``). So:
+
+* *It does not slow down* (the BDR-209D): the lock is closed from the start
+  (:func:`lock_at_start`), and the pass that used to find it out is not spent.
+* *It does*: a pass that reads no slower keeps the lock open while it reads at about
+  the speed asked for or below, and 4x and 2x are asked for too. One that reads well
+  above it closes the lock all the same: what this pass did outweighs what a check
+  once found.
+* *Not known*, or known of another firmware: decided from the passes, as above. There
+  the limit stands, on purpose: asking on regardless would cost a drive that ignores
+  speeds, and reads such a disc at 1 to 3x, two whole passes for nothing each time.
 
 Pure, no Qt, no I/O, and never raises. A wrong "it did not slow down" costs the
 slower passes, which is where every drive stood before; a wrong "it did" costs a
@@ -46,6 +57,8 @@ import statistics
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
+
+from platterpus.speed_answer import REACHED_SHARE
 
 log = logging.getLogger(__name__)
 
@@ -80,6 +93,36 @@ class SpeedLock:
 
 #: The ladder may go on slowing down.
 OPEN: Final[SpeedLock] = SpeedLock(locked=False)
+
+
+#: Closed before the first pass: drive setup timed the drive (TASKS R457).
+KNOWN_NOT_TO_SLOW: Final[SpeedLock] = SpeedLock(
+    True, "drive setup found that this drive reads no slower when asked"
+)
+
+
+def lock_at_start(drive_obeys: bool | None) -> SpeedLock:
+    """The lock a rip begins with, from what drive setup knows (None: nothing)."""
+    return KNOWN_NOT_TO_SLOW if drive_obeys is False else OPEN
+
+
+def plan_words(drive_obeys: bool | None) -> str:
+    """What the ladder will do, for the plan a rip prints before it starts."""
+    if drive_obeys is False:
+        return (
+            "no later pass sends one either: drive setup found that this drive reads "
+            "no slower when asked. A pass that finishes with unrecoverable read "
+            "errors is followed by stricter re-reads (-Z) instead."
+        )
+    known = (
+        " Drive setup found that this drive reads slower when asked."
+        if drive_obeys
+        else ""
+    )
+    return (
+        "slower rungs are only used if a pass finishes with unrecoverable read "
+        f"errors.{known}"
+    )
 
 
 def clean_track_speeds(parsed_log: object) -> dict[int, float]:
@@ -131,13 +174,15 @@ def judge_speed_lock(
     asked_speed: int,
     before: Mapping[int, float],
     asked_before: int = 0,
+    drive_obeys: bool | None = None,
 ) -> SpeedLock:
     """The lock after one pass: see the module docstring for the two questions.
 
     ``asked_speed`` is the ``-S`` this pass was sent (0: none); ``before`` is the
     :func:`clean_track_speeds` of the pass before it (empty for the first), and
-    ``asked_before`` the ``-S`` that one was sent. Never raises; a log that cannot be
-    judged locks.
+    ``asked_before`` the ``-S`` that one was sent. ``drive_obeys`` is what drive setup
+    knows (``speed_answer.drive_obeys``). Never raises; a log that cannot be judged
+    locks.
     """
     try:
         info = getattr(parsed_log, "ripping_info", None)
@@ -163,6 +208,10 @@ def judge_speed_lock(
             both = sorted(before.keys() & after.keys())
             was = statistics.median([before[n] for n in both])
             now = statistics.median([after[n] for n in both])
+            if drive_obeys and now <= asked_speed * REACHED_SHARE:
+                # It reads this disc that slowly by itself, so nothing fell, and a
+                # drive known to obey is asked for the next rung (TASKS R457).
+                return SpeedLock(locked=False, slowed=False)
             return SpeedLock(
                 True,
                 f"asked for {asked_speed}×, and the drive read no slower "

@@ -44,7 +44,8 @@ Bazzite + Pioneer BDR-209D validation before this is treated as authoritative):*
       From the fork's ``.28`` nothing aborts, and the same drive takes the request
       and ignores it. :mod:`platterpus.read_speed_lock` decides after each pass
       whether a speed may be sent and whether the last one did anything; once it
-      says no, the ladder sends none again and only raises ``-Z`` (TASKS R456).
+      says no, the ladder sends none again and only raises ``-Z`` (TASKS R456). A
+      drive that drive setup found to ignore a speed is not asked at all (R457).
 """
 
 from __future__ import annotations

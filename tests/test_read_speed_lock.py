@@ -13,6 +13,8 @@ from platterpus.read_speed_lock import (
     SLOWER_SHARE,
     clean_track_speeds,
     judge_speed_lock,
+    lock_at_start,
+    plan_words,
     slowed_down,
 )
 
@@ -170,3 +172,54 @@ def test_judging_never_raises_and_a_closed_lock_says_why(
 @pytest.mark.parametrize("junk", [None, 3, "text"])
 def test_a_log_that_cannot_be_judged_locks(junk: object) -> None:
     assert judge_speed_lock(junk, asked_speed=0, before={}).locked is True
+
+
+# --- What drive setup knows (TASKS R457) ----------------------------------------------
+
+
+def test_only_a_drive_known_to_ignore_a_speed_starts_with_the_lock_closed() -> None:
+    assert lock_at_start(False).locked and lock_at_start(False).reason
+    assert not lock_at_start(None).locked
+    assert not lock_at_start(True).locked
+    assert plan_words(None) == (
+        "slower rungs are only used if a pass finishes with unrecoverable read errors."
+    )
+
+
+@pytest.mark.parametrize(
+    ("known", "asked", "was", "now", "locked"),
+    [
+        # A disc the drive reads at about the speed asked for, or below, by itself.
+        (True, 8, 8.8, 8.7, False),
+        (True, 4, 3.0, 3.0, False),
+        (True, 2, 2.4, 2.4, False),
+        (None, 8, 8.8, 8.7, True),  # not known: the rule there always was
+        (False, 8, 8.8, 8.7, True),
+        # Read well above what was asked for, and no slower: this pass outweighs what
+        # a check once found, so a wrong answer costs one pass and not three.
+        (True, 8, 30.0, 30.0, True),
+        (True, 4, 8.6, 8.6, True),
+    ],
+)
+def test_a_drive_known_to_obey_is_asked_on_where_there_was_nothing_to_lose(
+    known: bool | None, asked: int, was: float, now: float, locked: bool
+) -> None:
+    lock = judge_speed_lock(
+        _log(f"{asked}x", now, now),
+        asked_speed=asked,
+        before={1: was, 2: was},
+        drive_obeys=known,
+    )
+    assert (lock.locked, lock.slowed) == (locked, False)
+
+
+@pytest.mark.parametrize(
+    "line", ["default (unchangeable)", "default (setting 8x failed)"]
+)
+def test_what_the_drive_says_now_closes_the_lock_whatever_setup_found(
+    line: str,
+) -> None:
+    lock = judge_speed_lock(
+        _log(line, 3.0), asked_speed=8, before={1: 3.0}, drive_obeys=True
+    )
+    assert lock.locked
