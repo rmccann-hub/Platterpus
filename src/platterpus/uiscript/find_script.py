@@ -16,7 +16,7 @@ either side picks, today or later.
 
 **What is deliberately NOT done here.** No fuzzy matching, no edit distance, no
 "did you mean". Two names match only if they are identical once ASCII
-non-alphanumerics are dropped and case is folded — so ``round08joint`` matches
+characters other than letters and digits are dropped and case is folded — so ``round08joint`` matches
 ``round-08-joint`` and ``Round_08_Joint``, and matches nothing else. And an
 ambiguous result is a refusal, never a guess: silently picking one of two
 candidates is how you get a confident transcript of the wrong file, which is the
@@ -36,6 +36,7 @@ same name exists and whether the two differ.
 from __future__ import annotations
 
 import os
+import unicodedata
 from pathlib import Path
 from typing import Final
 
@@ -84,14 +85,16 @@ def is_packaged_copy(path: Path) -> bool:
 def normalise(name: str) -> str:
     """A filename reduced to what both conventions agree on.
 
-    Lowercase, ASCII alphanumerics only. ``"Round-08_Joint.TXT"`` and
-    ``"round08joint.txt"`` both become ``"round08jointtxt"``.
+    Lowercase, with ASCII spaces and punctuation dropped. ``"Round-08_Joint.TXT"``
+    and ``"round08joint.txt"`` both become ``"round08jointtxt"``.
 
-    Non-ASCII characters are dropped rather than transliterated: this is a
-    comparison key, not a name, and a key that depends on a Unicode table would
-    make matching depend on the Python version.
+    Characters outside ASCII are KEPT (TASKS R338, 2026-12-28). They were dropped,
+    so ``日本.txt`` and ``中国.txt`` were both ``txt``: with one of them on disk,
+    typing the other's name ran it. They are put in one form first (NFC), because
+    an accented letter is one character here and two on a disk written by a Mac.
     """
-    return "".join(ch for ch in name.lower() if ch.isascii() and ch.isalnum())
+    whole = unicodedata.normalize("NFC", name).lower()
+    return "".join(ch for ch in whole if not ch.isascii() or ch.isalnum())
 
 
 def _resolved(directory: Path) -> Path:

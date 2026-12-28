@@ -96,6 +96,7 @@ from platterpus.uiscript.open_close_verbs import OpenCloseVerbsMixin
 from platterpus.uiscript.permutation_verbs import PermutationVerbsMixin
 from platterpus.uiscript.pregap_verbs import PregapVerbsMixin
 from platterpus.uiscript.probe_verbs import ProbeVerbsMixin
+from platterpus.uiscript.read_paths import resolve_read_paths
 from platterpus.uiscript.record_verbs import RecordVerbsMixin
 from platterpus.uiscript.report import (
     CONCEPT,
@@ -403,6 +404,8 @@ class _CyanripJob:
     #: `cyanrip-timeout N planned` came before it: its kill is the test (R313,
     #: R390), so `run_capture` records the kill as info and the step as info.
     kill_planned: bool = False
+    #: A file the step told the ripper to read is not there, so it was not started.
+    never_ran: bool = False
     #: What a `--read-c2` command learned about the drive (R322), read off the GUI
     #: thread with the result. ``None`` when it did not ask.
     c2: C2Result | None = None
@@ -2188,10 +2191,17 @@ class ScriptRunner(
                 # step as the app's own rip (`cyanrip_backend`), for the same
                 # reason — a first run has no rips folder yet.
                 workdir.mkdir(parents=True, exist_ok=True)
+                # A file it is to READ, found by name, not by exact spelling (R338).
+                found = resolve_read_paths(args, workdir)
+                job.argv = [argv[0], *found.args]
+                job.note = "; ".join(filter(None, (job.note, found.note)))
+                if found.problem:
+                    job.error, job.never_ran = found.problem, True
+                    return
                 job.result = run_capture(
                     "cyanrip",
                     str(CYANRIP_BINARY_DEFAULT),
-                    args,
+                    list(found.args),
                     timeout=timeout_s,
                     stdin_devnull=True,  # cyanrip reads stdin; it must be closed
                     cwd=workdir,
@@ -2253,6 +2263,15 @@ class ScriptRunner(
             )
             return
         self._pending_cyanrip = None
+        if job.never_ran:
+            # Nothing ran, so the steps after it have nothing to grade: `expect-exit 1`
+            # passing on a file that could not be opened is what this ends (R338).
+            self._forget_last_cyanrip_result()
+            self._record(
+                job.step, Outcome.ERROR, f"{_job_invocation(job)}\n{job.error}"
+            )
+            return
+        self._last_cyanrip_argv = job.argv  # with the file that was found
         planned = job.kill_planned
         if job.result is None and "timed out" in job.error:
             # `run_capture`'s timeout killed the HOST side only; the reader in
