@@ -730,9 +730,30 @@ def accuraterip_verdict(
     )
     if not message:
         return message, level
+    if level == "neutral":
+        message, level = _with_read_errors(message, rip_log)
     # A data track is left out of every count above, so say so: "all 2 tracks"
     # beside a 3-track TOC is otherwise a question the reader cannot answer.
     return message + data_track_sentence(data_track_numbers(rip_log)), level
+
+
+def _with_read_errors(message: str, rip_log: object) -> tuple[str, str]:
+    """A neutral headline, amber once cyanrip counted read errors (TASKS R474).
+
+    Neutral means no database could judge the rip, so cyanrip's own count is the only
+    evidence against it, and it stood one line lower than the headline. Reads that agree
+    do not answer it: the fork's US-96 is a rip whose every sample is byte-reversed,
+    noise, and it comes out the same each time. The person's ears are the check left.
+    """
+    count = getattr(rip_log, "ripping_errors", None)
+    if not isinstance(count, int) or isinstance(count, bool) or count <= 0:
+        return message, "neutral"
+    errors = "1 read error" if count == 1 else f"{count:,} read errors"
+    return (
+        f"⚠ {message.removeprefix('ⓘ ')} cyanrip also counted {errors} in this rip, "
+        "so listen to these tracks before you rely on them.",
+        "warn",
+    )
 
 
 def _accuraterip_verdict(

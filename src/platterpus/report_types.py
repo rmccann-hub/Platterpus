@@ -141,6 +141,8 @@ class RipBlock(TypedDict):
     #: v58: `.40`'s `Lock at exit:` row, the drive's lock state at the end;
     #: `not_present` when no row was printed (`tray_lock_report.py`).
     lock_at_exit: LockAtExitBlock
+    #: v61 (R475): `.42`'s `Speed at exit:` as printed; null when it was not.
+    speed_at_exit: str | None
     #: v60 (R439): what the log says of a disc that left the drive under the rip
     #: (`media_change.py`); `not_printed` is never "the disc stayed".
     media_change: MediaChangeBlock

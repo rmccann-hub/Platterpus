@@ -9,6 +9,7 @@ the time estimate and the plan line.
 
 from __future__ import annotations
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from platterpus import rip_estimate
@@ -30,13 +31,19 @@ _AGREED = "Done; (2 out of 2 matches for current checksum {crc})\n"
 _GAVE_UP = "Done; (no matches found, but hit repeat limit of 5)\n"
 
 
-def _log(*, track2: str = _AGREED, header: str = "not found") -> object:
+def _log(
+    *,
+    track2: str = _AGREED,
+    header: str = "not found",
+    errors: int = 0,
+    first: str = _AGREED,
+) -> object:
     """Two tracks, nothing in AccurateRip, each read again with -Z."""
     return parse_cyanrip_log(
         "cyanrip 0.9.3 (release)\n"
         "Disc tracks:    2\n"
         f"AccurateRip:    {header}\n"
-        + _AGREED.format(crc="11111111")
+        + first.format(crc="11111111")
         + "Track 1 ripped and encoded successfully!\n"
         "  EAC CRC32:     11111111\n"
         "    Accurip v1:  AAAAAAAA (not found, either a new pressing, or bad rip)\n"
@@ -44,8 +51,13 @@ def _log(*, track2: str = _AGREED, header: str = "not found") -> object:
         + "Track 2 ripped and encoded successfully!\n"
         "  EAC CRC32:     22222222\n"
         "    Accurip v1:  BBBBBBBB (not found, either a new pressing, or bad rip)\n"
-        "Ripping errors: 0\n"
+        f"Ripping errors: {errors}\n"
     )
+
+
+def _read_once(errors: int = 0) -> object:
+    """The same disc with the second read turned off: one read, nothing to agree."""
+    return _log(track2="", errors=errors, first="")
 
 
 def test_the_second_read_is_on_by_default() -> None:
@@ -74,6 +86,30 @@ def test_reads_that_agree_get_their_own_verdict_and_never_verified() -> None:
     assert "not verified by AccurateRip" in message
     assert "verified against" not in message
     assert level == "neutral"
+
+
+@pytest.mark.parametrize(
+    ("ends", "opens"),
+    [
+        ("agreed", "Reads agree: all 2 tracks"),
+        ("read once", "AccurateRip: none of these tracks matched"),
+    ],
+)
+@pytest.mark.parametrize(("errors", "said"), [(1, "1 read error "), (3, "3 read err")])
+def test_no_headline_stays_neutral_over_read_errors(
+    ends: str, opens: str, errors: int, said: str
+) -> None:
+    """TASKS R474, from the fork's US-96: a rip that is all noise reads the same each
+    time. Both headlines a disc in no database can get, not only the one found."""
+    before = _log() if ends == "agreed" else _read_once()
+    message, level = accuraterip_verdict(before, disc_track_total=2)
+    assert (message.startswith(f"ⓘ {opens}"), level) == (True, "neutral"), "floor"
+    log = _log(errors=errors) if ends == "agreed" else _read_once(errors)
+    message, level = accuraterip_verdict(log, disc_track_total=2)
+    assert message.startswith(f"⚠ {opens}") and level == "warn"
+    assert said in message and "listen to these tracks" in message
+    report = build_report(log, outcome={"status": "success"}, disc_track_total=2)
+    assert report["verdict"]["level"] == "warn"
 
 
 def test_a_track_whose_reads_disagree_is_amber_and_named() -> None:

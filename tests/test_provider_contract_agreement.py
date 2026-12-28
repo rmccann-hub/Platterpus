@@ -527,6 +527,11 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "alone, so the word this test puts in place of `%s` is rightly refused; "
         "`tests/test_round48_dot41_lines.py` reads the line with each of them"
     ),
+    "speed_at_exit": (
+        "`.42`'s row, built on 2026-12-28 and not published, read from their source at "
+        "cyanrip@94c041a0:src/cyanrip_log.c:1990 (TASKS R475). Leaves when `.42`'s own "
+        "contract is filed; the stale check below then requires it"
+    ),
     # `.40`'s `Lock at exit:` and `Pregap re-reads:` sat here on 2026-12-23 until its
     # own contract was merged beside them the same day
     # (`round-47-lap-01-provider-contract-g4a7b8a6.md`), which publishes both.

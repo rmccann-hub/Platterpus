@@ -252,6 +252,10 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # their US-83; TASKS R452). Fork-only: the sense code comes from their own
         # pass-through reader, and `cyanrip@b40c1f0` has no such line.
         "media_no_disc",
+        # `.42`'s row for the drive's speed put back (the fork's US-91; TASKS R475),
+        # `cyanrip@94c041a0:src/cyanrip_log.c:1990`, read before any release printed
+        # it. Fork-only: upstream sets a speed and never puts it back.
+        "speed_at_exit",
         # Declared 2026-12-27 (TASKS R454), when the marks were first held against
         # upstream's source itself (`tests/fixtures/upstream_cyanrip_log_lines.tsv`)
         # and not a sample of logs: none of these is in `cyanrip@b40c1f0`, each is in

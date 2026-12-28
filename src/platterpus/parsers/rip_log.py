@@ -810,6 +810,8 @@ class RipLog:
     # `.40`'s `Lock at exit:`, the drive's lock state at the end, wherever the lock
     # was held at the open; `not_present` without one, never "not held".
     lock_at_exit: LockAtExit = field(default_factory=LockAtExit)
+    # `.42`'s `Speed at exit:` as printed (TASKS R475); "" where it was not.
+    speed_at_exit: str = ""
     # The lines a disc that leaves mid-rip brings (`media_change.py`, TASKS R439).
     media_change: MediaChange = field(default_factory=MediaChange)
     naming_scheme_warnings: tuple[str, ...] = ()

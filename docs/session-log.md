@@ -22,6 +22,11 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Reading the change back found the state it creates:** the check says yes, the reads are skipped, and then the network drops, so nobody read the track again and nobody repaired it. The person saw only *lookup failed*. They are now told the track, the reason and where to repair it. Two smaller ones were found the same way: a check longer than 45 seconds would have shown *the drive may be stuck*, and a check that broke would have stopped the re-reads with it.
 - **Not run on a drive:** nothing built today for 0.7.144.
 - **Lap 6 sent**, on the owner's word: *"do everything to get us to the next relsease, in addition, i know it is youlsap to release, so relsae it as soon as you can"*. It asks the fork whether the one-disc run and the short test stand in for the Full acceptance run (S15). The fork had read the short test the same night, as we did, closed HW-33 and HW-34, and found three older faults of its own by asking for a fix's family (its US-94 to US-96, for `.42`).
+- **The fork's list moved minutes before the lap went, and our sender refused the lap for it** (R460's `fresh`). The fork had built `.42` and opened four rows; the lap went out naming them.
+- **CI failed once by chance:** a test looked for "bad" in a text holding a random commit id. Fixed, with one test over its family.
+- **What the fork's US-96 does to us** (R474): a rip that is all noise, of a disc no database knows, read "Reads agree" in a calm tone. Both such headlines now turn amber when read errors were counted.
+- **`.42`'s two new lines read ahead of its release** (R475). Unread, one would have put an unknown line in the report of every slower pass.
+- **The 0.7.144 release was rehearsed on a separate copy:** the version bump and its generators run, and what is left by hand is the status line, the record of the owner's word and this log.
 - **Not released:** 0.7.144. The owner's word covers getting to it; the fork's lap 5 S43 asks us to hold it until the round's run is settled, and it goes out on a word that names it.
 
 ## 2026-12-28, later — a short test in place of a long one, if both sides agree

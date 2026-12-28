@@ -2198,6 +2198,7 @@ class _Disc:
     output_folders: list[str] = field(default_factory=list)
     tray_lock: _run_notes.TrayLock = field(default_factory=_run_notes.TrayLock)
     lock_at_exit: _run_notes.LockAtExit = field(default_factory=_run_notes.LockAtExit)
+    speed_at_exit: str = ""  # `.42`'s row, as printed (TASKS R475).
     # What the log says of a disc that left mid-rip (R439).
     media_change: media_change.MediaChange = field(
         default_factory=media_change.MediaChange
@@ -2834,6 +2835,12 @@ def _take_accurate_stream_measured(disc: _Disc, match: re.Match[str]) -> bool:
 def _take_tray_lock(disc: _Disc, match: re.Match[str]) -> bool:
     """`.37`'s `Tray lock:` header row, read in `cyanrip_run_notes`."""
     disc.tray_lock = _run_notes.read_tray_lock(match.group("value"))
+    return True
+
+
+def _take_speed_at_exit(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.42`'s `Speed at exit:` closing row, read in `cyanrip_run_notes`."""
+    disc.speed_at_exit = _run_notes.read_speed_at_exit(match.group("value"))
     return True
 
 
@@ -3643,6 +3650,7 @@ _RULES_AFTER_TRACKS: tuple[_LineRule, ...] = (
     # `.40`, below `Read stalls:` wherever the lock was held at the open (their
     # round 47 lap 1 S5); a refusal's log can carry it with no `Tray lock:`.
     _LineRule("lock_at_exit", _run_notes.LOCK_AT_EXIT_LINE, _take_lock_at_exit),
+    _LineRule("speed_at_exit", _run_notes.SPEED_AT_EXIT_LINE, _take_speed_at_exit),
     # What a disc that leaves mid-rip makes cyanrip and libcdio print (R439).
     *(
         _LineRule(name, line, _take_media_line)
@@ -5390,6 +5398,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         output_folders=tuple(disc.output_folders),
         tray_lock=disc.tray_lock,
         lock_at_exit=disc.lock_at_exit,
+        speed_at_exit=disc.speed_at_exit,
         media_change=disc.media_change,
         naming_scheme_warnings=tuple(disc.naming_scheme_warnings),
         accuraterip_disc_id=disc.accuraterip_disc_id,
