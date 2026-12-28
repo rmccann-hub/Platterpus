@@ -617,6 +617,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Pure helpers (string-safety, fidelity verdict) | `main_window_helpers.py` |
 | Self-update (check / download / install / restart) | `main_window_update.py` (`UpdateMixin`) |
 | Rip lifecycle, force-stop, eject, cover art | `main_window_rip.py` (`RipMixin`) |
+| Asking for a rip's pictures while its disc is read, and letting go of them when the rip is cancelled or fails (TASKS R512; the asking is `adapters/cover_ahead.py`). `CoverAgainMixin` builds on it, so the class list has no line for it | `main_window_cover_ahead.py` (`CoverAheadMixin`) |
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
 | Drive setup / offset / access diagnosis; the bounded retry of a failed disc read (policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
 | Reading the disc without a click: the media poll. The question to the drive is asked on a daemon thread, because its open and its ioctl can wait inside Linux with no time limit (`tray_reading.py`, TASKS R428), and every condition is read again where the answer lands | `main_window_tray_poll.py` (`TrayPollMixin`) |
@@ -1993,7 +1994,8 @@ shared verdict, and the CTDB result. `_on_rip_finished` writes it first
 (AccurateRip); then each async post-rip check (CTDB, FLAC-verify, transcode,
 derived-verify, checksums) re-writes it with its result as it
 finishes — the re-writes coalesce onto a debounce timer
-(`_schedule_rip_report_write`), and each write passes *all* accumulated results
+(`_schedule_rip_report_write`), written at once when the last of them has landed
+(`_on_post_rip_step_landed`), and each write passes *all* accumulated results
 so a coalesced write is never lossy. QA / re-verification / repair tooling
 consume the JSON; humans read the log.
 
@@ -2127,6 +2129,13 @@ the app never waits; and one time allowance for the whole job. Keep that allowan
 under the time the checks after it wait for the post-rip thread
 (`_SETTLE_TIMEOUT_S`): once that is up they read the FLACs whatever is being
 written to them. Record how often you asked.
+
+If the answer is known to be wanted when the rip begins, ask then, not after it
+(TASKS R512, `adapters/cover_ahead.py`): the reading takes minutes in which nothing
+else needs the connection, and everything after a rip waits for this step. Move only
+the asking. The step after the rip stays the one that decides, writes and reports, and
+asks for whatever has no answer; what was asked for is dropped, not awaited, when the
+rip is cancelled or fails or the window closes.
 
 ### Add a menu action
 - **One home, in KDE's menu order** (TASKS R348, the owner's layout of

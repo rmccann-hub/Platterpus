@@ -96,6 +96,7 @@ if TYPE_CHECKING:
 
     from platterpus.adapters import cover_art
     from platterpus.adapters.accuraterip_offsets import OffsetDatabase
+    from platterpus.adapters.cover_ahead import CoverAhead
     from platterpus.adapters.ctdb_client import CTDBClient
     from platterpus.adapters.metaflac import MetaflacAdapter
     from platterpus.adapters.musicbrainz_client import (
@@ -627,6 +628,11 @@ class MainWindowShared(_SeamBase):
         def _watch_for_cover_again(self, generation: int) -> None: ...
 
         _cover_again_running: tuple[int, CoverAgainJob] | None
+
+        # CoverAheadMixin (main_window_cover_ahead.py, TASKS R512), likewise:
+        def _ask_for_cover_ahead(self) -> None: ...
+        def _take_cover_ahead(self) -> CoverAhead | None: ...
+        def _drop_cover_ahead(self) -> None: ...
 
         # Defined in ClosingMixin (main_window_closing.py), what a close stops:
         def _say_cut_short(self, generation: int, files: tuple[str, ...]) -> None: ...

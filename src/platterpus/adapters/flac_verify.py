@@ -29,7 +29,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
+from platterpus.adapters.at_once import run_at_once
+from platterpus.adapters.tool_run import (
+    ToolRun,
+    ToolRunner,
+    make_runner,
+    record_failed_run,
+)
 from platterpus.tool_paths import resolve_tool
 
 log = logging.getLogger(__name__)
@@ -41,11 +47,12 @@ _TEST_TIMEOUT_S: float = 120.0
 # Injectable for tests: takes the argv, returns everything the tool said.
 Runner = ToolRunner
 
+# It does not put a failure on the record: several files are checked at once, and
+# `verify_flac_files` does it after, in the files' order (TASKS R512).
+_TOOL: Final[str] = "flac --test"
+_FAILED_CODE: Final[str] = "flac.verify_failed"
 _default_runner: ToolRunner = make_runner(
-    timeout_s=_TEST_TIMEOUT_S,
-    tool="flac --test",
-    code="flac.verify_failed",
-    where="adapters.flac_verify.verify_flac_files",
+    timeout_s=_TEST_TIMEOUT_S, tool=_TOOL, code=_FAILED_CODE, record=False
 )
 #: The runner a caller wraps to count each file as it finishes (TASKS R263,
 #: the post-rip time left: `work_progress.WorkCounter.counting`).
@@ -117,20 +124,35 @@ def verify_flac_files(
 ) -> FlacVerifyResult:
     """Run ``flac --test`` on each path; return a :class:`FlacVerifyResult`.
 
-    Never raises. A missing ``flac`` binary (or any other failure to even run
-    it) aborts with ``error`` set rather than marking files failed — "couldn't
-    check" is not the same as "corrupt". A non-zero exit or a timeout on a
-    specific file marks that file as a failure, **with the tool's output kept**.
+    A few files at a time (:func:`run_at_once`, TASKS R512), so ``runner`` is
+    called from several threads; the result, and what goes on the record, is in the
+    files' order and what one at a time gives. Never raises. A missing ``flac``
+    binary (or any other failure to even run it) aborts with ``error`` set rather
+    than marking files failed: "couldn't check" is not the same as "corrupt". A
+    non-zero exit or a timeout on a specific file marks that file as a failure,
+    **with the tool's output kept**.
     """
     run_cmd = runner or _default_runner
     failures: list[Path] = []
     details: list[FlacVerifyFailure] = []
     checked = 0
-    for path in paths:
-        # `--silent` is deliberately NOT passed: it suppresses the very message that
-        # explains a failure, and the whole point of this pass is to be able to
-        # quote it. `flac --test` is quiet on success anyway, so the cost is nil.
-        run = run_cmd([binary, "--test", str(path)])
+    # `--silent` is deliberately NOT passed: it suppresses the very message that
+    # explains a failure, and the whole point of this pass is to be able to
+    # quote it. `flac --test` is quiet on success anyway, so the cost is nil.
+    runs = run_at_once(
+        lambda path: run_cmd([binary, "--test", str(path)]),
+        paths,
+        stop_after=lambda run: run.binary_missing,
+    )
+    for path, run in zip(paths, runs, strict=True):
+        if run is None:  # never begun, because the binary was found missing
+            break
+        record_failed_run(
+            run,
+            tool=_TOOL,
+            code=_FAILED_CODE,
+            where="adapters.flac_verify.verify_flac_files",
+        )
         if run.binary_missing:
             # The binary is not there. Abort the whole pass rather than blame the
             # file — NOT `run.ran`, because a *timeout* means the tool works and

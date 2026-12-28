@@ -47,6 +47,7 @@ from platterpus.build_info import self_invocation
 from platterpus.ctdb import crc as crc_mod
 from platterpus.ctdb import decode
 from platterpus.ctdb.coverage import NOT_WHOLE_DISC_VERDICT
+from platterpus.ctdb.decode_ahead import disc_pcm
 from platterpus.ctdb.differences import CtdbLocalisation, track_differences
 from platterpus.ctdb.localise import localise_disc
 from platterpus.ctdb.matching import (
@@ -177,7 +178,8 @@ class CtdbVerifyResult:
         return self.crc_validated and not self.outvoted
 
 
-# A decoder turns a FLAC path into PCM bytes (injected for tests).
+# A decoder turns a FLAC path into PCM bytes (injected for tests). Called from
+# several threads at once, once a pass for each file (`decode_ahead`).
 PcmDecoder = Callable[[Path], bytes]
 
 
@@ -267,11 +269,6 @@ def verify_rip(
         return not_whole_disc_result(len(flac_paths), disc_tracks, data_tracks)
 
     # 1) TOC → 2) lookup.
-    def chunks() -> Iterable[bytes]:
-        if pcm_chunks is not None:
-            return pcm_chunks()
-        return (decoder(Path(p)) for p in flac_paths)
-
     try:
         if toc is None:
             toc = disc_toc_from_files(flac_paths, samples_probe)
@@ -294,13 +291,14 @@ def verify_rip(
         )
 
     # 3) decode + CRC compare. Stream each track's PCM through ONE pass that
-    #    measures every CRC we compare (`ctdb/sweep.py`), one track resident at a
-    #    time rather than the whole disc plus a b"".join copy — that spiked
-    #    ~1.5 GB on the verify daemon thread (#39). The windows need the disc's
-    #    frame count and track starts up front (the back trim is length-dependent),
-    #    which the TOC gives us before decoding.
+    #    measures every CRC we compare (`ctdb/sweep.py`), a few tracks resident at
+    #    a time (`decode_ahead`, bounded in bytes) rather than the whole disc plus a
+    #    b"".join copy, which spiked ~1.5 GB on the verify daemon thread (#39). The
+    #    windows need the disc's frame count and track starts up front (the back
+    #    trim is length-dependent), which the TOC gives us before decoding.
     try:
-        measured = sweep_disc(chunks(), toc, disc_range=DISC_OFFSET_RANGE)
+        with disc_pcm(flac_paths, decoder, toc, pcm_chunks) as pcm:
+            measured = sweep_disc(pcm, toc, disc_range=DISC_OFFSET_RANGE)
     except decode.DecoderUnavailable as exc:
         return _db_only_result(result, Verdict.DECODER_UNAVAILABLE, str(exc))
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as exc:
@@ -317,14 +315,10 @@ def verify_rip(
     #    parity outweighs whatever we matched (the generator is lazy, so a disc
     #    that needs none is decoded once). Bounded, and never raises.
     starts, total_frames = disc_frames(toc)
-    localisation = localise_disc(
-        result.entries,
-        measured.disc,
-        measured.tracks,
-        chunks(),
-        total_frames,
-        client,
-    )
+    with disc_pcm(flac_paths, decoder, toc, pcm_chunks) as pcm:
+        localisation = localise_disc(
+            result.entries, measured.disc, measured.tracks, pcm, total_frames, client
+        )
     return _match_verdict(
         result, our_crc, measured, localisation, (starts, total_frames)
     )

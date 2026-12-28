@@ -10,26 +10,18 @@ seam as::
 An ``int``. That single design choice made it **structurally impossible** for the
 dependency's own words to reach anywhere useful: the tool's stderr was captured
 inside each adapter's default runner, its last line or two logged, and the rest
-discarded before the function returned. So a report reading
-
-    ⚠ FLAC verify FAILED for 3 file(s): a.flac, b.flac, c.flac
-
-named the *files* and could not name **what ``flac`` said about them** — not in the
-UI, not in the JSON report, not in the log. Not an oversight at a call site; a
-missing channel. CLAUDE.md's diagnostic-completeness rule asks for the exit code,
-the exact argv and the complete output of every external tool, and no amount of
-care at the call sites could satisfy it through a return type that carried one
-integer.
+discarded before the function returned. So a report reading "FLAC verify FAILED for
+3 file(s)" named the *files* and could not name **what ``flac`` said about them**, not
+in the UI, the JSON report or the log. CLAUDE.md's diagnostic-completeness rule asks
+for the exit code, the exact argv and the complete output of every external tool, and
+no care at the call sites could satisfy it through a return type of one integer.
 
 :class:`ToolRun` is that channel, and it is deliberately shared rather than
-per-adapter: the four facts drift to three the moment there are three copies of
-them (which is exactly what happened to the head-and-tail output cap before
-:func:`platterpus.diagnostics.bounded_output` centralised it).
+per-adapter: the four facts drift to three the moment there are three copies of them.
 
-**This module never raises.** :func:`run_tool` converts every failure mode —
-missing binary, timeout, OSError — into a :class:`ToolRun` with ``error`` set,
-because the callers are post-rip best-effort steps whose whole contract is that a
-broken dependency is a *result*, never an exception into the GUI.
+**This module never raises.** :func:`run_tool` turns a missing binary, a timeout or an
+OSError into a :class:`ToolRun` with ``error`` set: its callers are post-rip steps for
+which a broken dependency is a *result*, never an exception into the GUI.
 """
 
 from __future__ import annotations
@@ -132,9 +124,8 @@ class ToolRun:
     def summary(self) -> str:
         """One line naming what happened, for a status label or an issue message.
 
-        Always says *something*: a tool that failed silently still gets
-        "exit N (no output)" rather than an empty string, because an empty
-        explanation is the failure this whole subsystem exists to remove.
+        Always says *something*: a tool that failed silently still gets "exit N (no
+        output)", because an empty explanation is what this subsystem exists to remove.
         """
         if self.error:
             return self.error
@@ -167,12 +158,7 @@ class ToolRun:
         output: str = "",
         argv: tuple[str, ...] = (),
     ) -> ToolRun:
-        """Terse constructor, mostly for tests and for hand-built results.
-
-        Exists so a fake runner reads ``lambda argv: ToolRun.of(0)`` rather than
-        spelling out four keywords — a fixture that is annoying to write is a
-        fixture people work around.
-        """
+        """Terse constructor, for tests' fake runners and hand-built results."""
         return cls(exit_code=exit_code, output=output, argv=argv)
 
     @classmethod
@@ -217,11 +203,9 @@ def run_tool(
     prompt would otherwise block forever in a GUI process with no terminal, and
     "hung with no explanation" is the least diagnosable failure there is.
 
-    ``record_failure`` routes a non-zero exit (or a failure to run) through
-    :func:`diagnostics.record_command_failure`, which writes it to the text log
-    **and** puts it in the report's ``diagnostics`` block in one call. Pass
-    ``False`` only where the caller records a richer diagnostic itself and a second
-    entry would double-count.
+    ``record_failure`` puts a non-zero exit (or a failure to run) in the text log
+    **and** the report's ``diagnostics``. ``False`` only where the caller records it
+    itself (:func:`record_failed_run`), or a second entry would double-count.
     """
     frozen_argv = tuple(argv)
     try:
@@ -256,13 +240,22 @@ def run_tool(
         run = ToolRun(
             exit_code=proc.returncode,
             output=diagnostics.bounded_output(proc.stdout or ""),
-            # Read off `Popen.args`-equivalent rather than re-deriving: the argv we
-            # report must be the argv the OS received.
+            # As spawned, never re-derived: the argv the OS received.
             argv=tuple(proc.args)
             if isinstance(proc.args, list | tuple)
             else frozen_argv,
         )
-    if record_failure and not run.ok:
+    if record_failure:
+        record_failed_run(run, tool=tool, code=code, where=where)
+    return run
+
+
+def record_failed_run(run: ToolRun, *, tool: str, code: str, where: str = "") -> None:
+    """Put ``run`` in the log and the report's ``diagnostics``, if it failed.
+
+    For a step that runs several at once and records them after, in its own order.
+    """
+    if not run.ok:
         diagnostics.record_command_failure(
             code,
             tool,
@@ -272,21 +265,27 @@ def run_tool(
             message=f"{tool} {run.summary}",
             where=where,
         )
-    return run
 
 
 def make_runner(
-    *, timeout_s: float, tool: str, code: str, where: str = ""
+    *, timeout_s: float, tool: str, code: str, where: str = "", record: bool = True
 ) -> ToolRunner:
     """A :data:`ToolRunner` bound to one tool's timeout and diagnostic code.
 
     Adapters keep a module-level default built by this, so the *only* difference
-    between them is the three values above — not three hand-written runners that
-    can each capture a little differently.
+    between them is the values above, not three hand-written runners that can each
+    capture a little differently. ``record`` is :func:`run_tool`'s ``record_failure``.
     """
 
     def _runner(argv: list[str]) -> ToolRun:
-        return run_tool(argv, timeout_s=timeout_s, tool=tool, code=code, where=where)
+        return run_tool(
+            argv,
+            timeout_s=timeout_s,
+            tool=tool,
+            code=code,
+            where=where,
+            record_failure=record,
+        )
 
     return _runner
 
@@ -296,5 +295,6 @@ __all__ = [
     "ToolRun",
     "ToolRunner",
     "make_runner",
+    "record_failed_run",
     "run_tool",
 ]

@@ -27,11 +27,12 @@ keeps a systematic parity remainder internally and converts it to these values
 definitions agree, from the algebra rather than from their code.
 
 **How, in seconds rather than hours.** Horner's rule down the rows:
-``S <- S * alpha**i XOR row``, for all 16 ``i`` and all 11,760 columns at once.
-Multiplying by the constant ``alpha**i`` is one lookup in a 65,536-entry table,
-so each row is one ``numpy.take`` over 188,160 values and one XOR. Measured on the
-2026-10-26 session box (numpy 2.4.6, 4 cores): 0.64 ms a row, 17 s for the
-reference disc's 26,866 rows.
+``S <- S * alpha**i XOR row``, for all 11,760 columns at once, one ``i`` after the
+other. Multiplying by the constant ``alpha**i`` is one lookup in a 65,536-entry
+table, so each row is one ``numpy.take`` and one XOR per ``i``: 0.21 ms a row, 5 s
+for a 50-minute disc (2026-12-28, numpy 2.5.5, 4 idle cores; all 16 ``i`` through one
+table at once took 0.37 ms, being too much for the processor's own memory). Two
+threads gave nothing: the other cores decode the next tracks (``decode_ahead.py``).
 
 **Other alignments without another pass.** A pressing ``o`` frames from ours
 moves the window ``2o`` words. A column then either is another column of ours
@@ -39,9 +40,8 @@ moves the window ``2o`` words. A column then either is another column of ours
 multiplying by ``alpha**+-i`` and swapping one word at each end. Those edge words
 are why :class:`SyndromeAccumulator` keeps the two rows either side of the window.
 
-Memory: the 16 x 11,760 syndromes (376 KB), the edge rows (94 KB), the lookup
-table (2 MB) and one row index (752 KB), plus whatever chunk the caller is
-feeding: one track at a time, as the rest of the CTDB verify does (#39).
+Memory: the syndromes (376 KB), the edge rows (94 KB), the lookup tables (2 MB) and
+the chunk the caller is feeding: a track, never the whole disc (#39).
 """
 
 from __future__ import annotations
@@ -63,7 +63,7 @@ STRIDE: int = CTDB_STRIDE_WORDS
 #: its first 16; one with fewer uses its own count.
 MAX_NPAR: int = 16
 
-#: Check the deadline after this many rows (about 40 ms of work).
+#: Check the deadline after this many rows (about 15 ms of work).
 _ROWS_PER_CHECK: int = 64
 
 Words = NDArray[np.uint16]
@@ -73,16 +73,15 @@ _LOG: NDArray[np.int64] = np.array(LOG, dtype=np.int64)
 
 
 def _horner_table() -> NDArray[np.uint16]:
-    """One flat table: entry ``i * 65536 + v`` is ``v * alpha**i``, for i < 16."""
+    """Row ``i`` maps every 16-bit ``v`` to ``v * alpha**i``, for i < 16."""
     values = np.arange(1, 65536, dtype=np.int64)
     table = np.zeros((MAX_NPAR, 65536), dtype=np.uint16)
     for i in range(MAX_NPAR):
         table[i, 1:] = _EXP[(_LOG[values] + i) % ORDER]
-    return table.reshape(-1)
+    return table
 
 
 _TABLE: NDArray[np.uint16] = _horner_table()
-_TABLE_BASE: NDArray[np.int32] = (np.arange(MAX_NPAR, dtype=np.int32) * 65536)[:, None]
 _POWERS: NDArray[np.int64] = np.arange(MAX_NPAR, dtype=np.int64)[:, None]
 
 
@@ -90,6 +89,19 @@ def _mul_alpha(values: Words, power: NDArray[np.int64] | int) -> Words:
     """``values * alpha**power`` element-wise (``power`` broadcasts)."""
     product: Words = _EXP[(_LOG[values] + power) % ORDER]
     return np.where(values == 0, np.uint16(0), product).astype(np.uint16)
+
+
+def _fold(syn: Words, rows: Words) -> None:
+    """Horner's rule over ``rows`` (each ``STRIDE`` words), for every power, in place.
+
+    ``mode="clip"`` spares numpy a copy of each row that it makes in case an index is
+    out of range. It would also hide such an index, so none may exist: the index is a
+    16-bit word, and each table has all 65,536 entries (a test holds both).
+    """
+    for table, line in zip(_TABLE, syn, strict=True):  # one power after the other
+        for row in rows:
+            np.take(table, line, out=line, mode="clip")
+            np.bitwise_xor(line, row, out=line)
 
 
 @dataclass(frozen=True)
@@ -141,7 +153,6 @@ class SyndromeAccumulator:
         self._layout = columns
         self._deadline = deadline
         self._syn: Words = np.zeros((MAX_NPAR, STRIDE), dtype=np.uint16)
-        self._index: NDArray[np.int32] = np.empty((MAX_NPAR, STRIDE), dtype=np.int32)
         self._leadin: Words = np.zeros(2 * STRIDE, dtype=np.uint16)
         self._leadout: Words = np.zeros(2 * STRIDE, dtype=np.uint16)
         self._pending: Words = np.zeros(0, dtype=np.uint16)
@@ -181,22 +192,15 @@ class SyndromeAccumulator:
         else:
             buffer, buffer_start = words, start
         rows = self._layout.rows
-        while self._next_row < rows:
-            row_start = STRIDE * (self._next_row + 1) - buffer_start
-            if row_start < 0 or row_start + STRIDE > len(buffer):
-                break
-            np.add(self._syn, _TABLE_BASE, out=self._index)
-            np.take(_TABLE, self._index, out=self._syn)
-            np.bitwise_xor(
-                self._syn, buffer[row_start : row_start + STRIDE], out=self._syn
-            )
-            self._next_row += 1
-            if (
-                self._next_row % _ROWS_PER_CHECK == 0
-                and time.monotonic() > self._deadline
-            ):
+        first = STRIDE * (self._next_row + 1) - buffer_start  # may be past the end
+        ready = max(0, min(rows - self._next_row, (len(buffer) - first) // STRIDE))
+        for begin in range(0, ready, _ROWS_PER_CHECK):
+            block = buffer[first + begin * STRIDE : first + ready * STRIDE]
+            _fold(self._syn, block[: _ROWS_PER_CHECK * STRIDE].reshape(-1, STRIDE))
+            if time.monotonic() > self._deadline:
                 self.stopped = True
                 return False
+        self._next_row += ready
         keep_from = max(0, STRIDE * (self._next_row + 1) - buffer_start)
         if self._next_row >= rows or keep_from >= len(buffer):
             self._pending = np.zeros(0, dtype=np.uint16)

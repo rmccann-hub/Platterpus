@@ -724,7 +724,8 @@ mix-up came from.)*
   stored MD5. Exit 0 = clean. `--silent` is deliberately not passed: it would
   suppress the message that explains a failure, which is kept per file. A
   missing `flac` binary aborts the pass with `error` set (reported, never
-  raised, and never read as a corrupt file). Bounded by a timeout.
+  raised, and never read as a corrupt file). Bounded by a timeout. A few files
+  at a time (`adapters/at_once.py`), the result and the record in the files' order.
 
 *(A `flac -8` re-compression adapter was listed here. It was removed on
 2026-10-07 with the "Re-compress FLACs" setting: cyanrip already writes FLAC at
@@ -735,7 +736,8 @@ maximum compression, so we never re-encode a master after the rip.)*
 - **`flac -d -s --force-raw-format --endian=little --sign=signed -c <file>`** —
   decode a rip's FLAC to raw little-endian signed PCM on stdout for the CTDB
   whole-disc CRC. `flac` missing/failing degrades to `DecoderUnavailable`
-  (a verdict, never a raise).
+  (a verdict, never a raise). The next tracks are decoded while one is read, at
+  most 256 MiB of audio at once (`ctdb/decode_ahead.py`).
 - **`metaflac --show-total-samples <file>`** — the per-file sample-count probe
   used to build the disc TOC from files. Same best-effort degrade.
 
@@ -880,6 +882,9 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
 
 - `ffmpeg -nostdin -hide_banner -nostats -i <flac> -map 0:a -af <hdcd filter> -f null -`
   writes nothing; the `hdcd` filter's own summary line on stderr is read, and never raises.
+- A few files at a time (`adapters/at_once.py`), the answers in the files' order. The line
+  begins with the filter's address in memory (`[Parsed_hdcd_1 @ 0x55ddbbb0f440]`), which is
+  new at every start of ffmpeg: two looks at one file differ there, and nowhere else.
 
 ## ffmpeg — derived-file verification (`adapters/derived_verify.py`)
 
@@ -887,7 +892,8 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   derived WavPack, WAV, ALAC or AIFF (and the FLAC master) to canonical CD PCM
   (s16le) on stdout and hash it, proving the derived file bit-identical to the
   master; MP3, AAC, Opus and Vorbis are checked as decoding cleanly to the end
-  (lossy by design — Critical rule #4). Watchdog timeout; never raises.
+  (lossy by design — Critical rule #4). Watchdog timeout; never raises. A few
+  files at a time (`adapters/at_once.py`), each derived file with its master.
 
 ## sigstore — release build-attestation check (`update_attestation.py`)
 
@@ -932,9 +938,20 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   (`https://coverartarchive.org/release/{mbid}/{n}.jpg`); the link is refused
   before any request unless it is `http(s)` on the archive's own hosts
   (`image_url_is_ours`), and the answer gets the same checks as the front cover's.
+- **When:** the front cover and the additional images are asked for from the moment a
+  rip starts, while the disc is read (TASKS R512, `adapters/cover_ahead.py`): one
+  request at a time, nothing written before the rip has ended, at most 128 MB kept.
+  The step after the rip then uses each answer, and asks for what has none.
+  - *Still under way when the rip ends:* waited for as its first request.
+  - *Failed on the network while the disc was read:* asked for afresh after the rip,
+    by the rules below, and every failed try counted in the report.
+  - *A 404:* an answer, and not asked again.
+  - *Rip cancelled or failed, or a cover file of the user's own:* no further request
+    is made, and what came is let go.
+  - *Window closed:* likewise, and the exit waits for no request.
 - **A failed connection is asked again; an answer is not** (TASKS R425,
   `adapters/cover_retry.py`, `tests/test_cover_retry.py`), for the requests made
-  after a rip. The preview before the rip and CTDB's link are asked for once.
+  for a rip. The preview before the rip and CTDB's link are asked for once.
   - *Again:* no connection, a timeout, a certificate that does not match, a body
     shorter than its `Content-Length`, and HTTP 408, 425, 429, 500, 502, 503, 504.
   - *Never again:* 404 (the archive has no such picture) and every other status.

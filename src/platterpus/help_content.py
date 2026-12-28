@@ -381,13 +381,13 @@ nearest goal, for example "Output format differs from Fast verified".
   "… (2)" — nothing is ever overwritten. Leave empty to keep rips in the
   output folder.
 - **Cover art** — off, embedded, or saved as a file. The app fetches the front
-  cover from the Cover Art Archive after the rip and embeds/saves it. Tick
-  **Also save back cover and booklet images** to pull down the extra artwork
-  the Cover Art Archive holds for the release and save it beside the album.
-  If the connection fails after the rip, the app asks up to three times over a
-  few seconds; the log line and the rip report say how often it asked. If it
-  still could not be reached, a line under the finished rip says so, with a
-  **Get the cover** button that asks again: use it before you start another rip.
+  cover from the Cover Art Archive while the disc is read, and embeds/saves
+  it after the rip. Tick **Also save back cover and booklet images** to pull
+  down the extra artwork the Archive holds for the release and save it beside
+  the album. If the connection fails, the app asks up to three times over a few
+  seconds, and again after the rip; the log line and the rip report say how
+  often. If there was still no answer, a line under the finished rip says so,
+  with a **Get the cover** button: use it before you start another rip.
   If the cover cannot be fetched or added, none of your files is changed.
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
