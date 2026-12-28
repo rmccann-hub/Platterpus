@@ -280,9 +280,14 @@ def test_a_finished_test_is_offered_while_the_app_goes_on_logging(
         layout, sources=test_session.session_sources(layout, log_path=log_path)
     )
     assert made.ok, made.error
-    staged = [p for p in layout.root.rglob("log.txt") if p.is_file()]
+    inside = [
+        Path(folder) / name
+        for folder, names, files in os.walk(layout.root)
+        for name in (*names, *files)
+    ]
+    staged = [p for p in inside if p.name == "log.txt" and p.is_file()]
     assert staged and not any(p.samefile(log_path) for p in staged)
-    for path in (*layout.root.rglob("*"), layout.root, layout.bundle):
+    for path in (*inside, layout.root, layout.bundle):
         _age(path, 1)
     with open(log_path, "a", encoding="utf-8") as log:
         log.write("the app goes on")

@@ -268,22 +268,41 @@ def _factories() -> dict[str, object]:
         return viewer
 
     def clean_up() -> CleanUpDialog:
-        """The clean-up window with one row of each kind, the notes at full length."""
-        from platterpus.old_files import _MAYBE_YOURS, Group, OldFile
+        """The clean-up window with one row of each kind, the notes at full length, and
+        one row for each reason a thing is not offered."""
+        from platterpus.old_files import (
+            _MAYBE_YOURS,
+            _MUSIC,
+            FoundFiles,
+            Group,
+            LeftOut,
+            OldFile,
+        )
 
+        reasons = (
+            _MUSIC,
+            "the test it belongs to is still running",
+            "it changed 59 minutes ago, so it may be in use. Look again in an hour",
+        )
+        tests = Path.home() / "Downloads/output-platterpus/tests"
         dialog = CleanUpDialog(scan_on_open=False)
         dialog._on_scanned(
-            tuple(
-                OldFile(
-                    Path.home()
-                    / f"Downloads/output-platterpus/tests/platterpustestsession{n}",
-                    group,
-                    3_400_000_000,
-                    0.0,
-                    suggested=group is not Group.CYANRIP_TESTS,
-                    note=_MAYBE_YOURS if group is Group.CYANRIP_TESTS else "",
-                )
-                for n, group in enumerate(Group)
+            FoundFiles(
+                tuple(
+                    OldFile(
+                        tests / f"platterpustestsession{n}",
+                        group,
+                        3_400_000_000,
+                        0.0,
+                        suggested=group is not Group.CYANRIP_TESTS,
+                        note=_MAYBE_YOURS if group is Group.CYANRIP_TESTS else "",
+                    )
+                    for n, group in enumerate(Group)
+                ),
+                tuple(
+                    LeftOut(tests / f"platterpustestsession20261228t03000{n}z", why)
+                    for n, why in enumerate(reasons)
+                ),
             )
         )
         dialog._on_look_finished(None)
