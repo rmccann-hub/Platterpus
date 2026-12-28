@@ -85,7 +85,14 @@ def _report(**changes: Any) -> dict[str, Any]:
             "drive": "PIONEER  BD-RW   BDR-209D 1.51 SCSI CD-ROM",
         },
         "ctdb": {"verdict": "not_in_db"},
-        "tracks": [{"number": n, "accuraterip_verified": True} for n in (1, 2, 3)],
+        "tracks": [
+            {
+                "number": n,
+                "accuraterip_verified": True,
+                "record": {"kind": "first_read", "repaired": False},
+            }
+            for n in (1, 2, 3)
+        ],
     }
     report.update(changes)
     return report

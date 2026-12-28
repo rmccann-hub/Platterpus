@@ -131,7 +131,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (242):
+**`src/platterpus/`, the top level** (243):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -161,7 +161,8 @@ Platterpus/
 `offset_search_outcome.py`, `old_files.py`, `old_places.py`, `one_frame_match.py`,
 `option_labels.py`, `other_reads.py`, `output_writable.py`, `overwrite_answers.py`,
 `paranoia_scope.py`, `parity.py`, `paste_redaction.py`, `paths.py`, `playlist.py`, `preflight.py`,
-`pregap_reread.py`, `pregap_search.py`, `problem_log.py`, `qt_messages.py`, `read_offset_check.py`, `read_rate.py`,
+`pregap_reread.py`, `pregap_search.py`, `problem_log.py`, `qt_messages.py`, `read_choice.py`,
+`read_offset_check.py`, `read_rate.py`,
 `read_speed_ladder.py`, `read_speed_lock.py`, `reader_release.py`, `reconciled_verdict.py`, `record_block_crcs.py`,
 `record_drive_declared.py`, `record_embed.py`, `record_encode_failures.py`,
 `record_failed_reads.py`, `record_fate.py`, `record_reads.py`, `record_system.py`,
@@ -576,6 +577,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`export_redaction.py`** — replaces home-folder paths with `~` in every text member of a bundle as it is written (the cyanrip fork's round 32 lap 9 S10), with the fork's own shape-based pattern (`/home/<name>`, `/var/home/<name>`, `/Users/<name>`, `C:\Users\<name>`) plus this machine's own home exactly. **A member whose bytes are signed is written byte for byte** and named in the manifest with the paths it still carries: a cyanrip log (its `Log FUN512:` line, which `--verify-log` checks) and our EAC-compatible log (its checksum footer), because a genuine log that fails its own check is worse evidence than one naming a folder. `HANDSHAKE-` wire lines are left as they are. Decodes with `surrogateescape`, so bytes that are not UTF-8 survive exactly. `names_a_home` asks the same redaction whether a text holds a home folder, for a path that must never reach a signed log with one (the stop file's check at the argv chokepoint, TASKS R392). Since TASKS R407 `redact_all` also masks a drive's serial number (`drive_serial.py`), counted, in a signed member too, whose record then says the copy no longer passes its own check. Pure, Qt-free, never raises.
 - **`paste_redaction.py`** — text a person copies to paste in public, redacted the way the report bundle is (TASKS R405, KDD-53, the audit of 2026-12-21: Help → Report a problem → Copy diagnostics put the person's home folder, and so their user name, in every argv, detail and path, while `REPORT_NEXT_STEP` sends them to a public issue). `redact_for_paste` calls `export_redaction.redact_all` with this machine's homes, its hostname and the names list kept outside the repository, the three the bundle reads, so the two cannot disagree about what is private; `privacy_lines` says how many home paths, hostnames and names were replaced, or that names were not checked. A failure is said at the end of the text rather than the text withheld. Never raises; Qt-free.
 - **`diagnostics_record.py`** — says where cyanrip's diagnostics record is, so each rip's report bundle can send it. The record is the only evidence for a rip cyanrip refuses before it opens a logfile, and it never reached the bundle: cyanrip runs with its cwd at the rips ROOT and is handed a bare file name, while the bundle walks only the album folder below. The record's path is read off the argv as spawned (the last `-j` wins, as in cyanrip) and the directory the pass ran in, never predicted, and `bundle_members` names each record for `evidence_bundle.build_bundle(files=...)`, which holds it to the strict allowlist and writes a manifest row when it is missing. **The record is deliberately not moved into the album folder**: a rip leaves only its `.log`, `.cue` and `.platterpus.json` there (the maintainer, 2026-09-27), and embedding the record in `.platterpus.json` is deferred to the next round because it moves the report schema. Pure and Qt-free; it touches no file.
+- **`read_choice.py`** — which tracks' kept reads a database chose (TASKS R472, KDD-55): kept at the read limit for AccurateRip's match, one of our single re-reads, or a later pass's read put in for that reason alone. A re-read whose reads agreed was chosen by them. Both submission records refuse such a rip through this one rule; a track whose record is missing is unknown, and refused. Pure, never raises (hypothesis); a new kind of record fails `tests/test_read_choice.py` until it is judged.
 - **`read_offset_check.py`** — answers whether the read offset a rip applied is the one AccurateRip's drive-offset list gives for its drive (TASKS P2 #6, now in `docs/archive/tasks-closed-to-2026-11-16.md`; the owner's known-fixes item 11, 2026-10-21). The drive is the one the rip's own log names (cyanrip's `Drive used:` or `Device model:` banner, with the firmware revision and interface words dropped), looked up by `OffsetDatabase.lookup_entry`, the one rule the app also applies offsets with (`lookup` delegates to it). Four states: `matches` (naming the list's row), `differs` (naming both values; the report's `read_offset_differs_from_accuraterip` warning), `drive_not_listed` (an info issue) and `not_determined` (no drive named, no list given to the writer, no offset stated; never a pass, no issue). Beside it, KDD-31's evidence: whether this rip's AccurateRip matches re-confirm the offset (`confirmed` / `not_confirmed` / `not_determined`). Written as `rip.read_offset_check` (schema v39) and shown in the results pane by the same wording. The list arrives as a Protocol, so the module never imports the adapter. Pure, Qt-free, never raises.
 - **`verified_read_chase.py`** — whether a track gets the verified-read chase (TASKS R7): the disc is in AccurateRip, the read the album keeps is not verified (confidence >= 1, the one definition), and the drive returned more than one value for the track (its `-Z` loop's printed values compared only with each other, or two block CRCs). The bound is `chase_budget.py`'s (the user's `-r`, at most 5, or 16 with a time budget for a track AccurateRip knows at high confidence; round 39). Also the report blocks (`kept_read`, `verified_read_chase`, schema 39) and the kept chase log's sections. Pure, never raises.
 - **`unfinished_refix.py`** — what a securing pass that was stopped may still give the album, per track (TASKS R67, run B of the 0.7.112 Full acceptance runs): the track's block reached `File(s):`, `verdict.reread_supersedes` keeps it on AccurateRip's word, and its FLAC was closed by its encoder with the read's sample count (`checksums.flac_total_samples`, because `File(s):` prints before the encoder is joined). The refusal reasons are the report's `not_replaced_because` (schema 40). Pure, never raises.
@@ -698,7 +700,7 @@ Clean-room CTDB verify support (KDD-16), kept as a standalone library so the det
 - **`syndrome_parity.py`** (2026-12-16, TASKS R43) — CUETools' `Syndrome2Parity`, ported step for step with its helpers named (`Parity2Syndrome.cs:22-40,119-189`, `Galois.cs`): one column's parity words from its syndromes, the `parity` sample a submission carries; `parity_to_syndromes` is the definition it inverts. Checked against CUETools' own test vectors; pure Python, never raises but `ValueError` on a bad column.
 - **`submission.py`** (2026-12-16, TASKS R43) — a CTDB submission: the fields in CUETools' order and encodings (signed `crc32`, lower-case `trackcrcs`, base64 little-endian `syndrome`) and the multipart body as its upload helper writes it, with a content-derived boundary so one rip builds one body; `check` names every value that breaks the server's contract, range and character set included, and nothing is built with one.
 - **`submission_names.py`** (2026-12-16, TASKS R43) — the server's TOCID (equal to the one EAC's plugin printed for the reference disc), the drive's name in the EAC plugin's form from cyanrip's banner, and CUERipper's quality figure. Pure, never raises.
-- **`submission_eligibility.py`** (2026-12-16, TASKS R43) — the one rule for what may be sent, read from the rip report: a finished whole disc, every audio track AccurateRip-verified and none rejected, no cdparanoia skip or read error, never after a CTDB repair, CTDB answered. Each refusal in words; a missing fact refuses. Never raises (hypothesis).
+- **`submission_eligibility.py`** (2026-12-16, TASKS R43) — the one rule for what may be sent, read from the rip report: a finished whole disc, every audio track AccurateRip-verified and none rejected, no cdparanoia skip or read error, never after a CTDB repair, no read a database chose (`read_choice.py`), CTDB answered. Each refusal in words; a missing fact refuses. Never raises (hypothesis).
 - **`submission_gate.py`** (2026-12-16, TASKS R43) — `SUBMISSION_ALLOWED = False`, the code-level gate, and the sentences every surface gives for it; outside the adapters so the adapter-free report builder reads it. Opens only on the owner's word after R43's acceptance.
 - **`submission_record.py`** (2026-12-16, TASKS R43) — the report's `ctdb.submission` (schema v54) from the report's own blocks: eligible and why, built, sent, and the first reason it was not sent (the gate, the setting, the rule). Never raises.
 - **`submission_dry_run.py`** (2026-12-16, TASKS R43's acceptance) — builds, for a rip, exactly what a sender would POST, in one decode pass feeding the CRC sweep and the syndromes, confirming each entry the disc matches at its offset, and never sends; the record redacts the user ID and carries the body's and the recovery record's SHA-256 and a fingerprint over what the audio and the drive decide. Never raises.
@@ -1343,6 +1345,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-52 | Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12) | in force | — |
 | KDD-53 | We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21) | in force | — |
 | KDD-54 | Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26) | amended | its own amendment of 2026-12-27: the log of problems is kept in the standard place as well |
+| KDD-55 | The read, the music file and the submission each have their own proof: a read is kept as it was, the file is the best audio we can prove, and only a read no database chose is ever submitted (decided 2026-12-28) | in force | — |
 
 ### KDD-01 — PySide6, not PyQt6
 
@@ -3012,6 +3015,45 @@ of ours that makes the folder, 0.7.143.
 **How to change it later.** The owner's to change. The folder is one constant
 (`paths.OUTPUT_DIR`); a move also needs `old_places.py` to bring the log along and a line in
 `old_files.py` for what is left behind.
+
+### KDD-55 — The read, the music file and the submission each have their own proof (decided 2026-12-28)
+
+**Context.** The one-disc run of 2026-12-27 read track 5 of the reference disc 101 more times,
+over about two hours and twenty minutes, and one read was right. CTDB's repair put all seven
+wrong copies right in seconds. We asked the owner whether the repair may come first, and said it
+changes how a track is proven. Their answer was a better question: *"what happenes if we are the
+master application submitting to these sourced? how do we get to be archival quality? this is
+the answer we want, and we might as well keep to it now"*.
+
+**Decision.** Three things, each with its own proof, and none standing in for another:
+
+1. **The read** is what this drive returned. It is kept unchanged, with its checksum and every
+   pass that made it, whatever is done to the file afterwards.
+2. **The music file** is the best audio we can prove. It may be repaired from CTDB, when CTDB's
+   own checksum and AccurateRip both confirm the result; then it is called repaired, the samples
+   changed are listed, and the original read can be put back.
+3. **A submission** is a reading of the disc made without looking at the answer. A repaired track
+   is never one, and neither is a read kept because a database matched it: a match is why it was
+   kept, so it is no new evidence for that match. Two reads that agreed are, and so is a first
+   read. A disc in no database is reported as *read the same way several times on one drive*, not
+   as proven.
+
+**Why it follows from the question.** A database is worth what its submissions are worth. If the
+largest client sent back what the database had given it, every confidence figure would grow and
+none would mean anything, and a wrong entry would confirm itself for ever. EAC's plugin sent this
+very disc with track 5 read wrong (`output_reference/EAC_flac/eac_baseline_police_classics.log`,
+line 258), which is the harm in one line.
+
+**What it changes.** `read_choice.py` says which reads a database chose, and both submission
+records refuse a rip that has one (TASKS R472): the 2026-12-27 rip was marked fit to submit with
+two. When both databases confirm that a repair would be right, the long single re-reads are
+skipped (TASKS R468). *Archival Exact* still tries for a genuine read first, since the read is
+what that goal is for. Nothing is submitted anywhere: both gates stay shut (KDD-48, KDD-51).
+
+**What it rules out.** Counting a repaired or a database-chosen copy as a reading, in any record;
+and calling a disc proven because one drive repeats itself.
+
+**How to change it later.** The owner's to change.
 
 ## 9. Working with the maintainer, and the deviation policy — moved from `CLAUDE.md` (2026-11-16)
 

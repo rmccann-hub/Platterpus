@@ -1113,6 +1113,10 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      start AND its end, a line between them counting the bytes left out; it kept
 #      the first 512 KB alone until now. `truncated`, `bytes` and `sha256` mean what
 #      they did.
+#      Also v61, unreleased (TASKS R472): two more `refusals` codes in
+#      `ctdb.submission` and `accuraterip_submission`, `read_chosen_by_a_database`
+#      and `read_choice_not_determined` (`read_choice.py`, KDD-55). A rip that had
+#      such a read was `eligible: true` until now.
 REPORT_SCHEMA_VERSION: int = 61
 
 

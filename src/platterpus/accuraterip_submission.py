@@ -17,7 +17,8 @@ the drive with its read offset, which its public list of offsets is kept by
 **Which rips would be fit.** The rule CTDB's record uses
 (``ctdb/submission_eligibility.py``) decides everything that is about the read: a
 finished whole disc, no read errors, nothing repaired from CTDB, no track that
-AccurateRip contradicts. Three things differ, because the database is another one:
+AccurateRip contradicts, and no read kept because a database matched it (TASKS R472,
+``read_choice.py``). Three things differ, because the database is another one:
 
 * CTDB need not have answered.
 * A track AccurateRip has not verified is allowed, or no new disc could ever be
@@ -225,7 +226,8 @@ def accuraterip_submission_block(report: object) -> dict[str, object]:
                 f"not fit to send: {why}"
                 if refusals
                 else "fit to send: a finished whole-disc rip with no read errors, "
-                "every track confirmed a second way, and the drive's offset proven"
+                "every track confirmed a second way, no read chosen because a "
+                "database matched it, and the drive's offset proven"
             ),
             "refusals": [{"code": r.code, "sentence": r.sentence} for r in refusals],
             "disc_id": disc_id,

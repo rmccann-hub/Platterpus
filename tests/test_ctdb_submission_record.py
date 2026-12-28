@@ -44,7 +44,12 @@ def test_no_ctdb_check_no_block() -> None:
 
 def _eligible_report(setting: bool | None) -> dict[str, object]:
     tracks = [
-        {"number": n, "accuraterip_verified": True, "paranoia_counts": {"READ": 9}}
+        {
+            "number": n,
+            "accuraterip_verified": True,
+            "paranoia_counts": {"READ": 9},
+            "record": {"kind": "first_read", "repaired": False},
+        }
         for n in (1, 2)
     ]
     return {

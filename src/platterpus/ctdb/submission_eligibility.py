@@ -3,7 +3,8 @@
 
 **The rules** (the owner's acceptance of 2026-12-16, step 2): only a whole disc;
 every audio track verified by AccurateRip and none it rejects; never after a CTDB
-repair; no read errors; and a CTDB lookup that answered. Each has a reason:
+repair; no read errors; and a CTDB lookup that answered. One more since the owner's
+word of 2026-12-28 (TASKS R472): no read that a database chose. Each has a reason:
 
 * **Whole disc, finished.** CTDB keys a disc by its whole table of contents, so a
   partial rip describes a disc that does not exist (``ctdb/verify.py``'s
@@ -19,6 +20,11 @@ repair; no read errors; and a CTDB lookup that answered. Each has a reason:
   it back would count CTDB's own data as a second witness. CUETools never
   submits a repair: its repair path does not contact the database
   (``gchudov/cuetools.net@f2ec33486c23:CUETools.Processor/CUESheet.cs:2769-2773``).
+* **No read a database chose** (``read_choice.py``, KDD-55). A track read again until
+  AccurateRip matched it is right, and it is not one more reading of the disc: the
+  answer was known before it was kept. Such a rip was marked fit to send on
+  2026-12-27, its track 5 the eleventh re-read. A re-read kept because its reads
+  agreed is still a reading, and counts.
 * **No read errors.** cdparanoia's ``SKIP`` (gave up on a sector and kept what it
   had) and ``READERR`` (the drive reported an error) mean the read was not sure
   of every sample, whatever AccurateRip said of the track; CUERipper lowers its
@@ -43,6 +49,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
+from platterpus.read_choice import read_choices
+
 #: The CTDB verdicts that mean the lookup answered (``ctdb.verify.Verdict``'s values).
 ANSWERED: Final[frozenset[str]] = frozenset({"match", "no_match", "not_in_db"})
 
@@ -55,6 +63,10 @@ REJECTED: Final[str] = "accuraterip_rejected"
 REPAIRED: Final[str] = "repaired_from_ctdb"
 READ_ERRORS: Final[str] = "read_errors"
 NOT_DETERMINED: Final[str] = "not_determined"
+CHOSEN_BY_DATABASE: Final[str] = "read_chosen_by_a_database"
+#: Its own code, not ``NOT_DETERMINED``: that one says the rip may not be a finished
+#: whole disc, and stops the dry run from building it even for comparison.
+CHOICE_NOT_DETERMINED: Final[str] = "read_choice_not_determined"
 
 #: cdparanoia's counters that are errors, not corrections (``SKIP``, ``READERR``).
 ERROR_COUNTERS: Final[tuple[str, ...]] = ("SKIP", "READERR")
@@ -86,7 +98,8 @@ class Eligibility:
             return (
                 "eligible: a finished whole-disc rip, every track verified by "
                 "AccurateRip and none rejected, no read errors, not repaired from "
-                "CTDB, and CTDB answered the lookup"
+                "CTDB, no read chosen because a database matched it, and CTDB answered "
+                "the lookup"
             )
         return "not eligible: " + "; ".join(r.sentence for r in self.refusals)
 
@@ -205,6 +218,29 @@ def _tracks(report: Mapping[str, object]) -> tuple[list[Refusal], int]:
     return refusals, failed
 
 
+def _choices(report: Mapping[str, object]) -> list[Refusal]:
+    """Reads a database chose, and reads the report does not say it of."""
+    choices = read_choices(report)
+    refusals: list[Refusal] = []
+    if choices.chosen:
+        refusals.append(
+            Refusal(
+                CHOSEN_BY_DATABASE,
+                f"the read of {_tracks_list(choices.chosen)} was kept because a "
+                "database matched it, so it is no new evidence for one",
+            )
+        )
+    if choices.unknown:
+        refusals.append(
+            Refusal(
+                CHOICE_NOT_DETERMINED,
+                f"the report does not say how the read of {_tracks_list(choices.unknown)}"
+                " was chosen",
+            )
+        )
+    return refusals
+
+
 def submission_eligibility(report: object) -> Eligibility:
     """Whether the rip ``report`` describes may be sent to CTDB, and why not.
 
@@ -219,7 +255,7 @@ def submission_eligibility(report: object) -> Eligibility:
             )
         refusals = _finished(report) + _ctdb(report)
         per_track, failed = _tracks(report)
-        refusals += per_track
+        refusals += per_track + _choices(report)
         disc_errors = _errors(report.get("paranoia_counts"))
         securing = _errors(
             _map(report.get("outcome")).get("securing_pass_paranoia_counts")
