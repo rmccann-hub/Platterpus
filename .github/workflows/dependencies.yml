@@ -75,7 +75,7 @@ jobs:
           uvx --python 3.15 --from "$SKILLCHECK" skillcheck --outdated . > "$RUNNER_TEMP/outdated.txt"
           found=$?
           set -e
-          if ! tail -n 1 "$RUNNER_TEMP/outdated.txt" | grep -q '^skillcheck: '; then
+          if [[ "$(tail -n 1 "$RUNNER_TEMP/outdated.txt")" != 'skillcheck: '* ]]; then
             echo "::error::skillcheck --outdated did not finish"
             cat "$RUNNER_TEMP/outdated.txt"
             exit 1

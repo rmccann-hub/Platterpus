@@ -99,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             ["objdump", "-p", str(path)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             errors="replace",
             timeout=_TIMEOUT_S,
             check=False,

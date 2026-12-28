@@ -96,7 +96,7 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ "$REF_TYPE" != "tag" ] || ! printf '%s' "$REF_NAME" | grep -qE '^v[0-9]'; then
+          if [ "$REF_TYPE" != "tag" ] || [[ "$REF_NAME" != v[0-9]* ]]; then
             echo "::error::This workflow publishes a release tag only, and it was dispatched on $REF_TYPE '$REF_NAME'. Dispatch it on the vX.Y.Z tag, as release.yml does."
             exit 1
           fi

@@ -196,7 +196,7 @@ jobs:
             base="$PUSH_BEFORE"; head="$GITHUB_SHA"; title=""
           fi
           # No real base to diff against (new ref / all-zero sha) → nothing to check.
-          if printf '%s' "$base" | grep -qE '^0+$'; then
+          if [[ "$base" =~ ^0+$ ]]; then
             echo "New ref with no base commit; skipping CHANGELOG check."
             exit 0
           fi
@@ -231,7 +231,7 @@ jobs:
             exit 0
           fi
           # Opt-out: "[skip changelog]" in the PR title or ANY commit in the range.
-          if printf '%s' "$title" | grep -qiF '[skip changelog]'; then
+          if [[ "${title,,}" == *'[skip changelog]'* ]]; then
             echo "Opt-out via PR title; skipping."; exit 0
           fi
           # Match the marker only as its own (optionally indented) line, never a
@@ -360,7 +360,7 @@ jobs:
           names="$(mktemp)"
           offenders="$(mktemp)"
           # Manual run or a new ref with no base → scan the whole tree instead of a range.
-          if [ "$EVENT" = "workflow_dispatch" ] || printf '%s' "$base" | grep -qE '^0+$'; then
+          if [ "$EVENT" = "workflow_dispatch" ] || [[ "$base" =~ ^0+$ ]]; then
             if ! git ls-files -z > "$names"; then
               echo "::error::git ls-files failed, so this gate could not enumerate the tree. Refusing rather than reporting a clean scan it did not perform."
               exit 1
@@ -801,7 +801,7 @@ jobs:
           else
             base="$PUSH_BEFORE"; head="$GITHUB_SHA"
           fi
-          if [ "$EVENT" = "workflow_dispatch" ] || printf '%s' "$base" | grep -qE '^0+$'; then
+          if [ "$EVENT" = "workflow_dispatch" ] || [[ "$base" =~ ^0+$ ]]; then
             echo "No change range to check."; exit 0
           fi
           changed=$(git diff --name-only "$base" "$head")
@@ -925,7 +925,7 @@ jobs:
           else
             base="$PUSH_BEFORE"; head="$GITHUB_SHA"
           fi
-          if [ "$EVENT" = "workflow_dispatch" ] || printf '%s' "$base" | grep -qE '^0+$'; then
+          if [ "$EVENT" = "workflow_dispatch" ] || [[ "$base" =~ ^0+$ ]]; then
             echo "No change range to check."; exit 0
           fi
           python3 scripts/check_commit_subjects.py --range "$base..$head"
