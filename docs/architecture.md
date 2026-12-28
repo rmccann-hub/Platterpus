@@ -2188,7 +2188,10 @@ by our own code**, never drawn by hand and never with a new dependency
   order both.
 - **Colours are roles, never hex** (`colour_tokens.PICTURE_ROLES`, a light and a
   dark value each, measured by `tests/test_svg_pictures.py`), and status is never
-  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it.
+  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it. The values are the owner's
+  one look for all their public projects (TASKS R514; its name and release are
+  beside them), and `test_the_pictures_use_the_owners_one_look` holds the two
+  together. The fonts are ours, chosen for what Qt draws and a Linux desktop has.
 - **Both themes in one file, and why the app swaps them.** A picture carries
   `STYLE_AUTO`: the light values, and the dark ones under
   `prefers-color-scheme`, which a browser (GitHub) reads. Qt's SVG renderer

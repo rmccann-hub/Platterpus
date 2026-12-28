@@ -82,18 +82,29 @@ DEFAULT_LEVEL: Final[str] = "neutral"
 #: ``surface`` is the picture's own background: every picture paints it first,
 #: so it stays readable wherever it is shown, even on a page of the other theme.
 #: ``panel`` fills a box drawn on the surface; ``band`` shades alternate runs of
-#: a chart. ``accent`` is the one data colour (the chart's line, a diagram's
-#: arrows), the dataviz reference palette's first slot. The status levels are
-#: the widgets' own, above.
+#: a chart and the area around a group of boxes. ``accent`` is the one data
+#: colour (the chart's line, a diagram's arrows). The status levels are the
+#: widgets' own, above.
+#:
+#: **The values are the owner's one look for all their public projects** (TASKS
+#: R514; *Default look*, version 1, in the public ``Samscreen/claude-code-skills``,
+#: release 0.1.94), so a picture here and one in another of their projects look
+#: like one family. The look's own name for each is beside it where it differs;
+#: its status colours were these already. It has no value between the page and a
+#: panel, so ``band`` is ours: two thirds of the way from one to the other, which
+#: keeps the chart's shading as easy to see as it was (1.06 to 1 on the light page;
+#: halfway was 1.04). Take a new version of the look by changing the values here
+#: and running ``scripts/emit_diagrams.py``; the contrast tests, not the look,
+#: decide whether a value may be used.
 PICTURE_ROLES: Final[dict[str, tuple[str, str]]] = {
-    "surface": ("#ffffff", "#1b1e20"),
-    "panel": ("#f3f4f6", "#272b30"),
-    "band": ("#f6f8fa", "#212528"),
-    "grid": ("#e1e4e8", "#30363d"),
-    "border": ("#7d8590", "#6e7781"),
-    "ink": ("#1f2328", "#e6edf3"),
-    "muted": ("#57606a", "#9ea7b3"),
-    "accent": ("#257de0", "#338ced"),
+    "surface": ("#ffffff", "#1e1e20"),
+    "panel": ("#f4f5f7", "#2b2b2e"),  # the look's `raised`
+    "band": ("#f8f8fa", "#272729"),  # ours: two thirds of the way to `raised`
+    "grid": ("#d4d6db", "#4a4a50"),  # the look's `edge`
+    "border": ("#767b84", "#8b8f97"),  # the look's `control-edge`
+    "ink": ("#1a1a1a", "#e8e8ea"),  # the look's `text`
+    "muted": ("#55595f", "#b1b4ba"),
+    "accent": ("#1a5fb4", "#8ab8f5"),
     "ok": (LIGHT_VARIANTS["ok"], DARK_VARIANTS["ok"]),
     "warn": (LIGHT_VARIANTS["warn"], DARK_VARIANTS["warn"]),
     "error": (LIGHT_VARIANTS["error"], DARK_VARIANTS["error"]),
