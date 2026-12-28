@@ -1,0 +1,29 @@
+argv: distrobox list
+exit: 0
+ID           | NAME                 | STATUS             | IMAGE                         
+2ce8c09fe4b8 | ripping              | Up 4 hours         | registry.fedoraproject.org/fedora-toolbox:latest
+36be43c5747d | drivetest            | Exited (143) 26 hours ago | registry.fedoraproject.org/fedora:41
+
+argv: distrobox list
+exit: 0
+ID           | NAME                 | STATUS             | IMAGE                         
+2ce8c09fe4b8 | ripping              | Up 4 hours         | registry.fedoraproject.org/fedora-toolbox:latest
+36be43c5747d | drivetest            | Exited (143) 26 hours ago | registry.fedoraproject.org/fedora:41
+
+argv: distrobox enter ripping -- command -v flac
+exit: 0
+~/.local/bin/flac
+
+argv: distrobox list
+exit: 0
+ID           | NAME                 | STATUS             | IMAGE                         
+2ce8c09fe4b8 | ripping              | Up 4 hours         | registry.fedoraproject.org/fedora-toolbox:latest
+36be43c5747d | drivetest            | Exited (143) 26 hours ago | registry.fedoraproject.org/fedora:41
+
+argv: distrobox enter ripping -- command -v cyanrip
+exit: 0
+~/.local/bin/cyanrip
+
+argv: ~/.local/bin/cyanrip -V
+exit: 0
+cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)
