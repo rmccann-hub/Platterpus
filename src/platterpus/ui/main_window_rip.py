@@ -793,6 +793,8 @@ class RipMixin(OneStartMixin):
         )
         # The drive's measured reading speed, for the up-front time estimate.
         params = replace(params, read_rate=self._read_rate_for_current_drive())
+        # Whether it reads slower when asked, for the slower passes (TASKS R457).
+        params = replace(params, drive_obeys_speed=self._drive_obeys_speed())
         # WHICH DISC THE TAGS BELONG TO, snapshotted now: the disc ID the scan read
         # and the MusicBrainz lookup used. Compared with the rip log's own disc ID
         # when the rip ends (`disc_identity`), because a swap the poller missed

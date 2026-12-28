@@ -409,6 +409,7 @@ def test_the_snapshot_verb_still_reads_every_folded_field(
         "accuraterip",
         "read offset",
         "cache defeat",
+        "slower when asked",
     }
 
 

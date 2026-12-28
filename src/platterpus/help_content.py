@@ -93,9 +93,10 @@ produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
    with each track's result. Files land under your output folder (see
    Settings).
 
-The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and the
-drive's cache-defeat verdict are folded into **Disc details** above the album
-fields (Alt+A opens it); a **⚠** on it means one of those rows holds a warning.
+The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and what
+was measured about the drive (its audio cache, and whether it reads slower when
+asked) are folded into **Disc details** above the album fields (Alt+A opens it);
+a **⚠** on it means one of those rows holds a warning.
 
 **The front cover** shows at the right of that panel as soon as the release
 loads. The **Cover art** line says where it came from (the Cover Art Archive and
@@ -427,8 +428,9 @@ nearest goal, for example "Output format differs from Fast verified".
   reads at full speed and only slows down for a disc that needs it; you can
   instead set a **Fixed speed** cap. A slower read sometimes helps a scratched
   disc, at the cost of time. (Some drives — including the Pioneer BDR-209D —
-  report their speed as unchangeable and simply ignore a fixed cap; that's
-  harmless, and Platterpus never forces it on such a drive.)
+  take the request and read on as fast as before; that's harmless. *Set up
+  drive* finds out once whether yours is one of them, and the ladder then goes
+  straight to stricter re-reads instead: see *Drive setup* below.)
 - **Overread** — read the disc's very first/last samples from the
   lead-in/lead-out instead of writing them as silence (they sit there once the
   read offset is applied). **Off by default** — that matches how this app's
@@ -762,6 +764,18 @@ give a clear answer it stays "not measured" — Platterpus never claims a result
 didn't measure. (This uses `cd-paranoia`, installed for you by *Set up Platterpus*;
 without it, ripping is unaffected — only this verdict stays unmeasured.)
 
+It then checks, also by itself and once per drive, whether the drive **reads
+slower when it is asked to**. Slower re-reads help with a scratched disc, but some
+drives take the request and read on as fast as before. The check reads about
+twenty seconds of the CD at the drive's own speed and again at 4×, and compares;
+it takes about two minutes, writes nothing to your music folder, and works with
+any full-length audio CD. **Skip check** stops it and **Check speed** runs it
+again. The answer is saved for the drive and shown in the disc panel's **Slower
+when asked** line. A rip then goes by it: a drive that does not slow down is not
+asked to, which saves a whole read of a damaged disc, and one that does is asked
+down to 2× even for a disc it already reads slowly. When the check cannot be sure
+it says so and why, and each rip finds out for itself.
+
 **After a change, the drive is checked again.** Each drive's saved
 measurements remember what they were taken with: the Platterpus version, the
 cyanrip build, the ripping container, the drive's firmware and the Linux
@@ -770,7 +784,8 @@ different cyanrip build, a container rebuilt by setup, a firmware or kernel
 update), the main window says so once at the bottom, and the *Drive* line in
 *Help → About Platterpus* says the same. The next time an audio CD is in and nothing else is reading
 the drive, **Set up drive** opens by itself and checks everything again: what
-the drive declares, the audio cache, and the read offset against the CD. Your
+the drive declares, the audio cache, whether it reads slower when asked, and the
+read offset against the CD. Your
 saved offset is kept: if the CD shows a different one, both are shown side by
 side and you decide whether to save the other. **Later** (or closing the
 window) puts it off until Platterpus next starts. When it finishes, a short

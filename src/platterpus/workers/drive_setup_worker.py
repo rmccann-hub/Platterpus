@@ -28,6 +28,7 @@ from platterpus import diagnostics
 from platterpus.adapters.rip_backend import ProbeCancelled, RipBackend, RipError
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.time_left import TimeLeft, line_now
+from platterpus.workers.speed_check_step import SpeedStep, run_speed_step
 
 log = logging.getLogger(__name__)
 
@@ -44,13 +45,19 @@ STEP_RANGES_S: Final[dict[str, tuple[float, float]]] = {
     "declarations": (5.0, 300.0),
     # The cache probe: 71.5 s on 2026-10-13; `cache_probe._PROBE_TIMEOUT_S`.
     "cache": (60.0, 600.0),
+    # The speed check (R457): two reads of 20 s with the drive's start before each, up
+    # to four where the drive slows; `speed_check_probe.CHECK_TIMEOUT_S`.
+    "speed": (60.0, 600.0),
 }
 
 
-def step_status(words: str, step: str) -> str:
-    """A setup step's status with its range in the one form: "… · About 30 s–10 min left (…)"."""
+def step_status(words: str, step: str, gone_s: float = 0.0) -> str:
+    """A setup step's status with its range in the one form: "… · About 30 s–10 min left (…)".
+
+    ``gone_s``: how long the step has run, for one that says its parts as it goes.
+    """
     low, high = STEP_RANGES_S[step]
-    return f"{words} · {line_now(TimeLeft.between(low, high))}"
+    return f"{words} · {line_now(TimeLeft.between(low, high).rebased(gone_s))}"
 
 
 @dataclass(frozen=True)
@@ -87,6 +94,8 @@ class DriveSetupResult:
     #: ``PermissionError`` on the binary): the run stopped there, and this is the
     #: exception's own sentence for the window to show (KDD-53, TASKS R404).
     failure: str | None = None
+    #: The reading-speed check (R457); empty when this run did not make it.
+    speed: SpeedStep = SpeedStep()
 
     @property
     def ok(self) -> bool:
@@ -114,6 +123,7 @@ class DriveSetupResult:
             self.offset is not None
             or self.can_defeat_cache is not None
             or self.declarations is not None
+            or self.speed.reading is not None
         )
         return (
             got_something
@@ -121,6 +131,7 @@ class DriveSetupResult:
             and not offset_failed
             and not cache_failed
             and not declarations_failed
+            and self.speed.error is None
         )
 
 
@@ -152,19 +163,22 @@ class DriveSetupWorker(QObject):
         cache: bool = True,
         offset: bool | None = None,
         declarations: bool = False,
+        speed: bool = False,
     ) -> None:
         """``cache`` and ``offset`` say which measurements this run makes (TASKS
         R150): the window asks for the cache check, the offset search, or both.
         ``offset=None`` keeps the old rule, the search whenever the backend has
         one. ``declarations`` asks for the drive's declarations (R152); they are
         also read before every offset search, whose record needs the disc's
-        AccurateRip ID from the same probe (R250)."""
+        AccurateRip ID from the same probe (R250). ``speed`` asks for the
+        reading-speed check (R457), made last."""
         super().__init__(parent)
         self._backend: RipBackend = backend
         self._device: str = device
         self._want_cache: bool = cache
         self._want_offset: bool | None = offset
         self._want_declarations: bool = declarations
+        self._want_speed: bool = speed
         # Set from the GUI thread when the user closes the dialog. Plain
         # bool assignment is atomic under the GIL.
         self._cancelled: bool = False
@@ -305,6 +319,17 @@ class DriveSetupWorker(QObject):
             except NotImplementedError:
                 offset_error = "This backend can't auto-detect the read offset."
 
+        speed = SpeedStep()
+        if self._want_speed:
+            speed = run_speed_step(
+                self._backend,
+                self._device,
+                say=lambda words, gone: self.status.emit(
+                    step_status(words, "speed", gone)
+                ),
+                cancelled=lambda: self._cancelled,
+            )
+
         self._emit_finished(
             DriveSetupResult(
                 offset=offset,
@@ -317,6 +342,7 @@ class DriveSetupWorker(QObject):
                 declarations=read.declarations,
                 declarations_error=read.error,
                 disc_accuraterip_id=read.disc_accuraterip_id,
+                speed=speed,
             )
         )
 

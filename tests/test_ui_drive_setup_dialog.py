@@ -54,6 +54,17 @@ class _CacheOnlyBackend(_StubBackend):
         return True
 
 
+class _EverythingBackend(_StubBackend):
+    """What cyanrip offers now: the offset search, the cache check and the speed check
+    (R457). The window with every button, so the widest one there is."""
+
+    def supports_cache_analysis(self) -> bool:  # type: ignore[override]
+        return True
+
+    def supports_speed_check(self) -> bool:  # type: ignore[override]
+        return True
+
+
 def _dialog(qapp: QApplication) -> DriveSetupDialog:
     return DriveSetupDialog(_StubBackend(), "/dev/sr0")
 

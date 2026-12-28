@@ -5463,6 +5463,7 @@ def _panel_fields(window: QWidget) -> dict[str, str]:
         ("_accuraterip_value", "accuraterip"),
         ("_offset_value", "read offset"),
         ("_cache_value", "cache defeat"),
+        ("_speed_value", "slower when asked"),
     ):
         widget = getattr(panel, attr, None)
         text = getattr(widget, "text", None)

@@ -168,11 +168,12 @@ class DriveReviewMixin(MainWindowShared):
                     "(%s); the rip goes ahead and its report says so",
                     "; ".join(staleness.reasons()),
                 )
-            return drive_review.report_block(
+            block = drive_review.report_block(
                 staleness,
                 profile.measured_with if profile is not None else None,
                 profile.last_review if profile is not None else None,
             )
+            return {**block, "speed_check": self._speed_answer_report()}
         except Exception:  # noqa: BLE001 — a report field must never stop a rip
             log.warning("could not record the drive's setup state", exc_info=True)
             return None
@@ -324,6 +325,7 @@ class DriveReviewMixin(MainWindowShared):
             offset_found=getattr(result, "offset", None),
             offset_error=str(getattr(result, "offset_error", "") or ""),
             offset_asked=self._backend.supports_offset_detection(),
+            more=self._speed_review_items(before, result),  # R457
         )
         profile = self._drive_profiles.get(fingerprint) or DriveProfile(
             fingerprint=fingerprint,

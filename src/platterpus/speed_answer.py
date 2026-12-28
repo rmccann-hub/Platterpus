@@ -29,7 +29,7 @@ from __future__ import annotations
 import logging
 import math
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Final
 
 from platterpus import inbound_text
@@ -74,6 +74,8 @@ WHY_NO_TOC: Final[str] = "no_track_list"
 WHY_RIPPER: Final[str] = "ripper_failed"
 WHY_OLD_RIPPER: Final[str] = "ripper_cannot_stop_a_track"
 WHY_NO_FILE: Final[str] = "no_temporary_file"
+#: :func:`keep` only: two checks under one firmware came out differently.
+WHY_DISAGREE: Final[str] = "two_checks_disagree"
 
 #: The same, as a person reads them after "not determined: ". One home for the
 #: window, the drive report and the review, so none can word one differently.
@@ -96,6 +98,7 @@ WHY_WORDS: Final[dict[str, str]] = {
     WHY_RIPPER: "cyanrip stopped before the check was done",
     WHY_OLD_RIPPER: "this cyanrip build cannot stop reading a track partway",
     WHY_NO_FILE: "no temporary file could be made for the check",
+    WHY_DISAGREE: "two checks of this drive came out differently",
 }
 
 #: No CD drive reads past this; a saved figure above it is not one we wrote.
@@ -156,6 +159,23 @@ def drive_obeys(answer: SpeedAnswer | None, current_release: str) -> bool | None
     if state != OBEYS or answer is None or answer.at_asked_x is None:
         return None
     return True if answer.at_asked_x <= answer.asked_x * REACHED_SHARE else None
+
+
+def keep(saved: SpeedAnswer | None, new: SpeedAnswer) -> SpeedAnswer:
+    """Which answer the profile holds after a check. Pure, never raises.
+
+    The new one, with two exceptions, both for the same firmware. A check that could
+    not tell (a short disc, a scratch) takes nothing away from one that could. And two
+    checks that both could, and differ, leave the question open (:data:`WHY_DISAGREE`),
+    so the next check decides: one of them was wrong, and nothing here says which.
+    """
+    if saved is None or state_now(saved, new.release) not in (OBEYS, IGNORES):
+        return new
+    if new.state == NOT_DETERMINED:
+        return saved
+    if new.state != saved.state:
+        return replace(new, state=NOT_DETERMINED, why=WHY_DISAGREE)
+    return new
 
 
 def _x(value: float | None) -> str:

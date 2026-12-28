@@ -86,11 +86,11 @@ from platterpus.offset_search_outcome import is_confirmed, outcome_line
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 from platterpus.ui import message_boxes
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog, offset_button_label
+from platterpus.ui.main_window_drive_speed import DriveSpeedMixin
 from platterpus.ui.main_window_helpers import (
     NO_DRIVE_TITLE,
     friendly_disc_scan_error,
 )
-from platterpus.ui.main_window_selected_drive import SelectedDriveMixin
 from platterpus.ui.window_modality import run_window_modal
 
 log = logging.getLogger(__name__)
@@ -101,7 +101,7 @@ log = logging.getLogger(__name__)
 TRAY_ANSWER_WAIT_MS: Final[int] = 3000
 
 
-class DriveMixin(SelectedDriveMixin):
+class DriveMixin(DriveSpeedMixin):
     """Drive setup wizard, read-offset auto-apply/override, access diagnostics."""
 
     #: The "No CD drive found" line under the drive picker, built the first time
@@ -190,6 +190,7 @@ class DriveMixin(SelectedDriveMixin):
                 else profile is not None and profile.declared is not None
             ),
             review_reasons=review_reasons,
+            speed_saved=self._speed_answer_holds(),  # R457
         )
         dialog.manual_offset_saved.connect(self._on_manual_offset_saved)
         # The Apply tick-box moved here from Settings (2026-09-24): the offset
@@ -333,6 +334,9 @@ class DriveMixin(SelectedDriveMixin):
                 cache_defeat=cache,
                 cache_probe=str(getattr(result, "cache_probe", "") or ""),
             )
+        reading = getattr(getattr(result, "speed", None), "reading", None)
+        if reading is not None:
+            self._keep_speed_answer(drive, reading)  # R457
         # What these measurements were taken with (R310); a review stamps when
         # it completes instead, so a stopped review stays stale.
         self._stamp_measurements(drive)
@@ -987,6 +991,7 @@ class DriveMixin(SelectedDriveMixin):
         # The measured cache-defeat verdict (cd-paranoia -A, recorded per drive —
         # KDD-29). Drive-derived like the offset, so it's refreshed here too.
         self._disc_info_panel.set_drive_cache_defeat(_format_cache_defeat(existing))
+        self._show_speed_answer(drive, existing)
         # An open About shows THIS drive's setup; a drive change changes it.
         self._refresh_setting_views()
         # Measured with an older setup? Said once (TASKS R310).

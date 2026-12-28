@@ -1474,7 +1474,8 @@ every drive is new again.
 
 1. Put an audio CD in and open **Settings → Set up drive…**. On a drive never measured,
    the check starts with no click. On a drive already measured nothing starts: press
-   **Re-analyze cache**.
+   **Re-analyze cache**. (On a new drive the check of its reading speed follows by
+   itself; `TASKS.md` R457. **Skip check** stops that one the same way.)
 2. Wait about 15 seconds and press **Skip check**.
 3. Start the check again with its button, wait about 15 seconds, and close the *Set up
    drive* window.
