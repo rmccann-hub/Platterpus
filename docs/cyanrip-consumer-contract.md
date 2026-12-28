@@ -44,7 +44,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (111)
+## 1. Log lines we parse (112)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -98,6 +98,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `rip_completed` **(fork-only)** | disc | `^Rip completed:\\s+(?P<verdict>yes\|no)(?:\\s+\\((?:(?P<reason>[^,)]{1,64}),\\s*)?(?P<done>\\d{1,4})\\s+of\\s+(?P<total>\\d{1,4})\\s+tracks?\\))?` |
 | `read_stalls` **(fork-only)** | disc | `^Read stalls:\\s+(?P<value>\\S(?:.*\\S)?)\\s*$` |
 | `lock_at_exit` **(fork-only)** | disc | `^Lock at exit:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
+| `speed_at_exit` **(fork-only)** | disc | `^Speed at exit:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `media_changed` | disc | `^Drive media changed, stopping!\\s{0,8}$` |
 | `media_no_disc` **(fork-only)** | disc | `^Drive answered a read with no disc present \\(sense key 2h, ASC 3Ah, ASCQ (?P<ascq>[0-9A-F]{2})h(?:, tray (?P<tray>open\|closed))?\\), stopping!\\s{0,8}$` |
 | `media_query_failed` **(fork-only)** | disc | `^Drive media change query failed \\(libcdio error (?P<code>-?[0-9]{1,6})\\): the drive stopped answering, so nothing more is read; stopping!\\s{0,8}$` |
@@ -165,7 +166,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **54 exist only in the fork** and match nothing in
+Of these, **55 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -191,6 +192,7 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `rip_completed`
 - `read_stalls`
 - `lock_at_exit`
+- `speed_at_exit`
 - `media_no_disc`
 - `media_query_failed`
 - `output_folder`

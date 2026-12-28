@@ -29,6 +29,7 @@ import re
 from dataclasses import dataclass
 from typing import Final
 
+from platterpus import media_change
 from platterpus.settings_validation import OFFSET_MAX, OFFSET_MIN
 
 #: cyanrip's offset finder's own lines, read in its source
@@ -65,6 +66,14 @@ _GAVE_UP: Final[re.Pattern[str]] = re.compile(
     re.M,
 )
 STOPPED: Final[str] = "Stopping, offset finding incomplete!"
+#: `.42` ends a search on a rip's own three lines when the disc is gone (the fork's
+#: US-95, `cyanrip@94c041a0:src/cyanrip_main.c:2042`; TASKS R475). An older build
+#: goes on reading an empty drive until the search is stopped or runs out of time.
+_DISC_GONE: Final[tuple[re.Pattern[str], ...]] = (
+    media_change.CHANGED_LINE,
+    media_change.NO_DISC_LINE,
+    media_change.QUERY_FAILED_LINE,
+)
 #: The "no track AccurateRip holds" ending, ``.35``'s wording then ``.37``'s.
 NO_ENTRY_ENDINGS: Final[tuple[str, ...]] = (
     "No track had AccuRip entry, cannot find offset!",
@@ -86,6 +95,8 @@ class FoundOffset:
     confidence: int
     summarised: bool
     gave_up: str
+    #: cyanrip's line for a disc that left or a drive that stopped answering; "".
+    disc_gone: str = ""
 
 
 def parse_found_offset(output: str) -> FoundOffset:
@@ -96,15 +107,27 @@ def parse_found_offset(output: str) -> FoundOffset:
         text = output.replace("\r", "\n") if isinstance(output, str) else ""
         endings = [m.group("why") for m in _GAVE_UP.finditer(text)]
         why = endings[-1] if endings else ""
+        gone = next(
+            (
+                line.strip()
+                for line in text.splitlines()
+                if any(pattern.match(line) for pattern in _DISC_GONE)
+            ),
+            "",
+        )
         summaries = list(_SUMMARY.finditer(text))
         if summaries:
             last = summaries[-1]
             return FoundOffset(
-                int(last.group("offset")), int(last.group("confidence")), True, why
+                int(last.group("offset")),
+                int(last.group("confidence")),
+                True,
+                why,
+                gone,
             )
         candidates = list(_CANDIDATE.finditer(text))
         offset = int(candidates[-1].group("offset")) if candidates else None
-        return FoundOffset(offset, 0, False, why)
+        return FoundOffset(offset, 0, False, why, gone)
     except (ValueError, TypeError, AttributeError):
         return FoundOffset(None, 0, False, "")
 
@@ -127,6 +150,14 @@ class OffsetDecision:
 
 def accept(found: FoundOffset) -> OffsetDecision:
     """Decide whether ``found`` is an offset to save (KDD-50). Never raises."""
+    if found.disc_gone:
+        return OffsetDecision(
+            None,
+            0,
+            "the disc left the drive, or the drive stopped answering, before the "
+            "search finished, so nothing is saved. Put the disc back in and try "
+            f"again. cyanrip said: {found.disc_gone}",
+        )
     if found.gave_up == STOPPED:
         return OffsetDecision(
             None, 0, "the search was stopped before it finished, so nothing is saved"

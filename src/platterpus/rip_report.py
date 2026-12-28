@@ -64,6 +64,7 @@ from platterpus.kept_read import NOT_PRESENT as KEPT_READ_NOT_PRESENT
 from platterpus.kernel_link import link_report_block
 from platterpus.paranoia_scope import counts_block
 from platterpus.parsers import pregap_peak
+from platterpus.parsers.cyanrip_run_notes import speed_at_exit_findings
 from platterpus.parsers.rip_log import (
     DRIVE_FACT_NOT_PRESENT,
     RECORDABLE_CDRW,
@@ -1109,6 +1110,8 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Also v61, unreleased, an addition (TASKS R459): `accuraterip_submission`,
 #      what a submission to AccurateRip would hold (`accuraterip_submission.py`).
 #      Nothing sends it: `sent` is always false.
+#      Also v61, unreleased (TASKS R475): `rip.speed_at_exit`, `.42`'s `Speed at
+#      exit:` line as printed, and the info issue `drive_speed_not_put_back`.
 #      Also v61, unreleased (TASKS R473): an `artifacts` text over 512 KB keeps its
 #      start AND its end, a line between them counting the bytes left out; it kept
 #      the first 512 KB alone until now. `truncated`, `bytes` and `sha256` mean what
@@ -2921,6 +2924,8 @@ def _rip_block(
         "tray_lock": tray_lock_block(getattr(rip_log, "tray_lock", None)),
         # v58: `.40`'s `Lock at exit:` row, the drive's lock state at the end.
         "lock_at_exit": lock_at_exit_block(getattr(rip_log, "lock_at_exit", None)),
+        # v61 (R475): what came of asking for the drive's best speed again.
+        "speed_at_exit": getattr(rip_log, "speed_at_exit", "") or None,
         # v60 (R439): the lines a disc that leaves the drive mid-rip brings.
         "media_change": media_change.report_block(
             getattr(rip_log, "media_change", None)
@@ -3871,6 +3876,11 @@ def _issues(
         add("info", found_code, sentence)
     # AND A LOCK GONE BY THE END (v58, `.40`): information too, about the drive.
     for found_code, sentence in lock_at_exit_findings((rip or {}).get("lock_at_exit")):
+        add("info", found_code, sentence)
+    # A DRIVE THAT MAY STILL BE SLOW (v61, R475): cyanrip could not ask it back.
+    for found_code, sentence in speed_at_exit_findings(
+        (rip or {}).get("speed_at_exit")
+    ):
         add("info", found_code, sentence)
     # THE DISC LEFT, OR THE DRIVE STOPPED ANSWERING (v60, R439): why the rip ended.
     for found_code, sentence in media_change.findings((rip or {}).get("media_change")):

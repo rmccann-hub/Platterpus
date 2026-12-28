@@ -25,6 +25,8 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **The fork's list moved minutes before the lap went, and our sender refused the lap for it** (R460's `fresh`). The fork had built `.42` and opened four rows; the lap went out naming them.
 - **CI failed once by chance:** a test looked for "bad" in a text holding a random commit id. Fixed, with one test over its family.
 - **What the fork's US-96 does to us** (R474): a rip that is all noise, of a disc no database knows, read "Reads agree" in a calm tone. Both such headlines now turn amber when read errors were counted.
+- **`.42`'s two new lines read ahead of its release** (R475). Unread, one would have put an unknown line in the report of every slower pass.
+- **The 0.7.144 release was rehearsed on a separate copy:** the version bump and its generators run, and what is left by hand is the status line, the record of the owner's word and this log.
 - **Not released:** 0.7.144. The owner's word covers getting to it; the fork's lap 5 S43 asks us to hold it until the round's run is settled, and it goes out on a word that names it.
 
 ## 2026-12-28, later — a short test in place of a long one, if both sides agree

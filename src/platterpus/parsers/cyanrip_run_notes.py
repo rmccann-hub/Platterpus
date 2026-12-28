@@ -27,6 +27,8 @@ an older log reads as "not present", never as a negative:
 
 ``.40`` (``cyanrip@9559c6fd``, their round 47 lap 1 S5) adds a fourth:
 
+* **``Speed at exit:  <value>``** (``.42``), where the rip sent ``-S`` and the drive took
+  it: what came of asking for the drive's best speed again.
 * **``Lock at exit:   <value>``**, in the closing block after ``Read stalls:`` (and
   after ``Disc stop:`` where that prints), last before the footer under ``-I``.
   Printed wherever the lock was held at the open, so also in the log of a refusal
@@ -71,6 +73,14 @@ TRAY_LOCK_LINE: Final[re.Pattern[str]] = re.compile(
 LOCK_AT_EXIT_LINE: Final[re.Pattern[str]] = re.compile(
     r"^Lock at exit:[ \t]+(?P<value>\S[^\n]{0,500})$"
 )
+#: ``Speed at exit:`` (``.42``) and its value, read the same way: what came of asking
+#: the drive for its best speed again after a rip sent ``-S`` (the fork's US-91;
+#: `cyanrip@94c041a0:src/cyanrip_log.c:1990`, both values in `src/drive_caps.c:182-186`).
+SPEED_AT_EXIT_LINE: Final[re.Pattern[str]] = re.compile(
+    r"^Speed at exit:[ \t]+(?P<value>\S[^\n]{0,500})$"
+)
+#: The report's issue code for a drive that may have been left slow.
+SPEED_NOT_PUT_BACK_ISSUE: Final[str] = "drive_speed_not_put_back"
 #: The naming-scheme warning, matched by :func:`ripper_line_wordings.naming_scheme_tag`;
 #: this cheap prefix is the row's key in the parser's tables.
 NAMING_SCHEME_LINE: Final[re.Pattern[str]] = re.compile(r"^Naming scheme: \{")
@@ -210,6 +220,33 @@ def read_lock_at_exit(value: object) -> LockAtExit:
         kept,
     )
     return LockAtExit(LOCK_AT_EXIT_UNRECOGNISED, kept)
+
+
+def read_speed_at_exit(value: object) -> str:
+    """A ``Speed at exit:`` value as printed, screened and bounded. Never raises."""
+    if not isinstance(value, str):
+        return ""
+    return inbound_text.screen_line(
+        diagnostics.bounded_chars(value.strip(), head=100, tail=60)
+    ).text
+
+
+def speed_at_exit_findings(value: object) -> list[tuple[str, str]]:
+    """The report's note where the drive may have been left slow: ``(code, sentence)``.
+
+    Only the failure is worth a note. "Reported no error" says the drive was asked, not
+    that it went back, and the report keeps those words. Never raises.
+    """
+    if not isinstance(value, str) or "failed" not in value.lower():
+        return []
+    return [
+        (
+            SPEED_NOT_PUT_BACK_ISSUE,
+            "This rip asked the drive for a slower speed, and cyanrip could not ask it "
+            f"for its best speed again at the end ({value}). The drive may stay slow "
+            "until it is switched off and on.",
+        )
+    ]
 
 
 def read_output_folder(line: object) -> str | None:
