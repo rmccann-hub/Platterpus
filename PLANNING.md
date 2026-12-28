@@ -125,13 +125,13 @@ Platterpus/
 `io.github.rmccann_hub.Platterpus.desktop`, `io.github.rmccann_hub.Platterpus.png`, `README.md`,
 `requirements.lock`, `requirements.txt`.
 
-**`tests/`**: `.gitkeep`, `collected-tests-baseline.txt`, `conftest.py`, `evidence_guard.py`, `evidence_paths.py`, `evidence_population.py`, and `test_*.py`, one suite per module (570 on 2026-12-20; run `ls tests/`).
+**`tests/`**: `.gitkeep`, `collected-tests-baseline.txt`, `conftest.py`, `evidence_guard.py`, `evidence_paths.py`, `evidence_population.py`, `pretend_speed_drive.py` (a pretend drive and cyanrip for the speed check), and `test_*.py`, one suite per module (570 on 2026-12-20; run `ls tests/`).
 
 ### Modules of each package
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (248):
+**`src/platterpus/`, the top level** (251):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -178,7 +178,7 @@ Platterpus/
 `ripping_error_parts.py`, `run_bundle_records.py`, `safe_int.py`, `screen_inhibit.py`,
 `secure_rereads_footer.py`, `securing_exit.py`, `securing_pass.py`, `securing_time_limit.py`,
 `send_folder.py`, `session_gap.py`, `session_marker.py`, `session_sources_record.py`, `settings_validation.py`,
-`setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
+`setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `speed_answer.py`, `speed_check_place.py`, `speed_check_rule.py`, `stop_track.py`, `submit_url_toc.py`,
 `svg_picture.py`, `tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`,
 `time_left.py`, `tool_paths.py`, `track_proof.py`, `track_record.py`, `track_record_reads.py`,
 `track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `tray_reading.py`,
@@ -212,7 +212,7 @@ Platterpus/
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
 `transcript_so_far.py`, `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
-**`src/platterpus/adapters/`** (33):
+**`src/platterpus/adapters/`** (35):
 `accuraterip_db.py`, `accuraterip_offsets.py`, `accuraterip_offsets_data.py`, `at_once.py`, `cache_probe.py`,
 `cache_probe_folder.py`, `cover_art.py`, `cover_retry.py`, `ctdb_client.py`, `ctdb_metadata.py`,
 `ctdb_parity.py`, `ctdb_submit.py`, `cyanrip_backend.py`, `cyanrip_name_lengths.py`, `derived_verify.py`,
@@ -220,7 +220,7 @@ Platterpus/
 `hdcd_detect.py`, `id3_lyrics.py`, `lrclib.py`, `lrclib_query.py`, `metaflac.py`,
 `mp3_replaygain.py`, `musicbrainz_client.py`, `reread_time_limit_args.py`,
 `reread_until_accuraterip_args.py`, `rip_backend.py`, `ripper_log_verify.py`,
-`stop_track_file_args.py`, `tool_run.py`, `transcode.py`.
+`speed_check_probe.py`, `speed_check_read.py`, `stop_track_file_args.py`, `tool_run.py`, `transcode.py`.
 
 **`src/platterpus/ctdb/`** (37):
 `calibrate.py`, `coverage.py`, `crc.py`, `decode.py`, `diagnose.py`, `differences.py`, `gf16.py`,
@@ -624,6 +624,11 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`tested_drives.py`** — pure: the drives the project has run its Full acceptance run on (`TESTED_DRIVES`, today the one rig drive) and the line Set up drive shows on any other named drive, that the project has not tested it and how to tell us how it behaves (TASKS R404, PLANNING KDD-53). Tri-state: a drive with no name is not determined, never called untested.
 - **`offset_search_outcome.py`** — pure: the sentence Set up drive adds after an offset search goes through the ledger (TASKS R250): a found value that lost to a saved one, with both values; a second disc confirming; the same disc again, which does not confirm.
 - **`adapters/drive_declarations_probe.py`** — Set up drive's declarations probe (TASKS R152): builds `cyanrip -N -I -d <dev>` plus, on a fork build, `--read-vendor-settings --consumer --diagnostics <record>`, checks `-N` at the chokepoint, runs the host-exported ripper in its own killable slot in a temporary folder, reads the record and hands both to `drive_declarations`.
+- **`speed_answer.py`** — pure: whether a drive reads slower when it is asked to (TASKS R457), as its profile keeps it: *obeys*, *ignores* or *not determined* with a reason from a fixed list, the two speeds, the firmware, the day and the ripper. Says whether the answer still holds (`state_now`: a new firmware re-opens it), whether setup should check (`check_due`), what a rip's slower passes may take as known (`drive_obeys`), the words every place shows, the rip report's block, and the stored form.
+- **`speed_check_place.py`** — pure: where on the disc the speed check reads (`choose_place`): the last tracks with fifteen minutes of audio, where a drive is fastest and a fall shows most.
+- **`speed_check_rule.py`** — pure: what the speed check's timed reads mean (`judge`, `ask_again`), with every length and margin and the filed measurement it comes from. Anything in doubt is *not determined*. Never raises.
+- **`adapters/speed_check_probe.py`** — runs the speed check: `cyanrip -N -I` for the track list, then timed reads of the same place at the drive's own speed, with `-S 4`, and with `-S 72`, each ended after 20 s by `--stop-track-file` and each in a temporary folder of its own that is removed with its audio. Its own killable slot (`SPEED_PROBE`), one time limit for the whole check, and full speed asked for again however it ends, except when it is stopped.
+- **`adapters/speed_check_read.py`** — one of those reads: its argv (`read_args`, listed in the generated consumer contract), `Meter`, which times its progress lines and ends it, and `outcome`, which reads its log.
 - **`drive_profile_store.py`** — the only writer of `~/.config/platterpus/drive_profiles.json`: a never-raising, atomic JSON store for the drive-profile ledger, mirroring `config.py`'s load/save discipline.
 - **`drive_setup_stamp.py`** — pure: what a drive's measurements were taken with (`SetupStamp`: the Platterpus version, the ripper's `-V` banner, the ripping container's ID, the drive's firmware, the kernel release from `os.uname`), validated at the boundary (`validate_stamp`), and whether a profile is current or stale against what is installed now (`compare_stamps`: a field is compared only when both sides know it; a profile with measurements and no stamp is stale). TASKS R310, the owner's word of 2026-12-05 that every change makes a new drive setup and review.
 - **`drive_review.py`** — pure: the drive review a re-check after a change saves with the profile (`build_review`: each part re-measured, its outcome same, changed, new or not measured; a different offset is shown beside the saved one, never replacing it; whether the tray is locked is not compared, being only how it was at that moment, while whether the drive *can* lock it is, TASKS R391), its validated stored form, and the rip report's `settings.drive_setup` block (`report_block`). TASKS R310.
