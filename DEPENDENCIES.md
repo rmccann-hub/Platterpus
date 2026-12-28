@@ -132,7 +132,7 @@ It is a *pre-build* BOM: the constraints the project declares, not what one inst
 |---|---|---|---|---|---|
 | `Linux` | unconstrained | required | The only operating system Platterpus targets. | platterpus-x86_64.AppImage, pip / pipx installs | pyproject.toml [project].classifiers |
 | `python` | `>=3.12` | required | The interpreter a pipx or development install runs on. The AppImage brings its own (next row). | pip / pipx installs, development checkouts, CI | pyproject.toml [project].requires-python, .github/workflows/ci.yml (test matrix) |
-| `python (bundled in the AppImage)` | `3.14` | required | The interpreter python-appimage bundles into the AppImage; pinned so a new upstream beta cannot become the release's runtime. | platterpus-x86_64.AppImage | build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable) |
+| `python (bundled in the AppImage)` | `3.14` | required | The interpreter python-appimage bundles into the AppImage; pinned so a new upstream beta cannot become the release's runtime. | platterpus-x86_64.AppImage | build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable), build/base_image.py (checked against GitHub's sha256) |
 | `Qt` | `>=6.11.1,<6.12` | required | The GUI toolkit. It ships inside the PySide6 wheels, and PySide6 releases carry Qt's version number, so the PySide6 constraint is the Qt constraint. | every window and dialog (through PySide6) | pyproject.toml [project].dependencies (PySide6), build/python-appimage/requirements.txt (PySide6) |
 
 ### Python packages the application imports (6)

@@ -2282,9 +2282,14 @@ several gotchas found the hard way:
 - The bundled manylinux CPython has **no CA certificates**, so HTTPS
   (MusicBrainz) fails until `entrypoint.sh` points `SSL_CERT_FILE` /
   `SSL_CERT_DIR` at the host bundle.
-- FUSE-less hosts (CI) need `APPIMAGE_EXTRACT_AND_RUN=1`; rate-limited
-  base-image downloads need an authenticated `GITHUB_TOKEN` or a pre-staged
-  base image.
+- FUSE-less hosts (CI) need `APPIMAGE_EXTRACT_AND_RUN=1`.
+- `python-appimage` finds its CPython base image by asking GitHub **without signing
+  in**, never reads `GITHUB_TOKEN`, and runs what it downloads unchecked. So
+  `build/base_image.py` fetches it instead: signed in when `GITHUB_TOKEN` is set, and
+  checked against the sha256 GitHub publishes (TASKS R91; the limit for callers who are
+  not signed in failed `main`'s build on 2026-12-28). It takes the newest patch of our
+  pinned minor and is not held to one file, because upstream replaces the file with
+  each patch. `PLATTERPUS_BASE_IMAGE` names one you downloaded yourself.
 - **Every install the build and the publishing jobs do is a hashed lock**
   (2026-10-27, the review's follow-up to items 2.1 and 2.3).
   `build/lock-requirements.sh` resolves pyproject's (and `requirements.txt`'s)

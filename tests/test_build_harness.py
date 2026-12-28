@@ -330,8 +330,11 @@ def test_build_script_pins_the_bundled_python_version() -> None:
     assert re.search(r'PLATTERPUS_PYTHON_VERSION:-3\.\d{2}\}"', script), (
         "build_appimage.sh has no concrete default for PLATTERPUS_PYTHON_VERSION"
     )
-    # …and it's actually passed to the (default, non-base-image) build call.
-    assert '--python-version "$PLATTERPUS_PYTHON_VERSION"' in script
+    # …and it is what the image is asked for by (build/base_image.py, since
+    # 2026-12-28; tests/test_lock_install_hardening.py runs the whole script).
+    assert re.search(
+        r'/base_image\.py" \\\n\s+"\$PLATTERPUS_PYTHON_VERSION"', script
+    ), "the base image is not asked for by the pinned Python version"
 
 
 def test_release_workflow_ships_the_zsync_file() -> None:
@@ -792,14 +795,17 @@ def test_the_readme_logo_is_a_committed_icon() -> None:
 
 
 def test_the_build_hands_python_appimage_the_icon_tree() -> None:
-    """Both ways the build runs python-appimage (downloaded base image, or one
-    named by PLATTERPUS_BASE_IMAGE) pass the tree, so neither ships without it."""
+    """Every way the build runs python-appimage passes the tree, so none ships
+    without it. One since 2026-12-28 (TASKS R91): the image is fetched first, or is
+    the one PLATTERPUS_BASE_IMAGE names, and the same call packs on either."""
     script = (BUILD_DIR / "build_appimage.sh").read_text(encoding="utf-8")
     assert 'EXTRA_DATA=(--extra-data "$RECIPE_DIR/usr")' in script
     calls = re.findall(
         r'python3 -m python_appimage build app "\$RECIPE_DIR" \\\n([^\n]*)', script
     )
-    assert len(calls) == 2, calls
+    ran = [ln for ln in script.splitlines() if "-m python_appimage build app" in ln]
+    ran = [ln for ln in ran if not ln.lstrip().startswith("#")]
+    assert len(calls) == len(ran) == 1, ran
     assert all(call.rstrip().endswith('"${EXTRA_DATA[@]}"') for call in calls), calls
 
 

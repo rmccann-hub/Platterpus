@@ -117,8 +117,8 @@ Platterpus/
 `tree_lock.py`,
 `update_drive_offsets.py`, `verify_log_surface.py`.
 
-**`build/`** (3):
-`build_appimage.sh`, `lock-requirements.sh`, `make_icon.py`.
+**`build/`** (4):
+`build_appimage.sh`, `base_image.py`, `lock-requirements.sh`, `make_icon.py`.
 
 **`build/python-appimage/`** (7):
 `entrypoint.sh`, `io.github.rmccann_hub.Platterpus.appdata.xml`,
@@ -1064,6 +1064,7 @@ The seven rows above `check.py` were the whole of this block until 2026-09-13: 1
 
 - `build/lock-requirements.sh` — writes every hash-pinned lock with uv: the AppImage's and build/locks/*.lock
 - `build/build_appimage.sh` — one-shot build script (calls python-appimage)
+- `build/base_image.py` — fetch the Python the AppImage is packed around, signed in to GitHub and checked against its sha256 (TASKS R91)
 - `build/make_icon.py` — regenerate the committed app icon (needs an SVG rasterizer — rsvg-convert/Inkscape/ImageMagick/cairosvg; NOT Pillow)
 - `build/python-appimage/requirements.txt` — pip deps bundled into the AppImage
 - `build/python-appimage/entrypoint.sh` — executable AppRun script (needs .sh extension — T31)

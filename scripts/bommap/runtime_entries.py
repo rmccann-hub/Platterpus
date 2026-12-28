@@ -110,6 +110,7 @@ def _runtime_entries() -> list[Entry]:
             used_in=("platterpus-x86_64.AppImage",),
             enforced_in=(
                 "build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable)",
+                "build/base_image.py (checked against GitHub's sha256)",
             ),
             external_refs=(
                 (

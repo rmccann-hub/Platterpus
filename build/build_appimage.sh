@@ -96,15 +96,20 @@ BUILD_STAMP="$REPO_ROOT/src/platterpus/_build.py"
 # own trap. (Written after a second trap was nearly added further down for the
 # requirements.txt pin below, which would have left the build stamp in the
 # working tree with nothing to notice it.) REQ_BAK is empty until that block
-# sets it, so the restore is a no-op before then.
+# sets it, so the restore is a no-op before then, and so is BASE_IMAGE_DIR, the
+# folder a fetched base image is put in.
 REQ_BAK=""
 REQ_SRC=""
+BASE_IMAGE_DIR=""
 cleanup() {
     rm -f "$BUILD_STAMP"
     # Restore the committed requirements.txt however this script exits, so a
     # failed build never leaves a version-pinned copy in the working tree.
     if [ -n "$REQ_BAK" ] && [ -f "$REQ_BAK" ]; then
         mv -f "$REQ_BAK" "$REQ_SRC" 2>/dev/null || true
+    fi
+    if [ -n "$BASE_IMAGE_DIR" ]; then
+        rm -rf "$BASE_IMAGE_DIR"
     fi
 }
 trap cleanup EXIT
@@ -425,37 +430,39 @@ PIN
 # utils/fs.py:51-75, which copies file by file into folders that already exist).
 EXTRA_DATA=(--extra-data "$RECIPE_DIR/usr")
 
-# Optional offline / rate-limit escape hatch: by default python-appimage hits
-# the GitHub API to discover and download a CPython base AppImage. On a host
-# where api.github.com is unreachable or rate-limited (HTTP 403), pre-download
-# the matching base image (from github.com/niess/python-appimage releases) and
-# point PLATTERPUS_BASE_IMAGE at it to skip the API entirely. The filename
-# must keep its upstream form, and its CPython minor must match the lock's
-# target-python — the override REPLACES --python-version, so the name is checked
-# against the lock instead — e.g.
+# The CPython base image: fetched by build/base_image.py, not by python-appimage,
+# which asks GitHub without signing in and runs what it gets unchecked (TASKS R91;
+# "rate limit exceeded" failed the build of main on 2026-12-28). It reads
+# GITHUB_TOKEN when that is set, and checks the file against GitHub's own sha256.
+#
+# PLATTERPUS_BASE_IMAGE names an image you downloaded yourself (from
+# github.com/niess/python-appimage/releases), for a machine that cannot reach
+# api.github.com. Its file name must keep its upstream form, and its CPython minor
+# must match the lock's target-python, so the name is checked against the lock,
+# whichever way the image came, e.g.
 #   python3.14.<patch>-cp314-cp314-manylinux2014_x86_64.AppImage
 if [ -n "${PLATTERPUS_BASE_IMAGE:-}" ]; then
     if [ ! -f "$PLATTERPUS_BASE_IMAGE" ]; then
         echo "PLATTERPUS_BASE_IMAGE is set but not a file: $PLATTERPUS_BASE_IMAGE"
         exit 1
     fi
-    case "$(basename "$PLATTERPUS_BASE_IMAGE")" in
-        "python$LOCK_PYTHON".*) ;;
-        *)
-            echo "error: PLATTERPUS_BASE_IMAGE is not a CPython $LOCK_PYTHON image, which" >&2
-            echo "requirements.lock was resolved for: $PLATTERPUS_BASE_IMAGE" >&2
-            exit 1
-            ;;
-    esac
     echo "Using pre-downloaded base image: $PLATTERPUS_BASE_IMAGE"
-    # A pre-downloaded base image already fixes the interpreter version, so
-    # --python-version is neither needed nor passed here.
-    python3 -m python_appimage build app "$RECIPE_DIR" \
-        --base-image "$PLATTERPUS_BASE_IMAGE" "${EXTRA_DATA[@]}"
 else
-    python3 -m python_appimage build app "$RECIPE_DIR" \
-        --python-version "$PLATTERPUS_PYTHON_VERSION" "${EXTRA_DATA[@]}"
+    BASE_IMAGE_DIR="$(mktemp -d)"
+    PLATTERPUS_BASE_IMAGE="$(python3 "$SCRIPT_DIR/base_image.py" \
+        "$PLATTERPUS_PYTHON_VERSION" "$BASE_IMAGE_DIR")"
 fi
+case "$(basename "$PLATTERPUS_BASE_IMAGE")" in
+    "python$LOCK_PYTHON".*) ;;
+    *)
+        echo "error: PLATTERPUS_BASE_IMAGE is not a CPython $LOCK_PYTHON image, which" >&2
+        echo "requirements.lock was resolved for: $PLATTERPUS_BASE_IMAGE" >&2
+        exit 1
+        ;;
+esac
+# The image fixes the interpreter version, so --python-version is not passed.
+python3 -m python_appimage build app "$RECIPE_DIR" \
+    --base-image "$PLATTERPUS_BASE_IMAGE" "${EXTRA_DATA[@]}"
 
 # python-appimage emits the AppImage at the current directory, named after
 # the .desktop "Name=" field (e.g. "Platterpus-x86_64.AppImage"). Note:
