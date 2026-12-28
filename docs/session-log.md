@@ -18,6 +18,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **The filing tool stopped on a folder our own release had renamed** (R442: `logs`, not `platterpus`). Its test builds the names from the app's own path constants now, so the next rename fails a test and not a filing.
 - **Three faults found by reading the app's log around the run, not the run's result:** the restart after an update left before the drive was let go (R465); the check at closing spoke too soon (R466); and an estimate divided two sections' time by one's figure (R467). No step of the run could have failed over any of them.
 - **How R465 was found:** two log lines 2 ms apart, *started, budget 25s* and *exiting without teardown*. The comment above that exit said the close stops the reader. It only starts to.
+- **Lap 6 was brought up to date with the run** before anyone read it: it says the run passed, that it closes nothing, and that a saved Quiet does not choose the drive's state, which the fork's design for the other state has to know. Still held for the owner's word.
 - **Not done.** The slower reads (R456), the AccurateRip record (R459) and the problem log (R462) have still run on no real drive; nobody pressed the eject button (R439, the fork's HW-34).
 
 ## 2026-12-27, evening — the fork's answer, and one form for every lap
