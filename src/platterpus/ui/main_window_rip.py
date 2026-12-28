@@ -4485,7 +4485,7 @@ class RipMixin(OneStartMixin):
             # The move already has its own generation check, at the timer that
             # schedules it, so it ignores the predicate.
             compute=lambda _still_current: library_move.move_album_folder(
-                rip_dir, library
+                rip_dir, library, stop=self._library_move_stop.is_set
             ),
             signal=self.library_move_done,
             thread_attr="_library_move_thread",
@@ -4528,6 +4528,11 @@ class RipMixin(OneStartMixin):
             self._last_rip_log_file = new_log
             self._rip_progress.set_log_path(new_log)
         self._rip_progress.append_log_line(f"✓ Rip filed in your library: {new_dir}")
+        if left := str(getattr(result, "left", "")):
+            self._rip_progress.append_log_line(
+                f"⚠ The copy in your library is whole, and part of the original is "
+                f"still in the output folder: {left}."
+            )
         log.info("library move complete: %s", new_dir)
 
     def _build_rip_timing(self) -> TimingBlock | None:

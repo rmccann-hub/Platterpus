@@ -135,6 +135,7 @@ def _ripper_part(offer: object | None) -> tuple[str, str, str, bool]:
     from platterpus.deps.ripper_offer import (
         OFFER_NOT_DETERMINED,
         OFFER_UP_TO_DATE,
+        TAKES,
         install_question,
     )
 
@@ -145,7 +146,7 @@ def _ripper_part(offer: object | None) -> tuple[str, str, str, bool]:
     consent = bool(getattr(offer, "installable_with_consent", False))
     if commit and (consent or bool(getattr(offer, "auto_installable", False))):
         question = install_question(offer, needs_consent=consent)
-        question = question.split("\n\nIt takes a few minutes", 1)[0]
+        question = question.split(TAKES, 1)[0]
         mark = "⚠" if consent else "ⓘ"
         return (f"{mark} {question}", detail, commit, consent)
     verdict = str(getattr(offer, "verdict", "") or "")

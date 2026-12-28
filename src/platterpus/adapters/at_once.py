@@ -12,7 +12,7 @@ not daemon threads, and Python waits for them, and for every file still queued,
 when the program exits (:func:`threading._register_atexit`). The copies run on a
 daemon thread so that closing the window never waits for them; a pool inside it
 would have taken that away. These threads are daemons, so the program closes as
-it did: a copy in progress is a hidden temporary file, never a half-made one.
+it did: a copy in progress has a temporary name, never the copy's own.
 
 **The files' order is kept where it shows.** Results come back in the order of
 the files, whichever finished first, so a report or a log reads the same as when

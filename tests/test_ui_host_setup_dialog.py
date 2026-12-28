@@ -205,7 +205,7 @@ def test_the_intro_shows_its_list_as_a_list(qapp: QApplication) -> None:
     assert "<b>" not in shown and "<br>" not in shown, shown
     assert (
         "no terminal needed:\n\n"
-        "• installs Distrobox + a container runtime (if missing)\n"
+        "• installs Distrobox and a container runtime on your system, if missing\n"
         "• creates the 'ripping' container and installs cyanrip + flac into it\n"
         "• makes the ripping tools available to this app\n\n"
         "The first time takes up to twenty minutes"

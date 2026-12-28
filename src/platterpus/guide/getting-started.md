@@ -28,10 +28,11 @@ The first time it opens, Platterpus may offer to add itself to your applications
 menu. Accept if you want it there.
 
 It then asks **Install the ripping tools and set up your drive?**, one question for
-both. The ripping tool, cyanrip, runs in a small container so that it never touches
-the rest of your system, and Platterpus installs it for you. Answer **Yes**. The first
-time it takes up to twenty minutes and may ask for your password once. When it is
-done, **Set up drive** opens by itself (section 3), with no second question. Nothing
+both. The ripping tool, cyanrip, runs in a small container, apart from the
+rest of your system, and Platterpus installs it for you. Answer **Yes**. The first
+time it takes up to twenty minutes. If your system has no Distrobox or container
+runtime yet, setup installs those two on it, and asks for your password once. When it
+is done, **Set up drive** opens by itself (section 3), with no second question. Nothing
 here needs a terminal.
 
 ![How Platterpus reaches its ripping tool. Platterpus, the window you use, hands the rip to cyanrip, which runs in a small container called ripping so it never touches the rest of your system, and reads your CD drive. Platterpus looks the disc up on MusicBrainz, the Cover Art Archive and CTDB itself, and the rip goes into your music folder, one folder per album.](diagrams/how-it-reaches-cyanrip.svg)

@@ -131,7 +131,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (248):
+**`src/platterpus/`, the top level** (249):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -175,7 +175,7 @@ Platterpus/
 `ripper_ending.py`, `ripper_error_lines.py`, `ripper_exit.py`, `ripper_exit_class.py`,
 `ripper_identity.py`, `ripper_line_wordings.py`, `ripper_log_settle.py`,
 `ripper_message_inventory.py`, `ripper_messages.py`, `ripper_standing.py`, `ripper_track_notes.py`,
-`ripping_error_parts.py`, `run_bundle_records.py`, `safe_int.py`, `screen_inhibit.py`,
+`ripping_error_parts.py`, `run_bundle_records.py`, `safe_int.py`, `safe_move.py`, `screen_inhibit.py`,
 `secure_rereads_footer.py`, `securing_exit.py`, `securing_pass.py`, `securing_time_limit.py`,
 `send_folder.py`, `session_gap.py`, `session_marker.py`, `session_sources_record.py`, `settings_validation.py`,
 `setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
@@ -634,6 +634,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`adapters/cache_probe_folder.py`** — a fresh folder under the app's data folder for the cache probe to run in, because `cd-paranoia -A` writes `cdparanoia.log` wherever it starts (TASKS R97: a Full acceptance run left 325 KB of it in the owner's home folder). Reads the log back bounded head and tail, then removes the folder; a folder that cannot be made means the probe does not run.
 - **`adapters/cache_probe.py`** — the `cd-paranoia -A` cache-defeat probe (KDD-29): builds the argv, runs it off the GUI thread with a generous timeout (the analysis takes minutes, not seconds), and parses the verdict into a measured `Yes`/`No` — or leaves it honestly `(unknown)` when inconclusive.
 - **`library_move.py`** — moves a finished rip's album folder into the user's library folder (Settings "Move finished rips to"; the caller gates it on post-rip settlement). Pure, never raises, returns a `MoveResult`; never overwrites (collisions get a "(N)" sibling) and refuses self-nesting/workspace-root moves.
+- **`safe_move.py`** (2026-12-28, TASKS R517) — moves a file or a folder so that one whole copy exists at every moment: a rename on one disk; between two, a copy in a hidden folder beside the place, read back from the disk and compared, named in one step, and only then the original deleted, file by file, sparing any that is new or changed since. A failure is a `MoveFailed`, whose text is a sentence for a person. Every move that can cross disks goes through it (`tests/test_safe_move.py` refuses `shutil.move`). No Qt.
 - **`cli_compare.py`** — terminal glue for `--compare` / `--assemble-best-of`; printing + exit codes only, all logic (and tests) in `rip_compare`.
 - **`drive_media.py`** — optical-media presence polling (disc inserted/removed) so a freshly-inserted disc is picked up automatically after an eject/cancel; decision logic split from the probe so it's testable without a drive. An "unavailable" reading is bridged, never remembered as a state (2026-09-28: it had swallowed an insertion on the rig).
 - **`tray_reading.py`** (2026-12-27, TASKS R428) — asks the drive about its tray on a daemon thread, one question per drive at a time (`TrayReader`): the open and the ioctl of `drive_media.probe_disc_status` wait inside Linux, with no time limit, while it recovers a failed link or another program's drive command runs, so the window never makes them itself. A second asker joins the question that is out; an answer slower than a second is logged with its time. `once_closed` makes a drive-freeing thread wait, bounded, until our own question has let go. Pure; the window's half is `ui/main_window_tray_poll.py`.

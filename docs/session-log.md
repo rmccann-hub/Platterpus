@@ -11,6 +11,16 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28, evening — everything that can be built goes in before the one long run
+
+- **The owner's order changed the plan:** *"i want to do the next full skill test when this and all other repos have the speed fix in"* and *"i want both repos to get it all done as much as they can"*. What was meant for 0.7.145 and later moved up, and the one long run comes last, once, on the final pair. *"I dont care how many released this takes"* names no release, so it is not taken as a word for one.
+- **The owner's skills session read our public repository from outside and sent seven findings; all seven were right.** Six are fixed (R517 to R521), and the seventh, half-made files and an `ffmpeg` left running after a close, is R522. The worst was old: a move to a library on another disk that filled up left a part of the album there under the album's own name. It was reproduced on a real 3 MB disk before anything was changed, and the new move was tried on the same disk.
+- **A search for words does not find words split over two lines.** Four sentences said *"a few minutes"* for the wait two others called twenty; a fifth was found only by the test, which reads the program's text as Python joins it.
+- **The checks run before a push were chosen, and three real faults went past them to CI** (#722): a call that reads a tool's output in the machine's own encoding, seven workflow lines the newer ShellCheck names, and four colour checks that failed because the new build machine smooths letters with coloured edges. The last was reproduced here with that font setting before the test's font was changed. The program's colours were right all along.
+- **The whole suite then found four more that the chosen tests had not, all in tests:** a pretend second disk that refused every rename, even within itself, which no real one does; two that quoted a sentence the fixes had reworded; and a folder walk our sweep cannot place.
+- **The AppImage build of #722's merge failed on GitHub's limit for callers who are not signed in**, not on our code: python-appimage asks GitHub for its newest base image by itself. The same could stop a release, and a base image named and checked by us (R91) ends it.
+- **A record is not done because its code is** (R448). A track put together from several reads is built and tested, and no drive has made one, so its row stays half open; the fork's parity row names it too.
+
 ## 2026-12-28, afternoon — the fork's lap 9, and `.42` built here
 
 - **The fork accepts the one condition we kept the round open for** (its lap 9 S4): `.42` writes each track when it is done, and again at the end with the album's ReplayGain. The owner: *"lap 9 is out, read it and write the closing lap"*, and *"merge, do all you can, test all. make january 4th easy"*.

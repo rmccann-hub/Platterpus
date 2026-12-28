@@ -28,6 +28,7 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
+from platterpus import safe_move
 from platterpus.paths import APP_ID, APP_NAME, APP_SUMMARY
 
 log = logging.getLogger(__name__)
@@ -98,7 +99,7 @@ def relocate_to_applications(
         return target
     try:
         applications_dir.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(appimage), str(target))
+        safe_move.move(appimage, target)
     except OSError:
         log.warning("could not move %s to %s", appimage, target, exc_info=True)
         return appimage

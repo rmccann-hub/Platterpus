@@ -121,7 +121,7 @@ def free_bytes(folder: Path) -> int | None:
         return None
 
 
-def _size(count: int) -> str:
+def size_words(count: int) -> str:
     """Bytes as a person reads them: ``"412 MB"``, ``"1.6 GB"``."""
     if count >= 1_000_000_000:
         return f"{count / 1_000_000_000:.1f} GB"
@@ -153,14 +153,14 @@ def check(
         return SpaceCheck(
             True,
             f"Not enough free space to rip: the output folder {folder} is on a "
-            f"drive with {_size(free)} free, and this rip needs at least "
-            f"{_size(needed)} ({formats}). Free some space, or choose another "
+            f"drive with {size_words(free)} free, and this rip needs at least "
+            f"{size_words(needed)} ({formats}). Free some space, or choose another "
             "output folder in Settings.",
         )
     return SpaceCheck(
         False,
-        f"free space: {_size(free)} under {folder}, this rip needs at least "
-        f"{_size(needed)} ({formats})",
+        f"free space: {size_words(free)} under {folder}, this rip needs at least "
+        f"{size_words(needed)} ({formats})",
     )
 
 

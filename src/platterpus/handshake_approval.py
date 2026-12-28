@@ -41,6 +41,7 @@ from typing import Final
 
 from platterpus import __version__, handshake_note
 from platterpus.deps import fork_source
+from platterpus.setup_runs import HOW_LONG
 
 #: The Platterpus version the currently-pinned ripper was approved **for**.
 #:
@@ -932,5 +933,5 @@ def rebuild_offer(rip_log: object) -> str:
         "ⓘ This rip's cyanrip is the approved build, but it was compiled without "
         'the release option, so its logs say "NOT a released build" and each '
         "rip's check reports it. The audio is unaffected. Rebuild cyanrip to fix "
-        "the logs; it takes a few minutes and needs no disc."
+        f"the logs; it takes {HOW_LONG} and needs no disc."
     )
