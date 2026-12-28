@@ -58,7 +58,7 @@ jobs:
         with:
           # 0.13.4 fixed GHSA-hq85-5cpj-mr62 (a trusted root whose intermediate
           # was compromised); 0.13.5 resolved by git ls-remote, 2026-10-26.
-          version: "0.13.10"
+          version: "0.14.0"
           # No cache: this job holds `issues: write`, and a cache is input another
           # run wrote. setup-uv's default, `auto`, turns caching ON for a
           # GitHub-hosted runner, so it is switched off by name (the second
@@ -175,7 +175,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.13.10"
+          version: "0.14.0"
           enable-cache: false
 
       - name: Regenerate every lock with releases at least seven days old
