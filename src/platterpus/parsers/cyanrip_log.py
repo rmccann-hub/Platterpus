@@ -116,6 +116,7 @@ from platterpus.parsers.rip_log import (
     RipLog,
     RippingInfo,
     TrackResult,
+    accuraterip_is_match,
 )
 from platterpus.pregap_reread import PregapReread
 from platterpus.pregap_search import PregapSearch
@@ -5317,7 +5318,11 @@ def parse_cyanrip_log(text: str) -> RipLog:
     # because describing it truthfully needs the finished track list — see
     # `render_partially_accurate_summary` for why their denominator cannot be
     # paraphrased. Counted off the final `tracks`, after the addendum swap above.
-    offset_variant_tracks = sum(1 for tr in tracks if tr.accuraterip_offset is not None)
+    # A MATCH, not a row: cyanrip prints the checksum of frame 450 whatever came of
+    # it, `(not found)` too (TASKS R506).
+    offset_variant_tracks = sum(
+        1 for tr in tracks if accuraterip_is_match(tr.accuraterip_offset)
+    )
     partially_accurate_summary = render_partially_accurate_summary(
         disc.partially_accurate_reported,
         offset_variant_tracks,
