@@ -348,7 +348,8 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
         "drivesetup",
         "Drive setup check",
-        "Once per drive: its read offset, cyanrip's own offset finder, its cache.",
+        "Once per drive: its read offset, cyanrip's own offset finder, its cache, "
+        "whether it reads slower when asked.",
         run_sizes.FULL,
         blocks.combination(("drivesetup",)),
         when="Once for each new drive, and again after its firmware changes.",

@@ -556,7 +556,7 @@ These are the tests most people need; the screen lists every one, and the User G
 | **Full acceptance, one disc** | Every test on the disc you start with, with no disc to change | Overnight when nobody can swap discs; it is not evidence |
 | **Unknown-disc acceptance** | The unknown-album path, on a disc MusicBrainz does not know | With such a disc, for example a CD-R of your own |
 | **Any drive** | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared | With a drive that is not the test rig's |
-| **Drive setup check** | The drive's read offset, cyanrip's own offset finder, its cache | Once for each new drive, and again after its firmware changes |
+| **Drive setup check** | The drive's read offset, cyanrip's own offset finder, its cache, and whether it reads slower when asked | Once for each new drive, and again after its firmware changes |
 
 Only the whole Full acceptance run counts as evidence toward a version or a handshake
 close; every other test says so at the top of its transcript.

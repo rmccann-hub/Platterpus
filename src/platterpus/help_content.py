@@ -952,7 +952,7 @@ that moment, and a line at the bottom of the window says when the file is there.
   rips one track before a Full acceptance run; **Repeat
   rips ×5** rips the whole disc five times and checks every track verified in
   every run with the same CRC each time; the **Drive setup check** reads the
-  drive's offset and cache once. The other tests, the **Over-read probe** among
+  drive's offset, cache and speed once. The other tests, the **Over-read probe** among
   them, are the ones we may ask you to run.
 - **Combination** runs the built-in tests you tick, in a fixed order, and adds
   the setup they need (the ripper, the drive's offset, an identified disc) once.

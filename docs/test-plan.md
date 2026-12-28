@@ -84,7 +84,7 @@ ask for it. Each answer is that test's *when* line in `uiscript/prebuilt.py`.
 | Short checks | A CD MusicBrainz knows | Quick check, Drive setup check, Disc ISRC and the over-read probe, in one run. | No |
 | Quick check | A CD MusicBrainz knows | One track, graded like the Full acceptance run's rips, before you start one. | No |
 | Repeat rips ×5 | A CD MusicBrainz knows | Five default whole-disc rips: every track verified in every run, and each track's CRC the same in all five. | No |
-| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache. | No |
+| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache, whether it reads slower when asked. | No |
 | Any drive | Any disc AccurateRip knows | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared. | No |
 | Over-read probe | A CD MusicBrainz knows | One bounded -O read of the last track, then of track 1. | No |
 | Disc ISRC | A disc whose sub-channel carries ISRCs | For a disc whose sub-channel carries ISRCs: two tracks, with and without --prefer-disc-isrc. | No |

@@ -202,7 +202,8 @@ reads the reference disc by name, and Drive mode and Drive speed read its tracks
 and 5. *Any drive*, in **Tools → Run tests…**, asks for any disc MusicBrainz and
 AccurateRip know, and the drive set up once. With nobody there it reads what the
 drive declares (the Full acceptance run's U, U3 and U2), checks its offset with
-cyanrip's own finder and measures its cache (the Drive setup check), reads track 1
+cyanrip's own finder, measures its cache and whether it reads slower when asked (the
+Drive setup check), reads track 1
 with no speed set, at 4x, at 24x and with none again (a drive that refuses a set
 speed is a finding, not a fault), and rips the whole disc three times: every track
 verified in every rip, each CRC the same in all three. Run tests gives its length for

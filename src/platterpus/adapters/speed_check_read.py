@@ -26,7 +26,13 @@ from platterpus.adapters.cyanrip_backend import consumer_args_for_build
 from platterpus.adapters.stop_track_file_args import stop_track_file_args_for_build
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.speed_check_place import Place
-from platterpus.speed_check_rule import READ_S, Sample, TimedRead
+from platterpus.speed_check_rule import (
+    READ_S,
+    Sample,
+    TimedRead,
+    halves,
+    last_window,
+)
 from platterpus.stop_track import request_stop
 
 log = logging.getLogger(__name__)
@@ -133,10 +139,14 @@ def outcome(meter: Meter, output: str) -> SpeedRead:
     parsed = parse_cyanrip_log(output)
     line = (parsed.ripping_info.speed_line or "").strip().lower()
     asked = _ASKED.match(line)
+    # The two halves are what "steady" is judged by, so a log can say how near it was.
+    window = last_window(meter.samples)
+    both = halves(window) if window else None
     log.info(
-        "speed check: %d progress lines over %.1f s; Speed: %s",
+        "speed check: %d progress lines over %.1f s, its end at %s; Speed: %s",
         len(meter.samples),
         meter.samples[-1].at_s - meter.samples[0].at_s if meter.samples else 0.0,
+        f"{both[0]:.1f}x then {both[1]:.1f}x" if both else "(too short to time)",
         line or "(no such line)",
     )
     return SpeedRead(

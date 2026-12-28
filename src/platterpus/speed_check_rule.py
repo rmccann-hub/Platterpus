@@ -40,9 +40,8 @@ shows is never believed on its own:
 request; our ``evidence`` branch, read 2026-12-28): of 206 tracks read twice with no
 speed asked for, 98% came out between 0.97 and 1.12 of the first read (R456); with
 paranoia off, as this check reads, five reads of one track gave 16.5x to 17.1x and three
-of another 15.3x to 15.7x. A drive that obeys goes from its own 8x or more, at the disc's
-edge, to 4x: a share of one half or less. So :data:`FELL_SHARE` (0.7) lies midway
-between the two, and nothing between it and :data:`SAME_SHARE` is called either.
+of another 15.3x to 15.7x. A drive that obeys goes from 8x or more to 4x, one half or
+less. :data:`FELL_SHARE` (0.7) lies midway; nothing up to :data:`SAME_SHARE` is called.
 
 Pure: no Qt, no clock, no file. Never raises (a ``hypothesis`` property holds it).
 """
@@ -159,7 +158,7 @@ def speed_over(samples: Sequence[Sample], from_s: float, to_s: float) -> float |
     return (to_s - from_s) / (end - start)
 
 
-def _window(samples: Sequence[Sample]) -> list[Sample]:
+def last_window(samples: Sequence[Sample]) -> list[Sample]:
     """The samples of the read's last :data:`WINDOW_S`; empty for too short a read."""
     if not samples or samples[-1].at_s - samples[0].at_s < _ENOUGH_S:
         return []
@@ -167,20 +166,30 @@ def _window(samples: Sequence[Sample]) -> list[Sample]:
     return window if len(window) >= _MIN_SAMPLES else []
 
 
-def _steady_speed(window: Sequence[Sample]) -> float | None:
-    """The window's speed when its two halves agree, else None."""
+def halves(window: Sequence[Sample]) -> tuple[float, float] | None:
+    """A window's speed in its first half and in its second; None for too few lines."""
     first, last = window[0], window[-1]
     middle_s = (first.at_s + last.at_s) / 2
     middle = min(window, key=lambda s: abs(s.at_s - middle_s))
     if not first.at_s < middle.at_s < last.at_s:
         return None
-    halves = (
+    return (
         (middle.audio_s - first.audio_s) / (middle.at_s - first.at_s),
         (last.audio_s - middle.audio_s) / (last.at_s - middle.at_s),
     )
-    if max(halves) <= 0 or min(halves) < max(halves) * STEADY_SHARE:
-        return None
+
+
+def _average(window: Sequence[Sample]) -> float:
+    first, last = window[0], window[-1]
     return (last.audio_s - first.audio_s) / (last.at_s - first.at_s)
+
+
+def _steady_speed(window: Sequence[Sample]) -> float | None:
+    """The window's speed when its two halves agree, else None."""
+    both = halves(window)
+    if both is None or max(both) <= 0 or min(both) < max(both) * STEADY_SHARE:
+        return None
+    return _average(window)
 
 
 def _own_over(
@@ -241,8 +250,8 @@ def _judge(
     first, second = _usable(own), _usable(asked)
     if own.read_errors or asked.read_errors or (back is not None and back.read_errors):
         return _unknown(speed_answer.WHY_READ_ERRORS)
-    window = _window(second)
-    if not _window(first) or not window:
+    window = last_window(second)
+    if not last_window(first) or not window:
         return _unknown(speed_answer.WHY_SHORT)
     now_x = _steady_speed(window)
     if now_x is None:
@@ -274,7 +283,7 @@ def _judge(
     if back is None:
         return None
     third = _usable(back)
-    last = _window(third)
+    last = last_window(third)
     if not last or _steady_speed(last) is None:
         return _unknown(speed_answer.WHY_NOT_BACK, was, now)
     # Past the end of the second read, so that nothing here can come from the drive's
@@ -287,8 +296,5 @@ def _judge(
         return _unknown(speed_answer.WHY_NOT_BACK, was, now)
     # What it reads at by itself is its settled speed, which the stretch above, early
     # in the first read, may be a little short of.
-    settled = _window(first)
-    own_x = (settled[-1].audio_s - settled[0].audio_s) / (
-        settled[-1].at_s - settled[0].at_s
-    )
-    return Verdict(OBEYS, round(min(own_x, _MAX_X), 2), now)
+    own_x = min(_average(last_window(first)), _MAX_X)
+    return Verdict(OBEYS, round(own_x, 2), now)

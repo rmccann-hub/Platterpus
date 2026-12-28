@@ -748,6 +748,15 @@ _VERB_LIST: tuple[Verb, ...] = (
         "it measures (info; its output is saved beside the transcript)",
     ),
     Verb(
+        "speed-check",
+        0,
+        0,
+        "speed-check — run Set up drive's reading-speed check on the selected drive: "
+        "a few short timed reads at its own speed and at 4x, and whether it read "
+        "slower when asked (info, up to about two minutes; writes no music and saves "
+        "nothing with the drive)",
+    ),
+    Verb(
         # `expect-secure-rerip` — grade what section N only ever REPORTED.
         #
         # §N is ARCHIVAL and its stated pass criterion is `rig-check`'s paranoia

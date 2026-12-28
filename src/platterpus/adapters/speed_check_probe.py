@@ -22,8 +22,8 @@ all, and the answer is *not determined* with that reason.
 away", so each read writes a FLAC. It goes to a fresh folder in the system's temporary
 folder, never the music folder, and the folder is removed when the read ends.
 
-BLOCKING, about a minute and a half, never past :data:`CHECK_TIMEOUT_S`: only the setup worker's thread, and a script
-step's, call :func:`check`.
+BLOCKING, about a minute and a half, never past :data:`CHECK_TIMEOUT_S`: only the
+setup worker's thread, and a script step's, call :func:`check`.
 """
 
 from __future__ import annotations
