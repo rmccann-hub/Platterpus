@@ -736,7 +736,8 @@ maximum compression, so we never re-encode a master after the rip.)*
 - **`flac -d -s --force-raw-format --endian=little --sign=signed -c <file>`** —
   decode a rip's FLAC to raw little-endian signed PCM on stdout for the CTDB
   whole-disc CRC. `flac` missing/failing degrades to `DecoderUnavailable`
-  (a verdict, never a raise).
+  (a verdict, never a raise). The next tracks are decoded while one is read, at
+  most 256 MiB of audio at once (`ctdb/decode_ahead.py`).
 - **`metaflac --show-total-samples <file>`** — the per-file sample-count probe
   used to build the disc TOC from files. Same best-effort degrade.
 
