@@ -1655,9 +1655,14 @@ def test_the_approved_pin_is_built_as_the_fork_publishes_it() -> None:
     # `b01dfff0`, and the fork's manifest names `.40`'s build line with
     # `-Ddeclare_released=true` (release_seq 59, both channels, at `a73b1626`).
     #
+    # **AND AGAIN ON THE ROLL TO `178ed48` (round 48 close, 2026-12-28), SAME
+    # ANSWER.** `meson_options.txt` at `178ed480` hashes `f93d5dfb5a761a2f…` as at
+    # `9559c6fd`, and the fork's manifest names `.41`'s build line with
+    # `-Ddeclare_released=true` (release_seq 60, both channels, at `94c041a0`).
+    #
     # Keyed on the CURRENT production pin so the next roll asks the question again.
     assert fork_source.PRODUCTION_TARGET.pin == fork_source.FORK_PIN
-    assert fork_source.PRODUCTION_TARGET.pin == "9559c6f", (
+    assert fork_source.PRODUCTION_TARGET.pin == "178ed48", (
         "the pin moved — re-check meson_options.txt and the manifest's build line "
         "at the new pin, and move FORK_PIN_MESON_OPTIONS with it"
     )

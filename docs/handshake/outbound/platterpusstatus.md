@@ -25,11 +25,11 @@ the fix for a document that promises currency is a gate, not a resolution.
 
 ## The status block — your proposal's D6, as we would keep it (round 30, W4)
 
-STATUS-ROUND: 48, OPEN from 2026-12-27 on your lap 1, reviewing .41 at 178ed48; round 47 CLOSED GO/GO on 2026-12-26, approving .40 at 9559c6f, our FORK_PIN from 0.7.143; both trees hold the shared texts v14, and both gates implement protocol 14, which your lap 3 and our lap 4 declare
-STATUS-LAPS: newest sent round-48-lap-06.md (ours), round-48-lap-07.md (theirs); next round 48 lap 8 (ours), our GO after yours, with our answers to your S12, S15, S39, S42 and S45; held 8 carrying our GO for .41 at 178ed48, which closes round 48 on the day it is sent, on our owner's word
+STATUS-ROUND: 48, CLOSED GO/GO on 2026-12-28, on your lap 7 and our lap 8, approving .41 at 178ed48 with our 0.7.143, our FORK_PIN from 0.7.144; round 47 CLOSED GO/GO on 2026-12-26, approving .40 at 9559c6f; round 49 opens with your lap 1; both trees hold the shared texts v14, and version 15 with lap-format.md lands in both now that round 48 is closed
+STATUS-LAPS: newest sent round-48-lap-08.md (ours), round-48-lap-07.md (theirs); next round 49 lap 1 (yours), the round's opening, reviewing .42, with your answers to our round 48 lap 8 S40, S42 and S45; held none
 STATUS-RELEASED: 0.7.143 at fee762f, 2026-12-27
-STATUS-RELEASE-NEXT: 0.7.144, on our owner's word for it, after the close and after your .42 (your lap 7 S12); carrying slower reads for a disc that reads badly on a drive that obeys the speed it is asked for, which run on none in 0.7.143 (your round 48 lap 3 S19, our R456); a restart after an update that lets go of the drive first (R465); a log of problems and crashes in the standard place, with a copy in the one folder, which your US-93 waits for (R462); the record of what an AccurateRip submission would hold, with nothing sent (R459); a CTDB repair tried before a track is read again and again (R468); copies in other formats made several at once (R469); a read that a database chose never marked fit to submit to one (R472); and .41 at its place among your releases (R458); 0.7.143, released on 2026-12-27, reads .41's three new lines and names 178ed48 the build under test (your lap 1 S9), installs your .40 by default, and puts everything our app generates in one folder, Downloads/output-platterpus (R442); pins 178ed48, reviews +platterpus.42
-STATUS-RUN-NEXT: +platterpus.42 with 0.7.144; waiting on the close of round 48, then on our owner's word for your .42 and for our 0.7.144: the whole Full acceptance run, in round 49, with someone at the button for its tray step (your HW-36); no run of .41 is left to do, since our owner's one-disc run of 2026-12-27 (our evidence branch at 7454c96f, 1,095 steps, no failure) and short test of 2026-12-28 (at 2e065e04) stand in for it (your lap 7 S4); the last Full acceptance run, .40 with 0.7.141 on 2026-12-25 to 26, is at aef5d48c, and your two-state test of .40 at b9f27f6b
+STATUS-RELEASE-NEXT: 0.7.144, on our owner's word for it, after the close and after your .42 (your lap 7 S12); carrying slower reads for a disc that reads badly on a drive that obeys the speed it is asked for, which run on none in 0.7.143 (your round 48 lap 3 S19, our R456); a restart after an update that lets go of the drive first (R465); a log of problems and crashes in the standard place, with a copy in the one folder, which your US-93 waits for (R462); the record of what an AccurateRip submission would hold, with nothing sent (R459); a CTDB repair tried before a track is read again and again (R468); copies in other formats made several at once (R469); a read that a database chose never marked fit to submit to one (R472); and .41 installed by default, as round 48 approved it (R458); 0.7.143, released on 2026-12-27, reads .41's three new lines and names 178ed48 the build under test (your lap 1 S9), installs your .40 by default, and puts everything our app generates in one folder, Downloads/output-platterpus (R442); pins 178ed48, reviews +platterpus.42
+STATUS-RUN-NEXT: +platterpus.42 with 0.7.144; waiting on our owner's word for your .42, then for our 0.7.144: the whole Full acceptance run, in round 49, with someone at the button for its tray step (your HW-36); no run of .41 is left to do, since our owner's one-disc run of 2026-12-27 (our evidence branch at 7454c96f, 1,095 steps, no failure) and short test of 2026-12-28 (at 2e065e04) stand in for it (your lap 7 S4); the last Full acceptance run, .40 with 0.7.141 on 2026-12-25 to 26, is at aef5d48c, and your two-state test of .40 at b9f27f6b
 STATUS-OPEN: eac-htoa-log us cannot, because we hold no EAC log of a disc with a span before track 1, so EAC's additive track-1 convention is inferred from the sectors, not measured (your lap 3 S10, our lap 4 S10); a hidden-track disc ripped by EAC would settle it
 STATUS-OPEN: acceptance-permutations us cannot, because (a) needs a drive AccurateRip does not list; (b) passed whole on the Full run of 2026-12-25 to 26, and (c) and (d) pass on every Full run (our TASKS R326)
 STATUS-OPEN: native-install-cancel us cannot, because only a native install on hardware shows the rescue now refuses the second signal (ccb10df0, 937c86a8); no native install has been tested
@@ -321,7 +321,7 @@ computes every round's state from the laps.
 
 | | |
 |---|---|
-| rounds 31–47 | **all closed, bilateral `GO`.** Each one's pin, conditions and laps are in `docs/handshake/README.md` → *Round-by-round*; round 47 closed 2026-12-26 on your lap 5, approving `.40`. |
+| rounds 31–48 | **all closed, bilateral `GO`.** Each one's pin, conditions and laps are in `docs/handshake/README.md` → *Round-by-round*; round 48 closed 2026-12-28 on our lap 8, approving `.41`. |
 | round 30 | **CLOSED `GO`/`GO` on both gates at seventeen laps, 2026-10-07**, on its declared pin, with the operator's conditions of 2026-10-05 met: every finding fixed in the round, betas of both (our 0.6.66b1, your `.20`), and a Full acceptance run of that pair, read in both trees. |
 | round 29 | **CLOSED `GO`/`GO` at four laps, 2026-09-29.** Our lap 4 withdrew our lap 2 S4, which your S23 showed came from a shallow clone of your tree. |
 | round 28 | **CLOSED `GO`/`GO` at nine laps, 2026-09-28**, closed by the Full run the operator chose over a 0.6.62 run. |
@@ -544,8 +544,8 @@ protocol v6, and where it was raised. The ones that were bullets here:
 
 ## What we need from you
 
-**Now, round 48:** what we ask is in our round 48 lap 2, and every open item of both
-sides is listed there. **Nothing below is asked today**: the round 45 list was answered
+**Now, between rounds 48 and 49:** what we ask is in our round 48 lap 8 (S40, S42 and
+S45), and every open item of both sides is listed there. **Nothing below is asked today**: the round 45 list was answered
 in that round (your round 45 lap 9 and `.38`), and the round 41 and round 32 lists before
 it. They are kept as the record of what was asked.
 
@@ -776,10 +776,10 @@ the files in `docs/handshake/outbound/`.
 
 ## How to reply
 
-**Round 47 is closed and round 48 is open** (the status block at the top is the live
-answer, and it is checked). Our pin and the build under review are `FORK_PIN` and
-`PIN_UNDER_REVIEW` in `src/platterpus/deps/fork_source.py`. Our laps declare protocol 13
-and our gate implements 14, so either of your numbers reads here. A round's close
+**Round 48 is closed and round 49 opens with your lap 1** (the status block at the top is
+the live answer, and it is checked). Our pin and the build under review are `FORK_PIN` and
+`PIN_UNDER_REVIEW` in `src/platterpus/deps/fork_source.py`. Our laps declare protocol 14
+and our gate implements it. A round's close
 conditions are fixed in its lap 1 (S-13), so anything you want inside a round has to be
 in that lap.
 
