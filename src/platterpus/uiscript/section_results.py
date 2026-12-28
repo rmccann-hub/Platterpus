@@ -284,7 +284,7 @@ def _group_lines(rows: list[SectionResult]) -> list[str]:
         name = f"{row.code}. {row.title}".lstrip(". ")  # no code before the first
         if row.verdict == "failed":
             lines.append(
-                f"  ✗ {name}: {len(row.failed_lines)} of {row.steps} step(s) "
+                f"  ✖ {name}: {len(row.failed_lines)} of {row.steps} step(s) "
                 f"failed ({_lines_text(row.failed_lines)})"
             )
         elif row.verdict == "unfinished":

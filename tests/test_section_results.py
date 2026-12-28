@@ -94,8 +94,8 @@ def test_a_real_runs_failures_are_told_apart_by_what_a_release_needs() -> None:
     must = next(i for i, line in enumerate(lines) if line.startswith("A RELEASE MUST"))
     only = next(i for i, line in enumerate(lines) if line.startswith("THESE ARE ONLY"))
     assert must < only
-    assert lines[must + 1].startswith("  ✗ F. ") and f"L{broken[0]}" in lines[must + 1]
-    assert lines[only + 1].startswith("  ✗ D. ") and f"L{broken[1]}" in lines[only + 1]
+    assert lines[must + 1].startswith("  ✖ F. ") and f"L{broken[0]}" in lines[must + 1]
+    assert lines[only + 1].startswith("  ✖ D. ") and f"L{broken[1]}" in lines[only + 1]
     assert lines[-1].startswith("A failure that is only recorded still counts when")
 
 
@@ -139,7 +139,7 @@ def test_another_scripts_section_does_not_borrow_a_severity_by_its_letter() -> N
     assert found.table() == [
         "RESULTS BY SECTION",
         "NOT GRADED (no severity was decided for these): 1 of 1 failed (F)",
-        "  ✗ F. my own idea: 1 of 2 step(s) failed (L2)",
+        "  ✖ F. my own idea: 1 of 2 step(s) failed (L2)",
     ]
 
 
@@ -157,7 +157,7 @@ def test_a_section_run_once_per_disc_is_one_row() -> None:
 def test_a_failure_before_the_first_section_is_not_lost() -> None:
     steps = _steps(("set output_format flac", "fail"), (_heading("A"), "pass"))
     table = "\n".join(sr.section_results(steps).table())
-    assert f"✗ {sr.BEFORE}: 1 of 1 step(s) failed (L1)" in table
+    assert f"✖ {sr.BEFORE}: 1 of 1 step(s) failed (L1)" in table
 
 
 # --- Where it is written -------------------------------------------------------------
