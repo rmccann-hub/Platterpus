@@ -31,6 +31,7 @@ from platterpus.copies_made import COVER, copies_of
 from platterpus.ctdb.repair_promise import REPAIR_KEEP_OPEN, REPAIR_LATER
 from platterpus.ui import message_boxes
 from platterpus.ui.main_window_promised_repair import PromisedRepairMixin
+from platterpus.workers import ShutdownDeadline
 
 log = logging.getLogger(__name__)
 
@@ -43,11 +44,14 @@ FILES_LATER: Final[str] = (
 TEST_LATER: Final[str] = (
     "What the test has so far is packed into a file to send at the next start."
 )
-#: What a move to the library leaves when it is stopped: it copies the folder and then
-#: removes the first one, when the library is on another disk.
+#: What becomes of a move to a library on another disk: it copies the folder, checks the
+#: copy, and only then deletes the first one (`safe_move`, TASKS R517).
 MOVE_LATER: Final[str] = (
-    "The disc's folder may then be in both places, and one of the two not whole."
+    "The disc's folder then stays where it is, whole, and you can move it yourself."
 )
+#: How long a close waits for that copy to stop and remove what it had made. It asks
+#: between two pieces of a file, so on a disk that answers it is over at once.
+_MOVE_STOP_SECONDS: Final[float] = 2.0
 
 
 def _listed(parts: Sequence[str]) -> str:
@@ -183,7 +187,7 @@ class ClosingMixin(PromisedRepairMixin):
         if self._confirm_close_mid_work():
             self.close()
 
-    def _tell_files_cut_short(self) -> None:
+    def _tell_files_cut_short(self, deadline: ShutdownDeadline) -> None:
         """At the close: say which of the last disc's files were still being made.
 
         The thread that makes them ends with the process. Nobody was told, and the
@@ -196,12 +200,15 @@ class ClosingMixin(PromisedRepairMixin):
             self._say_cut_short(self._made_for("_post_rip_thread"), files)
         mover = self._library_move_thread
         if mover is not None and mover.is_alive():
+            self._library_move_stop.set()
+            mover.join(min(_MOVE_STOP_SECONDS, deadline.remaining_ms() / 1000))
             album = self._album_name(self._made_for("_library_move_thread"))
             self._say_at_close(
                 "library.move_cut_short",
                 f"⚠ Platterpus was closed while it was moving “{album}” to your "
-                "library. The folder may be in both places, and one of the two not "
-                "whole. What you can do: compare the two, and keep the whole one.",
+                "library. If the library has it, that copy is whole, and what is left "
+                "in the output folder can go. If not, the output folder has all of it, "
+                "and you can move it yourself.",
             )
 
     def _say_cut_short(self, generation: int, files: tuple[str, ...]) -> None:

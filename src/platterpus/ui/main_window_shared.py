@@ -355,6 +355,7 @@ class MainWindowShared(_SeamBase):
     _checksums_thread: threading.Thread | None
     _comparison_thread: threading.Thread | None
     _library_move_thread: threading.Thread | None
+    _library_move_stop: threading.Event
     #: Post-rip steps whose answer has not landed yet, counted by step.
     _post_rip_landing: dict[str, int]
 

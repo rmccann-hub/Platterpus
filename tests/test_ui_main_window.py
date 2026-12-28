@@ -10625,7 +10625,7 @@ def test_library_move_announces_a_crashed_post_rip_check(
     monkeypatch.setattr(
         _lm,
         "move_album_folder",
-        lambda src, dst: moved.append((src, dst)) or SimpleNamespace(ok=True),
+        lambda src, dst, *, stop: moved.append((src, dst)) or SimpleNamespace(ok=True),
     )
     window._record_post_rip_failure("_ctdb_thread", "RuntimeError: boom")
     window._pending_library_move = (album, library, window._rip_generation)
@@ -10651,7 +10651,7 @@ def test_library_move_says_nothing_extra_when_every_check_passed(
     album = tmp_path / "Artist" / "Album"
     album.mkdir(parents=True)
     monkeypatch.setattr(
-        _lm, "move_album_folder", lambda src, dst: SimpleNamespace(ok=True)
+        _lm, "move_album_folder", lambda src, dst, *, stop: SimpleNamespace(ok=True)
     )
     window._pending_library_move = (album, tmp_path / "lib", window._rip_generation)
 
@@ -11564,7 +11564,7 @@ def test_library_move_is_abandoned_when_a_newer_rip_starts(
 
     moved: list[object] = []
     monkeypatch.setattr(
-        _lm, "move_album_folder", lambda src, dst: moved.append((src, dst))
+        _lm, "move_album_folder", lambda src, dst, *, stop: moved.append((src, dst))
     )
     window = teardown_threads()
     album = tmp_path / "Artist" / "Album"
@@ -11589,7 +11589,7 @@ def test_library_move_keeps_polling_while_a_check_is_still_running(
 
     moved: list[object] = []
     monkeypatch.setattr(
-        _lm, "move_album_folder", lambda src, dst: moved.append((src, dst))
+        _lm, "move_album_folder", lambda src, dst, *, stop: moved.append((src, dst))
     )
     window = teardown_threads()
     album = tmp_path / "Artist" / "Album"

@@ -22,12 +22,11 @@ from __future__ import annotations
 
 import logging
 import os
-import shutil
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Final
 
-from platterpus import paths
+from platterpus import paths, safe_move
 
 log = logging.getLogger(__name__)
 
@@ -53,7 +52,7 @@ def file_away(records: Iterable[Path], folder: Path | None = None) -> list[Path]
                 log.info("%s is already in %s; left where it is", record, folder)
                 continue
             folder.mkdir(parents=True, exist_ok=True)
-            shutil.move(record, target)
+            safe_move.move(record, target)
         except OSError as exc:
             log.warning("could not move cyanrip's record %s: %s", record, exc)
             continue

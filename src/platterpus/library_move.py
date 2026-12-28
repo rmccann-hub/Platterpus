@@ -10,9 +10,10 @@ working output directory into the library.
 Pure and Qt-free by design (same shape as ``rip_compare``/``checksums``): a
 single entry point that **never raises** — it returns a :class:`MoveResult`
 either way, because it runs on a best-effort post-rip daemon thread where an
-exception would just vanish. The move itself is ``shutil.move``: an atomic
-rename on the same filesystem, a copy+delete across filesystems (a library on
-another disk).
+exception would just vanish. The move itself is ``safe_move.move``: a rename on
+one disk; between two, a copy that is checked and named in one step before the
+original is deleted, so a full disk leaves nothing of the album in the library
+(TASKS R517).
 
 Safety rules, all tested:
 
@@ -27,11 +28,11 @@ Safety rules, all tested:
 from __future__ import annotations
 
 import logging
-import shutil
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from platterpus import diagnostics
+from platterpus import diagnostics, safe_move
 
 log = logging.getLogger(__name__)
 
@@ -44,11 +45,14 @@ _MAX_SUFFIX: int = 99
 class MoveResult:
     """Outcome of a library move. ``destination`` is the album's final folder
     (set on success — including the already-in-the-library no-op); ``message``
-    is a short human line for the rip log view either way."""
+    is a short human line for the rip log view either way. ``left`` says, after a
+    move that worked, why something of the original is still where it was; "" when
+    it is gone."""
 
     ok: bool
     destination: Path | None
     message: str
+    left: str = ""
 
 
 def free_destination(library_dir: Path, folder_name: str) -> Path | None:
@@ -69,8 +73,13 @@ def free_destination(library_dir: Path, folder_name: str) -> Path | None:
     return None
 
 
-def move_album_folder(rip_dir: Path, library_dir: Path) -> MoveResult:
+def move_album_folder(
+    rip_dir: Path, library_dir: Path, *, stop: Callable[[], bool] = lambda: False
+) -> MoveResult:
     """Move ``rip_dir`` (one album's folder) into ``library_dir``. Never raises.
+
+    ``stop`` is asked while a library on another disk is copied to; a True ends the
+    move with the album whole where it was.
 
     Every guard degrades to a ``MoveResult(ok=False, …)`` with a specific
     message — the rip itself already succeeded, so a failed move must never
@@ -106,22 +115,33 @@ def move_album_folder(rip_dir: Path, library_dir: Path) -> MoveResult:
                 f"no free name for “{source.name}” in the library "
                 f"(tried up to “{source.name} ({_MAX_SUFFIX})”)",
             )
-        shutil.move(str(source), str(destination))
+        left = safe_move.move(source, destination, stop=stop)
         log.info("moved rip %s → %s", source, destination)
-        return MoveResult(True, destination, f"moved to {destination}")
+        if left:
+            diagnostics.warning(
+                "library.original_left",
+                f"the rip is in your library, and part of the original is still in "
+                f"{rip_dir}: {left}. The copy in the library is whole.",
+                where="library_move.move_to_library",
+            )
+        return MoveResult(True, destination, f"moved to {destination}", left)
+    except safe_move.MoveStopped as exc:
+        log.info("library move of %s stopped", rip_dir)
+        return MoveResult(False, None, str(exc))
     except OSError as exc:
-        log.warning("library move of %s failed: %s", rip_dir, exc)
+        why = safe_move.plain_reason(exc)
+        log.warning("library move of %s failed: %s", rip_dir, why, exc_info=exc)
         # The user's audio is still where the rip put it, so this is a warning, not
         # an error — but they asked for it to be moved and it was not, and that fact
         # had no home in the report.
         diagnostics.warning(
             "library.move_failed",
-            f"the finished rip could not be moved into the library: {exc}. Your "
+            f"the finished rip could not be moved into the library: {why}. Your "
             f"audio is still in {rip_dir}.",
-            detail=f"{type(exc).__name__}: {exc}",
+            detail=f"{type(exc).__name__}: {exc.__cause__ or exc}",
             where="library_move.move_to_library",
         )
-        return MoveResult(False, None, f"move failed: {exc}")
+        return MoveResult(False, None, why)
     except Exception:  # noqa: BLE001 — daemon-thread boundary: a surprise here
         # must degrade to a reported failure, never a vanished thread.
         log.exception("library move of %s failed unexpectedly", rip_dir)

@@ -25,14 +25,12 @@ Never raises: a log that cannot be moved must not stop the app from starting.
 
 from __future__ import annotations
 
-import errno
 import logging
 import os
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from platterpus import paths
+from platterpus import paths, safe_move
 from platterpus.deps.system_packages_marker import MARKER_NAME, MARKER_PATH
 
 log = logging.getLogger(__name__)
@@ -53,16 +51,6 @@ class MovedLogs:
         if self.left:
             text += f"; left in place: {'; '.join(self.left)}"
         return text
-
-
-def _move(source: Path, target: Path) -> None:
-    """Rename, or copy and then delete when the two are on different disks."""
-    try:
-        os.rename(source, target)
-    except OSError as exc:
-        if exc.errno != errno.EXDEV:
-            raise
-        shutil.move(source, target)
 
 
 def bring_old_logs(
@@ -88,7 +76,7 @@ def bring_old_logs(
             continue
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            _move(source, target)
+            safe_move.move(source, target)
             moved += 1
         except OSError as exc:
             left.append(f"{source.name} ({exc})")
