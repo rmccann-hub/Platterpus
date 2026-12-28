@@ -280,6 +280,89 @@ def test_a_finished_run_records_its_section_times(
     ) == {"R": 2.571}
 
 
+#: Section P3 of the owner's one-disc run of 2026-12-27: two sections under one
+#: letter, whose model figures were 363 s and 72.8 s and whose times add to 174.6.
+_P3_FIRST = "R16 CC2: -H -E (forced de-emphasis)"
+_P3_SECOND = "R16 CC2: -H -W (de-emphasis disabled), the control"
+_P3_SCRIPT = (
+    f"log --- P3. {_P3_FIRST} ---\nwait 1\nlog --- P3. {_P3_SECOND} ---\nwait 1\n"
+)
+#: What 0.7.143 kept for it: both times over the second's figure alone.
+_P3_KEPT_WRONG = {
+    "code": "P3",
+    "title": _P3_FIRST,
+    "ratio": 2.399,
+    "model_s": 72.8,
+    "actual_s": 174.6,
+}
+
+
+def test_two_sections_under_one_letter_are_judged_together(tmp_path: Path) -> None:
+    """TASKS R467: P3 took 3 minutes and was estimated at 11 to 17, because the
+    row kept for it divided both sections' time by one's figure."""
+    history = tmp_path / "h.jsonl"
+    figure = run_estimate.RunEstimate(
+        "full",
+        0,
+        0,
+        0.0,
+        0.0,
+        "",
+        0.0,
+        0.0,
+        0.0,
+        (),
+        None,
+        sections=(
+            # A factor already applied to the shown figure is taken off again.
+            run_estimate.SectionCost("P3", 0, 726.0, factor=2.0),
+            run_estimate.SectionCost("P3", 2, 145.6, factor=2.0),
+        ),
+    )
+    report = RunReport(started_at="2026-12-27T13:38:21+00:00", app_version="0")
+    report.steps = [
+        StepRecord(1, f"log --- P3. {_P3_FIRST} ---", Outcome.PASS),
+        StepRecord(2, "cyanrip -H -E", Outcome.PASS, elapsed_s=90.0),
+        StepRecord(3, f"log --- P3. {_P3_SECOND} ---", Outcome.PASS),
+        StepRecord(4, "cyanrip -H -W", Outcome.PASS, elapsed_s=84.6),
+    ]
+    steps = parse(_P3_SCRIPT)
+    assert section_history.record_run(figure, report, steps, "full", history) == 1
+    [line] = section_history.read_lines(history)
+    assert line["sections"] == [
+        {
+            "code": "P3",
+            "title": _P3_FIRST,
+            "ratio": 0.401,
+            "model_s": 435.8,
+            "actual_s": 174.6,
+            "parts": 2,
+        }
+    ]
+    # The next estimate learns from it, and not from the rows kept wrong before.
+    wrong = {"sections": [_P3_KEPT_WRONG]}
+    floor = section_history.FACTOR_FLOOR
+    assert section_history.factors_for(steps, [wrong] * 4 + [line]) == {"P3": floor}
+    assert section_history.factors_for(steps, [wrong] * 5) == {}
+
+
+def test_a_letter_with_a_part_that_has_no_figure_is_not_learned_from() -> None:
+    """Its time would be both parts', over the figure of one."""
+    parts = (
+        run_estimate.SectionCost("P3", 0, 363.0),
+        run_estimate.SectionCost("P3", 2, 72.8, uncounted="its reads have no price"),
+        run_estimate.SectionCost("P5", 4, 900.0),
+    )
+    figure = SimpleNamespace(sections=parts)
+    assert section_history._model_by_code(figure) == {"P5": 900.0}  # type: ignore[arg-type]  # only its sections are read
+
+
+def test_the_full_run_really_has_two_sections_under_one_letter() -> None:
+    """The case above is the shipped script's, not an invented one."""
+    codes = [key.code for key in section_history.section_keys(_full_steps())]
+    assert codes.count("P3") == 2
+
+
 def test_the_history_reader_never_raises(tmp_path: Path) -> None:
     path = tmp_path / "h.jsonl"
     assert section_history.read_lines(path) == []
