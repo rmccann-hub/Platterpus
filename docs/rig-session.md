@@ -30,12 +30,15 @@ our request did not say to keep that disc in, and now does (TASKS R470).
 
 - **It is not the Full acceptance run**, and it counts toward no version: 0.8.1 still
   needs the whole one.
-- **Whether it and the one-disc run of 2026-12-27 close round 48 is for both sides to
-  agree.** The round was opened to close on a Full acceptance run (the fork's round 48
-  lap 1 S39), so the question goes to the fork in a lap. Until it is agreed, what follows
-  stands.
+- **It and the one-disc run of 2026-12-27 are the runs round 48 closes on**, both sides
+  agreed (the fork's lap 7 S4, and our lap 8). No run of `.41` is left to do.
 
-**Round 48's Full acceptance run, as the round was opened.** Round 48 opened on
+**The next whole Full acceptance run comes once, at the end** (the owner, 2026-12-28): when
+everything either side can build is in and released, the work on speed first, however many
+releases that takes. Its pair is the fork's build after `.42` and the release of ours that
+reads it; this sheet will name both. The three things below hold for that run too.
+
+**Round 48's Full acceptance run, as the round was opened; it was not needed.** Round 48 opened on
 2026-12-27 and reviews the fork's `.41` (`cyanrip@178ed48`). It closes on one Full
 acceptance run of `.41` with the Platterpus release that reads `.41`'s lines (0.7.143,
 released 2026-12-27). `.41` was published the same day, on the fork's stable channel and
