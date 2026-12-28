@@ -21,11 +21,14 @@ from typing import Any
 import pytest
 from test_per_drive_read_offset import _PIONEER, _UNLISTED, _Rig, make_window  # noqa: F401
 
+from platterpus.adapters.speed_check_probe import SpeedCheckReading
 from platterpus.config import Config
 from platterpus.offset_config import OffsetSource
 from platterpus.parsers.drive_list import DriveDescriptor
+from platterpus.speed_answer import IGNORES, SpeedAnswer
 from platterpus.ui.main_window_selected_drive import NOT_THE_DRIVE_SET_UP
 from platterpus.workers.drive_setup_worker import DriveSetupResult
+from platterpus.workers.speed_check_step import SpeedStep
 
 _PACKAGE = Path(__file__).resolve().parents[1] / "src" / "platterpus"
 #: Another drive that has the first one's path now (`drive_watch.REPLACED`).
@@ -89,12 +92,21 @@ def _the_check_ended(of: _SetUp) -> None:
     )
 
 
+def _the_speed_check_ended(of: _SetUp) -> None:
+    """A run of that check alone (R457): it found nothing else to save."""
+    answer = SpeedAnswer(IGNORES, 17.0, 17.0)
+    of.window._on_detection_recorded(
+        DriveSetupResult(speed=SpeedStep(SpeedCheckReading(answer)))
+    )
+
+
 def _the_review_ended(of: _SetUp) -> None:
     of.window._on_drive_review_completed(DriveSetupResult(offset=48))
 
 
 _WRITES = pytest.mark.parametrize(
-    "write", [_an_offset_is_typed, _the_check_ended, _the_review_ended]
+    "write",
+    [_an_offset_is_typed, _the_check_ended, _the_speed_check_ended, _the_review_ended],
 )
 
 
@@ -155,6 +167,7 @@ _WRITERS: dict[str, str] = {
     "_auto_apply_known_offset": "looked up and saved in one go, before its box",
     "_on_manual_offset_saved": "Set up drive: _drive_set_up_is_selected",
     "_on_detection_recorded": "Set up drive: _drive_set_up_is_selected",
+    "_keep_speed_answer": "called by _on_detection_recorded, behind the same look (R457)",
     "_set_read_offset_override": "the writer itself",
     "_save_user_setting": "typed and saved in one go, by its own control",
     "_confirm_offset_from_accuraterip": "a rip ended: its drive cannot change under it",

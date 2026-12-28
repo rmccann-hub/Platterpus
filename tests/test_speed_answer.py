@@ -24,6 +24,13 @@ DAY = "2026-12-28T15:00:00+00:00"
 OBEYED = SpeedAnswer(OBEYS, 33.8, 4.0, release="1.34", measured_at=DAY)
 IGNORED = SpeedAnswer(IGNORES, 8.6, 8.6, release="1.34", measured_at=DAY)
 UNKNOWN = SpeedAnswer(NOT_DETERMINED, why=speed_answer.WHY_SHORT, release="1.34")
+NO_FIRMWARE = replace(IGNORED, release="")
+REFUSED = replace(IGNORED, why=speed_answer.WHY_REFUSED)
+#: It went down to its own lowest speed; and the two sides of what counts as 4x.
+AT_8X = replace(OBEYED, at_asked_x=8.0)
+AT_5_2X = replace(OBEYED, at_asked_x=5.2)
+AT_5_3X = replace(OBEYED, at_asked_x=5.3)
+NAN = float("nan")
 
 
 @pytest.mark.parametrize(
@@ -38,11 +45,11 @@ UNKNOWN = SpeedAnswer(NOT_DETERMINED, why=speed_answer.WHY_SHORT, release="1.34"
         (IGNORED, "1.50", FIRMWARE_CHANGED, True, None),
         # Nothing to compare the firmware with: the answer stands.
         (IGNORED, "", IGNORES, False, False),
-        (replace(IGNORED, release=""), "1.50", IGNORES, False, False),
+        (NO_FIRMWARE, "1.50", IGNORES, False, False),
         # It went down to its own lowest speed, 8x: not worth asking for 4x and 2x.
-        (replace(OBEYED, at_asked_x=8.0), "1.34", OBEYS, False, None),
-        (replace(OBEYED, at_asked_x=5.2), "1.34", OBEYS, False, True),
-        (replace(OBEYED, at_asked_x=5.3), "1.34", OBEYS, False, None),
+        (AT_8X, "1.34", OBEYS, False, None),
+        (AT_5_2X, "1.34", OBEYS, False, True),
+        (AT_5_3X, "1.34", OBEYS, False, None),
     ],
 )
 def test_what_holds_now(
@@ -67,12 +74,12 @@ def test_what_holds_now(
             "a full-length CD works",
         ),
         (
-            replace(OBEYED, at_asked_x=8.1),
+            AT_8X,
             "1.34",
-            "yes: 33.8× by itself, 8.1× when asked for 4×, which is probably its slowest",
+            "yes: 33.8× by itself, 8.0× when asked for 4×, which is probably its slowest",
         ),
         (
-            replace(IGNORED, why=speed_answer.WHY_REFUSED),
+            REFUSED,
             "1.34",
             "no: 8.6× by itself and still 8.6× when asked for 4× "
             "(the drive answered the request with an error)",
@@ -97,7 +104,7 @@ def test_the_answer_survives_the_file() -> None:
         {"state": None},
         {"own_x": None},
         {"at_asked_x": "4"},
-        {"own_x": float("nan")},
+        {"own_x": NAN},
         {"own_x": 10**400},
         {"own_x": True},
         {"at_asked_x": -4.0},

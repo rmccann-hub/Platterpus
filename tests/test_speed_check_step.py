@@ -53,6 +53,8 @@ from platterpus.workers.speed_check_step import SpeedStep, run_speed_step
 YES = SpeedAnswer(OBEYS, 33.8, 4.0, release="1.52", measured_at="2026-12-28T01:02:03")
 NO = SpeedAnswer(IGNORES, 17.0, 17.1, release="1.52", measured_at="2026-12-28T01:02:03")
 UNSURE = SpeedAnswer(NOT_DETERMINED, why=WHY_SHORT, release="1.52")
+YES_AGAIN = SpeedAnswer(OBEYS, 34.1, 4.1)
+NOT_THERE, NO_WAY = RipError("cyanrip is not there"), NotImplementedError()
 
 
 class _Backend(CyanripImpl):
@@ -144,8 +146,8 @@ def test_a_run_that_did_not_ask_for_it_says_nothing_of_it() -> None:
 @pytest.mark.parametrize(
     ("error", "says"),
     [
-        (RipError("cyanrip is not there"), "cyanrip is not there"),
-        (NotImplementedError(), "no way to check it"),
+        (NOT_THERE, "cyanrip is not there"),
+        (NO_WAY, "no way to check it"),
     ],
 )
 def test_a_check_that_could_not_run_keeps_what_was_measured_before_it(
@@ -267,7 +269,7 @@ def test_the_answer_is_saved_with_the_drive(tmp_path: Path) -> None:
     [
         (None, YES, NEW, "nothing was saved before"),
         (UNSURE, NO, NEW, "nothing was saved before"),
-        (YES, SpeedAnswer(OBEYS, 34.1, 4.1), SAME, "the same as before"),
+        (YES, YES_AGAIN, SAME, "the same as before"),
         (YES, NO, CHANGED, "Neither is used until the next check."),
         (YES, UNSURE, NOT_MEASURED, "too short"),
         (YES, None, NOT_MEASURED, "the check was stopped"),

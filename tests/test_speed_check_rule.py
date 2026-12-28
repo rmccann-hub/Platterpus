@@ -106,17 +106,24 @@ def test_speeds_are_compared_over_the_same_stretch_of_the_disc() -> None:
     assert got is not None and got.why == speed_answer.WHY_ALREADY_SLOW
 
 
+OWN, AT_4X, AT_40X = _read(17.0), _read(4.0), _read(40.0)
+CHANGED_MIDWAY = _read(17.0, late=4.0)
+OWN_WITH_ERRORS, AT_4X_WITH_ERRORS = _read(17.0, errors=True), _read(4.0, errors=True)
+OWN_TOO_SHORT, AT_4X_TOO_SHORT = _read(17.0, seconds=15), _read(4.0, seconds=15)
+NO_LINES = TimedRead()
+
+
 @pytest.mark.parametrize(
     ("own", "asked", "why"),
     [
-        (_read(17.0), _read(17.0, late=4.0), speed_answer.WHY_UNSTEADY),
-        (_read(17.0, errors=True), _read(4.0), speed_answer.WHY_READ_ERRORS),
-        (_read(17.0), _read(4.0, errors=True), speed_answer.WHY_READ_ERRORS),
-        (_read(17.0, seconds=15), _read(4.0), speed_answer.WHY_SHORT),
-        (_read(17.0), _read(4.0, seconds=15), speed_answer.WHY_SHORT),
-        (_read(17.0), TimedRead(), speed_answer.WHY_SHORT),
+        (OWN, CHANGED_MIDWAY, speed_answer.WHY_UNSTEADY),
+        (OWN_WITH_ERRORS, AT_4X, speed_answer.WHY_READ_ERRORS),
+        (OWN, AT_4X_WITH_ERRORS, speed_answer.WHY_READ_ERRORS),
+        (OWN_TOO_SHORT, AT_4X, speed_answer.WHY_SHORT),
+        (OWN, AT_4X_TOO_SHORT, speed_answer.WHY_SHORT),
+        (OWN, NO_LINES, speed_answer.WHY_SHORT),
         # A read far past the first's end has nothing to be compared with.
-        (_read(4.0), _read(40.0), speed_answer.WHY_UNSTEADY),
+        (AT_4X, AT_40X, speed_answer.WHY_UNSTEADY),
     ],
 )
 def test_reads_that_show_nothing(own: TimedRead, asked: TimedRead, why: str) -> None:
@@ -134,19 +141,19 @@ def test_a_refusal_is_an_answer_only_when_the_drive_read_on_as_before() -> None:
 
 
 @pytest.mark.parametrize(
-    ("verdict", "again"),
+    ("state", "why", "again"),
     [
-        (Verdict(IGNORES), True),
-        (Verdict(IGNORES, why=speed_answer.WHY_REFUSED), False),
-        (Verdict(NOT_DETERMINED, why=speed_answer.WHY_UNSTEADY), True),
-        (Verdict(NOT_DETERMINED, why=speed_answer.WHY_SMALL_FALL), True),
-        (Verdict(NOT_DETERMINED, why=speed_answer.WHY_ALREADY_SLOW), False),
-        (Verdict(NOT_DETERMINED, why=speed_answer.WHY_READ_ERRORS), False),
-        (Verdict(OBEYS), False),
+        (IGNORES, "", True),
+        (IGNORES, speed_answer.WHY_REFUSED, False),
+        (NOT_DETERMINED, speed_answer.WHY_UNSTEADY, True),
+        (NOT_DETERMINED, speed_answer.WHY_SMALL_FALL, True),
+        (NOT_DETERMINED, speed_answer.WHY_ALREADY_SLOW, False),
+        (NOT_DETERMINED, speed_answer.WHY_READ_ERRORS, False),
+        (OBEYS, "", False),
     ],
 )
-def test_when_it_asks_again(verdict: Verdict, again: bool) -> None:
-    assert speed_check_rule.ask_again(verdict) is again
+def test_when_it_asks_again(state: str, why: str, again: bool) -> None:
+    assert speed_check_rule.ask_again(Verdict(state, why=why)) is again
 
 
 def test_the_place_is_the_last_tracks_with_enough_to_read() -> None:
@@ -161,7 +168,7 @@ def test_the_place_is_the_last_tracks_with_enough_to_read() -> None:
         ((200.0, 200.0), (1, 2)),  # a short disc: all of it
         ((100.0, 150.0), None),
         ((600.0, *[10.0] * 40), None),  # twelve tracks are the most, and too little
-        ((600.0, *[60.0] * 20), tuple(range(10, 22))),
+        ((600.0, *[60.0] * 20), (10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21)),
     ],
 )
 def test_where_it_reads_on_odd_discs(
