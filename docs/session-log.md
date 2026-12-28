@@ -21,7 +21,8 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **The repair now comes before the long re-reads** (R468). A rip works CTDB's repair out in memory before it reads a track again and again, and leaves the reads out only when both databases confirm the result. The danger is a wrong yes, so the tests hold every promise to what the real repair then does, and not to one disc's case.
 - **Reading the change back found the state it creates:** the check says yes, the reads are skipped, and then the network drops, so nobody read the track again and nobody repaired it. The person saw only *lookup failed*. They are now told the track, the reason and where to repair it. Two smaller ones were found the same way: a check longer than 45 seconds would have shown *the drive may be stuck*, and a check that broke would have stopped the re-reads with it.
 - **Not run on a drive:** nothing built today for 0.7.144.
-- **Not done:** whether the two shorter runs stand in for the Full acceptance run is still the owner's word to send, and then both sides' to agree. Lap 6 is held.
+- **Lap 6 sent**, on the owner's word: *"do everything to get us to the next relsease, in addition, i know it is youlsap to release, so relsae it as soon as you can"*. It asks the fork whether the one-disc run and the short test stand in for the Full acceptance run (S15). The fork had read the short test the same night, as we did, closed HW-33 and HW-34, and found three older faults of its own by asking for a fix's family (its US-94 to US-96, for `.42`).
+- **Not released:** 0.7.144. The owner's word covers getting to it; the fork's lap 5 S43 asks us to hold it until the round's run is settled, and it goes out on a word that names it.
 
 ## 2026-12-28, later — a short test in place of a long one, if both sides agree
 
