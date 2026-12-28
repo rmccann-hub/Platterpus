@@ -454,7 +454,8 @@ nearest goal, for example "Output format differs from Fast verified".
   disc is read again and the reads are compared. When they all agree the result
   says **"Reads agree"**, which means your drive gave the same audio each time.
   It is not an AccurateRip verification: a drive can misread a scratch the same
-  way twice. It takes at least twice as long on such a disc, and longer on a
+  way twice. If `cyanrip` also counted read errors, the result turns amber and
+  asks you to listen to the tracks. It takes at least twice as long on such a disc, and longer on a
   scratched one. Untick it to keep the single fast read, at the cost of a wrong
   read passing without a warning.
 - **Verify every track with a second read (EAC-style Test & Copy)** — **off by
