@@ -1994,7 +1994,8 @@ shared verdict, and the CTDB result. `_on_rip_finished` writes it first
 (AccurateRip); then each async post-rip check (CTDB, FLAC-verify, transcode,
 derived-verify, checksums) re-writes it with its result as it
 finishes — the re-writes coalesce onto a debounce timer
-(`_schedule_rip_report_write`), and each write passes *all* accumulated results
+(`_schedule_rip_report_write`), written at once when the last of them has landed
+(`_on_post_rip_step_landed`), and each write passes *all* accumulated results
 so a coalesced write is never lossy. QA / re-verification / repair tooling
 consume the JSON; humans read the log.
 

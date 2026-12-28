@@ -3656,6 +3656,13 @@ class RipMixin(OneStartMixin):
         )
         if step == "_ctdb_thread" and not left:
             self._give_up_without_an_answer()  # a repair it counted on (R477)
+        # The report's write waits a moment, for the answers of other steps to go in
+        # with it. The last one has landed: written now (TASKS R512).
+        if self._rip_report_timer.isActive() and not (
+            getattr(self, "_ctdb_repair_busy", False)
+            or any(self._post_rip_step_busy(name) for name in _POST_RIP_STEPS)
+        ):
+            self._flush_rip_report()
 
     def _post_rip_step_busy(self, step: str) -> bool:
         """True while a step's thread runs or its answer has not landed."""
