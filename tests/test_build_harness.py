@@ -219,7 +219,9 @@ def test_the_bundled_platterpus_is_the_wheel_file_not_a_version(tmp_path: Path) 
     wheel.parent.mkdir()
     wheel.write_bytes(b"not really a wheel")
     requirements = tmp_path / "requirements.txt"
-    requirements.write_text("PySide6~=6.11.1\nplatterpus\n", encoding="utf-8")
+    requirements.write_text(
+        "PySide6_Essentials~=6.12.1\nplatterpus\n", encoding="utf-8"
+    )
     subprocess.run(
         [sys.executable, "-", str(requirements), str(wheel)],
         input=_pin_snippet(),
@@ -230,7 +232,7 @@ def test_the_bundled_platterpus_is_the_wheel_file_not_a_version(tmp_path: Path) 
         timeout=60,
     )
     lines = requirements.read_text(encoding="utf-8").splitlines()
-    assert lines == ["PySide6~=6.11.1", str(wheel.resolve())]
+    assert lines == ["PySide6_Essentials~=6.12.1", str(wheel.resolve())]
     code = [
         line
         for line in (BUILD_DIR / "build_appimage.sh").read_text().splitlines()
@@ -271,7 +273,7 @@ def test_requirements_pins_match_dependencies_md() -> None:
 
     Expressed with `~=` (no shell-special chars) but equivalent to the
     pyproject.toml / DEPENDENCIES.md bounds:
-      PySide6 ~=6.11.1  ==  >=6.11.1,<6.12    tomli-w ~=1.0  ==  >=1.0,<2.0
+      PySide6_Essentials ~=6.12.1  ==  >=6.12.1,<6.13    tomli-w ~=1.0  ==  >=1.0,<2.0
 
     **PySide6's floor is DERIVED from `pyproject.toml`, not written out here.** It was
     the literal `PySide6~=6.7` until 2026-08-18, when the pin moved to
@@ -284,10 +286,10 @@ def test_requirements_pins_match_dependencies_md() -> None:
     same floor, using the `~=` spelling the file is required to use.
     """
     text = (RECIPE_DIR / "requirements.txt").read_text()
-    pyside_floor = _declared_floor("PySide6")
-    assert f"PySide6~={pyside_floor}" in text, (
-        f"the AppImage recipe must pin PySide6~={pyside_floor} to match "
-        f"pyproject.toml; it says {_recipe_spec(text, 'PySide6')!r}"
+    pyside_floor = _declared_floor("PySide6_Essentials")
+    assert f"PySide6_Essentials~={pyside_floor}" in text, (
+        f"the AppImage recipe must pin PySide6_Essentials~={pyside_floor} to match "
+        f"pyproject.toml; it says {_recipe_spec(text, 'PySide6_Essentials')!r}"
     )
     assert "musicbrainzngs==0.7.1" in text
     assert "tomli-w~=1.0" in text

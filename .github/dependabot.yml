@@ -97,7 +97,9 @@ updates:
         patterns:
           - "*"
         exclude-patterns:
-          - "PySide6"
+          # Qt by both spellings: pyproject's, and the one PyPI's rules make of it.
+          - "PySide6_Essentials"
+          - "pyside6-essentials"
           - "sigstore"
           - "numpy"
           - "ruff"

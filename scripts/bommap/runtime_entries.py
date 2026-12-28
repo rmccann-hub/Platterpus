@@ -56,7 +56,7 @@ def _runtime_entries() -> list[Entry]:
     pyside = next(
         _requirement(d)
         for d in _strings(project["dependencies"])
-        if _normalise(_requirement(d)[0]) == "pyside6"
+        if _normalise(_requirement(d)[0]) == "pyside6-essentials"
     )
     os_classifiers = sorted(
         c for c in classifiers if c.startswith("Operating System ::")
@@ -133,12 +133,12 @@ def _runtime_entries() -> list[Entry]:
             ),
             used_in=("every window and dialog (through PySide6)",),
             enforced_in=(
-                "pyproject.toml [project].dependencies (PySide6)",
-                "build/python-appimage/requirements.txt (PySide6)",
+                "pyproject.toml [project].dependencies (PySide6_Essentials)",
+                "build/python-appimage/requirements.txt (PySide6_Essentials)",
             ),
             external_refs=(("website", "https://www.qt.io/", ""),),
             properties=((_P + "version-basis", "the PySide6 constraint"),),
-            required_by=("pypi:pyside6",),
+            required_by=("pypi:pyside6-essentials",),
         ),
         Entry(
             ref="runtime:linux",

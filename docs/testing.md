@@ -289,7 +289,7 @@ tiers. "I added a happy-path test" is not done.
    `PLATTERPUS_TEST_COUNT_FILE=<file> pytest --collect-only -q
    --ignore=tests/test_ui_conformance.py` (2026-12-28: a count that left the
    `--ignore` out was 40 too high, and failed #713).
-5. **Version matrix.** CI runs the suite on every supported Python (3.12–3.14;
+5. **Version matrix.** CI runs the suite on every supported Python (3.12–3.15;
    3.11 until 2026-11-02, `PLANNING.md` KDD-46),
    each leg in parallel (`pytest -n auto`). The coverage floor runs on the 3.14
    leg only (2026-09-26), because its `sys.monitoring` tracer is the fast one;
@@ -5291,7 +5291,7 @@ unchanged default branch first, never work around the guard, and let CI judge.
   a verdict through a pipe; if you do pipe something, read the status with `${PIPESTATUS[0]}` or
   `set -o pipefail`. (What it refuses, and why it exists: `docs/testing.md` §7.)
 - `pytest` from repo root (no env vars needed — `pyproject.toml` sets `pythonpath = ["src"]`)
-- **What CI enforces:** every test on a **Python 3.12–3.14 matrix**, each leg in parallel
+- **What CI enforces:** every test on a **Python 3.12–3.15 matrix**, each leg in parallel
   (`pytest -n auto`, pytest-xdist), and branch coverage with a hard floor —
   `--cov=platterpus --cov-report=term-missing --cov-fail-under=93` — **on the 3.14 leg**
   (maintainer, 2026-09-26: 3.14's `sys.monitoring` tracer is the fast one, and 3.11–3.13 paid most

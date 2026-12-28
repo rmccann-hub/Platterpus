@@ -64,7 +64,7 @@ def _python_runtime_entries() -> list[Entry]:
                 ref=f"pypi:{norm}",
                 category="python-runtime",
                 name=name,
-                cdx_type="framework" if norm == "pyside6" else "library",
+                cdx_type="framework" if norm == "pyside6-essentials" else "library",
                 version=exact,
                 constraint=constraint,
                 purl=f"pkg:pypi/{norm}" + (f"@{exact}" if exact else ""),
@@ -81,7 +81,7 @@ def _python_runtime_entries() -> list[Entry]:
 #: What each runtime package is FOR. The package list itself comes from
 #: pyproject; an entry missing here gets an empty description, never a guess.
 _PYTHON_PURPOSE: Final[dict[str, str]] = {
-    "pyside6": "Qt for Python: the whole GUI.",
+    "pyside6-essentials": "Qt for Python: the whole GUI. Imported as `PySide6`.",
     "musicbrainzngs": (
         "MusicBrainz client, behind the MusicBrainzClient adapter (Critical "
         "rule #1; unmaintained upstream)."

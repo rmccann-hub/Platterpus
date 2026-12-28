@@ -56,6 +56,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **Platterpus is much smaller to download, and its window toolkit is the current one** (TASKS R101 and R516). It is built on Qt 6.12, supported until 2031; 6.11 ends in March. And it carries only the part of Qt it uses: the old way brought a whole web browser along that nothing opened. It also runs on Python 3.15 now.
 - **The AppImage is built on a newer machine, and what it needs of yours is now read from the finished file** (TASKS R450). GitHub is retiring the old one. Nothing changes for you: each build is refused if any part of it would need a newer system library (glibc) than 2.34, which is what it needed before.
 - **The packages inside the AppImage are the newest of 2026-12-21** (the weekly update, with the newer tool that writes the list, TASKS R451): three move by a small step, urllib3 2.8.1, markdown-it-py 4.4.0 and platformdirs 4.16.0.
 - **For contributors: ShellCheck 0.12 checks the shell scripts and mypy 2.5 the types** (TASKS R451; 0.11 and 2.4 before). The three lines ShellCheck named in the scripts and the seven it named in the workflows are fixed; mypy named none. The colour checks measure with grey letter edges on every machine.

@@ -77,7 +77,11 @@ SOURCE_ROOTS: Final[tuple[str, ...]] = ("src", "tests", "scripts")
 #: only while ``pyproject.toml`` declares its distribution, and
 #: ``test_every_alias_is_needed_and_declared`` refuses a row the normalisation
 #: already covers, a row for an undeclared distribution, and ``pyyaml``.
-IMPORT_NAME_ALIASES: Final[dict[str, str]] = {"cyclonedx-python-lib": "cyclonedx"}
+#: ``PySide6_Essentials`` installs the ``PySide6`` module (TASKS R516, 2026-12-28).
+IMPORT_NAME_ALIASES: Final[dict[str, str]] = {
+    "cyclonedx-python-lib": "cyclonedx",
+    "pyside6_essentials": "pyside6",
+}
 
 #: First-party names that are never declared because they are ours. ``platterpus`` is
 #: the package under test; ``conftest`` is pytest's own; test modules import each
@@ -236,7 +240,7 @@ def test_the_declared_set_is_read_from_pyproject_and_normalised() -> None:
     """
     declared = _declared_distributions()
     assert declared, "pyproject.toml declares no dependencies at all — parse failure?"
-    for expected in ("pyside6", "musicbrainzngs", "pytest", "tomli-w"):
+    for expected in ("pyside6_essentials", "musicbrainzngs", "pytest", "tomli-w"):
         assert expected in declared, (
             f"`{expected}` is declared in pyproject.toml but did not survive parsing "
             f"— the requirement split is wrong, and a broken declared set makes the "

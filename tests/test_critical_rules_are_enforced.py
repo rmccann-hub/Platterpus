@@ -4115,7 +4115,8 @@ _OVERSIZE_TOOLING: Final[dict[str, int]] = {
     ".claude/hooks/audio_guard.py": 634,  # +2 2026-10-27: encoding="utf-8" beside text=True (follow-up review item 5)
     # **320 -> 326** (2026-10-05): `_REQUIREMENT` rewritten greedy, linear rather
     # than quadratic on a run of spaces, with the five lines saying why it is shaped so.
-    "scripts/bommap/reading.py": 326,
+    # 326 -> 333 (2026-12-28, TASKS R516: PySide6_Essentials is imported as PySide6)
+    "scripts/bommap/reading.py": 333,
     "scripts/bommap/render.py": 359,
     "scripts/bommap/ripper_entries.py": 333,  # 340 -> 333 (2026-12-14, TASKS R241): upstream's address is read from `deps/fork_source.py`, not parsed out of the retired colon kit's setup script.
     # **381 -> 387** (2026-12-02): `journalctl`, an optional read-only host tool on the owner's word that day, and `eject`'s second use, the drive-cap test's tray cycle; each tool's note lives in this one table.

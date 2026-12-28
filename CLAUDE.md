@@ -255,7 +255,7 @@ This section wins wherever the generic SOP differs; the full text as it stood on
 ### Test commands
 
 - **`python3 scripts/check.py` — run this, not an ad-hoc pipeline.** Every gate CI runs (`lint`, `format`, `types`, `tests` + coverage floor), each one's **real** exit code, full output in `.check-logs/`; `--only lint types`, `--no-coverage`. Never read a verdict through a pipe; use `${PIPESTATUS[0]}` or `set -o pipefail` (`docs/testing.md` §7).
-- `pytest` from repo root (`pyproject.toml` sets `pythonpath = ["src"]`). CI runs 3.12–3.14 with `-n auto`, the coverage floor (`--cov-fail-under=93`, ratchets up, never down) on 3.14, and a collected-tests floor (`tests/collected-tests-baseline.txt`, raised in the change that adds tests).
+- `pytest` from repo root (`pyproject.toml` sets `pythonpath = ["src"]`). CI runs 3.12–3.15 with `-n auto`, the coverage floor (`--cov-fail-under=93`, ratchets up, never down) on 3.14, and a collected-tests floor (`tests/collected-tests-baseline.txt`, raised in the change that adds tests).
 - Property-based tests: `pytest tests/test_parsers_property.py`.
 - **Prove a test isn't vacuous:** `python3 scripts/revert_probe.py <spec.json>` (`detected` / `VACUOUS` / `REFUSED` / `NO EVIDENCE`; spec format in its docstring).
 - **Judge a commit's checks:** `python3 scripts/pr_steward.py --pr <N>` or `--sha <merge sha> [--logs]` (the `steward` skill); after every merge, judge `main`'s merge commit.

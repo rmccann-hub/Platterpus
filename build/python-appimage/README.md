@@ -120,7 +120,7 @@ PyPI or a mirror serving a swapped artifact for a pinned version), by a
    with `uv pip compile --generate-hashes` **for the AppImage's own target**, not
    the machine it runs on: CPython 3.14 (the interpreter python-appimage bundles,
    `APPIMAGE_PYTHON`, held equal to `build_appimage.sh`'s default by the test) on
-   `manylinux_2_34_x86_64` (PySide6 6.11's glibc floor, the lowest that resolves).
+   `manylinux_2_34_x86_64` (PySide6 6.12's glibc floor, the lowest that resolves).
    Each `name==version` carries the sha256 of every file PyPI publishes for it.
    The header names the target. The local `platterpus` wheel is intentionally
    *not* locked (built here every commit; pinned by `SOURCE_DATE_EPOCH` instead).

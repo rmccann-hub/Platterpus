@@ -963,7 +963,7 @@ What each file that is not a package module is for, as §1's tree said beside it
 
 **`.github/workflows/`**
 
-- `.github/workflows/ci.yml` — NINE gating jobs: test (3.12-3.14 + coverage floor), lint, typecheck, changelog, media-guard, pip-audit, gitleaks, sbom, tests-touched. tests-touched is GATING since 2026-08-20 (this line called it advisory until 2026-09-13, and omitted gitleaks and sbom entirely) *(2026-12-21: twelve gating jobs since 2026-11-02, with lock-check and lock-install (2026-10-28) and ui-conformance (2026-11-02); the required checks are read live from the default-branch ruleset, `docs/architecture.md` §5)*
+- `.github/workflows/ci.yml` — NINE gating jobs: test (3.12-3.15 + coverage floor), lint, typecheck, changelog, media-guard, pip-audit, gitleaks, sbom, tests-touched. tests-touched is GATING since 2026-08-20 (this line called it advisory until 2026-09-13, and omitted gitleaks and sbom entirely) *(2026-12-21: twelve gating jobs since 2026-11-02, with lock-check and lock-install (2026-10-28) and ui-conformance (2026-11-02); the required checks are read live from the default-branch ruleset, `docs/architecture.md` §5)*
 - `.github/workflows/appimage.yml` — build + smoke-test the AppImage (push to main; on-demand per branch)
 - `.github/workflows/mutation.yml` — weekly non-gating mutation sweep via scripts/mutation_sweep.py (OURS, not mutmut, since 2026-09-05 — rule #11 applied to a signal: swapping one external mutator for another keeps the failure mode). One matrix leg per trust-bearing module — 15 targets (verdict, ctdb/, parsers/, eac_log_export, cyanrip_backend, handshake_approval, naming, rig_check, ripper_identity, settings_validation); the matrix is the authority
 - `.github/workflows/release.yml` — tag- or dispatch-driven: build AppImage + attach to a GitHub Release
@@ -2685,7 +2685,7 @@ installer into a root shell; it tells the user how to install it (1.2). The publ
 jobs keep no pip cache (1.3), no checkout keeps its token (1.4), a release must be on
 `main` (1.5), and the tag is annotated (2.8). CI gained a commit-subject check (2.9), a
 coverage floor of 93 (2.11), a test-count floor (2.12) and concurrency rules (2.7).
-Python 3.15 is not in the matrix, because PySide6 6.11 declares `<3.15` (2.10). The
+Python 3.15 was not in the matrix, because PySide6 6.11 declares `<3.15` (2.10); it is since 2026-12-28, with 6.12 (TASKS R101). The
 accessibility gate measures in one named font (3.1). The rest is in `CHANGELOG.md`.
 
 **Next run.** The standard's trigger was *before the next release*, and 18 tags passed
@@ -2707,7 +2707,7 @@ Arch) ship 3.13 or newer. Ubuntu 24.04 LTS ships 3.12.
 
 **Decision (the owner's, answering "Drop 3.11 (Recommended)").** `requires-python` is
 `>=3.12`; ruff's `target-version`, mypy's `python_version` and the lock generator's tool
-floor follow it; CI's matrix is 3.12 to 3.14, and every tool job runs 3.12; numpy is
+floor follow it; CI's matrix is 3.12 to 3.15 (3.15 since 2026-12-28), and every tool job runs 3.12; numpy is
 `>=2.5.4,<2.6` in pyproject and `~=2.5.4` in the AppImage recipe. `CLAUDE.md`'s locked
 Stack line changes on that answer. The CTDB localisation tests, the reason numpy is
 minor-pinned, ran against 2.5.4 on 3.12 before the change merged: 292 passed. Python 3.14 in

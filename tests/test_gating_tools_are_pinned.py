@@ -404,7 +404,7 @@ APPIMAGE_REQUIREMENTS: Final[Path] = (
 #: An entry leaving this set means someone decided a dependency may float again, and
 #: that is a decision worth a commit message.
 MINOR_PINNED_RUNTIME: Final[dict[str, str]] = {
-    "PySide6": (
+    "PySide6_Essentials": (
         "6.11.2 dropped the StandardKey bindings for Quit and Preferences, shipping "
         "menu items with no keyboard shortcut"
     ),
@@ -492,22 +492,19 @@ def test_the_shipped_pin_matches_the_declared_pin() -> None:
         )
 
 
-def test_the_pin_admits_both_wheels_we_actually_tested() -> None:
+def test_the_pin_admits_the_tested_wheel_and_the_next_patch() -> None:
     """Non-triviality with a floor, and a guard against over-tightening.
 
     A pin narrow enough to exclude a version we verified would be a different
-    mistake: 6.11.1 is what runs locally and 6.11.2 is what CI installs, and the
-    whole point of the exercise was that BOTH are known-good. An `==6.11.1` would
-    satisfy the minor-bound test above and quietly forfeit Qt's patch releases.
+    mistake: an `==6.12.1` would satisfy the minor-bound test above and quietly
+    forfeit Qt's patch releases. 6.12.1 is what the whole suite ran on (2026-12-28,
+    TASKS R101) and what the locks install; 6.12.2 stands for the patch release that
+    must get in without a commit here.
     """
-    floor, ceiling = _bounds(_runtime_spec("PySide6"))
-    for tested in ((6, 11, 1), (6, 11, 2)):
-        assert floor <= tested, (
-            f"the pin's floor {floor} excludes {tested}, a wheel we verified green"
-        )
-        assert tested[:2] < ceiling, (
-            f"the pin's ceiling {ceiling} excludes {tested}, a wheel we verified green"
-        )
+    floor, ceiling = _bounds(_runtime_spec("PySide6_Essentials"))
+    for tested in ((6, 12, 1), (6, 12, 2)):
+        assert floor <= tested, f"the pin's floor {floor} excludes {tested}"
+        assert tested[:2] < ceiling, f"the pin's ceiling {ceiling} excludes {tested}"
 
 
 # --- The tools the PyPI publish runs, in the job holding `id-token: write` ------

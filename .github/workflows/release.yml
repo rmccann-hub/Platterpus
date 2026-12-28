@@ -152,6 +152,7 @@ jobs:
           test (py3.12)
           test (py3.13)
           test (py3.14)
+          test (py3.15)
           ui-conformance
           lint
           typecheck

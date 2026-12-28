@@ -48,7 +48,7 @@ UI_DIR: Path = REPO_ROOT / "src" / "platterpus" / "ui"
 if str(REPO_ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from diagramgen import catalogue, guide, window_parts  # noqa: E402 — after the path insert
+from diagramgen import catalogue, guide, window_parts, workflow  # noqa: E402 — after the path insert
 
 #: Floor: the five pictures R314 and R316 asked for. A catalogue emptied by
 #: mistake must not pass every sweep below by finding nothing.
@@ -73,6 +73,22 @@ def test_the_committed_diagrams_are_the_generator_s_output() -> None:
     assert _emitter().main(["--check"]) == 0, (
         "a diagram is stale: run python3 scripts/emit_diagrams.py"
     )
+
+
+def test_the_coverage_leg_is_the_one_ci_names() -> None:
+    """REGRESSION (2026-12-28, TASKS R101): it was taken for the newest Python, so a
+    new leg in the matrix moved the floor in the picture and not in CI."""
+    ci = (
+        '        python-version: ["3.12", "3.14", "3.15"]\n'
+        "        include:\n"
+        '          - python-version: "3.14"\n'
+        "            coverage: true\n"
+    )
+    assert workflow.ci_pythons(ci) == (["3.12", "3.14", "3.15"], "3.14")
+    with pytest.raises(ValueError, match="one coverage leg"):
+        workflow.ci_pythons(ci.replace("coverage: true", "coverage: false"))
+    with pytest.raises(ValueError, match="not in its matrix"):
+        workflow.ci_pythons(ci.replace('"3.14", ', ""))
 
 
 def test_the_check_catches_a_hand_edit_in_a_copy(tmp_path: Path) -> None:

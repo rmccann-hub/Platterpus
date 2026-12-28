@@ -276,7 +276,7 @@ echo "[2/3] Building AppImage via python-appimage…"
 # appearing. 3.14 since 2026-11-02 (TASKS R100, on the owner's word that day;
 # 3.12 before, which has had security fixes only since April 2025): it still
 # gets bug fixes, CI runs the whole suite and the coverage gate on it, and
-# PySide6 6.11 and numpy 2.5 ship wheels for it. Override via
+# PySide6 6.12 and numpy 2.5 ship wheels for it. Override via
 # PLATTERPUS_PYTHON_VERSION if a future bump is wanted.
 PLATTERPUS_PYTHON_VERSION="${PLATTERPUS_PYTHON_VERSION:-3.14}"
 echo "Bundling CPython $PLATTERPUS_PYTHON_VERSION (python-appimage base)."

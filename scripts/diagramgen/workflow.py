@@ -165,13 +165,21 @@ def release_workflow(alt: str) -> Picture:
     return pic
 
 
-def _ci_pythons() -> list[str]:
-    """The ``test`` job's Python versions, from ``ci.yml``'s matrix."""
-    text = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+def ci_pythons(text: str) -> tuple[list[str], str]:
+    """The ``test`` job's Python versions and the one that measures coverage.
+
+    Both from ``ci.yml``'s own text. The coverage leg was taken for the newest version
+    until 2026-12-28, which was true only while it was: with 3.15 in the matrix the
+    picture would have put the floor on a leg that does not measure it (TASKS R101).
+    """
     found = re.search(r"python-version:\s*\[([^\]]+)\]", text)
-    if found is None:
-        raise ValueError("ci.yml has no python-version matrix")
-    return [v.strip().strip("\"'") for v in found.group(1).split(",")]
+    legs = re.findall(r'- python-version: "([^"]+)"\n\s+coverage: true', text)
+    if found is None or len(legs) != 1:
+        raise ValueError("ci.yml has no python-version matrix with one coverage leg")
+    pythons = [v.strip().strip("\"'") for v in found.group(1).split(",")]
+    if legs[0] not in pythons:
+        raise ValueError(f"ci.yml measures coverage on {legs[0]}, not in its matrix")
+    return pythons, legs[0]
 
 
 def where_tests_run(alt: str) -> Picture:
@@ -183,7 +191,9 @@ def where_tests_run(alt: str) -> Picture:
         "check.py runs the gates of CI's lint, typecheck and test jobs, each exit code read",
     )
     baseline = _file("tests/collected-tests-baseline.txt")
-    pythons = _ci_pythons()
+    pythons, coverage_leg = ci_pythons(
+        (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    )
     gates = check._build_gates(set(), coverage=True)
     col_w = (WIDTH - 80) / 3
     xs = (20.0, 40.0 + col_w, 60.0 + 2 * col_w)
@@ -201,7 +211,7 @@ def where_tests_run(alt: str) -> Picture:
     ci = (
         Step(
             f"test, on Python {', '.join(pythons)}",
-            f"Coverage floor {check.COVERAGE_FLOOR}% on the {pythons[-1]} leg; a leg "
+            f"Coverage floor {check.COVERAGE_FLOOR}% on the {coverage_leg} leg; a leg "
             f"that collects fewer tests than {baseline} names fails.",
         ),
         Step("ui-conformance", "The window matrix, once, on its own."),
