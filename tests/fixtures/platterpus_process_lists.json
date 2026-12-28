@@ -1,0 +1,69 @@
+{
+  "made_by": "2026-12-28 (TASKS R198). The first five were read back from running programs: a stand-in packed as an AppImage by the build's own packer (appimagetool 1.9.1), whose start line is the last line of build/python-appimage/entrypoint.sh and whose Python only sleeps. It was not the released AppImage. That start script, run by itself over the same folders, gave the same words. The folders and the renamed file are made up; the last two lists were written by hand.",
+  "cases": [
+    {
+      "name": "started from a terminal by its full path",
+      "open": [18221],
+      "processes": {
+        "18221": ["/tmp/.mount_platteNiCkBP/opt/python3.14/bin/python3.14", "-m", "platterpus"],
+        "18227": ["/opt/apps/platterpus-x86_64.AppImage"]
+      }
+    },
+    {
+      "name": "a scripted run, started from its own folder",
+      "open": [19370],
+      "processes": {
+        "19370": ["/tmp/.mount_plattehcAIMe/opt/python3.14/bin/python3.14", "-m", "platterpus", "--run-script", "fullacceptance"],
+        "19374": ["./platterpus-x86_64.AppImage", "--run-script", "fullacceptance"]
+      }
+    },
+    {
+      "name": "started again by the app after an update",
+      "open": [20111],
+      "processes": {
+        "20111": ["/tmp/.mount_platteNndEbp/opt/python3.14/bin/python3.14", "-m", "platterpus"],
+        "20116": ["/opt/apps/platterpus-x86_64.AppImage"]
+      }
+    },
+    {
+      "name": "unpacked and run, on a computer without FUSE",
+      "open": [21019],
+      "processes": {
+        "20987": ["/opt/apps/platterpus-x86_64.AppImage"],
+        "21019": ["/tmp/appimage_extracted_8e48fa3eda9de80958ac5427f55dca67/opt/python3.14/bin/python3.14", "-m", "platterpus"]
+      }
+    },
+    {
+      "name": "a file that a launcher renamed, which the old search missed",
+      "open": [21904],
+      "processes": {
+        "21904": ["/tmp/.mount_platteHPdFjK/opt/python3.14/bin/python3.14", "-m", "platterpus"],
+        "21910": ["/opt/apps/platterpus.appimage"]
+      }
+    },
+    {
+      "name": "two copies, one of them installed from source in a folder with a space",
+      "open": [310, 402],
+      "processes": {
+        "310": ["/tmp/.mount_platteNiCkBP/opt/python3.14/bin/python3.14", "-m", "platterpus"],
+        "311": ["/opt/apps/platterpus-x86_64.AppImage"],
+        "402": ["/opt/my work/.venv/bin/python", "/opt/my work/.venv/bin/platterpus"]
+      }
+    },
+    {
+      "name": "none open, and everything here has the name in it",
+      "open": [],
+      "processes": {
+        "2": [],
+        "501": ["grep", "-r", "python3 -m platterpus", "."],
+        "502": ["bash", "-c", "python3 -m platterpus --version"],
+        "503": ["bash", "/opt/platterpus/drivetest.sh", "probe"],
+        "504": ["python3", "/opt/platterpus/scripts/lap_turn.py"],
+        "505": ["python3", "-m", "platterpus_tools"],
+        "506": ["nano", "/opt/platterpus/platterpus"],
+        "507": ["/usr/local/bin/cyanrip", "--consumer", "platterpus/0.7.143"],
+        "508": ["/opt/apps/platterpus-x86_64.AppImage"]
+      }
+    }
+  ]
+}

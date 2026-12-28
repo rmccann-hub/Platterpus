@@ -217,11 +217,45 @@ install_tools() {
   inbox sudo dnf install -y sg3_utils cdrdao strace
 }
 
-# The Platterpus processes running now, one line, home folder shortened: pid,
-# how long it has run, and its command line, so a stop names WHICH copy is open.
+# THE ONE RULE FOR "IS PLATTERPUS OPEN?" (TASKS R198). Prints the number of each
+# Platterpus process, one a line; prints nothing when none is open. A rig script that
+# has to know copies this function as it is: tests/test_rig_scripts_find_the_app.py
+# refuses any other way of asking.
+#
+# It does NOT look for the AppImage's name, because the program itself does not carry
+# it. The AppImage mounts itself and starts its own Python, so the window is
+#   /tmp/.mount_platteXXXXXX/opt/python3.14/bin/python3.14 -m platterpus
+# and the only line with the AppImage's name in it is the small process that keeps the
+# mount, spelled however it was started. On 2026-11-24 round42run.sh looked for that
+# name (`platterpus.*AppImage`), found nothing and began a run of many hours beside a
+# window that had been open since the evening before.
+#
+# So it reads what each process was started with, word by word, from /proc: a Python
+# whose next two words are `-m platterpus`, or whose next word is a program called
+# `platterpus` (an install from source). A search for the name, an editor with one of
+# our files open, or this script in a folder called platterpus is none of those.
+platterpus_pids() {
+  local file words program
+  for file in "${PLATTERPUS_PROC:-/proc}"/[0-9]*/cmdline; do
+    words=()
+    # A process can end between the list and the read; its file is gone, so skip it.
+    { mapfile -d '' -t words < "$file"; } 2>/dev/null || continue
+    program="${words[0]:-}"
+    case "${program##*/}" in python|python[0-9]*) ;; *) continue ;; esac
+    program="${words[1]:-}"
+    if [ "$program ${words[2]:-}" = "-m platterpus" ] || [ "${program##*/}" = "platterpus" ]; then
+      file="${file%/cmdline}"
+      echo "${file##*/}"
+    fi
+  done
+}
+
+# Those processes in one line, home folder shortened: pid, how long it has run, and
+# its command line, so a stop names WHICH copy is open.
 app_processes() {
   local pids
-  pids="$(pgrep -d, -f "platterpus-x86_64.AppImage" 2>/dev/null)" || { echo "none"; return 0; }
+  pids="$(platterpus_pids | paste -sd, -)"
+  [ -n "$pids" ] || { echo "none"; return 0; }
   ps -o pid=,etime=,args= -p "$pids" 2>/dev/null | sed "s|$HOME|~|g" | tr '\n' ';'
 }
 
@@ -234,7 +268,7 @@ app_processes() {
 # after the wait, and the stop now names it.
 wait_app_closed() {
   local waited=0 limit="${DRIVETEST_APP_CLOSE_WAIT:-120}"
-  while pgrep -f "platterpus-x86_64.AppImage" >/dev/null 2>&1; do
+  while [ -n "$(platterpus_pids)" ]; do
     [ "$waited" -ge "$limit" ] && return 1
     [ "$waited" -eq 0 ] && say "Platterpus is still running; waiting up to ${limit} s for it to close"
     sleep 5
