@@ -51,8 +51,9 @@ def test_mp3_transcode_writes_sibling_and_keeps_flac(tmp_path: Path) -> None:
     assert (tmp_path / "02 - B.mp3").read_bytes() == b"mp3data"
     assert a.read_bytes() == b"FLACdata"  # FLAC kept
     assert not (tmp_path / "01 - A.mp3.transcode.tmp").exists()
-    # The MP3 argv uses libmp3lame VBR and carries metadata + cover art.
-    argv = seen[0]
+    # The MP3 argv uses libmp3lame VBR and carries metadata + cover art. Found by
+    # its input: files are made several at once (R469), so either may start first.
+    (argv,) = [argv for argv in seen if str(a) in argv]
     assert "libmp3lame" in argv
     assert argv[argv.index("-q:a") + 1] == "0"  # VBR quality passthrough
     assert "-map_metadata" in argv and "-c:v" in argv  # tags + cover

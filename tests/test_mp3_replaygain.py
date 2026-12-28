@@ -153,7 +153,9 @@ class _FakeFfmpeg:
         return ToolRun(exit_code=0, output="", argv=tuple(argv))
 
     def retags(self) -> list[list[str]]:
-        return [argv for argv in self.calls if "null" not in argv]
+        """The retag calls in file order: several run at once, in any order (R469)."""
+        calls = [argv for argv in self.calls if "null" not in argv]
+        return sorted(calls, key=lambda argv: argv[argv.index("-i") + 1])
 
 
 def _metadata(argv: list[str]) -> dict[str, str]:
