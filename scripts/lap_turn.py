@@ -32,8 +32,10 @@ import subprocess
 import sys
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
+from zoneinfo import ZoneInfo
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 OUR_REF: Final[str] = "origin/main"
@@ -191,7 +193,11 @@ REPOS: Final[dict[str, str]] = {
 }
 
 
-def turn_line(turn: Turn, me: str = "platterpus") -> str:
+#: What the HANDOFF block calls each side (``lap-format.md`` §7).
+_SHORT: Final[dict[str, str]] = {"platterpus": "platterpus", "cyanrip-fork": "fork"}
+
+
+def turn_line(turn: Turn, me: str = "platterpus", now: datetime | None = None) -> str:
     """The HANDOFF block's first line: whose turn it is, said from ``me``'s side.
 
     **Why this exists (the owner, 2026-11-13):** *"round x lap y goes to repo z,
@@ -199,43 +205,59 @@ def turn_line(turn: Turn, me: str = "platterpus") -> str:
     should be clear on first line of handshake text"*. Computed from the laps'
     own headers, never typed from memory, so the line cannot say a turn the
     record does not. A lap of ours written and held is still ours to send: the
-    other side cannot read it until it is released.
+    other side cannot read it until it is released. The words are the ones both
+    sides agreed (``lap-format.md`` §7; the owner's yes, 2026-12-28).
     """
-    them = _other(me)
+    now = now or datetime.now(UTC)
+    there = now.astimezone(ZoneInfo("America/New_York"))
+    opening = (
+        f"HANDOFF from {_SHORT[me]}, {there:%-I:%M %p %Z} "
+        f"({now.astimezone(UTC):%H:%M} UTC): "
+    )
+    return opening + _whose_turn(turn, me)
+
+
+def _whose_turn(turn: Turn, me: str) -> str:
+    """``my turn to send|wait. Round n lap n <what became of it>; expecting …``."""
+    their_place = REPOS[_other(me)]
+    last = turn.last
     held_mine = [lap for lap in turn.held if lap.author == me]
     if held_mine:
         lap = held_mine[-1]
-        return (
-            f"MY TURN TO SEND: round {lap.round} lap {lap.lap} is written and held; "
-            f"it goes to {REPOS[them]} once released, expecting round {lap.round} "
-            f"lap {lap.lap + 1} back."
+        # Our GO after theirs ends the round, so what comes back is the next one's.
+        closes = (
+            last is not None
+            and last.round == lap.round
+            and lap.verdict == last.verdict == "GO"
         )
-    last = turn.last
+        back = f"{lap.round + 1} lap 1" if closes else f"{lap.round} lap {lap.lap + 1}"
+        return (
+            f"my turn to send. Round {lap.round} lap {lap.lap} is written and held, "
+            f"for {their_place}; expecting round {back}."
+        )
     if last is None or turn.next_holder is None or turn.next_number is None:
         where = (
-            f"round {last.round} lap {last.lap} by {last.author}"
+            f"Round {last.round} lap {last.lap}, by {last.author}, is the last"
             if last is not None
-            else "no released lap"
+            else "No lap is released"
         )
-        return f"NEITHER SIDE'S TURN IS NAMED: {where}; its NEXT-LAP says {turn.next_text!r}."
+        return (
+            f"neither side's turn is named. {where}; its NEXT-LAP says "
+            f"{turn.next_text!r}."
+        )
     number = last.round if turn.next_round is None else turn.next_round
-    closed = f"round {last.round} is closed; " if number != last.round else ""
+    closed = number != last.round
     if turn.next_holder == me:
+        after = f" now that round {last.round} is closed" if closed else ""
         return (
-            f"MY TURN TO SEND: {closed}round {number} lap {turn.next_number} goes to "
-            f"{REPOS[them]}, expecting round {number} lap {turn.next_number + 1} back."
+            f"my turn to send. Round {number} lap {turn.next_number} goes to "
+            f"{their_place}{after}; expecting round {number} lap {turn.next_number + 1}."
         )
-    if closed:
-        return (
-            f"MY TURN TO WAIT: {closed}expecting round {number} lap "
-            f"{turn.next_number} from {REPOS[them]}, which opens it."
-        )
+    fate = f"went to {their_place}" if last.author == me else f"came from {their_place}"
+    fate += f" and closed round {last.round}" if closed else ""
     return (
-        f"MY TURN TO WAIT: round {last.round} lap {last.lap} went to {REPOS[them]}, "
-        f"expecting round {last.round} lap {turn.next_number} back."
-        if last.author == me
-        else f"MY TURN TO WAIT: expecting round {last.round} lap {turn.next_number} "
-        f"from {REPOS[them]}."
+        f"my turn to wait. Round {last.round} lap {last.lap} {fate}; "
+        f"expecting round {number} lap {turn.next_number}."
     )
 
 

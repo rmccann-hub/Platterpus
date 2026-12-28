@@ -171,8 +171,7 @@ Operator's instruction of 2026-10-14; the full text (the eight Diagnostics keys,
 - **A handoff prompt at the end of every reply** that releases a lap, pushes to evidence, merges a pull request the other side needs, or needs something from anyone — this block, filled in, nothing after it; the first line is copied from `lap_turn.py`'s `turn_line`, never typed:
 
 ```
-MY TURN TO SEND|MY TURN TO WAIT: round <x> lap <y> goes to <repo branch>, expecting round <a> lap <b> back
-HANDOFF from <platterpus|fork>, <UTC time>
+HANDOFF from <platterpus|fork>, <US Eastern time> (<UTC time>): my turn to <send|wait>. Round <n> lap <n> <what became of it>; expecting round <n> lap <n>.
 DONE: <one line: what happened>
 READ: <repo> <branch> <path, PR or evidence commit> at <commit>
 NEXT: <one line: what the reader should do now, or "nothing, for information">
@@ -211,7 +210,7 @@ If `PLANNING.md` and the brief conflict, the brief **as amended by the maintaine
 
 ## Project operations
 
-*Commands, paths, and the rules that bite. Terse; the reasons live where each pointer says.*
+*Commands, paths, and the rules that bite; the reasons live where each pointer says.*
 
 ### Build commands
 

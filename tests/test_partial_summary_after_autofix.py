@@ -22,8 +22,14 @@ the one that bypassed it.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
+import pytest
+
+from platterpus.parsers.cyanrip_log import parse_cyanrip_log
+from platterpus.parsers.rip_log import RipLog
 from platterpus.rip_report import _final_partial_summary
 from platterpus.verdict import accuraterip_counts
 
@@ -371,3 +377,68 @@ def test_the_real_full_run_log_agrees_with_its_own_tally() -> None:
     assert "1 of 14" in summary
     assert "does not agree" not in summary
     assert "matched 1 of those 2 tracks in full" in summary
+
+
+# --- a row is not a match (TASKS R506) -----------------------------------------
+
+_GOLDEN = Path(__file__).parent / "fixtures/cyanrip_fork_golden_reference_r47_dot40.log"
+_ROW = re.compile(
+    r"  AccurateRip:   disabled\n    AccurateRip v1:  (\w+)\n"
+    r"    AccurateRip v2:  (\w+)\n    AccurateRip 450: \w+\n"
+)
+_MISSED = (
+    "  AccurateRip:   disc found in database (max confidence: 29)\n"
+    "    AccurateRip v1:  AAAA1111 (not found, either a new pressing, or bad rip)\n"
+    "    AccurateRip v2:  BBBB2222 (not found, either a new pressing, or bad rip)\n"
+)
+_ONE_FRAME = _MISSED + (
+    "    AccurateRip 450: 57033EE7 (matches AccurateRip, confidence 28, one frame "
+    "only; whole-track checksums not found)\n"
+)
+_VERIFIED = (
+    "  AccurateRip:   disc found in database (max confidence: 29)\n"
+    "    AccurateRip v1:  AAAA1111 (accurately ripped, confidence 29)\n"
+    "    AccurateRip v2:  BBBB2222\n"
+)
+
+
+def _log_with(*blocks: str) -> RipLog:
+    """The fork's own reference log, its tracks' AccurateRip blocks replaced."""
+    text = _GOLDEN.read_text(encoding="utf-8")
+    left = iter(blocks)
+    text, replaced = _ROW.subn(lambda _found: next(left), text, count=len(blocks))
+    assert replaced == len(blocks)
+    tally = f"Tracks matched on one frame only: 1/{len(blocks)}\n"
+    return parse_cyanrip_log(text.replace("Paranoia status", tally + "Paranoia status"))
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        # round44fullwholedisc.log, track 13 of 18, whose tally of 7 was right.
+        _MISSED + "    AccurateRip 450: 28FA9474 (not found)\n",
+        _MISSED + "    AccurateRip 450: 28FA9474 (found in AccurateRip with a "
+        "confidence of 2, not above 22, the threshold for a one-frame match; "
+        "whole-track checksums not found)\n",
+        _MISSED + "    AccurateRip 450: 00000000 (no comparison possible, a checksum "
+        "of 0 is meaningless)\n",
+        # The fork's US-101, from the build after `.42`: every track has the row.
+        _VERIFIED + "    AccurateRip 450: 5FDE73A0 (not looked up: the whole track "
+        "matched)\n",
+        _VERIFIED + "    AccurateRip 450: 5FDE73A0\n",
+        _VERIFIED,
+    ],
+    ids=["not-found", "below-threshold", "zero", "not-looked-up", "bare", "absent"],
+)
+def test_a_frame_450_row_that_is_not_a_match_is_not_counted(other: str) -> None:
+    """The log's own count is of one-frame MATCHES, so the ripper's tally agrees.
+
+    It counted every `AccurateRip 450:` row, so a track that matched nothing beside
+    one that matched on a frame had the report say the ripper's right tally *does not
+    agree* with its log. Of 634 filed logs with a tally, one has such a row.
+    """
+    log = _log_with(_ONE_FRAME, other)
+    assert log.partially_accurate_logged == 1
+    for said in (log.partially_accurate_summary, _final_partial_summary(log) or ""):
+        assert said.startswith("1 of "), said
+        assert "does not agree" not in said, said
