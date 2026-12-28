@@ -1,0 +1,116 @@
+PLATTERPUS BUNDLE
+=================
+
+created            20261228T031512Z
+platterpus         0.7.143
+build              fee762f
+rip outcome        failed
+ripper build wanted platterpus-fork-g178ed48 ONLY — the build under test
+album folder       ~/Downloads/output-platterpus/tests/platterpustestsession20261228t031351z/rips/The Police/short eject button 20261228t031351 platterpus-fork-g178ed48
+
+Raw facts this outcome was derived from (a label can be wrong; these
+are what it was computed from):
+  album pass exit ok     False
+  cancel requested       False
+  cancelled by           (not cancelled)
+  ripper log parsed      True
+  ripper log path        ~/Downloads/output-platterpus/tests/platterpustestsession20261228t031351z/rips/The Police/short eject button 20261228t031351 platterpus-fork-g178ed48/short eject button 20261228t031351 platterpus-fork-g178ed48.log
+  securing pass -j record none due (no securing pass ripper was started)
+  securing pass exit     did not run
+  tracks in log          0
+  tracks on disc         14
+  tracks requested       3
+  waited for post-rip    yes — every post-rip check had finished The report was then flushed, so the archived revision is the final one.
+
+INCLUDED (15 file(s))
+----------------------------------------
+  applog/drive-speed-history.jsonl                          73142 B
+  applog/drivesetuppioneerbdrwbdr209d20261224t020249z.json      42557 B
+  applog/drivesetuppioneerbdrwbdr209d20261227t132824z.json      42584 B
+  applog/log.txt                                          8145749 B
+  applog/run-section-times.jsonl                            19863 B
+  applog/setup-runs.jsonl                                     206 B
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48 (EAC-compatible).log       3712 B
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48.cue        359 B
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48.log       7906 B
+  ripperdiagnostics/cyanrip-diagnostics-20261228T031424Z.json      29068 B
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48.platterpus.json     220279 B
+  applog/log.txt.1                                        8369583 B
+  applog/log.txt.2                                        8360214 B
+  diagnostics.txt                                           13655 B
+  drive-report.txt                                           1532 B
+
+NOT INCLUDED (2 file(s))
+----------------------------------------
+  Listed so an absence is visible. A bundle quietly missing an artifact
+  looks exactly like a complete one.
+  album/01 - Roxanne.flac                              excluded: '.flac' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48.platterpus.json.tmp excluded: '.tmp' is not one of the types this part of the bundle may contain (audio and everything else is refused by allowlist — Critical rule #8)
+
+SHA-256 OF EVERY INCLUDED MEMBER (15), of the bytes written into this archive
+----------------------------------------
+  Each line is in sha256sum's format, so after extracting the archive:
+    grep -E '^\\?[0-9a-f]{64}  ' MANIFEST.txt | sha256sum -c
+  Computed from the bytes written, so a file kept head+tail is hashed
+  with its elision marker. MANIFEST.txt cannot hash itself; the
+  archive's own hash covers it.
+c0a71400183060821cb98bffcb97291fcde0e1fcbfe28eac5c929f0675dfe374  applog/drive-speed-history.jsonl
+6e9cbf6fba8df79b343b6efa65af67c0e07b2409f154a73115ae6603d8887568  applog/drivesetuppioneerbdrwbdr209d20261224t020249z.json
+a36ae195ed4f762855b6c40d61052251c51eb9fa8bb1d2a75b2ac07bef2a1d2f  applog/drivesetuppioneerbdrwbdr209d20261227t132824z.json
+eb4afd499bf7f03d0922de2b6f1cf38d36dd1ad567a5dbb7f65a758a1d4d3871  applog/log.txt
+22ebe99643430638cc20f7a51f395f2fa055aa55bac0e9594f17856a6620424b  applog/run-section-times.jsonl
+b6e110b259e2622b7c721ed03a3970e1818cc7161e6169b90c8aadcbdfcab80b  applog/setup-runs.jsonl
+e74676a9db92d012e2a52ee8ed755f7215f3d3d2425461163c4a64f9b1c2df4f  album/short eject button 20261228t031351 platterpus-fork-g178ed48 (EAC-compatible).log
+f82fad2ca347ddf2bb4c2dee22623521a0569fbeb4a69be3ef954f607a0c10a9  album/short eject button 20261228t031351 platterpus-fork-g178ed48.cue
+530047fff3bc39b8d8a050a15fdbdb9498387dfd6a6c02070953f3cf5c799870  album/short eject button 20261228t031351 platterpus-fork-g178ed48.log
+f86200bbe55f989071506bce6c79685f9567df223779bd7a723d21e4e01736fa  ripperdiagnostics/cyanrip-diagnostics-20261228T031424Z.json
+1a4d20f940c162e01f66155a0a41b32f45804ac57811b03fd0c339aba73af843  album/short eject button 20261228t031351 platterpus-fork-g178ed48.platterpus.json
+3de97989b64cb6d2a55c7c615ac76c7b9d66e3ca84b32cdbaa61866b3ed18d92  applog/log.txt.1
+98aa6895d86936e1c1e945f87dac3ea7b46f3397af71fc88d5fedceee088eeaf  applog/log.txt.2
+951dabc3ea6305211c77a61e73f4c203a765df8dc19222d1941044e951082e45  diagnostics.txt
+756e43076064b28a546cb3cbca859b0a945aeadbe13dab595a18685096e354ee  drive-report.txt
+
+HOME FOLDERS REPLACED WITH ~
+----------------------------------------
+  Home-folder paths (/home/<name>, /var/home/<name>, /Users/<name>,
+  C:\Users\<name>, and this machine's own home) in every text member
+  were replaced with ~ as it was written, so the hashes above are of the
+  replaced bytes. Hostnames (this machine's, and any a uname line or a
+  host: field names) became `host`; the owner's names, from a list kept
+  outside the repository, became `the owner` (TASKS R16).
+  replaced: 6340 home path(s), 108 hostname(s), names not checked (no list) in 4 member(s), and 2 in this manifest's own text
+  applog/log.txt                                       2333 replaced, 0 hostname(s), 0 name(s); sha256 before replacement b0b8cd52b921c1a968768ff32d39125bfee8c5ce27608e9a0c14eb5647469c60
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48.platterpus.json 81 replaced, 0 hostname(s), 0 name(s); sha256 before replacement e9a2a47612dd5f9b14ab3f8d4bdbe5f58415c43ffe9c5b00e1479842c4658236
+  applog/log.txt.1                                     1579 replaced, 0 hostname(s), 0 name(s); sha256 before replacement 49e9e8b461d08ed561eef8a892030343adfbc801f52488fb76a858ca730445aa
+  applog/log.txt.2                                     2347 replaced, 108 hostname(s), 0 name(s); sha256 before replacement b6c72b4cf651202c8b69a416c9313207f5b8b839da3c3558915b3d4ed14c49b1
+  kept as written: 0 member(s), 0 home path(s) left in them
+
+DRIVE SERIAL NUMBERS MASKED WITH *
+----------------------------------------
+  A drive's serial number (GET CONFIGURATION feature 0108h, and the same
+  value wherever else a member carries it, as hex or as text) became * of
+  the same length as each member was written; every other byte of the
+  drive's answers is as the drive gave it. The files on the machine that
+  wrote this bundle keep the serial; only this copy hides it.
+  drive serial: 5 masked in 4 member(s)
+  applog/drivesetuppioneerbdrwbdr209d20261224t020249z.json 1 masked; sha256 before replacement cf20dc6d050f326266406c7107dbba6084dba4ea51efb9681b7d96b55affd236
+  applog/drivesetuppioneerbdrwbdr209d20261227t132824z.json 1 masked; sha256 before replacement a3319bc59079c11a8b7fd591e2a97d8f0306aa86dcc0e52cc71d283a72ecf77d
+  ripperdiagnostics/cyanrip-diagnostics-20261228T031424Z.json 1 masked; sha256 before replacement bf66d7517421deafef923423d4219c1c079d6fd5f41e0b5886cffe3219cf531f
+  album/short eject button 20261228t031351 platterpus-fork-g178ed48.platterpus.json 2 masked; sha256 before replacement e9a2a47612dd5f9b14ab3f8d4bdbe5f58415c43ffe9c5b00e1479842c4658236
+
+NO AUDIO IS PRESENT — no file of any audio type can enter this archive.
+Everything here passed an allowlist: .cue .json .jsonl .log .md .md5 .sha256 .toml .txt
+Plus, from this program's own run folder ONLY: .png
+A name is not a guarantee, so two more checks run on every file: its
+first bytes are compared against 14 audio-container
+signatures, and a symbolic link is judged by the name of the file it
+points at as well as by its own.
+(those are screenshots Platterpus took of its own window. An album folder
+is never judged by that wider rule, because its images are record-label
+artwork.) The per-track CRCs in the logs prove bit-perfection without the
+audio.
+
+Caps in force: 16777216 B per file (head+tail kept, elision
+marked inline), 67108864 B across the whole payload, and the
+newest 20 bundles of each kind are kept in the folder
+of files to send.
