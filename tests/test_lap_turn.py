@@ -9,16 +9,22 @@ the shapes written below.
 
 from __future__ import annotations
 
+import re
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
+from lap_form import _DOCS, _PLACES  # noqa: E402
 from lap_turn import Lap, decide, laps_at, parse_lap, render, turn_line  # noqa: E402
 
 US = "platterpus"
 THEM = "cyanrip-fork"
+_NOW = datetime(2026, 12, 28, 12, 45, tzinfo=UTC)
 
 
 def _lap(
@@ -131,9 +137,9 @@ def test_this_repositorys_own_laps_give_an_answer() -> None:
 
 def test_our_turn_names_the_lap_the_repo_and_the_lap_expected_back() -> None:
     turn = decide([_lap(39, 5, THEM, "6 (yours): the EAC re-rip read")])
-    assert turn_line(turn) == (
-        "MY TURN TO SEND: round 39 lap 6 goes to rmccann-hub/cyanrip "
-        "platterpus-fork, expecting round 39 lap 7 back."
+    assert turn_line(turn, now=_NOW) == (
+        "HANDOFF from platterpus, 7:45 AM EST (12:45 UTC): my turn to send. Round 39 "
+        "lap 6 goes to rmccann-hub/cyanrip platterpus-fork; expecting round 39 lap 7."
     )
 
 
@@ -144,9 +150,9 @@ def test_after_we_send_it_is_our_turn_to_wait() -> None:
             _lap(39, 6, US, "7 (yours): your GO"),
         ]
     )
-    assert turn_line(turn) == (
-        "MY TURN TO WAIT: round 39 lap 6 went to rmccann-hub/cyanrip "
-        "platterpus-fork, expecting round 39 lap 7 back."
+    assert turn_line(turn, now=_NOW) == (
+        "HANDOFF from platterpus, 7:45 AM EST (12:45 UTC): my turn to wait. Round 39 "
+        "lap 6 went to rmccann-hub/cyanrip platterpus-fork; expecting round 39 lap 7."
     )
 
 
@@ -158,20 +164,90 @@ def test_a_lap_of_ours_written_and_held_is_still_ours_to_send() -> None:
             _lap(39, 6, US, "7 (yours): …", released=False),
         ]
     )
-    assert turn_line(turn).startswith("MY TURN TO SEND: round 39 lap 6 is written")
+    assert turn_line(turn, now=_NOW).endswith(
+        "my turn to send. Round 39 lap 6 is written and held, for rmccann-hub/cyanrip "
+        "platterpus-fork; expecting round 39 lap 7."
+    )
+
+
+@pytest.mark.parametrize(
+    ("ours", "theirs", "back"),
+    [
+        ("GO", "GO", "round 49 lap 1."),
+        ("GO", "OPEN", "round 48 lap 9."),
+        ("OPEN", "GO", "round 48 lap 9."),
+    ],
+)
+def test_a_held_lap_that_would_close_the_round_expects_the_next_one(
+    ours: str, theirs: str, back: str
+) -> None:
+    """Round 48 lap 8, our ``GO`` on theirs: no lap 9 comes back."""
+    turn = decide(
+        [
+            _lap(48, 7, THEM, "8 (yours): your GO", verdict=theirs),
+            _lap(48, 8, US, "none", released=False, verdict=ours),
+        ]
+    )
+    assert turn_line(turn).endswith(f"; expecting {back}")
 
 
 def test_from_the_forks_side_the_same_record_reads_the_other_way() -> None:
     turn = decide([_lap(39, 5, THEM, "6 (yours): …")])
-    assert turn_line(turn, me=THEM) == (
-        "MY TURN TO WAIT: round 39 lap 5 went to rmccann-hub/Platterpus main, "
-        "expecting round 39 lap 6 back."
+    assert turn_line(turn, me=THEM, now=_NOW) == (
+        "HANDOFF from fork, 7:45 AM EST (12:45 UTC): my turn to wait. Round 39 lap 5 "
+        "went to rmccann-hub/Platterpus main; expecting round 39 lap 6."
     )
+
+
+def test_a_side_that_owes_a_second_lap_is_waited_for() -> None:
+    turn = decide([_lap(39, 5, THEM, "6 (ours): our reading of the run")])
+    assert turn_line(turn).endswith(
+        "my turn to wait. Round 39 lap 5 came from rmccann-hub/cyanrip "
+        "platterpus-fork; expecting round 39 lap 6."
+    )
+
+
+@pytest.mark.parametrize(
+    ("month", "said"), [(1, "7:05 PM EST (00:05 UTC)"), (7, "8:05 PM EDT (00:05 UTC)")]
+)
+def test_the_line_gives_both_clocks_and_the_right_season(month: int, said: str) -> None:
+    turn = decide([_lap(39, 5, THEM, "6 (yours): …")])
+    now = datetime(2027, month, 9, 0, 5, tzinfo=UTC)
+    assert turn_line(turn, now=now).startswith(f"HANDOFF from platterpus, {said}: ")
+
+
+def test_the_line_is_the_shared_forms_line() -> None:
+    """Read back against the block both sides hold (``lap-format.md`` §7).
+
+    Each turn there is, from each side: whatever is filled in, the fixed words of the
+    template stay, in order. The template is read from the filed text and from the two
+    documents of ours that print it, so none of the three can drift alone.
+    """
+    held = [path for place in _PLACES if (path := _DOCS / place).is_file()]
+    shared = held[0].read_text(encoding="utf-8")
+    [template] = [x for x in shared.splitlines() if x.startswith("HANDOFF from <")]
+    for ours in ("CLAUDE.md", "docs/cyanrip-handshake.md"):
+        assert template in (REPO_ROOT / ours).read_text(encoding="utf-8").splitlines()
+    fixed = [re.escape(part) for part in re.split(r"<[^<>]*>", template)]
+    # `(<UTC time>): my turn to <send|wait>. Round <n> lap <n> <...>; expecting ...`
+    shape = re.compile(r"[^\n]+?".join(fixed))
+    turns = [
+        decide([_lap(39, 5, THEM, "6 (yours): …")]),
+        decide([_lap(39, 5, THEM, "6 (ours): …")]),
+        decide([_lap(39, 6, US, "7 (yours): …")]),
+        decide([_lap(39, 5, THEM, "6 (yours): …"), _lap(39, 6, US, "7", False)]),
+        decide(_closed_round_46()),
+    ]
+    for turn in turns:
+        for side in (US, THEM):
+            assert shape.fullmatch(turn_line(turn, me=side)), turn_line(turn, me=side)
 
 
 def test_a_closing_lap_names_no_turn_rather_than_guessing_one() -> None:
     turn = decide([_lap(38, 18, THEM, "none — round 38 closes on this lap")])
-    assert turn_line(turn).startswith("NEITHER SIDE'S TURN IS NAMED")
+    line = turn_line(turn)
+    assert "neither side's turn is named. Round 38 lap 18, by cyanrip-fork" in line
+    assert line.startswith("HANDOFF from platterpus, ")
 
 
 def _closed_round_46() -> list[Lap]:
@@ -187,13 +263,13 @@ def test_after_a_close_the_next_round_is_the_forks_to_open() -> None:
     opener, so the line can."""
     turn = decide(_closed_round_46())
     assert (turn.next_holder, turn.next_round, turn.next_number) == (THEM, 47, 1)
-    assert turn_line(turn) == (
-        "MY TURN TO WAIT: round 46 is closed; expecting round 47 lap 1 from "
-        "rmccann-hub/cyanrip platterpus-fork, which opens it."
+    assert turn_line(turn).endswith(
+        "my turn to wait. Round 46 lap 13 came from rmccann-hub/cyanrip "
+        "platterpus-fork and closed round 46; expecting round 47 lap 1."
     )
-    assert turn_line(turn, me=THEM) == (
-        "MY TURN TO SEND: round 46 is closed; round 47 lap 1 goes to "
-        "rmccann-hub/Platterpus main, expecting round 47 lap 2 back."
+    assert turn_line(turn, me=THEM).endswith(
+        "my turn to send. Round 47 lap 1 goes to rmccann-hub/Platterpus main now that "
+        "round 46 is closed; expecting round 47 lap 2."
     )
     assert "Next: round 47 lap 1, held by cyanrip-fork." in render(turn, "")
 
@@ -242,5 +318,5 @@ def test_render_puts_the_turn_first() -> None:
     assert (
         render(turn, "As of a fetch just now.")
         .splitlines()[0]
-        .startswith("MY TURN TO SEND")
+        .startswith("HANDOFF from platterpus, ")
     )
