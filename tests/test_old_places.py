@@ -200,6 +200,9 @@ def _point_logging_at(
 ) -> None:
     monkeypatch.setattr(logging_setup, "LOG_DIR", new)
     monkeypatch.setattr(logging_setup, "LOG_PATH", new / "log.txt")
+    # Its own as well: the suite's is shared, and a log another test left in it is taken
+    # back at the start, before the old folder's (three CI jobs, 2026-12-28).
+    monkeypatch.setattr(logging_setup, "LOG_COPIES_DIR", new.with_name("copies"))
     monkeypatch.setattr(logging_setup, "OLD_LOG_DIR", old)
     monkeypatch.setattr(paths, "OLD_LOG_DIR", old)
     monkeypatch.setattr(old_places.bring_old_logs, "__defaults__", (None, None, note))
