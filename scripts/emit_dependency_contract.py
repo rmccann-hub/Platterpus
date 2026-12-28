@@ -49,6 +49,7 @@ from platterpus.adapters.cyanrip_backend import (  # noqa: E402
 from platterpus.adapters.drive_declarations_probe import probe_args  # noqa: E402
 from platterpus.adapters.drive_flags_args import read_c2_args_for_build  # noqa: E402
 from platterpus.adapters.rip_backend import RipMetadata, TrackTag  # noqa: E402
+from platterpus.adapters.speed_check_read import read_args  # noqa: E402
 from platterpus.cyanrip_cli import (  # noqa: E402
     VERIFY_LOG_FLAG,
     VERSION_FLAGS,
@@ -468,6 +469,18 @@ def _with_probe_flags(tokens: set[str]) -> list[str]:
     # `drivecap.txt` and `drivespeed.txt`, never by an app rip, from the gate the
     # placeholder expands through, for the build under test.
     tokens.update(read_c2_args_for_build(_UNDER_REVIEW_BUILD_TAG))
+    # EIGHTH: Set up drive's speed check (TASKS R457), from the function that builds
+    # its reads' argv. `-A` (no AccurateRip lookup) and `-K` (no ReplayGain) are sent by
+    # nothing else.
+    tokens.update(
+        read_args(
+            "/dev/sr0",
+            _APPROVED_BUILD_TAG,
+            tracks=[1],
+            stop_file="/run/stop.txt",
+            speed=4,
+        )
+    )
     return sorted(
         {
             token

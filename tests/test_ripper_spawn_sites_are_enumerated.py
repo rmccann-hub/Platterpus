@@ -99,6 +99,12 @@ SPAWN_SITES: dict[str, tuple[str, str]] = {
         "run_capture. It calls assert_metadata_lookup_disabled on its argv before "
         "spawning, so a probe without -N fails the guard instead of hanging.",
     ),
+    "adapters/speed_check_probe.py": (
+        "ripper",
+        "Set up drive's speed check (TASKS R457): short timed reads, with and without "
+        "-S, through run_capture. Every argv passes assert_metadata_lookup_disabled "
+        "first, which also holds its -S in range.",
+    ),
     # --- cannot reach the ripper ---------------------------------------------
     "adapters/derived_verify.py": ("other", "flac/wavpack decode for verification"),
     "adapters/metaflac.py": ("other", "metaflac tag read/write"),

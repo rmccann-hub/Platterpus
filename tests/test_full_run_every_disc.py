@@ -201,10 +201,11 @@ DUPLICATES: Final[dict[str, tuple[str, ...]]] = {
     ),
     # R: five default whole-disc rips, each verified, compared across the five.
     "repeatrips": ("snapshot repeatrip5",),
-    # B and E2 (the offset), O (cyanrip -f), P (the cache probe).
+    # B and E2 (the offset), O (cyanrip -f), P (the cache probe), U2 (its speed).
     "drivesetup": (
         "cyanrip -N -d (device) -f",
         "cyanrip -N -d (device) --cache-probe -I",
+        "speed-check",
     ),
     # N: the whole-disc uniform secure re-read.
     "securereread": ("set rip_goal archival", "expect-secure-rerip"),

@@ -125,13 +125,13 @@ Platterpus/
 `io.github.rmccann_hub.Platterpus.desktop`, `io.github.rmccann_hub.Platterpus.png`, `README.md`,
 `requirements.lock`, `requirements.txt`.
 
-**`tests/`**: `.gitkeep`, `collected-tests-baseline.txt`, `conftest.py`, `evidence_guard.py`, `evidence_paths.py`, `evidence_population.py`, and `test_*.py`, one suite per module (570 on 2026-12-20; run `ls tests/`).
+**`tests/`**: `.gitkeep`, `collected-tests-baseline.txt`, `conftest.py`, `evidence_guard.py`, `evidence_paths.py`, `evidence_population.py`, `pretend_speed_drive.py` (a pretend drive and cyanrip for the speed check), and `test_*.py`, one suite per module (570 on 2026-12-20; run `ls tests/`).
 
 ### Modules of each package
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (249):
+**`src/platterpus/`, the top level** (253):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -146,7 +146,7 @@ Platterpus/
 `disc_probe_retry.py`, `disk_space.py`, `drive_access.py`, `drive_control.py`,
 `drive_declarations.py`, `drive_declared_compare.py`, `drive_declared_pages.py`, `drive_media.py`,
 `drive_presence.py`, `drive_profile_store.py`, `drive_profiles.py`, `drive_report.py`,
-`drive_review.py`, `drive_serial.py`, `drive_setup_record.py`, `drive_setup_stamp.py`,
+`drive_review.py`, `drive_review_speed.py`, `drive_serial.py`, `drive_setup_record.py`, `drive_setup_stamp.py`,
 `drive_speed_chart.py`, `drive_speed_compare.py`, `drive_speed_runs.py`, `drive_speed_state.py`,
 `drive_tray.py`, `drive_watch.py`, `eac_error_positions.py`, `eac_header_rows.py`,
 `eac_log_export.py`, `eac_toc_table.py`, `eac_track_verdict.py`, `error_positions.py`,
@@ -178,7 +178,7 @@ Platterpus/
 `ripping_error_parts.py`, `run_bundle_records.py`, `safe_int.py`, `safe_move.py`, `screen_inhibit.py`,
 `secure_rereads_footer.py`, `securing_exit.py`, `securing_pass.py`, `securing_time_limit.py`,
 `send_folder.py`, `session_gap.py`, `session_marker.py`, `session_sources_record.py`, `settings_validation.py`,
-`setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
+`setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `speed_answer.py`, `speed_check_place.py`, `speed_check_rule.py`, `stop_track.py`, `submit_url_toc.py`,
 `svg_picture.py`, `tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`,
 `time_left.py`, `tool_paths.py`, `track_proof.py`, `track_record.py`, `track_record_reads.py`,
 `track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `tray_reading.py`,
@@ -189,7 +189,7 @@ Platterpus/
 `user_settings.py`, `verdict.py`, `verification_gates.py`, `verified_read_chase.py`,
 `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (95):
+**`src/platterpus/uiscript/`** (96):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -208,11 +208,11 @@ Platterpus/
 `run_folder_watch.py`, `run_notice.py`, `run_progress.py`, `run_sizes.py`, `run_timing.py`, `runner.py`, `scan_verbs.py`,
 `script.py`, `script_files.py`, `script_values.py`, `scripted_rip_dirs.py`, `search_eject.py`,
 `search_eject_verbs.py`, `section_history.py`,
-`sigterm_world.py`, `step_costs.py`, `step_holds.py`, `step_label.py`, `stop_track_verbs.py`, `tag_grading.py`,
+`sigterm_world.py`, `speed_check_verbs.py`, `step_costs.py`, `step_holds.py`, `step_label.py`, `stop_track_verbs.py`, `tag_grading.py`,
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
 `transcript_so_far.py`, `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
-**`src/platterpus/adapters/`** (36):
+**`src/platterpus/adapters/`** (38):
 `accuraterip_db.py`, `accuraterip_offsets.py`, `accuraterip_offsets_data.py`, `at_once.py`, `cache_probe.py`,
 `cache_probe_folder.py`, `cover_ahead.py`, `cover_art.py`, `cover_list.py`, `cover_retry.py`,
 `ctdb_client.py`, `ctdb_metadata.py`,
@@ -221,7 +221,7 @@ Platterpus/
 `hdcd_detect.py`, `id3_lyrics.py`, `lrclib.py`, `lrclib_query.py`, `made_ahead.py`, `metaflac.py`,
 `mp3_replaygain.py`, `musicbrainz_client.py`, `reread_time_limit_args.py`,
 `reread_until_accuraterip_args.py`, `rip_backend.py`, `ripper_log_verify.py`,
-`stop_track_file_args.py`, `tool_run.py`, `transcode.py`.
+`speed_check_probe.py`, `speed_check_read.py`, `stop_track_file_args.py`, `tool_run.py`, `transcode.py`.
 
 **`src/platterpus/ctdb/`** (38):
 `calibrate.py`, `coverage.py`, `crc.py`, `decode.py`, `decode_ahead.py`, `diagnose.py`, `differences.py`, `gf16.py`,
@@ -253,17 +253,17 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (81):
+**`src/platterpus/ui/`** (83):
 `accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_again_row.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
-`drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
+`drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `drive_setup_speed.py`, `external_open.py`,
 `failure_text.py`, `field_marks.py`, `find_release_dialog.py`, `format_ticks.py`,
 `getting_started_dialog.py`, `guide_navigation.py`, `help_dialogs.py`, `hold_for_user.py`,
 `host_setup_dialog.py`, `main_window.py`, `main_window_cache_check.py`, `main_window_closing.py`, `main_window_cover.py`,
 `main_window_cover_again.py`, `main_window_cover_ahead.py`, `main_window_ctdb_cover.py`, `main_window_ctdb_metadata.py`, `main_window_ctdb_repair.py`,
 `main_window_deps.py`, `main_window_disc_facts.py`, `main_window_disc_return.py`,
 `main_window_drive.py`, `main_window_drive_gone.py`, `main_window_drive_report.py`,
-`main_window_drive_review.py`, `main_window_find_release.py`, `main_window_helpers.py`,
+`main_window_drive_review.py`, `main_window_drive_speed.py`, `main_window_find_release.py`, `main_window_helpers.py`,
 `main_window_kernel_link.py`, `main_window_one_start.py`, `main_window_picker.py`,
 `main_window_promised_repair.py`, `main_window_provision.py`,
 `main_window_remake.py`, `main_window_rip.py`, `main_window_rip_on_insert.py`, `main_window_run_tests.py`,
@@ -283,12 +283,12 @@ Platterpus/
 `script_console.py`, `script_settings_box.py`, `stacking.py`, `tag_view_dialog.py`,
 `tick_box_columns.py`.
 
-**`src/platterpus/workers/`** (20):
+**`src/platterpus/workers/`** (21):
 `chase_passes.py`, `ctdb_repair_worker.py`, `ctdb_worker.py`, `dependency_worker.py`,
 `derived_verify_worker.py`, `disc_info_worker.py`, `drive_list_worker.py`, `drive_setup_worker.py`,
 `flac_verify_worker.py`, `host_setup_worker.py`, `mb_search_worker.py`, `mb_worker.py`,
 `old_files_worker.py`, `old_rip_worker.py`, `repair_first_check.py`, `rip_worker.py`, `ripper_update_worker.py`,
-`uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
+`speed_check_step.py`, `uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
 
 Beside the top-level modules, `src/platterpus/` holds `rig_session.sh`, whose line is in §2's *Files that are not package modules*.
 
@@ -436,6 +436,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/locked_eject_record.py`** — X7's reading of its rip's own `--diagnostics` record (TASKS R402): a failed read's sense key 2, ASC 3Ah, ASCQ 02h (*tray open*; 01h *tray closed*) and its UTC, read through `record_failed_reads`, and page 2Ah's *Lock State* at the open and at exit through `drive_declarations.lock_bits` and `lock_bits_at_exit`; tri-state, never raises, and never words an absence as the lock holding. Its one disk read runs on the press step's helper thread; the rest, and the words `press_words` joins, are pure
 - **`uiscript/locked_eject_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R265, the owner's *"Allow, as a measurement"*): `eject-while-ripping` (one CD-ROM eject request; refused, it settles at once with the rip reading on) and `press-eject-button [seconds]` (the person presses the drive's own button, answering with the console's *I pressed the eject button*, `answer_hand_prompt`), the one argued exception to `cycle-tray`'s refusal under a rip. Only under a rip this script started with `--lock-tray` on a build that lists it; the eject, the tray-status read and the close on daemon threads, the waits in the step's predicate on the GUI thread; a tray that opened is closed once the rip ends. Always info. Read-speed cap's G2, the Full acceptance run's X7.
 - **`uiscript/search_eject.py`** — pure (TASKS R507's X8): the drive's button pressed while `cyanrip -f` searches (the fork's HW-36). Which build is worth calling a person over for (`build_problem`: the fork's `.42` on), when the search is reading a track (`reading`), the words shown, and what the search's ending means (`search_verdict`: a FAIL only where cyanrip said the disc had gone and did not exit 74, or read on until killed with the tray open).
+- **`uiscript/speed_check_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R457): `speed-check`, the reading-speed check *Set up drive* makes, run from a script by the same step (`workers/speed_check_step.py`). Gathered, never judged, and nothing is saved with the drive: a test measures, and must not change what the person's rips do next.
 - **`uiscript/search_eject_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R507): `ready-to-press [seconds]` (the person says they are at the drive; nobody is asked for an older build), `press-eject-in-search` (the search through the `cyanrip` verb, its lines heard as they come, so the words to press appear once it reads) and `record-search-stopped` (the ending read, the tray closed and waited for on a daemon thread). Read-speed cap's G3, the Full acceptance run's X8.
 - **`uiscript/health_verbs.py`** — a **mixin** on `ScriptRunner`: `expect-installed <shortcuts|tools|drive|drive-setup|log|diagnostics|dependencies>`, recording `install_health`'s findings (PASS, FAIL naming each problem, or INFO when there is nothing to judge); `drive-setup` and `diagnostics` are info only, and `dependencies` grades the last dependency report through `dependency_verbs.dependency_findings` (TASKS R337). Follows an AppImage the first-run offer moved (`installed_appimage`).
 - **`uiscript/applog_verbs.py`** — a sixth **mixin** on `ScriptRunner`, for TASKS rows only a drive run settles (A4, 2026-10-06; that list is now in `docs/archive/tasks-closed-to-2026-11-16.md`): `app-log <text>` copies matching lines from this launch's in-memory log (`log_buffer`) into the transcript, saying how much of the launch the log kept, and `sigterm-world` names which SIGTERM world a cancel showed, from the post-cancel rescue's logged outcome and the cancelled rip's footer (one signal, forwarded, second-signal hazard, or not determined). Both gather (INFO) and never fail a run; the pure answers (`rescue_outcome`, `sigterm_world`) are tested on the filed 2026-10-05 run. `sigterm-world` answers only once the rescue has logged its last line (R374), waiting on the runner's deadline.
@@ -512,7 +513,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`accuraterip_standing.py`** — what AccurateRip can say about a disc, read off the lookup's own disc-level answer: in its database (even with every track failing), not in it, the lookup failed, or not determined. The securing pass reads it to decide the second read of a disc nothing outside the drive vouched for (the owner's word of 2026-10-20), and it holds the one wording for each answer. Pure, never raises.
 - **`accuraterip_submission.py`** (2026-12-27, TASKS R459) — the report's `accuraterip_submission` (schema v61): what a submission to AccurateRip would hold (the disc's AccurateRip ID, each audio track's v1, v2 and, where printed, frame 450 checksum, what confirms the read, the drive and its offset) and whether the rip would be fit to send, by CTDB's rule for the read plus a second witness per track and a proven offset. **No sender, no gate and no setting** (KDD-12). Pure, imports no adapter, never raises (hypothesis).
 - **`read_speed_ladder.py`** — the pure decision logic for the adaptive read-speed ladder: start fast, slow down / re-read harder (down to cyanrip `-Z`) only when a disc needs it — quality only goes up. No Qt, no subprocess, never raises.
-- **`read_speed_lock.py`** — after each of those passes, whether a slower speed may be asked for at all and whether the last one did anything, read off the tracks' own `Extraction speed:` and never off the `Speed:` line, which says what was asked (TASKS R456). Pure, never raises.
+- **`read_speed_lock.py`** — after each of those passes, whether a slower speed may be asked for at all and whether the last one did anything, read off the tracks' own `Extraction speed:` and never off the `Speed:` line, which says what was asked (TASKS R456). What drive setup found comes first (`lock_at_start`, `plan_words`, TASKS R457): a drive that ignores a speed is asked for none, and one that obeys is asked on down also on a disc it already reads slowly. Pure, never raises.
 - **`ladder_trigger.py`** — the one predicate for whether a pass steps the ladder down (`judge_step_down`), and the sentence saying which condition refused. cyanrip exits 1 whenever the drive failed a read, so the old gate on exit 0 ended the ladder on the one pass it exists for (the fork's round 30 lap 9 S27). A pass now steps when Platterpus did not stop it, cyanrip exited 0 or 1, the log is the pass's own, no encode failed, it finished every requested track (`why_pass_incomplete`: the `Rip completed:` footer, then our own track blocks, with stock cyanrip's finish report as the fallback), and the drive failed a read, with `.20`'s paranoia skips taken out (`RipLog.drive_read_errors`). Pure, never raises; `tests/test_ladder_trigger.py` and the ladder tests in `tests/test_rip_worker.py`, which start from the filed 2026-10-04 log.
 - **`securing_pass.py`** — whether the securing pass (the targeted `-Z` re-read of the tracks AccurateRip did not confirm, or of a ladder's unstable tracks) runs after the album pass, over which tracks, and why not. `why_no_securing_pass` is the gate: a clean exit 0 that Platterpus did not stop passes on cyanrip's word, as it always did; every other case, exit 1 included, is `ladder_trigger.why_pass_unfinished`'s to answer, so an exit-1 pass is secured only when its log shows it finished (ruling C1, KDD-41). `plan_securing_pass` turns that answer into the tracks, the trigger and the `-Z`, and records a refusal as `skipped_reason: album_pass_unfinished`. Pure, never raises; the worker runs the plan.
 - **`rip_pass_exit.py`** — which pass of a rip an exit status describes, said the same way by every reader. Since schema v31 the report's `ripper_exit_code` is the album pass's and `securing_pass_started` / `securing_pass_exit_code` carry the securing pass's; `PassExits.phrase()` is the one sentence (`album pass exit 1; securing pass exit 0`) the status line, the audit, the rig check and the script runner quote, and an older report with no per-pass record keeps its plain `ripper exit N`. Pure, never raises.
@@ -625,6 +626,12 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`tested_drives.py`** — pure: the drives the project has run its Full acceptance run on (`TESTED_DRIVES`, today the one rig drive) and the line Set up drive shows on any other named drive, that the project has not tested it and how to tell us how it behaves (TASKS R404, PLANNING KDD-53). Tri-state: a drive with no name is not determined, never called untested.
 - **`offset_search_outcome.py`** — pure: the sentence Set up drive adds after an offset search goes through the ledger (TASKS R250): a found value that lost to a saved one, with both values; a second disc confirming; the same disc again, which does not confirm.
 - **`adapters/drive_declarations_probe.py`** — Set up drive's declarations probe (TASKS R152): builds `cyanrip -N -I -d <dev>` plus, on a fork build, `--read-vendor-settings --consumer --diagnostics <record>`, checks `-N` at the chokepoint, runs the host-exported ripper in its own killable slot in a temporary folder, reads the record and hands both to `drive_declarations`.
+- **`drive_review_speed.py`** — pure: the drive review's line for the reading-speed check (`speed_item`, TASKS R457), compared by the answer and never by the speeds beside it.
+- **`speed_answer.py`** — pure: whether a drive reads slower when it is asked to (TASKS R457), as its profile keeps it: *obeys*, *ignores* or *not determined* with a reason from a fixed list, the two speeds, the firmware, the day and the ripper. Says whether the answer still holds (`state_now`: a new firmware re-opens it), whether setup should check (`check_due`), what a rip's slower passes may take as known (`drive_obeys`), the words every place shows, the rip report's block, and the stored form.
+- **`speed_check_place.py`** — pure: where on the disc the speed check reads (`choose_place`): the last tracks with fifteen minutes of audio, where a drive is fastest and a fall shows most.
+- **`speed_check_rule.py`** — pure: what the speed check's timed reads mean (`judge`, `ask_again`), with every length and margin and the filed measurement it comes from. Anything in doubt is *not determined*. Never raises.
+- **`adapters/speed_check_probe.py`** — runs the speed check: `cyanrip -N -I` for the track list, then timed reads of the same place at the drive's own speed, with `-S 4`, and with `-S 72`, each ended after 20 s by `--stop-track-file` and each in a temporary folder of its own that is removed with its audio. Its own killable slot (`SPEED_PROBE`), one time limit for the whole check, and full speed asked for again however it ends, except when it is stopped.
+- **`adapters/speed_check_read.py`** — one of those reads: its argv (`read_args`, listed in the generated consumer contract), `Meter`, which times its progress lines and ends it, and `outcome`, which reads its log.
 - **`drive_profile_store.py`** — the only writer of `~/.config/platterpus/drive_profiles.json`: a never-raising, atomic JSON store for the drive-profile ledger, mirroring `config.py`'s load/save discipline.
 - **`drive_setup_stamp.py`** — pure: what a drive's measurements were taken with (`SetupStamp`: the Platterpus version, the ripper's `-V` banner, the ripping container's ID, the drive's firmware, the kernel release from `os.uname`), validated at the boundary (`validate_stamp`), and whether a profile is current or stale against what is installed now (`compare_stamps`: a field is compared only when both sides know it; a profile with measurements and no stamp is stale). TASKS R310, the owner's word of 2026-12-05 that every change makes a new drive setup and review.
 - **`drive_review.py`** — pure: the drive review a re-check after a change saves with the profile (`build_review`: each part re-measured, its outcome same, changed, new or not measured; a different offset is shown beside the saved one, never replacing it; whether the tray is locked is not compared, being only how it was at that moment, while whether the drive *can* lock it is, TASKS R391), its validated stored form, and the rip report's `settings.drive_setup` block (`report_block`). TASKS R310.
@@ -854,6 +861,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`unknown_album.py`** — `UnknownAlbumDialog(QDialog)` + helper functions. Triggers an unknown-album rip (cyanrip, no MBID), applies placeholder tags via `MetaflacAdapter`, optionally invokes `flatpak run org.musicbrainz.Picard <output_folder>`. Given the disc's checked submit address, it offers **Submit this disc ID to MusicBrainz**, opened in the browser through `external_open.open_web_url` only on the click (TASKS R211, 2026-12-05).
 - **`ctdb_album_offer.py`** (2026-12-16, TASKS R209) — `CtdbAlbumOffer`, the unknown-album offer's CTDB section: a PlainText state line (asking, could not ask, none, or the summary), a list of CTDB's albums (a list, so the wheel never changes the choice) and a box, unticked by default, kept from being ticked with the CD-TEXT box.
 - **`drive_setup_auto_check.py`** — `AutoCacheCheckMixin` of `DriveSetupDialog`: applies `cache_check_plan.decide_auto_check` on first show and when the window reads a disc, starts the dialog's own worker (the one *Analyze cache* starts), and stops it on *Skip check* through the worker's `cancel()`, which kills `cd-paranoia` (TASKS R53).
+- **`drive_setup_speed.py`** — `SpeedCheckMixin` of `DriveSetupDialog` (TASKS R457): when the reading-speed check starts by itself, its button (**Check speed**), the lines that say what came back (`speed_lines`), and what the window says of a run stopped with nothing to show.
 - **`drive_setup_dialog.py`** — `DriveSetupDialog`, the drive-setup wizard (KDD-15). The read offset comes from the bundled AccurateRip drive-model list (pre-filled when the drive is recognised), from a disc, or by hand, and is saved for that drive in `drive_profiles.json` (applied to cyanrip as `-s`). The disc search is cyanrip's own finder (`-f`; overread is `-O`), used since 2026-11-25 (TASKS R150, KDD-50) through `CyanripImpl.find_offset` and `DriveSetupWorker`: by itself for a drive with no offset from anywhere, else on **Check the offset with this disc**, and saved only when two or more tracks agree. (The first integration was removed for overriding the list value with a default 0.) The window also runs the cache check, **Analyze cache** (`analyze_drive`, `cd-paranoia -A`, KDD-29), by itself once per drive when an audio CD is in (TASKS R53).
 - **`ripper_picker.py`** — `RipperPickerDialog`, the GUI half of `--install-ripper` (Settings → Change cyanrip build…). Lists `fork_source.ripper_choices()` — the same function the CLI prints, asserted as a relation — and pre-selects `fork_source.pin_the_rig_should_install()`, so an acceptance run needs no build chosen by hand. **Installs nothing itself:** it returns a commit to `main_window_update._begin_ripper_install`, which runs the build on `HostSetupWorker`'s thread, keeping one install subsystem (Critical rule #6). Exists because the in-app update check reads the fork's *release manifest* and so cannot offer a build the fork never released — the case a handshake round routinely creates, and the abort that ended an overnight run three times.
 - **`host_setup_dialog.py`** — `HostSetupDialog`, the no-terminal host-setup wizard (KDD-17c). Drives `deps/host_setup.py` off-thread via `HostSetupWorker` with live per-step progress; offered on first launch when the ripper is absent and from Settings → Run setup again… (Setup & Updates' *Run setup…* button until R348; the old Tools → *Set up Platterpus…* item was folded into that window 2026-09-21). Installs the cyanrip backend into the container.
@@ -899,6 +907,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`main_window_ctdb_repair.py`** (2026-11-05, TASKS R133, KDD-47 amended) — `CtdbRepairMixin`: the automatic CTDB repair after a rip, no button. Holds the library move from the CTDB check's own daemon before it emits (`_arm_ctdb_repair`), decides on the GUI thread (`_route_ctdb_result`: the Settings switch frozen at Start, a newer rip, another repair running), starts and owns `CtdbRepairWorker` on a `QThread` stopped in `closeEvent`, keeps the CTDB gate pending while it runs, then records the read's verdict with `repair` and `after_repair` beside it, tells the user, and has the derived copies made again from the repaired FLAC with the derived verify, checksums and FLAC integrity re-run (`main_window_remake.py`). `_land_ctdb_repair_on_close` records the outcome when the window closes mid-repair.
 - **`main_window_closing.py`** (2026-12-28, TASKS R489, R495 to R497, R500 to R502, R505) — `ClosingMixin`, under `CtdbRepairMixin` and over `PromisedRepairMixin`: what closing the window would stop (a rip, the acceptance test, the last disc's repair, its cover and copies still being made, its move to the library), said by each of the three questions that end in a close, through one `_ask_before_closing` that asks again when that has changed by the time of the answer. `_tell_files_cut_short` says it afterwards when the window closed without a question.
 - **`main_window_one_start.py`** (2026-12-28, TASKS R487) — `OneStartMixin`, under `RipMixin`: `_on_rip_requested`, the slot behind Start. It ends a *Rip on insert* countdown, refuses a second Start while the first waits for an answer, and hands on to `RipMixin._ask_and_start_rip`. `_start_still_stands` looks again after the last question (`why_not_start_now`, pure): a rip running, another drive, another disc or one being read again stops the rip and is said. The disc and the drive compared are the ones there when Start was pressed (R493, R499).
+- **`main_window_drive_speed.py`** (2026-12-28, TASKS R457) — `DriveSpeedMixin`, between `SelectedDriveMixin` and `DriveMixin`: the main window's half of the reading-speed check. It says whether *Set up drive* should run it, saves the answer with the firmware (`speed_answer.keep`), shows it in **Disc details**, gives it to a rip and to the rip's report, all by one rule for the firmware the drive has now.
 - **`main_window_selected_drive.py`** (2026-12-28, TASKS R499) — `SelectedDriveMixin`, under `DriveMixin`: `_drive_now`, the selected drive by its path and its profile key, noted before a question or a measurement and compared before anything is saved for "the selected drive". `_drive_set_up_is_selected` is that look for the *Set up drive* window, which says it when the drive is another one by now.
 - **`main_window_promised_repair.py`** (2026-12-28, TASKS R476, R477) — `PromisedRepairMixin`, under `CtdbRepairMixin`: a track the rip left to CTDB's repair instead of reading it again (R468). `_a_new_rip_may_start` asks before the next rip costs the last album that repair, or the copies made from it; `_give_up_on_repair` says once, in the log view and the diagnostics, that a promised repair will not be made, from each place the chance goes: a finish with no CTDB check, a check that crashed, a newer rip's Start, a closing window.
 - **`main_window_settings.py`** — `SettingsMixin`: the two write paths. `_on_open_settings` / `_apply_settings_from` (Settings' OK and Apply, only what the user changed) and `_save_user_setting(field, value) -> SettingWrite` for a control that saves as it changes — validated by the same `settings_validation.field_error` as the `set` script verb, refusing app state and unknown names. `_refresh_setting_views` keeps an open Run tests showing the start-up settings and an open About its *Setup* lines (TASKS R348; Setup & Updates, which it kept current before, is retired).
@@ -930,6 +939,7 @@ module's `QThread` keep working) and connects its own result slots first.
 - **`drive_list_worker.py`** — `DriveListWorker`: runs `list_drives()` off the GUI thread for the same reason — the probe can enter the container, and a cold exec was measured at 3.45 s.
 - **`mb_worker.py`** — `MusicBrainzWorker(QObject)` moved to a `QThread`. Drives `MusicBrainzClient` calls (which can take a few seconds and shouldn't block input). Emits `releases_returned(list)` or `error(message)`. The one *persistent* worker (window lifetime), so it's wired by hand rather than via `start_worker_thread`.
 - **`mb_search_worker.py`** — `ReleaseSearchWorker(QObject)` on the find window's thread: a search, then each plausible candidate's track list (ten at most, a selected one first via `prioritise`), one request per event-loop turn so `quit()` reaches it between requests; a generation number on every result. Its `cancel()` is flag-only, justified in `tests/test_qthread_ownership.py` (no request starts after it; the one in flight cannot be interrupted). Every call goes through `MusicBrainzClient`, whose `_MB_CALL_LOCK` serialises it with the disc lookups (TASKS R207).
+- **`speed_check_step.py`** — the reading-speed check as the setup worker's last step (TASKS R457): runs it through the backend, says each part with the time the whole may still take, and turns what came back, an error or a stop into one `SpeedStep`.
 - **`drive_setup_worker.py`** — `DriveSetupWorker(QObject)` moved to a `QThread`. Runs any backend drive-calibration commands via cancellable `Popen` so closing the dialog mid-run can't orphan a running process or strand the drive. For cyanrip `analyze_drive` is the `cd-paranoia -A` cache probe (KDD-29) and `find_offset` is unimplemented (see `drive_setup_dialog.py`), so the worker reports "can't auto-detect" for the offset and it comes from the AccurateRip list / manual entry; the seam stays for a vetted finder.
 - **`host_setup_worker.py`** — `HostSetupWorker(QObject)` moved to a `QThread`. Runs a `StepEngine` (a Protocol in `deps/step_engine.py`; `HostSetup` satisfies it) off the GUI thread, relaying per-step `StepResult`s as signals; supports cancel at step boundaries.
 - **`uninstall_worker.py`** — `UninstallWorker(QObject)`: the uninstall scan (`scan`) and removal (`remove`) off the GUI thread; its `cancel()` calls the engine runner's `cancel()`, which SIGKILLs the command in flight (rule #9).

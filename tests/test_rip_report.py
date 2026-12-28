@@ -1267,6 +1267,8 @@ def test_schema_version_is_27() -> None:
     # v61 (TASKS R456): `rip.speed_line`; `read_speed.speed_lock_reason`, and each
     # attempt's `measured_speed_x` and `slowed_down`. `rip.speed_changeable` is null
     # for a speed alone.
+    # Also v61 (TASKS R457): `settings.drive_setup.speed_check`, drive setup's answer to
+    # whether the drive reads slower when asked, as it stood when the rip started.
     #
     # v27 added `environment.dependencies_measured_at`: when the dependency
     # versions were measured, since a long session's can be hours old.

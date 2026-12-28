@@ -366,7 +366,8 @@ class Config:
     #   "fixed" — always rip at `read_speed` (below), no escalation. This is the
     #      "advanced fixed speed" / "disable the ladder" option.
     # NOTE: a drive may take a speed and ignore it (the BDR-209D does). The ladder
-    # sees that from one slower pass and goes on to `-Z` (`read_speed_lock`).
+    # sees that from one slower pass and goes on to `-Z` (`read_speed_lock`), or knows
+    # it from drive setup and asks for none (`speed_answer`, TASKS R457).
     read_speed_mode: str = "auto_ladder"
     # The fixed drive read speed (cyanrip's `-S N`) when read_speed_mode ==
     # "fixed". 0 = let the drive pick its maximum (also the ladder's first rung).

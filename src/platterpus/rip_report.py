@@ -1128,6 +1128,12 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `ctdb.submission` and `accuraterip_submission`, `read_chosen_by_a_database`
 #      and `read_choice_not_determined` (`read_choice.py`, KDD-55). A rip that had
 #      such a read was `eligible: true` until now.
+#      Also v61, unreleased (TASKS R457): `settings.drive_setup.speed_check`, whether
+#      this drive reads slower when asked, as drive setup measured it before the rip
+#      (`speed_answer.report_block`; null with no drive selected). `answer` is `obeys`,
+#      `ignores`, `not_determined`, `not_checked`, or `firmware_changed` where the
+#      answer is another firmware's; the ladder acts on the first two alone, and
+#      `read_speed.speed_lock_reason` says it where `ignores` kept it from asking.
 #      Also v61, unreleased (TASKS R468, KDD-55): `verified_read_chase.outcome` can
 #      be `skipped_repair_confirmed` (the track was not read again, because a CTDB
 #      repair puts it right and AccurateRip confirms the result), and the block can

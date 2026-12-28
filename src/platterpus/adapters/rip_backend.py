@@ -36,7 +36,8 @@ from platterpus.killable import KillableCommand, was_cancelled
 from platterpus.parsers.cd_info import DiscInfo as DiscInfo
 from platterpus.parsers.drive_list import DriveDescriptor
 
-if TYPE_CHECKING:  # only the return type of an optional method
+if TYPE_CHECKING:  # only the return types of optional methods
+    from platterpus.adapters.speed_check_probe import SpeedCheckReading
     from platterpus.drive_declarations import DeclarationsReading
 
 log = logging.getLogger(__name__)
@@ -130,13 +131,15 @@ OFFSET_SEARCH_PROBE: KillableCommand = KillableCommand("ripper offset search")
 #: Set up drive's read of the drive's declarations (``cyanrip -I
 #: --read-vendor-settings``, TASKS R152): its own slot, stopped with the others.
 DECLARATIONS_PROBE: KillableCommand = KillableCommand("ripper drive declarations")
+#: Set up drive's timed reads (``adapters/speed_check_probe``, TASKS R457).
+SPEED_PROBE: KillableCommand = KillableCommand("ripper speed check")
 
 #: Which slot a :func:`run_capture` call runs in. A name rather than the slot
 #: object so the slot is looked up when the call is made: a test that swaps a
 #: module-level slot for its own (``monkeypatch.setattr(rip_backend,
 #: "INFO_PROBE", ...)``) is then honoured, where a default argument would have
 #: bound the original at import.
-ProbeSlot = Literal["info", "version", "offset", "declarations", "script"]
+ProbeSlot = Literal["info", "version", "offset", "declarations", "script", "speed"]
 
 
 def _slot(which: ProbeSlot) -> KillableCommand:
@@ -147,6 +150,8 @@ def _slot(which: ProbeSlot) -> KillableCommand:
         return DECLARATIONS_PROBE
     if which == "script":
         return SCRIPT_RIPPER_STEP
+    if which == "speed":
+        return SPEED_PROBE
     return RIPPER_VERSION_PROBE if which == "version" else INFO_PROBE
 
 
@@ -821,6 +826,23 @@ class RipBackend(ABC):
         OPTIONAL, like the rest of this section: :class:`NotImplementedError`
         means this backend has no such probe, and setup goes on without it.
         Blocks for as long as the probe reads, so only the setup worker calls it.
+        """
+        raise NotImplementedError
+
+    def supports_speed_check(self) -> bool:
+        """Whether :meth:`check_read_speed` can run on this backend (TASKS R457)."""
+        return False
+
+    def check_read_speed(
+        self,
+        device: str,
+        on_step: Callable[[str], None],
+        should_stop: Callable[[], bool],
+    ) -> SpeedCheckReading:
+        """Measure whether ``device`` reads slower when asked to, OPTIONAL (R457).
+
+        Several runs, about a minute and a half, so only a worker's thread calls it;
+        ``should_stop`` is asked between them, and :meth:`cancel_setup` ends one.
         """
         raise NotImplementedError
 

@@ -84,7 +84,7 @@ ask for it. Each answer is that test's *when* line in `uiscript/prebuilt.py`.
 | Short checks | A CD MusicBrainz knows | Quick check, Drive setup check, Disc ISRC and the over-read probe, in one run. | No |
 | Quick check | A CD MusicBrainz knows | One track, graded like the Full acceptance run's rips, before you start one. | No |
 | Repeat rips ×5 | A CD MusicBrainz knows | Five default whole-disc rips: every track verified in every run, and each track's CRC the same in all five. | No |
-| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache. | No |
+| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache, whether it reads slower when asked. | No |
 | Any drive | Any disc AccurateRip knows | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared. | No |
 | Over-read probe | A CD MusicBrainz knows | One bounded -O read of the last track, then of track 1. | No |
 | Disc ISRC | A disc whose sub-channel carries ISRCs | For a disc whose sub-channel carries ISRCs: two tracks, with and without --prefer-disc-isrc. | No |
@@ -1474,7 +1474,8 @@ every drive is new again.
 
 1. Put an audio CD in and open **Settings → Set up drive…**. On a drive never measured,
    the check starts with no click. On a drive already measured nothing starts: press
-   **Re-analyze cache**.
+   **Re-analyze cache**. (On a new drive the check of its reading speed follows by
+   itself; `TASKS.md` R457. **Skip check** stops that one the same way.)
 2. Wait about 15 seconds and press **Skip check**.
 3. Start the check again with its button, wait about 15 seconds, and close the *Set up
    drive* window.

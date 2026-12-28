@@ -103,6 +103,7 @@ text is taken verbatim as one value.
 | `expect-newest-pair` | 0 | ready | expect-newest-pair — the build this app reviews is the fork's newest release and this app is our newest release; a pair that cannot be shown newest fails too (D3; `expect-ripper-under-test` checks the installed ripper is that build) |
 | `expect-found-offset` | 0 | ready | expect-found-offset — the previous `cyanrip -f` found the offset set-drive-offset set for this drive |
 | `cache-probe` | 0 | ready | cache-probe — run cd-paranoia -A on the selected drive and record what it measures (info; its output is saved beside the transcript) |
+| `speed-check` | 0 | ready | speed-check — run Set up drive's reading-speed check on the selected drive: a few short timed reads at its own speed and at 4x, and whether it read slower when asked (info, up to about two minutes; writes no music and saves nothing with the drive) |
 | `expect-secure-rerip` | 0 | ready | expect-secure-rerip — assert the secure re-read actually RAN on this rip (at least one track block carries cyanrip's Scope: line), the graded form of rig-check's 'genuinely exercised' row |
 | `expect-identified` | 0 | ready | expect-identified — assert the disc was identified against MusicBrainz (a well-formed release MBID is held), not merely that the track table has rows, which placeholder rows also satisfy |
 | `expect-unidentified` | 0 | ready | expect-unidentified — assert the disc was NOT identified and will rip as an unknown album: no release id, placeholder rows loaded, the 'Rip as unknown album' confirmation accepted, Picard not set to launch |
@@ -896,6 +897,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "cache-probe \u2014 run cd-paranoia -A on the selected drive and record what it measures (info; its output is saved beside the transcript)"
+    },
+    {
+      "name": "speed-check",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "speed-check \u2014 run Set up drive's reading-speed check on the selected drive: a few short timed reads at its own speed and at 4x, and whether it read slower when asked (info, up to about two minutes; writes no music and saves nothing with the drive)"
     },
     {
       "name": "expect-secure-rerip",

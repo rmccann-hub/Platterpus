@@ -282,14 +282,18 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # in both, 2 in anydrive.txt); in Full, Z17's words for the two presses. Were
     # e6a368b9…, 1251, 2720 expanded; the one-disc file e156bfd6…, 1239;
     # anydrive.txt 601fd6b1…, 107, 166 expanded.
+    # Re-pinned 2026-12-28 (TASKS R457): `speed-check` last in U2, once in each of the
+    # two Full files; in anydrive.txt also as the Drive setup check's last question.
+    # Were ef4dd4cc…, 1264, 2733 expanded; f264c81b…, 1250;
+    # anydrive.txt 7beceeff…, 109, 168 expanded.
     "fullacceptance.txt": (
-        "ef4dd4cc94a403bccc29f12c594ea6500a42bb96634c15086bb35593e8c68b8d",
-        1264,
+        "2a917047c2885796255b27cb3f11379ad6db8b1fa250876deac2dba57b95040a",
+        1265,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "f264c81b87259743870dee25a533f97d0d59862eddb3792ccce2dc7ad36a6f06",
-        1250,
+        "c4a3bcfbbfa1beb4a24fc91e9c9b4331a6d41fc9c2203733cb82aa7e2fd572b4",
+        1251,
     ),
     "quickcheck.txt": (
         "2c9d61e4ee67dfb1d2a022d53c49935720f55d413504b50a87980863fdd9a528",
@@ -307,8 +311,8 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # Re-pinned the same day: its track-1 rips send no `(read-c2)`, which goes
     # only where a handshake round named it (test_round44_drive_scripts.py).
     "anydrive.txt": (
-        "7beceeff85ce23ec20317def1b52019c821b06074d3730c37f8b8fcdf6ebb64e",
-        109,
+        "642fbebb84cdea873665f56414bdfe7b86822df57e36ffd05cf651c344b7485b",
+        112,
     ),
 }
 
@@ -516,10 +520,10 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 2733),
+        ("full", "fullacceptance.txt", 2734),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
-        ("anydrive", "anydrive.txt", 168),
+        ("anydrive", "anydrive.txt", 171),
     ],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(
