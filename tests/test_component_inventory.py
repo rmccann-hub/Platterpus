@@ -44,6 +44,15 @@ class _Spec:
         return _NS(present=True, version=(1, 0), location=f"/usr/bin/{self.dep_id}")
 
 
+def test_every_test_starts_with_no_check_on_record(
+    request: pytest.FixtureRequest,
+) -> None:
+    """The store is one per process, so without the shared reset a test read what
+    another had left (`conftest.no_report_left_behind`; PRs #604 and #716)."""
+    assert "no_report_left_behind" in request.fixturenames
+    assert dep_manager.latest_report() is None
+
+
 def test_a_check_records_when_it_measured() -> None:
     before = datetime.now(UTC).replace(microsecond=0)
     report = DependencyManager(specs=[_Spec("flac")]).check_all()  # type: ignore[list-item]  # a stand-in spec

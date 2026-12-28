@@ -13,10 +13,12 @@ import platform
 from collections.abc import Callable
 
 from PySide6 import __version__ as PYSIDE_VERSION
-from PySide6.QtCore import qVersion
+from PySide6.QtCore import Qt, qVersion
 from PySide6.QtGui import QShortcut
 from PySide6.QtWidgets import (
     QDialogButtonBox,
+    QHBoxLayout,
+    QLabel,
     QPushButton,
     QTextBrowser,
     QVBoxLayout,
@@ -45,10 +47,10 @@ from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
 
 #: About's width; its height comes from the content, through the fit (R283).
-#: 720, not the old 560: with every dependency found and its path shown, the
-#: text at 560 px wrapped to 999 px and scrolled on a 1,100 px screen; at 720 px
-#: it is 801 px and opens whole (measured 2026-12-10, CI's Python 3.12 job).
-ABOUT_WIDTH_PX: int = 720
+#: 1,040 with the logo beside the text: a real install's page (Setup, every tool,
+#: a build under test) needs 1,006 of the 1,036 px a 1,100 px screen allows. At 720,
+#: under the logo, it scrolled by 128 px (both measured 2026-12-28).
+ABOUT_WIDTH_PX: int = 1040
 
 
 def _markdown_viewer(
@@ -120,15 +122,14 @@ class AboutDialog(CenteredDialog):
         self.resize(ABOUT_WIDTH_PX, 1)
 
         layout = QVBoxLayout(self)
-        # Put the logo forward: a centered header image above the version text.
-        # Best-effort — if the logo can't be loaded we just skip the image.
+        # The logo, beside the text: above it, it took 100 px of the height the text
+        # needs. Best-effort — if it can't be loaded we just skip the image.
+        body = QHBoxLayout()
+        layout.addLayout(body)
         from platterpus.app_icon import logo_pixmap
 
         pixmap = logo_pixmap(96)
         if pixmap is not None:
-            from PySide6.QtCore import Qt
-            from PySide6.QtWidgets import QLabel
-
             logo = QLabel(self)
             # A picture and no text, so the format changes nothing today. Stated
             # anyway: every label built without a literal states its format
@@ -136,15 +137,14 @@ class AboutDialog(CenteredDialog):
             # list is how a sweep stops enforcing anything.
             logo.setTextFormat(Qt.TextFormat.PlainText)
             logo.setPixmap(pixmap)  # type: ignore[arg-type]
-            logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(logo)
+            body.addWidget(logo, 0, Qt.AlignmentFlag.AlignTop)
         self._viewer: QTextBrowser = _markdown_viewer(
             self,
             self._build_markdown(standing_rows=self._standing_rows()),
             "About Platterpus details",
             DocumentSizedBrowser,
         )
-        layout.addWidget(self._viewer)
+        body.addWidget(self._viewer, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, self)
         buttons.rejected.connect(self.reject)
