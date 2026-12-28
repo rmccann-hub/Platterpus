@@ -81,7 +81,8 @@ def disc_wanted(words: str, countdown: str, line_no: int) -> Notice:
         YOUR_TURN,
         f"Your turn: put in {words}",
         (f"Time left: {left}. " if left else "")
-        + "The test carries on by itself once the drive has read the disc.",
+        + "Then close the tray and leave the disc in: the test carries on by itself "
+        "once the drive has read it.",
         f"disc:{line_no}:{words}",
     )
 
@@ -102,9 +103,9 @@ def drive_wanted(drive: str, left_s: float, since: float) -> Notice:
     return Notice(
         YOUR_TURN,
         "Your turn: check the drive's power and cable",
-        f"{drive} is not answering: Linux has lost contact with it. The test "
-        f"carries on by itself when the drive is back, and stops in {minutes} min "
-        "if it is not.",
+        f"{drive} is not answering: Linux has lost contact with it. Leave the disc "
+        "in the drive and this window open: the test carries on by itself when the "
+        f"drive is back, and stops in {minutes} min if it is not.",
         f"drive-gone:{since}",
     )
 

@@ -1109,6 +1109,10 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      Also v61, unreleased, an addition (TASKS R459): `accuraterip_submission`,
 #      what a submission to AccurateRip would hold (`accuraterip_submission.py`).
 #      Nothing sends it: `sent` is always false.
+#      Also v61, unreleased (TASKS R473): an `artifacts` text over 512 KB keeps its
+#      start AND its end, a line between them counting the bytes left out; it kept
+#      the first 512 KB alone until now. `truncated`, `bytes` and `sha256` mean what
+#      they did.
 REPORT_SCHEMA_VERSION: int = 61
 
 

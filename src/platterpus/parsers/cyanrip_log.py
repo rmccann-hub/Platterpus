@@ -92,6 +92,7 @@ from platterpus import reread_ar_overrule as _ar_overrule
 from platterpus import ripper_track_notes as _notes
 from platterpus import session_gap as _session_gap
 from platterpus.data_tracks import DATA_TRACK_MARKER
+from platterpus.diagnostics import bounded_chars
 from platterpus.one_frame_match import count_sentence
 from platterpus.parsers import cyanrip_disc_blocks as _blocks
 from platterpus.parsers import cyanrip_echo_guard as _echo
@@ -4442,7 +4443,11 @@ def parse_cyanrip_log(text: str) -> RipLog:
         # it here changes nothing about how the rest of the loop parses it.
         if is_ripper_error_line(line):
             error_total += 1
-            kept = line.rstrip()[:_ERROR_LINE_CHARS]
+            kept = bounded_chars(
+                line.rstrip(),
+                head=_ERROR_LINE_CHARS // 2,
+                tail=_ERROR_LINE_CHARS // 2,
+            )
             if len(error_head) < _ERROR_LINE_KEEP:
                 error_head.append(kept)
             else:

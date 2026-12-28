@@ -19,10 +19,10 @@ re-derives each):
   plus the per-rip overhead. On the filed runs a one-track ``cyanrip -l 1`` of
   the reference disc's 193 s first track took 177 to 186 s, which is 193 s at
   the rig's measured multiple; ``(lasttrack)`` is the disc's last track;
-* :data:`VERB_COST_S`: the verbs that wait on something slow (the cache probe,
-  the offset finder, MusicBrainz's answer, the post-rip checks), at their mean;
-* any other step: :data:`PER_STEP_S`, the mean of every other step on the
-  2026-10-05 run.
+* :data:`VERB_COST_S`: the verbs that wait on something slow (the drive starting a
+  disc, a tray, MusicBrainz's answer, the post-rip checks), each at what the runs
+  filed since round 45 took;
+* any other step: :data:`PER_STEP_S`, next to nothing.
 
 **The reference disc** (:data:`REFERENCE_DISC_S`). The acceptance tests are run
 on it, so the pre-built tests' durations, said before any disc is in the drive,
@@ -61,27 +61,49 @@ REFERENCE_DISC_S: Final[tuple[float, ...]] = (
     295.73,
 )
 
-#: Seconds an ordinary step takes: the mean of every step on the 2026-10-05 run
-#: that was not a rip, a wait, a ``cyanrip`` read or a section heading.
-PER_STEP_S: Final[float] = 0.5
+#: Seconds an ordinary step takes: one that sets, checks or writes something here.
+#: The mean of the 9,300 filed since round 45. It was 0.5 until 2026-12-28, the mean of
+#: every step of one run, the slow ones below among them, and every slow step nobody
+#: had named was charged that too (TASKS R473).
+PER_STEP_S: Final[float] = 0.02
 
-#: Seconds the verbs that wait on something slow take, at their filed mean.
+#: Seconds the steps that wait on something slow take: the mean of each one's filed
+#: times since round 45, its single longest left out, because one hang (a release
+#: that never came, 600 s) is not what the step takes.
+#: ``tests/fixtures/rig_step_times.tsv`` holds the times and
+#: ``tests/test_uiscript_step_costs.py`` holds each price to them; a slow step with no
+#: price here fails it, and so does a run filed without its times.
 VERB_COST_S: Final[dict[str, float]] = {
     # The median of the last 20 filed checks (2026-12-24, TASKS R172), of 46 that
     # took 60.8 to 128.4 s: about 75 s or about 125 s, and since 0.7.110 34 of 40
     # the longer; why is not known. It was 71.5 until then, one check of 2026-10-13.
     "cache-probe": 125.0,
-    "pick-release": 8.0,  # MusicBrainz's answer: 7.9 to 8.5 s median
-    "expect-verification": 9.0,  # waits for the post-rip checks: 64 s over 7
-    "expect-derived-output": 5.0,  # waits for the format copy: 15 s over 3
+    "rescan": 27.5,  # the drive starts the disc and reads its contents again
+    # The post-rip checks: about 6 s after a rip of a track or two, 90 after a whole
+    # disc's.
+    "expect-verification": 22.5,
+    "cycle-tray": 18.0,  # the tray out and in, and the disc started again
+    "ctdb-submission-dry-run": 17.5,
+    "expect-derived-output": 8.5,  # waits for the copies in other formats
+    "install-ripper": 8.0,
+    "expect-library-move": 5.5,
+    "pick-release": 2.5,  # MusicBrainz's answer, where it is not there yet
+    "expect-drive-free": 1.8,
+    "expect-rip-argv": 1.7,
+    "rig-check": 1.3,
+    "probe-ripper-wrapper": 1.1,
 }
 
-#: A ``cyanrip`` probe that finds the drive's offset (``-f``): 34 s on 2026-10-13.
-OFFSET_FINDER_S: Final[float] = 34.0
+#: A ``cyanrip`` probe that finds the drive's offset (``-f``), the same mean of the
+#: ones filed since round 45 (34 s until 2026-12-28: one of 2026-10-13).
+OFFSET_FINDER_S: Final[float] = 59.5
 
 #: A ``cyanrip -I``, which reads the disc's contents and searches its gaps and rips
-#: nothing: the median of the 48 filed on 2026-12-28, of 11.7 to 25.6 s (TASKS R471).
-LOOK_S: Final[float] = 14.0
+#: nothing: the same mean, of 243 (TASKS R471, R473).
+LOOK_S: Final[float] = 16.5
+
+#: A ``cyanrip`` that asks the drive nothing (``--version``): entering the container.
+ASKS_NOTHING_S: Final[float] = 0.4
 
 
 def reference_lengths() -> dict[int, float]:
@@ -114,7 +136,7 @@ def cyanrip_cost(
 
     A step that reads no tracks is a probe: the offset finder (``-f``) at
     :data:`OFFSET_FINDER_S`, a look at the disc (``-I``) at :data:`LOOK_S`, and one
-    that asks the drive nothing (``--version``) at :data:`PER_STEP_S`.
+    that asks the drive nothing (``--version``) at :data:`ASKS_NOTHING_S`.
     """
     if "-f" in args or "--find-drive-offset" in args:
         return OFFSET_FINDER_S, OFFSET_FINDER_S
@@ -122,7 +144,7 @@ def cyanrip_cost(
         return LOOK_S, LOOK_S
     spec = _flag_value(args, "-l")
     if spec is None:
-        return PER_STEP_S, PER_STEP_S
+        return ASKS_NOTHING_S, ASKS_NOTHING_S
     if multiple is None or not math.isfinite(multiple) or multiple <= 0:
         return "this drive's reading speed is not known"
     if lengths:

@@ -48,10 +48,16 @@ log = logging.getLogger(__name__)
 # Per-artifact cap. A 14-track cyanrip log is ~60 KB and our EAC render ~8 KB,
 # so this is roughly 8x the largest thing we expect while still bounding a
 # pathological case (a marathon re-rip log) to something a user can actually
-# attach to an issue. Over the cap we keep the HEAD, not the tail: a rip log's
-# header carries the drive, offset, paranoia level and disc identity, and
-# losing those costs more than losing the last tracks.
+# attach to an issue. Over the cap we keep the START AND THE END, with a line
+# between them that counts what is missing. The start carries the drive, offset,
+# paranoia level and disc identity; the end carries the last track read, the
+# errors that stopped the rip and the finish. Until 2026-12-28 only the start was
+# kept, and three filed reports lost the end of the ripper's own output (719 KB to
+# 1 MB of it, TASKS R473). The end is the larger part: it is what a reader of a
+# rip that went wrong looks for.
 MAX_ARTIFACT_BYTES: int = 512 * 1024
+_ARTIFACT_HEAD_BYTES: int = 128 * 1024
+_ARTIFACT_TAIL_BYTES: int = MAX_ARTIFACT_BYTES - _ARTIFACT_HEAD_BYTES
 
 # The `source` of the embedded ripper stdout: what the capture holds, and only
 # that. `rip_worker` builds the capture; the marker is quoted from the module that
@@ -72,6 +78,27 @@ EMBEDDABLE_SUFFIXES: frozenset[str] = frozenset(
 )
 
 
+def _bounded_text(data: bytes) -> tuple[str, bool]:
+    """``(text, truncated)``: all of ``data``, or its start and end. Never raises.
+
+    Cut at line ends where there are any, so no kept line is half a line that
+    reads as a whole one.
+    """
+    if len(data) <= MAX_ARTIFACT_BYTES:
+        return data.decode("utf-8", errors="replace"), False
+    head = data[:_ARTIFACT_HEAD_BYTES]
+    tail = data[-_ARTIFACT_TAIL_BYTES:]
+    head = head[: head.rfind(b"\n") + 1] or head
+    tail = tail[tail.find(b"\n") + 1 :] or tail
+    omitted = len(data) - len(head) - len(tail)
+    return (
+        head.decode("utf-8", errors="replace")
+        + f"\n… [{omitted} byte(s) omitted here; bytes and sha256 are the whole "
+        "text's] …\n" + tail.decode("utf-8", errors="replace"),
+        True,
+    )
+
+
 def build_artifact(path: Path | None) -> ArtifactEntry:
     """Describe one companion file, embedding its text. Never raises.
 
@@ -82,8 +109,8 @@ def build_artifact(path: Path | None) -> ArtifactEntry:
     * ``exists`` / ``bytes`` / ``sha256`` — is it there, how big, and a digest
       of the **bytes on disk** (not of the possibly-truncated text below, which
       would be a digest of something no file ever contained)
-    * ``truncated`` — True when ``text`` is only the first
-      :data:`MAX_ARTIFACT_BYTES`
+    * ``truncated`` — True when ``text`` is only the start and the end, about
+      :data:`MAX_ARTIFACT_BYTES` together, with the gap counted between them
     * ``text`` — the contents, UTF-8 with replacement so a stray byte cannot
       cost us the whole artifact
     * ``error`` — present only when something went wrong (unreadable, or a
@@ -127,9 +154,7 @@ def build_artifact(path: Path | None) -> ArtifactEntry:
     entry["exists"] = True
     entry["bytes"] = len(data)
     entry["sha256"] = hashlib.sha256(data).hexdigest()
-    truncated = len(data) > MAX_ARTIFACT_BYTES
-    entry["truncated"] = truncated
-    entry["text"] = data[:MAX_ARTIFACT_BYTES].decode("utf-8", errors="replace")
+    entry["text"], entry["truncated"] = _bounded_text(data)
     return entry
 
 
@@ -147,7 +172,7 @@ def build_text_artifact(text: str | None, *, label: str) -> ArtifactEntry:
     if not text:
         return {"path": None, "exists": False, "source": label}
     data = text.encode("utf-8", errors="replace")
-    truncated = len(data) > MAX_ARTIFACT_BYTES
+    bounded, truncated = _bounded_text(data)
     return {
         "path": None,
         "exists": True,
@@ -155,7 +180,7 @@ def build_text_artifact(text: str | None, *, label: str) -> ArtifactEntry:
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "truncated": truncated,
-        "text": data[:MAX_ARTIFACT_BYTES].decode("utf-8", errors="replace"),
+        "text": bounded,
     }
 
 

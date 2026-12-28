@@ -277,12 +277,12 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # folder, `~/Downloads/output-platterpus/bundles/`; no step changed. Were
     # a4542a9f…, e71d10d6…, d039b9ed…, 43d38b7d… and 31dcb7a4….
     "fullacceptance.txt": (
-        "752e9a101200944136d72d12ab530e021f64f8f170be608938689933169bc163",
+        "e6a368b95fcbca6e90f8d78d9271de7f7e4bd3610ff314da219d9de4cd8802ef",
         1251,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "57144b7220083010d6103a1354d2b3be0328a225678c87b4e6b0aebfab9fbe74",
+        "e156bfd649f222c8c82b086fb5b15637493d15001a8d8caac3e15248717f240b",
         1239,
     ),
     "quickcheck.txt": (
@@ -291,7 +291,7 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     ),
     # TASKS R362: the Full run's old last step, Z9, on its own.
     "closeconsole.txt": (
-        "a02994cad6f5bad5652eeab359d005867818b31c38498cd7e2b8fc663fb7221e",
+        "e8c8ef176e7e18804680ca8ebad025ae481a2408ec796d321993591e587a9877",
         49,
     ),
     # TASKS R137, part 2 (2026-12-16): the Any drive test, for any drive and any

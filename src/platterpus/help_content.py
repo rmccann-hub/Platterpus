@@ -967,7 +967,8 @@ passing run has to be started again.
 - **The press-the-eject-button prompt** (section X7), a few minutes after the
   disc you started with goes back: press the drive's own eject button once and
   click *I pressed the eject button*. The tray should stay shut; if it opens, leave
-  it open, because the test looks for that and closes it itself. It appears only
+  the same disc in it and leave it open, because the test looks for that, closes it
+  itself and reads that disc again. It appears only
   while the tray lock holds, as it did on the test rig on 2026-12-14. Then
   nothing else needs you until the run ends by itself.
 - **After the run**, with that disc still in: run **Close the

@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Final
 
 from platterpus import diagnostics_record, rip_pass_exit
+from platterpus.diagnostics import bounded_chars
 from platterpus.rip_addendum import read_log_with_addendum
 
 log = logging.getLogger(__name__)
@@ -445,7 +446,7 @@ def check_argv_reaches_the_binary(
                 "argv/integrity",
                 f"the binary's own record of its invocation could not be split "
                 f"into tokens ({exc}), so nothing could be compared against the "
-                f"{len(argv)} args we composed. received: {received[:400]}",
+                f"{len(argv)} args we composed. received: {bounded_chars(received, head=600, tail=600)}",
                 art,
             )
         )
@@ -469,7 +470,7 @@ def check_argv_reaches_the_binary(
                 "argv/integrity",
                 f"composed {len(argv)} args carrying {len(composed_flags)} flag "
                 f"token(s); the binary did NOT receive {missing}. "
-                f"received: {received[:400]}",
+                f"received: {bounded_chars(received, head=600, tail=600)}",
                 art,
             )
         )

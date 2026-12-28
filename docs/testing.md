@@ -4058,6 +4058,42 @@ in it, would the artifact itself say so, and say why?* And of any second route
 that produces the same artifact: *what list do both read from?* (§5.al: do two
 surfaces answer this question, and do they use the same key?)
 
+### §5.by — A fix is tested against its family, not only against itself
+
+**2026-12-28, the owner:** *"i feel that you fix and then test for, and revert test
+for, things you already done specifically. do you include these tests to look for
+similar errors, or errors in the same family?"* The honest answer was: sometimes, and
+not for that day's two fixes. A regression test and a revert show that the ONE fault
+found cannot come back. They say nothing about its neighbors.
+
+So the three families were swept the same day (TASKS R473), and every one held more:
+
+| The fault found | Its family | What the sweep found | What now covers the family |
+|---|---|---|---|
+| The press-the-button request did not say to keep the disc in (R470) | Every request to a person that leaves out what must stay as it is | Four more: the drive that stopped answering, the disc asked for, closing the console, the hour of disc changes | `tests/test_run_notices.py::test_every_request_to_a_person_says_what_to_leave_as_it_is` |
+| A look at a disc was charged as an instant step (R471) | Every step whose time is a guess | Nine more, `rescan` at 28 s the worst; the offset search at 34 s for 60; and the ordinary step at 25 times what it takes | `tests/test_uiscript_step_costs.py::test_every_kind_of_step_is_charged_what_it_takes`, over the 11,700 filed steps |
+| The transcript cut out the line the test was made for (R471) | Every text cut short that loses the part that matters | Eleven more that kept only the start, three filed reports among their victims | `tests/test_dependency_output_is_never_cut_at_the_head.py::test_every_sizeable_cut_keeps_the_end_too_or_has_been_judged` |
+
+The third is the one to remember. A sweep for that very family had been there since
+2026-10-06 and was green throughout: it looked inside the log call, and the cut stood
+on the line above it. **A sweep covers the shape it was written for**, so a new
+instance of its family is a fault of the sweep too, and the sweep is widened with it.
+
+**For every fix, before it is called done:**
+
+1. **Name the family by the mistake, not by the place.** Not *"the eject prompt"* but
+   *"a request that does not say what to leave alone"*.
+2. **Look for the rest of it where it can be seen**: in the syntax tree when the
+   mistake is a shape of code, in the filed runs when it is a number, by reading all of
+   them when it is words. The number found goes in the commit message, zero included.
+3. **Write one test over the whole family**, beside the test of the one fault. It has a
+   floor (§5.t: a check satisfied by finding nothing), and its exceptions are a list
+   that works both ways: a new member fails until somebody has judged it, and an
+   exception whose member has gone fails too.
+4. **Keep it fed.** A test that reads measured data goes stale without failing. The step
+   table's test fails when a filed run is not in it.
+5. **Where no test can hold the family, say so**, and say what was read by hand.
+
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 
 **Maintainer ruling, 2026-08-19.** *"I think your current gate to v1.0.0 is

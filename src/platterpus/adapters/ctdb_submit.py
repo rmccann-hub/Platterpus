@@ -39,6 +39,7 @@ from platterpus.ctdb import submission_gate
 from platterpus.ctdb.submission import Submission, multipart_body
 from platterpus.ctdb.submission_gate import GATE_CLOSED, SETTING_OFF
 from platterpus.ctdb.syndrome_parity import MAX_NPAR
+from platterpus.diagnostics import bounded_chars
 
 log = logging.getLogger(__name__)
 
@@ -85,12 +86,14 @@ def parse_submit_answer(raw: object) -> SubmitAnswer:
     try:
         root = ET.fromstring(text)  # noqa: S314 — expat refuses entity bombs; no external entities
     except (ET.ParseError, LookupError, ValueError):
-        head = text[:200].decode("utf-8", errors="replace").strip()
+        head = bounded_chars(
+            text.decode("utf-8", errors="replace").strip(), head=150, tail=100
+        )
         if head == "parity needed":
             return SubmitAnswer("parity needed", head, 8)
         return SubmitAnswer("unreadable", head or "an empty answer")
     status = (root.get("status") or "").strip()
-    message = (root.get("message") or "").strip()[:500]
+    message = bounded_chars((root.get("message") or "").strip(), head=300, tail=200)
     npar_text = (root.get("npar") or "").strip()
     npar = int(npar_text) if npar_text.isascii() and npar_text.isdigit() else None
     if npar is not None and not 1 <= npar <= MAX_NPAR:

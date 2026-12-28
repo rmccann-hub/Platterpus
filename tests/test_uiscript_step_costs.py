@@ -9,6 +9,8 @@ the sentence a person reads names no section code (the log's does).
 
 from __future__ import annotations
 
+import csv
+import importlib.util
 import json
 import statistics
 from pathlib import Path
@@ -57,17 +59,105 @@ def test_the_reference_disc_is_the_filed_whole_disc_rip() -> None:
     assert derived == pytest.approx(step_costs.REFERENCE_DISC_S, abs=0.01)
 
 
-def test_the_per_step_price_is_the_filed_runs_mean() -> None:
-    report = _load(_FILED, "round30oct05fullscriptreport.json")
-    times = [
-        s["elapsed_s"]
-        for s in report["steps"]
-        if not s.get("structural")
-        and _verb(s["source"].strip())
-        not in {"rip", "wait-for-rip", "wait", "cyanrip-read", "log"}
+#: What a step does whose time is counted somewhere else, or is a person's.
+_COUNTED_ELSEWHERE: dict[str, str] = {
+    "wait-for-rip": "the rip, priced from its tracks",
+    "cyanrip -l": "a read, priced from its tracks",
+    "wait": "its own number of seconds",
+    "wait-for-status": "stands inside a rip, which is priced whole",
+    "press-eject-button": "stands inside a rip, which is priced whole",
+    "cyanrip-alongside": "runs beside a rip, which is priced whole",
+    "swap-disc": "a person's time, said in words",
+    "next-disc": "a person's time, said in words",
+}
+
+#: Fewer filed steps than this say nothing about what a step takes.
+_ENOUGH_STEPS = 5
+
+
+def _step_times() -> dict[str, list[float]]:
+    """``{verb: every filed time}`` since round 45 (`tests/fixtures/README.md`)."""
+    table = Path(__file__).resolve().parent / "fixtures" / "rig_step_times.tsv"
+    times: dict[str, list[float]] = {}
+    with table.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            took = [float(t) for t in row["seconds"].split()]
+            assert len(took) == int(row["steps"]), row["report"]
+            times.setdefault(row["verb"], []).extend(took)
+    return times
+
+
+def _what_it_takes(times: list[float]) -> float:
+    """The mean, its single longest left out: one hang is not what a step takes."""
+    return statistics.mean(sorted(times)[:-1] if len(times) > 1 else times)
+
+
+def _price(verb: str) -> float:
+    named = {
+        "cyanrip": step_costs.ASKS_NOTHING_S,
+        "cyanrip -I": step_costs.LOOK_S,
+        "cyanrip -f": step_costs.OFFSET_FINDER_S,
+    }
+    return named[verb] if verb in named else step_costs.step_cost(verb)
+
+
+def test_every_kind_of_step_is_charged_what_it_takes() -> None:
+    """The family, not the one step (TASKS R473).
+
+    R471 was one step charged half a second that takes 16. Eleven more were: a
+    rescan (28 s), a tray cycle (18 s), an install of the ripper (8 s)... Each verb
+    a run has finished five times or more is held to its price here, so a new slow
+    step cannot go on counting as instant once it has run.
+    """
+    times = _step_times()
+    judged = {
+        verb: _what_it_takes(took)
+        for verb, took in times.items()
+        if len(took) >= _ENOUGH_STEPS and verb not in _COUNTED_ELSEWHERE
+    }
+    assert len(judged) >= 60 and sum(map(len, times.values())) >= 10_000, "floor"
+    wrong = {
+        verb: (round(takes, 1), _price(verb))
+        for verb, takes in judged.items()
+        if abs(_price(verb) - takes) > max(1.0, takes * 0.1)
+    }
+    assert not wrong, f"{{step: (what it takes, what the estimate charges)}}: {wrong}"
+
+
+def test_no_step_is_excused_that_no_run_has() -> None:
+    assert _COUNTED_ELSEWHERE.keys() <= _step_times().keys()
+
+
+def test_the_price_of_an_ordinary_step_is_what_the_ordinary_ones_take() -> None:
+    ordinary = [
+        took
+        for verb, times in _step_times().items()
+        if verb not in step_costs.VERB_COST_S
+        and verb not in _COUNTED_ELSEWHERE
+        and not verb.startswith("cyanrip")
+        and _what_it_takes(times) < 1.0
+        for took in times
     ]
-    assert len(times) >= 200, "floor: the report's steps were not read"
-    assert statistics.mean(times) == pytest.approx(step_costs.PER_STEP_S, abs=0.1)
+    assert len(ordinary) >= 5000, "floor: the table was not read"
+    assert statistics.mean(ordinary) == pytest.approx(step_costs.PER_STEP_S, abs=0.01)
+
+
+def test_the_table_of_step_times_holds_every_filed_run() -> None:
+    """Filing a run without its times would leave the test above on old ones."""
+    script = Path(__file__).resolve().parents[1] / "scripts" / "refresh_run_estimate.py"
+    spec = importlib.util.spec_from_file_location("refresh_run_estimate", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    filed = {n.removeprefix("docs/handshake/") for n in module.filed_script_reports()}
+    table = Path(__file__).resolve().parent / "fixtures" / "rig_step_times.tsv"
+    rows = table.read_text("utf-8").splitlines()[1:]
+    held = {row.split("\t", 1)[0] for row in rows}
+    assert len(filed) >= 14, "floor: the manifest names no script reports"
+    assert held == filed, (
+        "a filed run's step times are not in the table: unpack its script report and "
+        "run `python3 scripts/refresh_run_estimate.py --step-times FOLDER`"
+    )
 
 
 def test_the_cache_check_is_priced_at_what_the_last_filed_ones_took() -> None:
@@ -82,25 +172,6 @@ def test_the_cache_check_is_priced_at_what_the_last_filed_ones_took() -> None:
     assert len(times) >= 40, "floor: the table of filed checks was not read"
     price = step_costs.VERB_COST_S["cache-probe"]
     assert price == pytest.approx(statistics.median(times[-20:]), abs=1.0)
-
-
-def test_the_slow_verbs_are_priced_at_what_they_took() -> None:
-    reports = [
-        _load(_FILED, "round30oct05fullscriptreport.json"),
-        _load(_FILED_32, "round32fullscriptreport.json"),
-    ]
-    prices = {v: p for v, p in step_costs.VERB_COST_S.items() if v != "cache-probe"}
-    assert len(prices) >= 3, "floor: nothing left to check"
-    for verb, price in prices.items():
-        times = [
-            s["elapsed_s"]
-            for r in reports
-            for s in r["steps"]
-            if _verb(s["source"].strip()) == verb
-        ]
-        assert times, f"no filed {verb} to price it from"
-        # Whole seconds of slack: a price is quoted to the half second.
-        assert min(times) - 1 <= price <= max(times) + 1, (verb, price, times)
 
 
 def test_a_one_track_read_is_priced_as_the_filed_ones_took() -> None:
@@ -135,8 +206,8 @@ def test_a_secure_read_is_n_plus_one_reads_up_to_the_retry_ceiling() -> None:
         step_costs.cyanrip_cost(["-l", "9"], lengths, 1.0)
     )
     assert step_costs.cyanrip_cost(["--version"], lengths, 1.0) == (
-        step_costs.PER_STEP_S,
-        step_costs.PER_STEP_S,
+        step_costs.ASKS_NOTHING_S,
+        step_costs.ASKS_NOTHING_S,
     )
 
 
@@ -157,7 +228,7 @@ def test_a_section_of_looks_is_priced_by_its_looks() -> None:
         tick_s=TICK_MS / 1000,
         wait_cap_s=MAX_WAIT_S,
     )
-    assert figure.reads_unpriced == 0 and 120 <= figure.low_s <= 160, figure
+    assert figure.reads_unpriced == 0 and 140 <= figure.low_s <= 180, figure
     assert run_estimate.MEASURED_OTHER_S["H"] == 5.0, "the premise moved"
 
 

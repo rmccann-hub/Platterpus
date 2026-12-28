@@ -857,7 +857,7 @@ record-accurate-stream start
 # (`if-disc is`); on any other damaged disc they are declined.
 log --- Z7. every other disc you have, in any order: the run says what it still wants ---
 run-size full
-log >>> YOUR TURN, FOR AN HOUR OR TWO: the tray opens for each disc, and the console says what the run still wants. Put in any disc you have, one at a time, in any order; one disc can be several of the things it asks for. If a disc is scratched or damaged, click "This disc is damaged" in the console before you close the tray on it. When you have no more discs, close the tray with no disc in it (or put back a disc this run has already read): whatever is still wanted is declined, not failed.
+log >>> YOUR TURN, FOR AN HOUR OR TWO: the tray opens for each disc, and the console says what the run still wants. Put in any disc you have, one at a time, in any order; one disc can be several of the things it asks for. Leave each disc in until the tray opens by itself for the next. If a disc is scratched or damaged, click "This disc is damaged" in the console before you close the tray on it. When you have no more discs, close the tray with no disc in it (or put back a disc this run has already read): whatever is still wanted is declined, not failed.
 run-block discloop ×6 as disc
 
 # --- Z21. WHAT THE RUN ASKED FOR, AND WHAT EACH DISC WAS USED FOR -----------

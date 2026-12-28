@@ -12,8 +12,10 @@ both stay over Platterpus only.
 
 from __future__ import annotations
 
+import inspect
+import re
 import time
-from typing import Any
+from typing import Any, Final
 
 import pytest
 
@@ -184,3 +186,68 @@ def test_the_desktop_notification_goes_through_the_windows_tray(
         console, Notice(YOUR_TURN, "Your turn: put in <X>", "soon", "k")
     )
     assert posted == [("Platterpus — Your turn: put in ‹X›", "soon")]
+
+
+# --- Every request says what to leave as it is (TASKS R473) --------------------------
+
+#: What a request must say beside what to do: what stays as it is, or that nothing
+#: more is needed. On 2026-12-28 the press-the-button prompt did not say to keep the
+#: disc in, the person took it out, and a part of the test did not run (R470).
+_WHAT_STAYS: Final[re.Pattern[str]] = re.compile(
+    r"\bleave\b|\bstays?\b|\bkeep\b|by itself", re.IGNORECASE
+)
+
+
+def _requests() -> dict[str, str]:
+    """Every sentence a test run shows a person who has to do something."""
+    from platterpus.uiscript import (
+        blocks,
+        disc_loop_verbs,
+        disc_swap,
+        locked_eject,
+        run_notice,
+    )
+
+    step = parse("cycle-tray 3")[0]
+    said = {
+        "run_notice.drive_moving": run_notice.drive_moving(step).body,
+        "run_notice.disc_wanted": run_notice.disc_wanted("disc 2", "", 1).body,
+        "run_notice.button_wanted": run_notice.button_wanted(
+            locked_eject.PRESS_PROMPT, 1
+        ).body,
+        "run_notice.drive_wanted": run_notice.drive_wanted("/dev/sr0", 600, 0).body,
+        "disc_loop": disc_loop_verbs.loop_announcement(
+            disc_loop_verbs.loop_request(720, ()), ()
+        ),
+    }
+    for args in ("720 disc 2", "720 back disc 1", "720 optional a CD-R", "9 again it"):
+        request, problem = disc_swap.parse_swap(args.split())
+        assert request is not None, problem
+        said[f"swap-disc {args}"] = request.announcement()
+    # And the lines the test files themselves print, marked `>>>`.
+    for block in blocks.BLOCKS:
+        text, problem = blocks.block_text(block.name)
+        assert not problem, problem
+        for line in text.splitlines():
+            if re.match(r"log >>> .*\b(NOW|YOUR (TURN|LAST))\b", line):
+                said[f"{block.name}: {line[8:48]}"] = line
+    return said
+
+
+def test_every_request_to_a_person_says_what_to_leave_as_it_is() -> None:
+    from platterpus.uiscript import run_notice
+
+    said = _requests()
+    # A notice added to run_notice.py has to be added above, or this fails.
+    makers = {
+        f"run_notice.{name}"
+        for name, function in inspect.getmembers(run_notice, inspect.isfunction)
+        if function.__module__ == run_notice.__name__
+        and inspect.signature(function).return_annotation == "Notice"
+    }
+    assert len(makers) >= 4 and makers <= said.keys(), makers - said.keys()
+    assert len(said) >= 12, f"floor: too few requests were read: {sorted(said)}"
+    silent = {
+        where: text for where, text in said.items() if not _WHAT_STAYS.search(text)
+    }
+    assert not silent, f"these say what to do and not what to leave alone: {silent}"

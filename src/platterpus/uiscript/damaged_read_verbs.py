@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Final
 
 from platterpus import c2_positions
 from platterpus.adapters.drive_flags_args import READ_C2_FLAG
+from platterpus.diagnostics import bounded_chars
 from platterpus.uiscript.report import Outcome
 
 if TYPE_CHECKING:
@@ -88,7 +89,7 @@ def stalls_line(record: object) -> str:
             if isinstance(value, bool | int):
                 parts.append(f"{words} {value}")
             elif isinstance(value, str):
-                parts.append(f"{words} {value[:200]!r}")
+                parts.append(f"{words} {bounded_chars(value, head=150, tail=150)!r}")
             elif value is None and key in block:
                 parts.append(f"{words} null")
         return f"{STALLS_KEY}: " + ", ".join(parts) if parts else "read_stalls: empty"
