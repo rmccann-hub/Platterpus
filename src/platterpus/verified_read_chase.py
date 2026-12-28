@@ -96,6 +96,9 @@ log = logging.getLogger(__name__)
 
 #: ``verified_read_chase.outcome``: a read AccurateRip verifies was kept.
 CHASE_KEPT_VERIFIED: Final[str] = "kept_verified_read"
+#: No read matched whole, and the reads together made the track AccurateRip confirms
+#: (TASKS R448, ``workers/track_rebuild.py``).
+CHASE_KEPT_REBUILT: Final[str] = "kept_rebuilt_track"
 #: No attempt was verified; the album keeps what it had. ``stopped_reason`` says
 #: whether the attempt limit or (from schema 45) the time budget ended it.
 CHASE_NONE_VERIFIED: Final[str] = "no_read_verified"
@@ -271,6 +274,13 @@ def copy_chase_block(
         check = block["repair_check"].copy()
         check["tracks"] = [track.copy() for track in check["tracks"]]
         copied["repair_check"] = check
+    if "rebuild" in block:
+        rebuild = block["rebuild"].copy()
+        rebuild["left_out"] = list(rebuild["left_out"])
+        rebuild["seconds"] = [
+            {**second, "reads": list(second["reads"])} for second in rebuild["seconds"]
+        ]
+        copied["rebuild"] = rebuild
     return copied
 
 

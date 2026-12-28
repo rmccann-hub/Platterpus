@@ -171,6 +171,7 @@ from platterpus.workers.derived_verify_worker import (
     verify_rip_dir as verify_derived_dir,
 )
 from platterpus.workers.flac_verify_worker import verify_rip_dir as verify_flac_dir
+from platterpus.workers.rebuild_tools import TrackRebuilder
 from platterpus.workers.repair_first_check import RepairFirstCheck
 from platterpus.workers.rip_worker import RipParameters, RipWorker
 
@@ -531,6 +532,8 @@ def _merge_shipped_track(
             # four was 061D2412 (the fork's round 41 lap 5 S18).
             other_reads=shipped.other_reads,
             other_reads_not_kept=shipped.other_reads_not_kept,
+            # And whether it is one read at all (TASKS R448).
+            rebuilt=shipped.rebuilt,
         )
     if single_read and shipped is not None:
         return replace(
@@ -1275,6 +1278,7 @@ class RipMixin(OneStartMixin):
                 if why_not is None
                 else None
             ),
+            rebuilder=TrackRebuilder(AccurateRipHttpImpl()),
         )
         self._rip_thread = QThread(self)
 

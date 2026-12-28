@@ -898,6 +898,9 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   `metaflac --append --block-number=0`, so every tag and picture is carried byte for byte.
   `--append` needs metaflac 1.4.0 or later, and the error says so. A step that fails leaves
   the old file as it was.
+- **A track rebuilt from several reads** (TASKS R448, `workers/track_rebuild.py`) is
+  written by the same calls, during the rip, into the read's own temporary folder; it is
+  decoded again and compared before the album's swap takes it.
 
 ## ffmpeg — is it HDCD? (`adapters/hdcd_detect.py`)
 

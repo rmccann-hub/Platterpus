@@ -88,6 +88,7 @@ from platterpus.parsers.rip_log import (
 )
 from platterpus.pregap_reread import describe as describe_pregap_reread
 from platterpus.pregap_search import describe as describe_pregap_search
+from platterpus.rebuilt_track import rebuilt_of
 from platterpus.replaced_read_errors import ErrorsInReplacedReads, count_line
 from platterpus.report_types import SecureReripBlock
 from platterpus.reread_limit import (
@@ -1807,6 +1808,8 @@ def _track_block(
             f"{speed_figure(track.extraction_speed)} X"
             if track.extraction_speed is not None
             else _UNREPORTED
+            if rebuilt_of(track) is None
+            else "(put together from several reads; see Record below)"
         )
     )
     # An EXTRA row, not one of EAC's — rendered only when the ripper reported a
@@ -1893,6 +1896,7 @@ def _track_block(
             accuraterip_verified=proof.kind
             in (PROOF_ACCURATERIP, PROOF_VERIFIED_REREAD),
             unreadable=unreadable is not None,
+            rebuilt=rebuilt_of(track) is not None,
         )
         out.append(f"     {verdict}")
     out.append("")
