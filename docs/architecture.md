@@ -1607,7 +1607,9 @@ run sat 3m29s on a *Dependency check complete* box raised by the script's own
 `open dependencies`, whose `cancel` had closed a release picker instead. So every
 scripted run carries two guarantees that do not depend on the caller: a dialog of
 the app's left unanswered for 90 s is closed with **Cancel** and recorded as a
-**FAIL** naming it (`uiscript/unanswered_dialog_guard.py`; Cancel because it is
+**FAIL** naming it (`uiscript/unanswered_dialog_guard.py`, which looks from the
+run's tick and from a timer of its own: a box that a step opens with `exec()` holds
+the tick, and Qt does not fire a timer again while its slot runs, TASKS R338; Cancel because it is
 the answer that changes nothing, FAIL because a silent click would hide the
 defect; a question the app asked in answer to a request from outside the run,
 such as a person closing the window, carries `message_boxes.IN_ANSWER_TO_PROPERTY`
