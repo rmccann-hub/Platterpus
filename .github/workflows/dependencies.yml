@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   outdated:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -157,7 +157,7 @@ jobs:
   # uv at the version every lock's header records (tests/test_dependency_locks.py
   # holds the two equal). No cache anywhere in this job: it pushes.
   relock:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write # push the relock branch, and delete the ones it supersedes
