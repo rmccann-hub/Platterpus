@@ -1024,8 +1024,8 @@ build tag. The branch is merged forward, never rebased (§1).
 >
 > **Brought up to date, 2026-12-24.** Of §2, one ask is left: the encoder options of
 > §2.7, which wait on the owner's rule below. §2.1 to §2.5 are in the fork's `.39`
-> (`b01dfff`), the build Platterpus installed by default that day (`.40` from round 47's
-> close on 2026-12-26 and `.41` from round 48's on 2026-12-28 carry them too), and each section says where.
+> (`b01dfff`), the build Platterpus installed by default that day (`.40` since round 47
+> closed on 2026-12-26 carries them too), and each section says where.
 > §2.6, a low one, the app answers itself by measuring the drive's cache.
 > The colon fix of §2.7 was made by upstream itself. §7's asks are all answered. The
 > fork's list of items for upstream has grown to 40, and the owner filed all of them

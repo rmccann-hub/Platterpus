@@ -61,9 +61,7 @@ file's *Earlier versions* says. (Design decisions live in
 - **The page *Platterpus road to finished* says at the top when it was last updated**, to the minute (TASKS R461, your word of 2026-12-27), from its next update on.
 - **Our half of the handshake with the cyanrip fork declares version 14 of the shared rules** (TASKS R429), now that both sides have said their checks implement it. Nothing in the app changes.
 
-- **Platterpus now installs the cyanrip fork's `.41`** (`178ed48`), which both projects approved on 2026-12-28 when round 48 closed (TASKS R458). When the disc leaves the drive during a rip, the rip ends at once and says so, instead of going on with reads that cannot work; and a gap between two tracks that a search leaves in doubt is read again in one more case. What a rip of a good disc delivers is unchanged. If you have `.41` already, nothing changes, and rips made with it are no longer marked *not yet approved*; otherwise Platterpus offers it.
-
-- **cyanrip `.41` is recorded as published** (TASKS R458): the fork put it on both of its channels on 2026-12-27, before round 48 had approved it, so 0.7.143 offers it as **Install it anyway**. Help said that every stable build comes from a closed handshake round; it now says that the offer tells you whether this one is approved.
+- **cyanrip `.41` is recorded as published** (TASKS R458): the fork put it on both of its channels on 2026-12-27. Until round 48 approves it, *Check for updates* offers it as **Install it anyway** and says that rips made with it are marked *not yet approved*. Help said that every stable build comes from a closed handshake round; it now says that the offer tells you whether this one is approved.
 
 ## [0.7.143] — 2026-12-27
 

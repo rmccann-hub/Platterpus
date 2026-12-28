@@ -11,8 +11,8 @@ the step on the next commit, which is what the owner asked for.
 **Where each step is.** :data:`STEPS` says, for each step, the text that opens
 the part of the section to look in (``after``), the bold lead of the item that
 holds it (``lead``), and, where one item holds two steps, the text that ends this
-one (``until``). The round 49 steps are read from the route of
-2026-12-28, *after 0.9.0* included (it names its own rows since the owner's
+one (``until``). The round 48 steps are read from the route of
+2026-12-26, *after 0.9.0* included (it names its own rows since the owner's
 triage of 2026-12-16). **When the roadmap is rewritten, these anchors
 are rewritten with it**: an anchor that is no longer in the section is reported,
 and the generator refuses to write rather than show a step as empty.
@@ -65,9 +65,9 @@ class Step:
 
 #: The steps, in the order the roadmap takes them.
 STEPS: Final[tuple[StepSpec, ...]] = (
-    StepSpec("round49-fork", after="**The route from here", lead="**The fork:**"),
-    StepSpec("round49-ours", after="**The route from here", lead="**Ours:"),
-    StepSpec("round49-owner", after="**The route from here", lead="**The owner:**"),
+    StepSpec("round48-fork", after="**The route from here", lead="**The fork:**"),
+    StepSpec("round48-ours", after="**The route from here", lead="**Ours:"),
+    StepSpec("round48-owner", after="**The route from here", lead="**The owner:**"),
     # The route of 2026-12-16 names this step's rows itself since the owner's
     # triage of that day added R358 to it; the plan of 2026-12-09 stays as
     # written, so it is no longer read for this step.

@@ -129,7 +129,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
         _TAG_40,
         _TAG_41,
     }
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_41
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_40
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_41
 
 

@@ -242,11 +242,7 @@ from platterpus.deps import fork_source
 #: declares `HANDSHAKE-PEER-VERSION: platterpus 0.7.141` (30,289 bytes,
 #: `cyanrip@a73b1626`) beside `.40`, the pair the Full acceptance run tested. A new
 #: pin (`b01dfff` -> `9559c6f`, `+platterpus.40`).
-#: **Round 48 moves it to 0.7.143**, read from both closing laps: round 48 lap 7
-#: declares `HANDSHAKE-PEER-VERSION: platterpus 0.7.143` (29,753 bytes,
-#: `cyanrip@88f9f00b`) beside `.41`, the pair the runs were made with. A new
-#: pin (`9559c6f` -> `178ed48`, `+platterpus.41`).
-APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.143"
+APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.141"
 
 #: The handshake round whose **bilateral** GO approved the current pin.
 #:
@@ -433,10 +429,7 @@ APPROVED_FOR_PLATTERPUS_VERSION: Final[str] = "0.7.143"
 #: **47 on 2026-12-26**, closed on both gates at five laps: our lap 4 `GO` and their
 #: lap 5 `GO`. It approves `.40` (`9559c6f`) with 0.7.141, G1 to G4 met on the Full
 #: acceptance run of 2026-12-25 to 26, read by both sides.
-#: **48 on 2026-12-28**, closed on both gates: our lap 8 `GO` and their
-#: lap 7 `GO`. It approves `.41` (`178ed48`) with 0.7.143,
-#: on the owner's one-disc run and short test (`evidence` `7454c96f`, `2e065e04`).
-APPROVED_BY_ROUND: Final[int] = 48
+APPROVED_BY_ROUND: Final[int] = 47
 
 #: Verdict values. Strings rather than an enum so they cross the JSON boundary
 #: unchanged and read the same in the log, the report and a bug report.

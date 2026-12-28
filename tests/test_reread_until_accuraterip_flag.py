@@ -112,7 +112,7 @@ def test_only_31_to_41_are_listed_each_on_its_own_contracts_p1() -> None:
     # review from 2026-12-23; `.39`, the pin before it, still runs on rigs 0.7.140
     # to 0.7.142 installed, `.38` on 0.7.137 to 0.7.139, and `.37` on 0.7.134 to
     # 0.7.136: all three keep the flag.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_41
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_40
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_41
     assert _TAG_35 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_36 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP

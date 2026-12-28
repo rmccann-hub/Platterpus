@@ -28,9 +28,9 @@ sends. It is not a claim about any other version of either side.
 - **Platterpus:** `0.7.143` — the build that
   generated this file. A row can only have changed with our code, so this
   version *is* the range on our half.
-- **Verified against ripper build:** `cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork-g178ed48)` — the build a
-  closed handshake round approved (round 48, for Platterpus
-  `0.7.143`). Rows in §1 were checked against that build's output;
+- **Verified against ripper build:** `cyanrip 0.9.4-rc3+platterpus.40 (platterpus-fork-g9559c6f)` — the build a
+  closed handshake round approved (round 47, for Platterpus
+  `0.7.141`). Rows in §1 were checked against that build's output;
   a newer ripper may emit lines this document does not list, which is a
   handshake event rather than a defect.
 - **Ripper build under test:** see `HANDSHAKE-PIN` /
