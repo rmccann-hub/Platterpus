@@ -46,14 +46,56 @@ def test_every_text_role_meets_aa_on_every_picture_background(theme: ct.Theme) -
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_every_graphic_role_meets_3_to_1_on_the_surface(theme: ct.Theme) -> None:
-    surface = ct.picture_colour("surface", theme)
+def test_every_graphic_role_meets_3_to_1_on_every_background(theme: ct.Theme) -> None:
+    """On the page, and on the band and the panel: a box's edge is drawn on the band
+    of its group, and an arrow crosses it, so the page alone was not enough."""
     failures = [
-        role
+        f"{role} on {bg}: {ct.contrast_ratio(ct.picture_colour(role, theme), ct.picture_colour(bg, theme)):.2f}"
         for role in ct.PICTURE_GRAPHIC_ROLES
-        if ct.contrast_ratio(ct.picture_colour(role, theme), surface) < AA_GRAPHIC
+        for bg in ct.PICTURE_BACKGROUND_ROLES
+        if ct.contrast_ratio(
+            ct.picture_colour(role, theme), ct.picture_colour(bg, theme)
+        )
+        < AA_GRAPHIC
     ]
     assert not failures, failures
+    assert len(ct.PICTURE_BACKGROUND_ROLES) >= 3
+
+
+#: The owner's one look for all their public projects, copied from its own table
+#: (*Default look*, version 1: ``skills/visual-design/references/default-look.md`` in
+#: ``Samscreen/claude-code-skills``, release 0.1.94), by the names used there.
+THE_LOOK: dict[str, tuple[str, str]] = {
+    "surface": ("#ffffff", "#1e1e20"),
+    "raised": ("#f4f5f7", "#2b2b2e"),
+    "text": ("#1a1a1a", "#e8e8ea"),
+    "muted": ("#55595f", "#b1b4ba"),
+    "edge": ("#d4d6db", "#4a4a50"),
+    "control-edge": ("#767b84", "#8b8f97"),
+    "accent": ("#1a5fb4", "#8ab8f5"),
+    "ok": ("#116329", "#56d364"),
+    "warn": ("#7d4e00", "#e3b341"),
+    "error": ("#a40e26", "#ff8b83"),
+}
+
+
+def test_the_pictures_use_the_owners_one_look() -> None:
+    """TASKS R514: a picture here and one in another of the owner's projects are one
+    family. A value changed here alone would break that without anybody seeing it."""
+    ours = {
+        "surface": "surface",
+        "raised": "panel",
+        "text": "ink",
+        "muted": "muted",
+        "edge": "grid",
+        "control-edge": "border",
+        "accent": "accent",
+        "ok": "ok",
+        "warn": "warn",
+        "error": "error",
+    }
+    assert set(ours) == set(THE_LOOK)
+    assert {name: ct.PICTURE_ROLES[role] for name, role in ours.items()} == THE_LOOK
 
 
 def test_the_pictures_status_colours_are_the_widgets() -> None:

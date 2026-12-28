@@ -29,6 +29,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **One file with an impossible date no longer stops the list in *Clean up old files*** (TASKS R514). Its date is shown as "unknown".
+- **The note on a test that was cut short no longer gives 1970 when the day is not known** (TASKS R514).
 - **A missing `flac` or `ffmpeg` is said, and no longer blamed on your files.** Where the tool is reached through a small stand-in program that finds nothing behind it, the FLAC check's message gave no reason, the HDCD look asked for every track in turn, and copies in other formats read as tracks that could not be converted.
 - **A library on another disk never gets half an album** (TASKS R517). With *Move finished rips to* set to a second disk or a network folder, a disk that filled up kept part of the album under the album's own name, the next try added an `Album (2)` made of empty files, and the message was unreadable. The album is now copied under a hidden name, read back and compared, and only then given its name and deleted from where it was. If there is too little room, Platterpus says so before it starts. Your album was never lost: the original stayed in the output folder. The same care now covers moving the app itself to your applications folder.
 - **A track whose name begins with `#` is in the playlist again** (TASKS R521). Players take such a line for a comment, so they left the track out without a word.
@@ -64,6 +66,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **Dates and times in the windows are written the way your system writes them** (TASKS R514): *Fri Jan 8, 2027* and *2:05 PM* on an American system, *08.01.27* and *14:05* on a German one. Logs, reports and file names keep the form that sorts.
+- **The pictures in the guide and the documents, and the drive-speed chart, have new colors, in light and dark** (TASKS R514). Text, arrows and box edges are easier to see; dark-mode text is slightly softer and still far above the limit.
 - **The checks after a rip take about half the time** (TASKS R512). On a test disc of 50 minutes they took 7.5 seconds where they took 17.5, and 15 where they took 32 when the rip differs from CTDB. Several tracks are checked at once, leaving part of the computer free, and the results are the same. The CTDB check uses more memory while it runs, up to about 500 MB in all.
 - **The cover and booklet are downloaded while the disc is being read** (TASKS R512), so nothing waits for them afterwards. They are still added to your files only once the rip has ended. If the connection failed, they are asked for again then.
 - **A disc with read errors no longer costs a wasted pass on a drive that ignores slower speeds** (TASKS R457). Platterpus goes straight to stricter re-reads there. A drive that does slow down is now asked for 4× and 2× also on a disc it already reads slowly, where it used to give up after 8×.

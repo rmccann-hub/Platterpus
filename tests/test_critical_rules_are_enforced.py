@@ -1142,7 +1142,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # concern (notice stale, say once, start the review, save it) in its own
     # mixin rather than in `main_window_drive.py`, already past 1,100 lines.
     # **425 -> 427** (2026-12-17, TASKS R386): the note goes into the status area, a row of its own (`ui/status_notes.py`), and its docstring says so.
-    "ui/main_window_drive_review.py": 429,  # 2026-12-28 (TASKS R457): +2, the review's part and the report's key for it.
+    "ui/main_window_drive_review.py": 430,  # 2026-12-28 (TASKS R514): +1, Set up drive shows the review's time as the person's system writes it.  # 2026-12-28 (TASKS R457): +2, the review's part and the report's key for it.
     # **328 -> 334** (2026-12-16, TASKS R318: the plan carries the AAC bitrate and the Output format, so an AAC copy never overwrites an ALAC Output format's `.m4a`)
     "derived_extras.py": 334,
     # Joined 2026-12-04 (TASKS R263): each setup step says its honest range before it starts (`STEP_RANGES_S`, `step_status`): one job still, the drive setup run.
@@ -1928,7 +1928,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # is `old_files.py`; the thread is `workers/old_files_worker.py`.
     # 349 -> 382 (the clean-up covers what the app does not need and says what it leaves out, TASKS R509)
     # 382 -> 389 (the clean-up covers what the app does not need and says what it leaves out, TASKS R509)
-    "ui/clean_up_dialog.py": 389,  # 2026-12-27 (TASKS R454): +1, that a crash's temporary files are deleted.
+    "ui/clean_up_dialog.py": 388,  # 2026-12-27 (TASKS R454): +1, that a crash's temporary files are deleted.
     # **new at 376** (2026-11-23, TASKS R190): crossed 300 when the dialog gained
     # its keep boxes, the rips and system-package boxes, the preview from a
     # worker scan and the re-scan's result. One dialog, one flow; the wording it
@@ -2985,7 +2985,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **603 -> 581** (2026-12-04, TASKS R262): down: one cyanrip button, and its beta tick-box moved into Change cyanrip build….
     # **-> 579** (2026-12-04, r45-buttons merged with the session branch): R262's changes and R261/R264's together.
     # **0 -> 340** (2026-11-25, TASKS R248, the owner after reinstalling: say when there is nothing to redo): one job, whether the installation is whole. The acceptance run's checks and the two lines Setup & Updates shows read the same `DriveSetupFacts`, so moving the lines to a module of their own would put two answers to one question in two files.
-    "install_health.py": 427,  # 2026-12-28 (TASKS R473): +4, a traceback keeps its last line, the one naming the error.  # +83 2026-12-05: the drive facts say whether the measurements are current, and the acceptance run's `drive-setup` record (R310)
+    "install_health.py": 426,  # 2026-12-28 (TASKS R473): +4, a traceback keeps its last line, the one naming the error.  # +83 2026-12-05: the drive facts say whether the measurements are current, and the acceptance run's `drive-setup` record (R310)
     # **454 -> 479 on 2026-09-12** (+25): `_transcript_save_default()`. The "Save
     # the transcript" dialog proposed `~/platterpus-transcript.txt`, i.e. a file
     # in the home directory. A save dialog only PROPOSES, which is why this was
@@ -3304,7 +3304,7 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **-> 2036** (2026-12-04, r45-eta merged with the session branch at b4934f92): R263's changes and R261/R262/R264's together.
     # 2274 -> 2275 (2026-12-28, TASKS R508: where the app's logs and their copies are, asked of `log_copies` or said in its one place.)
     # 2275 -> 2290 (a test cut short gets its file to send, TASKS R510)
-    "ui/main_window_provision.py": 2290,  # 2026-12-28 (TASKS R489, R495, R497): +6, so does the close after an uninstall.  # 2026-12-26 (TASKS R446): +30, the window's opener and why it does not open while a rip or a test runs.  # 2026-12-26 (TASKS R436): +12, a folder that left mid-run is packed from where it is, and the transcript's folder is made before it is written.  # 2026-12-23 (TASKS R409, a finished run waits for a cancelled rip's drive check before it packs): +52.  # TASKS R363 (2026-12-16): +8, the session's records are gathered from the one list both bundle paths build from (`run_bundle_records.gather`, on the GUI thread, where the windows record now is read too) in place of the hand-written embedded texts. TASKS R361 (2026-12-16): +10, the session bundle carries WINDOWS-TO-FRONT.txt too, and the import. 2026-12-14 (merge of 0.7.137's harness and menus work): both, the real count after the merge. 2026-12-14 (R348): 2186 -> 2148, down: Setup & Updates' opener replaced by About's status rows. R355 (2026-12-14): +10, the run's own count of its rips handed to the session's bundle. 2026-12-09: 2169 -> 2186, R295: the nothing-to-send box names the kept session folder and how to send it by hand. 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
+    "ui/main_window_provision.py": 2288,  # 2026-12-28 (TASKS R489, R495, R497): +6, so does the close after an uninstall.  # 2026-12-26 (TASKS R446): +30, the window's opener and why it does not open while a rip or a test runs.  # 2026-12-26 (TASKS R436): +12, a folder that left mid-run is packed from where it is, and the transcript's folder is made before it is written.  # 2026-12-23 (TASKS R409, a finished run waits for a cancelled rip's drive check before it packs): +52.  # TASKS R363 (2026-12-16): +8, the session's records are gathered from the one list both bundle paths build from (`run_bundle_records.gather`, on the GUI thread, where the windows record now is read too) in place of the hand-written embedded texts. TASKS R361 (2026-12-16): +10, the session bundle carries WINDOWS-TO-FRONT.txt too, and the import. 2026-12-14 (merge of 0.7.137's harness and menus work): both, the real count after the merge. 2026-12-14 (R348): 2186 -> 2148, down: Setup & Updates' opener replaced by About's status rows. R355 (2026-12-14): +10, the run's own count of its rips handed to the session's bundle. 2026-12-09: 2169 -> 2186, R295: the nothing-to-send box names the kept session folder and how to send it by hand. 2026-12-09: 2127 -> 2169, R305: every run message names the chosen test (run_words lives in uiscript/chosen_test.py). R311 (2026-12-08) 2063 -> 2127: one first-run question for both setups; its Yes opens Set up drive after setup (held, then waits for a drive). R270 (2026-12-05) 2052 -> 2063: every closing line names the one folder of files to send; the nothing-to-send dialog points nowhere else
     # **4225 -> 4267 on 2026-09-10** (log-verification race, above):
     # `parse_rip_log_from_disk` extracted from the finish handler so the
     # acceptance script's log graders can read the artifact through the SAME

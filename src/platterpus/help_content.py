@@ -85,9 +85,9 @@ produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
 5. Click **Start rip** (or **Rip → Start rip**, or **Ctrl+R**). One progress
    bar shows the whole rip and its time left, such as "About 25 min left (finishes
    about 9:40 PM)" (before the rip starts, a range, such as "About 2–3 h left
-   (finishes about 9:40–10:40 PM)"), the status line
-   the current step, and the track list follows the rip row by row. The
-   ripper's own output is on the **Live log** tab, one click away.
+   (finishes about 9:40–10:40 PM)"), the status line the current step and its time,
+   and the track list follows the rip row by row. The time is written the way your
+   system writes it. The ripper's own output is on the **Live log** tab.
 6. When it finishes, the status line reports a fidelity verdict, the verification
    banner appears (see below), and the track list gains a **Verified** column
    with each track's result. Files land under your output folder (see

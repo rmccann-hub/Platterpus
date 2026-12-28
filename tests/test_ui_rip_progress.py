@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
+import pytest
+from PySide6.QtCore import QLocale, QUrl
 from PySide6.QtWidgets import QApplication, QLabel, QProgressBar, QWidget
 
 from platterpus.ctdb.verify import CtdbVerifyResult, Verdict
@@ -13,6 +14,7 @@ from platterpus.parsers.rip_log import (
     RipLog,
     TrackResult,
 )
+from platterpus.ui import local_time
 from platterpus.ui.rip_progress import (
     _TAB_DETAILS,
     _TAB_LOG,
@@ -301,7 +303,11 @@ def test_set_progress_updates_the_one_bar_only(qapp: QApplication) -> None:
     assert widget._status_label.text() == before  # unchanged
 
 
-def test_set_status_updates_label(qapp: QApplication) -> None:
+def test_set_status_updates_label(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The clock is in the form of the system the test runs on, so name one.
+    monkeypatch.setattr(local_time, "_system", lambda: QLocale("de_DE"))
     widget = RipProgress()
     # Fixed clock so the timestamp prefix is deterministic (maintainer's ask:
     # every status carries the wall-clock time it was set).

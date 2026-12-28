@@ -19,7 +19,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from platterpus.report_types import (
@@ -248,11 +248,16 @@ def component_inventory(report: object) -> ComponentInventory:
     }
 
 
-def describe_measured_at(measured_at: str | None, now: object = None) -> str:
+def describe_measured_at(
+    measured_at: str | None,
+    now: object = None,
+    clock: Callable[[str], str] | None = None,
+) -> str:
     """``measured 4 minutes ago (17:12 UTC)``, or why there is no measurement.
 
-    ``now`` is injectable for tests. A value that does not parse is shown as
-    given rather than dropped, since the raw timestamp is still the fact.
+    ``now`` is injectable for tests. A value that does not parse is shown as given,
+    since the raw timestamp is still the fact. ``clock`` writes the time for a window
+    (``ui/local_time.py``); a record leaves it out and keeps UTC.
     """
     from datetime import UTC, datetime
 
@@ -264,15 +269,11 @@ def describe_measured_at(measured_at: str | None, now: object = None) -> str:
         return f"measured at {measured_at}"
     current = now if isinstance(now, datetime) else datetime.now(UTC)
     seconds = max(0, int((current - when).total_seconds()))
-    if seconds < 60:
-        age = "just now"
-    elif seconds < 3600:
-        minutes = seconds // 60
-        age = f"{minutes} minute{'s' if minutes != 1 else ''} ago"
-    else:
-        hours = seconds // 3600
-        age = f"{hours} hour{'s' if hours != 1 else ''} ago"
-    return f"measured {age} ({when.astimezone(UTC):%H:%M} UTC)"
+    minutes, hours = seconds // 60, seconds // 3600
+    count, unit = (hours, "hour") if hours else (minutes, "minute")
+    age = f"{count} {unit}{'' if count == 1 else 's'} ago" if count else "just now"
+    at = clock(measured_at) if clock is not None else ""
+    return f"measured {age} ({at or f'{when.astimezone(UTC):%H:%M} UTC'})"
 
 
 def encoder_versions(report: object, dep_ids: Iterable[str]) -> dict[str, str]:

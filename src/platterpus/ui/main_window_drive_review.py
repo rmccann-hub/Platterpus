@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
 
 from platterpus import drive_review, drive_setup_stamp
 from platterpus.drive_profiles import DriveProfile, has_measurements
+from platterpus.ui import local_time
 from platterpus.ui.accessibility import announce
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.status_notes import add_to_status_area
@@ -340,11 +341,11 @@ class DriveReviewMixin(MainWindowShared):
             )
         )
         self._drive_profiles.save()
-        lines = review.lines()
-        for line in lines:
+        for line in review.lines():
             (log.warning if review.changed else log.info)("drive review: %s", line)
         if self._drive_setup_dialog is not None:
-            self._drive_setup_dialog.show_offset_outcome("\n".join(lines))
+            shown = review.lines(local_time.day_and_clock(review.reviewed_at))
+            self._drive_setup_dialog.show_offset_outcome("\n".join(shown))
         self._drive_review_reasons = ()
         self._drive_review_before = None
         self._drive_stale_announced = None

@@ -37,7 +37,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QMessageBox
 
 from platterpus import __version__, session_marker
-from platterpus.ui import message_boxes
+from platterpus.ui import local_time, message_boxes
 from platterpus.ui.dialogs.front_events import front_events_text
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.main_window_shared import MainWindowShared
@@ -648,6 +648,7 @@ class ProvisioningMixin(MainWindowShared):
         from platterpus.ui.dependency_check_status import dependency_summary_line
 
         report = getattr(self, "_last_dependency_report", None)
+        drive = self._selected_drive_setup_facts()
         return [
             ("Dependencies", dependency_summary_line(report)),
             (
@@ -657,10 +658,7 @@ class ProvisioningMixin(MainWindowShared):
                     install_health.check_tools(Path(tool_paths.exported_tools_dir())),
                 ),
             ),
-            (
-                "Drive",
-                install_health.drive_setup_line(self._selected_drive_setup_facts()),
-            ),
+            ("Drive", install_health.drive_setup_line(drive, local_time.day)),
         ]
 
     def open_script_console(self, *, autorun: bool = False) -> ScriptConsoleDialog:

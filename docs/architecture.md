@@ -2166,6 +2166,22 @@ rip is cancelled or fails or the window closes.
   `tests/test_accessibility_standards.py` the shortcuts of the same set — one
   walk, `tests/conftest.py::window_menus`, so the two agree on what exists.
 
+### Show a date or a time
+(TASKS R514.) First ask who reads it.
+
+- **A person, in a window:** `ui/local_time.py` (`day`, `clock`, `day_and_clock`), which
+  writes it the way their own system does, *Fri Jan 8, 2027* and *2:05 PM* on a US one.
+  It gives `""` for a moment it cannot read, so say in your own words what is not known.
+  A Qt-free module that words the sentence takes the writer as an argument
+  (`install_health.drive_setup_line(facts, day)`), and its default is the record's form.
+- **A machine, or a person comparing two records:** UTC, year first, written where the
+  record is written. That is every log, report, JSON file, file name and handshake lap,
+  and a window that shows a record word for word (the diagnostics, the drive report, an
+  old rip's findings), because what is read there is compared with the file.
+
+`tests/test_local_time.py` lists the windows that use the helper and the places in `ui/`
+that write a record's time, so a new one of either is a decision somebody makes.
+
 ### Add a picture
 (TASKS R314 to R316, the owner's word of 2026-12-09: *"use them if needed. not
 just for reporting, but for help, FAQ, general help and other files"*.) A
@@ -2198,7 +2214,10 @@ by our own code**, never drawn by hand and never with a new dependency
   order both.
 - **Colours are roles, never hex** (`colour_tokens.PICTURE_ROLES`, a light and a
   dark value each, measured by `tests/test_svg_pictures.py`), and status is never
-  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it.
+  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it. The values are the owner's
+  one look for all their public projects (TASKS R514; its name and release are
+  beside them), and `test_the_pictures_use_the_owners_one_look` holds the two
+  together. The fonts are ours, chosen for what Qt draws and a Linux desktop has.
 - **Both themes in one file, and why the app swaps them.** A picture carries
   `STYLE_AUTO`: the light values, and the dark ones under
   `prefers-color-scheme`, which a browser (GitHub) reads. Qt's SVG renderer

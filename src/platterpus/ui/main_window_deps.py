@@ -41,7 +41,7 @@ from platterpus.deps.resolvers import (
 from platterpus.deps.version import format_version
 from platterpus.paths import LOG_PATH
 from platterpus.ui import dependency_check_status as dep_status
-from platterpus.ui import message_boxes, status_notes
+from platterpus.ui import local_time, message_boxes, status_notes
 from platterpus.ui.accessibility import announce
 from platterpus.ui.dialogs.manual_install import ManualInstallDialog
 from platterpus.ui.dialogs.pending_installs import PendingInstallsDialog
@@ -326,7 +326,7 @@ class DependencyMixin(MainWindowShared):
     def _show_dependency_status(self, text: str) -> None:
         """Put a dependency-check sentence on the status bar, and say it.
 
-        Timestamped like the rip status line (``HH:MM:SS · …``), so a message
+        Timestamped like the rip status line (``2:05:09 PM · …``), so a message
         that stops changing shows a time that stops changing. It stays until the
         next dependency sentence replaces it, because a message that vanished
         before the user looked would be the silence it replaces — which is why
@@ -341,11 +341,11 @@ class DependencyMixin(MainWindowShared):
         if label is None:
             label = _new_dependency_status_label(self.statusBar())
             self._dep_status_label = label
-        # The person's own wall clock, on purpose: this is a status-bar time a
-        # human reads beside the clock on their desktop, not a record. Made
-        # timezone-aware with `astimezone()` so the value says it is local
-        # rather than being naive by accident (ruff DTZ005).
-        stamped = f"{datetime.now().astimezone():%H:%M:%S} · {text}"
+        # The person's own wall clock in their own form, on purpose: a human reads
+        # it beside the clock on their desktop; it is not a record. `astimezone()`
+        # makes the value say it is local, not naive by accident (ruff DTZ005).
+        now = local_time.clock(datetime.now().astimezone(), seconds=True)
+        stamped = f"{now} · {text}"
         label.setText(stamped)
         # The label clips a long line at the window's edge. The sentence that
         # names what was not checked is the long one, so the whole of it is kept
