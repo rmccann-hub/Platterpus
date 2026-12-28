@@ -269,3 +269,21 @@ def test_closing_the_window_cancels_a_pending_rip(
     assert not window._rip_on_insert_timer.isActive()
     _run_out(window)  # a tick that slipped through still refuses: nothing armed
     assert pressed == []
+
+
+def test_the_count_stands_still_until_the_last_albums_repair_is_made(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R477: starting would cost that album its repair, and with rip on insert
+    nobody may be there to answer the question that Start asks."""
+    pressed = _presses(window, monkeypatch)
+    _inserted_and_known(window)
+    cost: list[object] = [(False, (5,))]
+    monkeypatch.setattr(window, "_a_new_rip_would_cost", lambda: cost[0])
+    _run_out(window)
+    _run_out(window)
+    assert pressed == [] and window._rip_on_insert_timer.isActive()
+    assert "when the last disc's repair ends" in window._rip_on_insert_label.text()
+    cost[0] = None
+    _run_out(window)
+    assert pressed == [True]

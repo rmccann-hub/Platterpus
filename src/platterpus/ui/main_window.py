@@ -1098,7 +1098,7 @@ class MainWindow(
             return "a rip"
         if self._acceptance_layout is not None:
             return "the acceptance test"
-        return ""
+        return self._last_repair_in_flight()
 
     def _confirm_close_mid_work(self, asked_by: str = "File → Quit") -> bool:
         """Ask before a close ends a rip or the acceptance test. True to close.

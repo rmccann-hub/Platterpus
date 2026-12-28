@@ -375,3 +375,44 @@ def test_without_an_answer_the_answer_is_not_determined() -> None:
     assert answer_for(_found(), 5, True).answer == AR_NOT_DETERMINED  # not a CRC
     assert summarize(None).state == "not_made"
     assert summarize(_found()).responses == 13
+
+
+@pytest.mark.parametrize("database", ["AccurateRip", "CTDB"])
+def test_a_watched_lookup_shows_it_is_alive_and_ends_when_told(
+    monkeypatch: pytest.MonkeyPatch, database: str
+) -> None:
+    """TASKS R479: three tries at a server that does not answer are most of a minute,
+    in which the rip said nothing and Cancel did nothing. Both databases a rip waits on.
+    """
+    from platterpus.adapters import ctdb_client
+    from platterpus.ctdb.toc import DiscToc
+
+    monkeypatch.setattr(ctdb_client, "_RETRY_BACKOFFS_S", (0.0, 0.0, 0.0))
+    monkeypatch.setattr(accuraterip_db, "RETRY_BACKOFFS_S", (0.0, 0.0, 0.0))
+    tries: list[str] = []
+
+    def dead(url: str) -> bytes:
+        tries.append(url)
+        raise TimeoutError("slow")
+
+    def lookup(go_on: object) -> str:
+        if database == "AccurateRip":
+            client = AccurateRipHttpImpl(fetcher=dead).watched(go_on)
+            return str(client.lookup(DISC, TRACKS).reason)
+        toc = DiscToc(track_offsets=(0,), leadout=75 * 60)
+        with pytest.raises(ctdb_client.CtdbLookupError) as failed:
+            ctdb_client.CtdbHttpImpl(fetcher=dead).watched(go_on).lookup(toc)
+        return str(failed.value)
+
+    heard: list[int] = []
+    lookup(lambda: heard.append(len(tries)) or True)
+    assert heard == [0, 1, 2], "before each try, and there were three"
+    tries.clear()
+    assert lookup(lambda: not tries) == "the lookup was stopped"
+    assert len(tries) == 1, "no second try once it was told"
+
+
+def test_watching_leaves_the_client_it_came_from_alone() -> None:
+    plain = AccurateRipHttpImpl(fetcher=lambda _u: reference_dbar())
+    plain.watched(lambda: False)
+    assert plain.lookup(DISC, TRACKS).state is LookupState.FOUND

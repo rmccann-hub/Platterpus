@@ -634,7 +634,8 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Tools → *Run tests…*: opens the window, starts the chosen test as a session, opens a script in the console (TASKS R188) | `main_window_run_tests.py` (`RunTestsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
-| The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133), a repair the rip counted on and did not get included (R468; the check during the rip is `workers/repair_first_check.py`, asked by `workers/chase_passes.py`) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
+| The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
+| A repair the rip counted on (TASKS R468: the check during the rip is `workers/repair_first_check.py`, asked by `workers/chase_passes.py`): asking before a new rip costs it, and saying once that it was not made (R476, R477). `CtdbRepairMixin` builds on it | `main_window_promised_repair.py` (`PromisedRepairMixin`) |
 | A finished rip whose cover never came: when it is offered again, the job behind *Get the cover*, what is recorded of it (TASKS R427) | `main_window_cover_again.py` (`CoverAgainMixin`) |
 | When a finished rip's FLACs were replaced: the copies, the checksums and the checks made again. Both mixins above build on it, so the class list has no line for it (TASKS R133, R427) | `main_window_remake.py` (`RemakeMixin`) |
 | The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |

@@ -192,6 +192,8 @@ class PostRipRecord:
     speed_attempts: list[SpeedAttempt] = field(default_factory=list)
     unstable_tracks: list[int] = field(default_factory=list)
     retried_tracks: list[RetriedTrackBlock] = field(default_factory=list)
+    #: The person was told that a repair this rip counted on will not be made.
+    repair_given_up: bool = False
     #: This rip's slice of the session log, as an ``(epoch_start, epoch_end)``
     #: pair. Held here because a later album's finish replaces the window's copy,
     #: and a rewrite of *this* report must still exclude other albums' lines and

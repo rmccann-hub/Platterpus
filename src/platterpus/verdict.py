@@ -745,15 +745,36 @@ def _with_read_errors(message: str, rip_log: object) -> tuple[str, str]:
     do not answer it: the fork's US-96 is a rip whose every sample is byte-reversed,
     noise, and it comes out the same each time. The person's ears are the check left.
     """
-    count = getattr(rip_log, "ripping_errors", None)
-    if not isinstance(count, int) or isinstance(count, bool) or count <= 0:
+    counted = _counted_against_the_sound(rip_log)
+    if not counted:
         return message, "neutral"
-    errors = "1 read error" if count == 1 else f"{count:,} read errors"
     return (
-        f"⚠ {message.removeprefix('ⓘ ')} cyanrip also counted {errors} in this rip, "
+        f"⚠ {message.removeprefix('ⓘ ')} cyanrip also counted {counted} in this rip, "
         "so listen to these tracks before you rely on them.",
         "warn",
     )
+
+
+def _counted_against_the_sound(rip_log: object) -> str:
+    """What cyanrip counted that the sound could be wrong for, in words; else "".
+
+    Its one total also holds a cover it could not write, a refused setting and a
+    failed encoder (TASKS R478), so the parts are asked for: the reads the drive
+    failed, and the skips, where a read never settled. A log that names no parts says
+    "errors", which is all it told us.
+    """
+    drive = getattr(rip_log, "drive_read_errors", None)
+    skips = getattr(rip_log, "ripping_errors_paranoia_skips", None)
+    if drive is None:
+        drive, word = getattr(rip_log, "ripping_errors", None), "error"
+    else:
+        word = "read error"
+    said = [
+        f"{count:,} {what}{'' if count == 1 else 's'}"
+        for count, what in ((drive, word), (skips, "skip"))
+        if isinstance(count, int) and not isinstance(count, bool) and count > 0
+    ]
+    return " and ".join(said)
 
 
 def _accuraterip_verdict(

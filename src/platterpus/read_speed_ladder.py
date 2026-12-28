@@ -160,7 +160,7 @@ class SpeedAttempt:
     #: beside `speed`, what it was asked for; None where the ripper prints none.
     measured_x: float | None = None
     #: Whether it read more slowly than the pass before, by those speeds; None where
-    #: no speed was asked for or nothing could be compared.
+    #: no speed was asked for, or nothing says either way.
     slowed: bool | None = None
     #: Why no slower pass was asked for after this one (`read_speed_lock`); "" while
     #: the ladder was free to ask.
@@ -175,6 +175,7 @@ def next_step(
     max_secure_rerip: int = MAX_SECURE_REREP,
     speed_locked: bool = False,
     lock_reason: str = "drive can't change speed",
+    slowest: int = 0,
 ) -> LadderStep | None:
     """Given the pass that just failed, return the next attempt — or None to stop.
 
@@ -187,7 +188,9 @@ def next_step(
 
     ``speed_locked`` (:mod:`platterpus.read_speed_lock`): asking for a speed is
     unsafe, was refused, or changed nothing. We then skip the speed rungs and
-    escalate ONLY ``-Z``, with no ``-S`` at all, the one lever left on such a drive.
+    escalate ONLY ``-Z``, the one lever left on such a drive. ``slowest`` is
+    :func:`slowest_taken`: the harder reads keep it, or they would be made at full
+    speed on a drive that reads this disc best slower.
     ``lock_reason`` is said to the person, so they can see why nothing got slower.
     """
     try:
@@ -214,9 +217,9 @@ def next_step(
                     ),
                 )
         # At the floor speed (or a speed-locked drive): escalate -Z instead of
-        # going slower. A locked drive is sent no speed at all (0): it was refused
-        # or ignored, so repeating it would only make the log claim it again.
-        step_speed = 0 if speed_locked else floor
+        # going slower. A locked drive is not sent the speed it refused or ignored:
+        # repeating it would only make the log claim it again.
+        step_speed = slowest if speed_locked else floor
         next_z = max(current_secure_rerip + 1, _Z_FLOOR)
         if next_z <= max_secure_rerip:
             # `-Z N` is satisfied by N+1 identical passes, so that is the number
@@ -406,6 +409,22 @@ def tracks_failing_accuraterip(
     except Exception:  # noqa: BLE001 — a report/predicate helper must not crash
         log.exception("tracks_failing_accuraterip failed; assuming none")
         return []
+
+
+def slowest_taken(attempts: list[SpeedAttempt]) -> int:
+    """The last speed asked for that the drive went along with; 0 for none.
+
+    Not one it refused or ignored, which closed the lock. One whose effect was too
+    small to measure counts: it was asked for, and nothing says it was not taken.
+    The one place this is worked out, for the harder reads at the end of the ladder
+    and for the sentence about it on screen (TASKS R480).
+    """
+    taken = [
+        a.speed
+        for a in attempts
+        if a.speed and a.slowed is not False and not a.speed_lock
+    ]
+    return taken[-1] if taken else 0
 
 
 def attempts_to_report(

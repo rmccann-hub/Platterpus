@@ -26,6 +26,9 @@ where the rip HAPPENS, not only where it was scheduled):
 * a rip is running, or a test run (an acceptance session or a test script);
 * Start rip itself is not available (it says why in its own tooltip).
 
+While the last album's CTDB repair is still to be made the count stands still, and
+the line says so: starting would cost that album its repair.
+
 **Where the signal comes from, and why no new poll.** The insertion is the media
 watcher's ``INSERTED`` event (``TrayPollMixin._poll_disc_media``); the disc read and
 the MusicBrainz lookup that follow already run on worker threads, and their
@@ -210,6 +213,11 @@ class RipOnInsertMixin(MainWindowShared):
         if refusal:
             self.cancel_rip_on_insert(refusal)
             return
+        if self._a_new_rip_would_cost() is not None:
+            # The count stands still until the last album's repair is made: nobody
+            # may be here to answer the question Start would ask (TASKS R477).
+            self._show_rip_on_insert_line(announce_it=False, waiting=True)
+            return
         self._rip_on_insert_left -= 1
         if self._rip_on_insert_left > 0:
             self._show_rip_on_insert_line(announce_it=False)
@@ -246,7 +254,9 @@ class RipOnInsertMixin(MainWindowShared):
 
     # --- the line ------------------------------------------------------------
 
-    def _show_rip_on_insert_line(self, *, announce_it: bool) -> None:
+    def _show_rip_on_insert_line(
+        self, *, announce_it: bool, waiting: bool = False
+    ) -> None:
         """Show (or update) the countdown line in the status bar.
 
         Marked ``ⓘ`` so it is not colour alone; PlainText, because the album's
@@ -262,9 +272,10 @@ class RipOnInsertMixin(MainWindowShared):
         album = self._track_table.album_metadata()
         what = " — ".join(part for part in (album.artist, album.title) if part)
         seconds = self._rip_on_insert_left
+        when = f"in {seconds} s" if not waiting else "when the last disc's repair ends"
         text = (
-            f"ⓘ Rip on insert: starting the rip of {what or 'this disc'} in "
-            f"{seconds} s. Press {CANCEL_AUTOMATIC_RIP} to stop it."
+            f"ⓘ Rip on insert: starting the rip of {what or 'this disc'} {when}. "
+            f"Press {CANCEL_AUTOMATIC_RIP} to stop it."
         )
         self._rip_on_insert_label.setText(text)
         if self._rip_on_insert_note is not None:

@@ -4094,6 +4094,30 @@ instance of its family is a fault of the sweep too, and the sweep is widened wit
    table's test fails when a filed run is not in it.
 5. **Where no test can hold the family, say so**, and say what was read by hand.
 
+### §5.bz — Work skipped on a promise needs every way the promise can fail
+
+**2026-12-28, TASKS R476 and R477.** A new rule left a damaged track unread, because a
+repair after the rip would put it right. Its tests held the promise to what the repair
+then did, over five kinds of damage, and all of them were green. Two reviewers who had
+not written it asked the other question: *what if the repair is never started?*
+`cyanrip` ends the rip of a damaged disc with exit 1, and nothing runs after such a rip.
+So on just the discs the rule was for, the track was not read again and not repaired,
+and nothing said so. The next disc going in did the same.
+
+**When code leaves something out because a later step will do it:**
+
+1. **Check, where it is left out, that the later step can still start.** Not that it
+   would succeed: that it is reached at all, from this exit code and in this state.
+2. **List every way the chance can go** between the promise and the step: the step is
+   not started, crashes, is overtaken, is cut off by closing, finds no network. One
+   test, one case for each (`tests/test_promised_repair.py`, seven of them; the seventh was found by a revert
+   that no test caught).
+3. **Each way out says it once, and names what was left undone.** A record that says
+   *waiting for a repair* is a false statement from the moment nothing is waiting.
+
+**And have a change read by somebody who did not write it before asking for a release.**
+Ten faults were found that way in one evening, behind green checks (R476 to R485).
+
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 
 **Maintainer ruling, 2026-08-19.** *"I think your current gate to v1.0.0 is

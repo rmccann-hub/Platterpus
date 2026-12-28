@@ -9,6 +9,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from platterpus.read_speed_lock import (
+    SAME_SPEED_SHARE,
     SLOWER_SHARE,
     clean_track_speeds,
     judge_speed_lock,
@@ -81,6 +82,26 @@ def test_a_pass_at_the_speed_it_already_had_owes_no_slower_read() -> None:
     assert lock.locked is True and lock.slowed is False
 
 
+@pytest.mark.parametrize(
+    ("now", "slowed", "locked"),
+    [
+        (7.4, True, False),
+        # Reviewing 0.7.144: read at 8.6x to 9.1x, then at 7.6x to 7.8x when asked for
+        # 8x. It obeyed, was called "no slower", and 4x and 2x were never tried.
+        (7.7, None, False),
+        (8.3, None, False),
+        (8.6, False, True),
+    ],
+)
+def test_a_small_fall_does_not_end_the_slower_reads(
+    now: float, slowed: bool | None, locked: bool
+) -> None:
+    """TASKS R480. The next rung halves the speed, and that one shows it."""
+    before = clean_track_speeds(_log(_NOT_ASKED, 8.6, 8.8, 9.1))
+    lock = judge_speed_lock(_log("8x", now, now, now), asked_speed=8, before=before)
+    assert (lock.slowed, lock.locked) == (slowed, locked)
+
+
 def test_a_drive_that_slows_down_is_asked_again() -> None:
     before = clean_track_speeds(_log(_NOT_ASKED, 12.0, 14.0, 16.0))
     lock = judge_speed_lock(_log("8x", 6.0, 6.5, 7.0), asked_speed=8, before=before)
@@ -125,7 +146,8 @@ def test_the_share_is_clear_of_one_drives_own_spread() -> None:
     """98% of 206 repeats on the BDR-209D fell between 0.97 and 1.12 (the module)."""
     assert slowed_down({1: 1.0}, {1: 0.97}) is False
     assert slowed_down({1: 1.0}, {1: SLOWER_SHARE}) is True
-    assert 0.5 < SLOWER_SHARE < 0.97  # a rung halves the speed
+    assert slowed_down({1: 1.0}, {1: SAME_SPEED_SHARE}) is False
+    assert 0.5 < SLOWER_SHARE < SAME_SPEED_SHARE < 0.97  # a rung halves the speed
 
 
 @given(

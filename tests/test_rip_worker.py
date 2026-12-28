@@ -595,8 +595,10 @@ def _filed_full_run(
     return text
 
 
-#: The three drives a request for a slower speed can meet (TASKS R456).
+#: The drives a request for a slower speed can meet (TASKS R456).
 _OBEYS, _IGNORES, _REFUSES = "obeys", "ignores", "refuses"
+#: Slows down to 8x and no further, whatever slower speed it is asked for.
+_FLOOR_AT_8 = "goes no slower than 8x"
 
 
 def _as_the_drive_read_it(text: str, call: dict[str, object], drive: str) -> str:
@@ -612,9 +614,10 @@ def _as_the_drive_read_it(text: str, call: dict[str, object], drive: str) -> str
         return text
     line = f"default (setting {asked}x failed)" if drive == _REFUSES else f"{asked}x"
     text = re.sub(r"(?m)^Speed:( +)\S.*$", rf"Speed:\g<1>{line}", text)
-    if drive != _OBEYS:
+    if drive not in (_OBEYS, _FLOOR_AT_8):
         return text
-    share = float(str(asked)) / 40.0  # against a first pass at the drive's own 40x
+    reached = float(str(asked)) if drive == _OBEYS else max(8.0, float(str(asked)))
+    share = reached / 40.0  # against a first pass at the drive's own 40x
     return re.sub(
         r"(?m)^(    Extraction speed:  )(\d+\.\d)x$",
         lambda m: f"{m[1]}{float(m[2]) * share:.3f}x",
@@ -889,6 +892,13 @@ def _damaged_disc_on_dot28(first_line: str = _NOT_ASKED) -> str:
             "asked for 8×, and the drive read no slower (1.2× before, 1.2× now)",
         ),
         (_REFUSES, [(0, 0), (8, 0), (0, 2), (0, 3)], "drive refused 8×"),
+        # The harder reads keep the slowest speed that worked (TASKS R480); they were
+        # made at full speed, on the disc that needed it slower.
+        (
+            _FLOOR_AT_8,
+            [(0, 0), (8, 0), (4, 0), (8, 2), (8, 3)],
+            "asked for 4×, and the drive read no slower",
+        ),
     ],
 )
 def test_a_disc_with_read_errors_is_read_slower_on_a_drive_that_obeys(
@@ -913,13 +923,16 @@ def test_a_disc_with_read_errors_is_read_slower_on_a_drive_that_obeys(
     ] == sent
     report = attempts_to_report(worker.speed_attempts)
     assert report is not None
-    assert report["speed_lock_reason"] == reason
-    assert report["attempts"][1]["slowed_down"] is (drive == _OBEYS)
+    if drive == _FLOOR_AT_8:
+        assert str(report["speed_lock_reason"]).startswith(str(reason))
+    else:
+        assert report["speed_lock_reason"] == reason
+    assert report["attempts"][1]["slowed_down"] is (drive in (_OBEYS, _FLOOR_AT_8))
     # The person is told why nothing got slower, in the rip's own log pane.
     said = [line for line in lines if "[read-speed ladder]" in line]
     assert len(said) == len(sent) - 1, said
     if reason is not None:
-        assert reason in said[1], said
+        assert reason in said[1 if drive != _FLOOR_AT_8 else 2], said
 
 
 # --- The securing pass after a pass the drive could not read cleanly ---------

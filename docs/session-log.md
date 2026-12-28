@@ -27,6 +27,10 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **What the fork's US-96 does to us** (R474): a rip that is all noise, of a disc no database knows, read "Reads agree" in a calm tone. Both such headlines now turn amber when read errors were counted.
 - **`.42`'s two new lines read ahead of its release** (R475). Unread, one would have put an unknown line in the report of every slower pass.
 - **The 0.7.144 release was rehearsed on a separate copy:** the version bump and its generators run, and what is left by hand is the status line, the record of the owner's word and this log.
+- **Two reviewers read everything 0.7.144 changes, one the rip and one the exit, the logs and the uninstaller, before the owner was asked for a word on it** (R476 to R485). Every check was green, and they found ten faults, eight of them new in this version. All ten were fixed the same night.
+- **The worst would have lost a track without a word** (R476). The repair-first rule left a damaged track to a repair made after the rip; `cyanrip` ends a rip of a damaged disc with exit 1, and nothing runs after that. Its own test used a rip that ended well. The family, every way the promised repair can be lost, had seven members and one test now holds them, the seventh found by a revert that no test caught; the rule is `docs/testing.md` §5.bz.
+- **One fix was wrong before it was committed, and reading the drive's own figures showed it.** For R480 the first version compared the tracks' measured speed with the speed asked for. The BDR-209D measures 1 to 3x at full speed, because every sector is read more than once, so that rule would have given it two whole passes for nothing. What can be compared is one pass with the pass before.
+- **Not run on a drive, and not tried:** a real suspend, a drive that obeys a slower speed, and the built AppImage.
 - **Not released:** 0.7.144. The owner's word covers getting to it; the fork's lap 5 S43 asks us to hold it until the round's run is settled, and it goes out on a word that names it.
 
 ## 2026-12-28, later — a short test in place of a long one, if both sides agree

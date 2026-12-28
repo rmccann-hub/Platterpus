@@ -813,6 +813,8 @@ class RipMixin(MainWindowShared):
         if not ok:
             message_boxes.warning(self, "Cannot start rip", message)
             return
+        if not self._a_new_rip_may_start():
+            return  # the last album's repair first (TASKS R477)
         if not params.unknown:
             # Known-disc overwrite guard (2026-07-08 trust audit): a re-rip of an
             # ALREADY-identified album to the same folder used to overwrite the
@@ -2883,6 +2885,7 @@ class RipMixin(MainWindowShared):
             # root (`rip_dir` is None without a log, so this does not run); the
             # report's `kept_tracks` reads the digests when they land.
             self._start_checksums(rip_dir, wait_for=None)
+        self._give_up_without_a_check()  # a repair the rip counted on (R476)
 
         # Auto-eject on a clean finish if the user opted in. Only on success —
         # a failed/cancelled rip leaves the disc in so the user can retry, and
@@ -3603,7 +3606,11 @@ class RipMixin(MainWindowShared):
 
     def _on_post_rip_step_landed(self, step: str) -> None:
         """A step's answer has been dealt with (GUI thread, queued)."""
-        self._post_rip_landing[step] = max(0, self._post_rip_landing.get(step, 0) - 1)
+        left = self._post_rip_landing[step] = max(
+            0, self._post_rip_landing.get(step, 0) - 1
+        )
+        if step == "_ctdb_thread" and not left:
+            self._give_up_without_an_answer()  # a repair it counted on (R477)
 
     def _post_rip_step_busy(self, step: str) -> bool:
         """True while a step's thread runs or its answer has not landed."""
@@ -4144,8 +4151,9 @@ class RipMixin(MainWindowShared):
         a ctdb.verify.CtdbVerifyResult; rip_progress labels an unvalidated
         match "experimental" (KDD-16).
         """
-        self._work_end("ctdb")
-        self._rip_progress.set_ctdb_result(result)  # type: ignore[arg-type]
+        if generation == self._rip_generation:  # the pane may show a newer rip (R477)
+            self._work_end("ctdb")
+            self._rip_progress.set_ctdb_result(result)  # type: ignore[arg-type]
         verdict = getattr(getattr(result, "verdict", None), "value", "?")
         log.info("CTDB verify verdict: %s", verdict)
         # The EAC-layout log first, so the report write below embeds the copy
@@ -5392,6 +5400,7 @@ class RipMixin(MainWindowShared):
             record = self._post_rip_record()
             if record is None:
                 return  # the first rip of the session has nothing behind it
+            self._give_up_for_a_newer_rip()  # a repair it counted on (R477)
             dropped = record.seal_superseded()
             if dropped:
                 log.info(
@@ -5593,10 +5602,11 @@ class RipMixin(MainWindowShared):
         a WIN, said plainly), and — loudly — any track still unstable after the
         auto-fix (a real "may not be bit-perfect" caveat). Best-effort.
         """
-        from platterpus.read_speed_ladder import attempts_to_report
+        from platterpus.read_speed_ladder import attempts_to_report, slowest_taken
 
+        attempts = getattr(self, "_last_speed_attempts", []) or []
         summary = attempts_to_report(
-            getattr(self, "_last_speed_attempts", []) or [],
+            attempts,
             getattr(self, "_last_unstable_tracks", []) or [],
             getattr(self, "_last_retried_tracks", []) or [],
         )
@@ -5624,7 +5634,11 @@ class RipMixin(MainWindowShared):
             # drive that refuses or ignores the speed was read again, not slower
             # (TASKS R456), and the person is told which.
             held = summary.get("speed_lock_reason")
-            if held:
+            if held and (slowest := slowest_taken(attempts)):
+                # It did slow down, and then would go no slower (TASKS R480).
+                how = f"slowing to {slowest}×, its slowest ({held})"
+                needed = f"needed a slower re-read (down to {slowest}×, its slowest)"
+            elif held:
                 how = f"being read again without slowing down ({held})"
                 needed = f"was read again without slowing down ({held})"
             else:

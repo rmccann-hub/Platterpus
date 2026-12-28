@@ -17,6 +17,7 @@ The XML parsing is unit-tested against fixtures for *what we expect*.
 
 from __future__ import annotations
 
+import copy
 import logging
 import re
 import socket
@@ -118,6 +119,15 @@ class CTDBClient(ABC):
         """Return the CTDB entries for `toc` (empty result if not in the DB)."""
         raise NotImplementedError
 
+    def watched(self, go_on: Callable[[], bool]) -> CTDBClient:
+        """This client, asking ``go_on`` before each try of a lookup (TASKS R479).
+
+        Three tries at a server that does not answer take most of a minute: a rip that
+        waits on one has to show it is alive, and to end when it is cancelled. Not
+        abstract: a client that never waits is its own answer.
+        """
+        return self
+
     def fetch_parity(self, entry: CtdbEntry, rows: int) -> ParityFetch:
         """The first `rows` rows of `entry`'s parity record. Never raises.
 
@@ -152,6 +162,13 @@ class CtdbHttpImpl(CTDBClient):
     ) -> None:
         self._fetch = fetcher
         self._range_fetch = range_fetcher
+        self._go_on: Callable[[], bool] | None = None
+
+    def watched(self, go_on: Callable[[], bool]) -> CtdbHttpImpl:
+        """A copy that asks ``go_on`` before each try; False ends the lookup."""
+        client = copy.copy(self)
+        client._go_on = go_on
+        return client
 
     def fetch_parity(self, entry: CtdbEntry, rows: int) -> ParityFetch:
         """Fetch through `adapters/ctdb_parity.py`, the one place that reads the record."""
@@ -184,6 +201,8 @@ class CtdbHttpImpl(CTDBClient):
         for attempt, backoff in enumerate(_RETRY_BACKOFFS_S):
             if backoff:
                 time.sleep(backoff)  # off the GUI thread (CTDB worker); safe
+            if self._go_on is not None and not self._go_on():
+                raise CtdbLookupError("the lookup was stopped")
             try:
                 raw = self._fetch(url)
             except urllib.error.HTTPError as exc:

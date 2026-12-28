@@ -1110,7 +1110,8 @@ class SpeedPassBlock(TypedDict):
     #: what was asked for. None where the ripper prints no such line.
     measured_speed_x: float | None
     #: v61: whether it read more slowly than the pass before, by those speeds. None:
-    #: no speed was asked for, or there was nothing to compare. Never from `speed`.
+    #: no speed was asked for, there was nothing to compare, or the fall was too small
+    #: to say. Never from `speed`.
     slowed_down: bool | None
 
 

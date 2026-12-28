@@ -53,7 +53,7 @@ from PySide6.QtCore import QThread
 
 from platterpus import diagnostics
 from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
-from platterpus.ctdb.repair_promise import never_repaired_text
+from platterpus.ctdb.repair_promise import CLOSED_FIRST
 from platterpus.ctdb.repair_run import differs_from_strongest
 from platterpus.ctdb.repair_types import RepairStatus, failed, refused
 from platterpus.ctdb.repair_wording import (
@@ -67,11 +67,8 @@ from platterpus.ctdb.repair_wording import (
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.ui.failure_text import LOG_POINTER
 from platterpus.ui.main_window_helpers import fidelity_summary
-from platterpus.ui.main_window_remake import (
-    REPAIRED_FLAC,
-    RemakeMixin,
-    forget_replaced_files,
-)
+from platterpus.ui.main_window_promised_repair import PromisedRepairMixin
+from platterpus.ui.main_window_remake import REPAIRED_FLAC, forget_replaced_files
 from platterpus.work_progress import WorkCounter
 from platterpus.workers import start_worker_thread
 from platterpus.workers.ctdb_repair_worker import CtdbRepairOutcome, CtdbRepairWorker
@@ -89,7 +86,7 @@ _DIAGNOSTIC: Final[dict[RepairStatus, tuple[str, str]]] = {
 }
 
 
-class CtdbRepairMixin(RemakeMixin):
+class CtdbRepairMixin(PromisedRepairMixin):
     """The window's half of the automatic CTDB repair (TASKS R133).
 
     Its slots (``_ctdb_repair_worker``, ``_ctdb_repair_thread``, ``_ctdb_repair_busy``
@@ -337,6 +334,10 @@ class CtdbRepairMixin(RemakeMixin):
         said = repair_text(result, log_pointer=LOG_POINTER)
         left = self._never_repaired_text(generation, result)
         if generation != self._rip_generation:
+            # The pane shows the newer rip. Only a track nobody read again is said
+            # there, with its album's name (TASKS R477): nothing else would say it.
+            if left is not None:
+                self._rip_progress.append_log_line(left)
             return
         if left is not None:
             said = ("warn", left if said is None else f"{left}\n\n{said[1]}")
@@ -349,28 +350,6 @@ class CtdbRepairMixin(RemakeMixin):
         self._rip_progress.set_ctdb_repair(text, level, result=result)
         self._rip_progress.append_log_line(text)
         self._refresh_finished_line(result)
-
-    def _never_repaired_text(
-        self, generation: int, result: CtdbVerifyResult
-    ) -> str | None:
-        """What to say of a repair the rip counted on and did not get, or None."""
-        record = self._post_rip_record(generation)
-        return never_repaired_text(
-            record.retried_tracks if record is not None else None, result
-        )
-
-    def _diagnose_never_repaired(
-        self, generation: int, result: CtdbVerifyResult
-    ) -> None:
-        """Put the same in the diagnostics, before the report is written."""
-        text = self._never_repaired_text(generation, result)
-        if text is not None:
-            diagnostics.record(
-                diagnostics.WARNING,
-                "ctdb_repair.not_made_after_all",
-                text,
-                where="ui.main_window_ctdb_repair",
-            )
 
     def _refresh_finished_line(self, result: CtdbVerifyResult) -> None:
         """Rebuild the finished status line once a CTDB repair is confirmed.
@@ -418,6 +397,7 @@ class CtdbRepairMixin(RemakeMixin):
         pending = self._ctdb_repair_pending
         if pending is None:
             self._ctdb_repair_busy = False
+            self._give_up_on_repair(self._rip_generation, CLOSED_FIRST)
             return
         worker = self._ctdb_repair_worker
         outcome = worker.outcome if worker is not None else None

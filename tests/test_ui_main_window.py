@@ -7962,6 +7962,28 @@ def test_read_speed_summary_never_says_slower_of_a_drive_that_was_not(
     assert ("still had read errors" in said[0]) is not clean
 
 
+def test_read_speed_summary_says_slower_of_a_drive_that_was_until_its_floor(
+    teardown_threads,
+) -> None:
+    """TASKS R480: it obeyed 8x and ignored 4x, and the window said "without slowing"."""
+    from platterpus.read_speed_ladder import SpeedAttempt
+
+    window = teardown_threads()
+    lines: list[str] = []
+    window._rip_progress.append_log_line = lines.append  # type: ignore[method-assign]
+    held = "asked for 4×, and the drive read no slower (7.7× before, 7.7× now)"
+    window._last_speed_attempts = [
+        SpeedAttempt(1, 0, 0, clean=False),
+        SpeedAttempt(2, 8, 0, clean=False, slowed=True),
+        SpeedAttempt(3, 4, 0, clean=False, slowed=False, speed_lock=held),
+        SpeedAttempt(4, 8, 2, clean=True, speed_lock=held),
+    ]
+    window._append_read_speed_summary()
+    said = [line for line in lines if "Read-speed ladder" in line]
+    assert len(said) == 1 and "slower re-read (down to 8×, its slowest)" in said[0]
+    assert "without slowing" not in said[0]
+
+
 def test_read_speed_summary_silent_on_clean_single_pass(teardown_threads) -> None:
     from platterpus.read_speed_ladder import SpeedAttempt
 

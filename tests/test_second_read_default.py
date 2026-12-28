@@ -112,6 +112,60 @@ def test_no_headline_stays_neutral_over_read_errors(
     assert report["verdict"]["level"] == "warn"
 
 
+@pytest.mark.parametrize(
+    ("counted", "said"),
+    [
+        # Its one total holds all of these; only the first two are about the sound.
+        ({"drive_read_errors": 2, "ripping_errors_paranoia_skips": 0}, "2 read errors"),
+        ({"drive_read_errors": 0, "ripping_errors_paranoia_skips": 1}, "1 skip"),
+        (
+            {"drive_read_errors": 1, "ripping_errors_paranoia_skips": 4},
+            "1 read error and 4 skips",
+        ),
+        ({"drive_read_errors": 0, "ripping_errors_paranoia_skips": 0}, ""),
+        # A log that names no parts told us only that there were errors.
+        (
+            {"drive_read_errors": None, "ripping_errors_paranoia_skips": None},
+            "9 errors",
+        ),
+    ],
+)
+def test_the_headline_counts_only_what_the_sound_could_be_wrong_for(
+    counted: dict[str, int | None], said: str
+) -> None:
+    """TASKS R478: a cover that could not be written turned the headline amber and was
+    called a read error."""
+    from types import SimpleNamespace
+
+    from platterpus.verdict import _with_read_errors
+
+    log = SimpleNamespace(ripping_errors=9, **counted)
+    message, level = _with_read_errors("ⓘ Not in AccurateRip.", log)
+    if said:
+        assert level == "warn" and f"cyanrip also counted {said} in this rip" in message
+    else:
+        assert (message, level) == ("ⓘ Not in AccurateRip.", "neutral")
+
+
+def test_the_parser_gives_the_headline_those_parts() -> None:
+    """On a real `RipLog`: cyanrip counted one error, and it was the cover's."""
+    import dataclasses
+
+    from platterpus.parsers.cyanrip_log import parse_cyanrip_log
+    from platterpus.verdict import _with_read_errors
+
+    log = parse_cyanrip_log("Ripping errors: 1 (cover art: 1)\n")
+    if log.drive_read_errors != 0:  # the wording is the fork's, tested with its parser
+        log = dataclasses.replace(
+            log,
+            ripping_errors=1,
+            ripping_errors_paranoia_skips=0,
+            encoder_failed_tracks=1,
+        )
+    assert (log.ripping_errors, log.drive_read_errors) == (1, 0), "floor"
+    assert _with_read_errors("ⓘ x", log) == ("ⓘ x", "neutral")
+
+
 def test_a_track_whose_reads_disagree_is_amber_and_named() -> None:
     log = _log(track2=_GAVE_UP)
     assert reads_agree_without_accuraterip(log, disc_track_total=2) is False

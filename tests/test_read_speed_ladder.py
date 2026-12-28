@@ -16,6 +16,7 @@ from platterpus.read_speed_ladder import (
     attempts_to_report,
     next_step,
     read_errors_present,
+    slowest_taken,
     tracks_failing_accuraterip,
     unstable_tracks,
 )
@@ -79,6 +80,29 @@ def test_next_step_speed_locked_never_sends_a_slower_speed() -> None:
         )
         is None
     )
+
+
+def test_a_drive_that_goes_no_slower_is_read_harder_at_its_slowest() -> None:
+    """TASKS R480: such a drive was read harder at full speed instead."""
+    step = next_step(
+        current_speed=4, current_secure_rerip=0, speed_locked=True, slowest=8
+    )
+    assert step is not None
+    assert (step.speed, step.secure_rerip_matches) == (8, 2)
+
+
+def test_the_slowest_speed_taken_is_the_last_one_not_refused_or_ignored() -> None:
+    def tried(speed: int, slowed: bool | None = None, lock: str = "") -> SpeedAttempt:
+        return SpeedAttempt(1, speed, 0, clean=False, slowed=slowed, speed_lock=lock)
+
+    first = tried(0)
+    assert slowest_taken([]) == slowest_taken([first]) == 0
+    assert slowest_taken([first, tried(8, True), tried(4, True)]) == 4
+    assert slowest_taken([first, tried(8, None), tried(4, False, "ignored")]) == 8
+    assert slowest_taken([first, tried(8, False, "refused"), tried(0, None, "x")]) == 0
+    # The harder read at 8x is under a closed lock, and 8x is still the slowest.
+    after = [first, tried(8, True), tried(4, False, "ignored"), tried(8, None, "x")]
+    assert slowest_taken(after) == 8
 
 
 # --- read_errors_present (the escalation trigger) -----------------------------

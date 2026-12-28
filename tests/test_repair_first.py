@@ -511,3 +511,45 @@ def test_a_track_nobody_read_again_or_repaired_is_named() -> None:
     assert refused is not None
     assert "Track 5 was" in refused and "a guard said no" in refused
     assert never_repaired_text([read], _ended(None)) is None
+
+
+def test_the_check_watches_both_lookups_and_a_cancel_ends_them(
+    tmp_path: Path, raw_files: None
+) -> None:
+    """TASKS R479. The clients' own half is in `test_accuraterip_db.py`."""
+    disc = _Disc(tmp_path, 38, _errors())
+    asked: dict[str, bool] = {}
+
+    class _Watched:
+        """What each client gives back: the client itself, asking at each lookup."""
+
+        def __init__(self, inner: Any, go_on: Any, name: str) -> None:
+            self.inner, self.go_on, self.name = inner, go_on, name
+
+        def lookup(self, *args: Any) -> Any:
+            asked[self.name] = self.go_on()
+            return self.inner.lookup(*args)
+
+        def __getattr__(self, name: str) -> Any:
+            return getattr(self.inner, name)
+
+    database = _database_of_the_clean_disc(disc, tmp_path / "clean")
+    ctdb = SimpleNamespace(
+        watched=lambda go_on: _Watched(disc.client, go_on, "CTDB"),
+        lookup=disc.client.lookup,
+        fetch_parity=disc.client.fetch_parity,
+    )
+    accuraterip = SimpleNamespace(
+        watched=lambda go_on: _Watched(database, go_on, "AccurateRip"),
+        lookup=database.lookup,
+    )
+    check = RepairFirstCheck(ctdb, accuraterip)
+    heard: list[None] = []
+    found = check.forecast(
+        tmp_path, _album_log(), {}, working=lambda: heard.append(None)
+    )
+    assert found.why_not([1, 2]) is None, "floor: the check ran to its end"
+    assert asked == {"CTDB": True, "AccurateRip": True} and heard
+    check.cancel()
+    check.forecast(tmp_path, _album_log(), {})
+    assert asked["CTDB"] is False, "and a server is not tried again after a cancel"

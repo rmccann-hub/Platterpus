@@ -251,7 +251,7 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (75):
+**`src/platterpus/ui/`** (76):
 `accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_again_row.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
 `drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
@@ -262,7 +262,7 @@ Platterpus/
 `main_window_deps.py`, `main_window_disc_facts.py`, `main_window_disc_return.py`,
 `main_window_drive.py`, `main_window_drive_gone.py`, `main_window_drive_report.py`,
 `main_window_drive_review.py`, `main_window_find_release.py`, `main_window_helpers.py`,
-`main_window_kernel_link.py`, `main_window_picker.py`, `main_window_provision.py`,
+`main_window_kernel_link.py`, `main_window_picker.py`, `main_window_promised_repair.py`, `main_window_provision.py`,
 `main_window_remake.py`, `main_window_rip.py`, `main_window_rip_on_insert.py`, `main_window_run_tests.py`,
 `main_window_settings.py`, `main_window_shared.py`, `main_window_stop_track.py`,
 `main_window_tags.py`, `main_window_tray_poll.py`, `main_window_update.py`,
@@ -878,6 +878,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`main_window_tags.py`** (2026-12-14, TASKS R351) — `TagViewMixin`: the track list's *Show the tags…* and the disc panel's *Show every tag…* open `dialogs/tag_view_dialog.py` with the tags a rip would be handed now (`_rip_metadata_for`, through `tag_preview`), an unknown album's own after-rip tags, and, only when the last rip's disc ID is the disc's on screen, that rip's FLACs to read back.
 - **`main_window_work_time.py`** (2026-12-04, TASKS R263) — `WorkTimeMixin`: the time-left lines of the jobs that run after a rip (the CTDB check, the CTDB repair, the FLAC check, the format copy, the disc image), on the rip pane's Details tab. Each job registers a `WorkCounter` when it starts and drops it when its result lands; a one-second `QTimer` on the GUI thread reads the counters (thread-safe, no Qt object crosses a thread) and writes one line per job through `time_left.line_now`, each figure paced to about one change every ten seconds. A new rip clears them (`_work_end_all`).
 - **`main_window_ctdb_repair.py`** (2026-11-05, TASKS R133, KDD-47 amended) — `CtdbRepairMixin`: the automatic CTDB repair after a rip, no button. Holds the library move from the CTDB check's own daemon before it emits (`_arm_ctdb_repair`), decides on the GUI thread (`_route_ctdb_result`: the Settings switch frozen at Start, a newer rip, another repair running), starts and owns `CtdbRepairWorker` on a `QThread` stopped in `closeEvent`, keeps the CTDB gate pending while it runs, then records the read's verdict with `repair` and `after_repair` beside it, tells the user, and has the derived copies made again from the repaired FLAC with the derived verify, checksums and FLAC integrity re-run (`main_window_remake.py`). `_land_ctdb_repair_on_close` records the outcome when the window closes mid-repair.
+- **`main_window_promised_repair.py`** (2026-12-28, TASKS R476, R477) — `PromisedRepairMixin`, under `CtdbRepairMixin`: a track the rip left to CTDB's repair instead of reading it again (R468). `_a_new_rip_may_start` asks before the next rip costs the last album that repair, or the copies made from it; `_give_up_on_repair` says once, in the log view and the diagnostics, that a promised repair will not be made, from each place the chance goes: a finish with no CTDB check, a check that crashed, a newer rip's Start, a closing window.
 - **`main_window_settings.py`** — `SettingsMixin`: the two write paths. `_on_open_settings` / `_apply_settings_from` (Settings' OK and Apply, only what the user changed) and `_save_user_setting(field, value) -> SettingWrite` for a control that saves as it changes — validated by the same `settings_validation.field_error` as the `set` script verb, refusing app state and unknown names. `_refresh_setting_views` keeps an open Run tests showing the start-up settings and an open About its *Setup* lines (TASKS R348; Setup & Updates, which it kept current before, is retired).
 - **`dialogs/script_settings_box.py`** — `ScriptSettingsBox`, the script console's startup script (Choose / Use built-in / Clear) and autorun box, saved as they change through `_save_user_setting`. Split from the console so the console stays about running a batch; the console never replaces a typed batch when the startup script changes.
 - **`dialogs/run_tests_dialog.py`** — **Tools → Run tests…** (TASKS R188): three tabs (Pre-built and yours, Combination, Script file), a box saying what will run, how long and whether it is evidence, **Run**, **Edit script…**, and *Run this at start-up* (the two start-up settings' home). It replaced *Run acceptance test…*, *Run acceptance test with an unknown disc…* and the console's Load…, Choose… and Use built-in.
