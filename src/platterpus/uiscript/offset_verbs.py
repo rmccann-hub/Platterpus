@@ -4,7 +4,7 @@ A mixin :class:`~platterpus.uiscript.runner.ScriptRunner` inherits, like
 :mod:`platterpus.uiscript.permutation_verbs`, so the runner file does not grow.
 
 **The path.** With the read-offset override off, Start goes one of two ways
-(``RipMixin._on_rip_requested``): a drive in AccurateRip's drive list gets the
+(``RipMixin._ask_and_start_rip``): a drive in AccurateRip's drive list gets the
 list's offset and rips (``_auto_apply_known_offset``); any other drive is refused
 with *"Set up your drive first"*, so no rip starts at an offset nobody chose. One
 script line therefore passes on one rig and fails on another, and on a listed

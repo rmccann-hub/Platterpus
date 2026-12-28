@@ -36,6 +36,21 @@ WAITING_FOR_REPAIR: Final[str] = (
     "ⓘ Not started: the last disc's repair is not finished. Press Start again when "
     "the lines here say how it ended."
 )
+#: The same, when it ended while the question was open (TASKS R490).
+REPAIR_ENDED_SINCE: Final[str] = (
+    "ⓘ Not started, as you chose. The last disc's repair has ended since then: the "
+    "lines here say how. Press Start again when you are ready."
+)
+#: What a repair stopped by closing the app leaves, and what to do about it.
+REPAIR_LATER: Final[str] = (
+    "The tracks it would put right stay as they are. To have them repaired later, "
+    "choose File → Check an old rip… and pick the album's folder."
+)
+#: The same after an uninstall, when there is no app left to do it in (TASKS R497).
+REPAIR_KEEP_OPEN: Final[str] = (
+    "The tracks it would put right stay as they are. To have them repaired, keep this "
+    "window open until the lines in the log view say how the repair ended."
+)
 
 
 def tracks_left_to_the_repair(retried_tracks: object) -> tuple[int, ...]:
@@ -116,6 +131,19 @@ def _not_made(numbers: tuple[int, ...], why: str, album: str) -> str:
     )
 
 
+def copies_left_text(album: str, made: str, masters: str, *, closing: bool) -> str:
+    """Said when a rip's copies were not made again from the files that replaced its
+    FLACs. ``made`` names the copies; none made, no text."""
+    if not made:
+        return ""
+    why = "Platterpus was closed first" if closing else "a newer rip had started"
+    return (
+        f"⚠ The copies of “{album}” ({made}) were not made again from {masters}, "
+        f"because {why}. They are as they were before. What you can do: make new ones "
+        "from the album's FLAC files, or rip the disc again."
+    )
+
+
 def unfinished_question(numbers: tuple[int, ...], album: str, *, running: bool) -> str:
     """What is asked before a new rip would cost the last album its repair.
 
@@ -144,7 +172,11 @@ __all__ = [
     "CLOSED_FIRST",
     "NO_CTDB_ANSWER",
     "NO_CTDB_CHECK",
+    "REPAIR_ENDED_SINCE",
+    "REPAIR_KEEP_OPEN",
+    "REPAIR_LATER",
     "WAITING_FOR_REPAIR",
+    "copies_left_text",
     "given_up_text",
     "never_repaired_text",
     "tracks_left_to_the_repair",

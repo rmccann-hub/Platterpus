@@ -242,16 +242,21 @@ def others_open(folder: Path | None = None) -> tuple[str, ...]:
     mine = _this_run.path if _this_run is not None else None
     found: list[str] = []
     try:
-        for path in sorted(folder.glob(_PATTERN)):
-            if path == mine:
-                continue
+        files = sorted(folder.glob(_PATTERN))
+    except OSError as exc:
+        log.warning("could not tell whether another Platterpus is open: %s", exc)
+        return ()
+    for path in files:
+        if path == mine:
+            continue
+        try:  # for each file: one that may not be read hides no other (TASKS R491)
             with path.open("r", encoding="utf-8", errors="replace") as handle:
                 try:
                     fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
                 except BlockingIOError:
                     found.append(handle.readline().strip() or path.name)
-    except OSError as exc:
-        log.warning("could not tell whether another Platterpus is open: %s", exc)
+        except OSError as exc:
+            log.warning("could not tell whether %s is a run still open: %s", path, exc)
     return tuple(found)
 
 

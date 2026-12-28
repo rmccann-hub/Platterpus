@@ -22,9 +22,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QFrame,
     QMainWindow,
-    # Kept importable here: tests patch `platterpus.ui.main_window.QMessageBox`
-    # by path, and the class is shared, so the patch reaches every mixin.
-    QMessageBox,
     QScrollArea,
     QSplitter,
     QSystemTrayIcon,
@@ -1092,47 +1089,6 @@ class MainWindow(
         except Exception:  # noqa: BLE001 — layout polish must never break the window
             log.exception("could not resize the disc panel for Disc details")
 
-    def _work_in_flight(self) -> str:
-        """What a close would interrupt, in words, or "" when nothing would."""
-        if self._rip_thread is not None:
-            return "a rip"
-        if self._acceptance_layout is not None:
-            return "the acceptance test"
-        return self._last_repair_in_flight()
-
-    def _confirm_close_mid_work(self, asked_by: str = "File → Quit") -> bool:
-        """Ask before a close ends a rip or the acceptance test. True to close.
-
-        Asked only for closes a person or the desktop makes, never for our own:
-        the unattended mode, an update relaunch and the tests close on purpose.
-        The round-29 Full acceptance run lost a rip's log footer to a close nobody confirmed
-        (the fork's round 30 S25).
-        """
-        work = self._work_in_flight()
-        if not work or self._unattended:
-            return True
-        from platterpus.ui import message_boxes
-
-        detail = (
-            " The rip is stopped, and its log is finished where it stopped."
-            if self._rip_thread is not None
-            else ""
-        )
-        answer = message_boxes.question(
-            self,
-            "Quit Platterpus?",
-            f"Quitting now stops {work}.{detail} Quit anyway?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-            in_answer_to=asked_by,  # a run's guard records it as declined (R398)
-        )
-        return answer == QMessageBox.StandardButton.Yes
-
-    def _on_quit_requested(self) -> None:
-        """File → Quit: the same question as a close from outside, then close."""
-        if self._confirm_close_mid_work():
-            self.close()
-
     def closeEvent(self, event: object) -> None:  # noqa: N802 — Qt API
         """Tear down worker threads cleanly on window close.
 
@@ -1293,6 +1249,7 @@ class MainWindow(
         # A cover asked for again: ended, and what it did recorded, before the
         # flush below for the same reason (TASKS R427).
         self._stop_cover_again(deadline)
+        self._tell_files_cut_short()  # its copies, if they were being made
         # Now it is safe to disarm: the reader has been dealt with synchronously
         # above, so the timer has nothing left to rescue and must not fire into a
         # torn-down window.

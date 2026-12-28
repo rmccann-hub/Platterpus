@@ -138,6 +138,7 @@ def test_two_discs_through_the_window_confirm_and_the_window_says_so(
 ) -> None:
     dialog = _OutcomeDialog()
     window._drive_setup_dialog = dialog
+    window._begin_drive_review(())  # as opening the window does: for this drive
 
     window._on_detection_recorded(
         DriveSetupResult(offset=667, disc_accuraterip_id=_DISC_A)
@@ -166,6 +167,7 @@ def test_two_discs_through_the_window_confirm_and_the_window_says_so(
 def test_a_found_offset_that_loses_is_shown_in_the_window(window: Any) -> None:
     dialog = _OutcomeDialog()
     window._drive_setup_dialog = dialog
+    window._begin_drive_review(())  # as opening the window does: for this drive
     window._on_manual_offset_saved(6)
 
     window._on_detection_recorded(

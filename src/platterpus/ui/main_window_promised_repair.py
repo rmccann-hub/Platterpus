@@ -27,6 +27,7 @@ from platterpus import diagnostics
 from platterpus.ctdb.repair_promise import (
     NO_CTDB_ANSWER,
     NO_CTDB_CHECK,
+    REPAIR_ENDED_SINCE,
     WAITING_FOR_REPAIR,
     given_up_text,
     never_repaired_text,
@@ -64,7 +65,7 @@ class PromisedRepairMixin(RemakeMixin):
         return tracks_left_to_the_repair(record.retried_tracks)
 
     def _last_repair_in_flight(self) -> str:
-        """What closing now would stop, in words, or "" (``_work_in_flight``)."""
+        """The last disc's repair, in words, while a close would stop it; else ""."""
         waiting = self._tracks_waiting_for_a_repair(self._rip_generation)
         if self._ctdb_repair_running() or (
             waiting and self._post_rip_step_busy("_ctdb_thread")
@@ -81,15 +82,7 @@ class PromisedRepairMixin(RemakeMixin):
         """
         generation = self._rip_generation
         if self._ctdb_repair_generation == generation:
-            rip = self._finished_rips.get(generation)
-            plan = rip.extras_plan if rip is not None else None
-            copies = rip is not None and bool(
-                rip.transcode_fmt
-                or (
-                    plan and (plan.disc_image or plan.deemphasised_copy or plan.formats)
-                )
-            )
-            return (True, ()) if copies else None
+            return (True, ()) if self._copies_beside(generation) else None
         waiting = self._tracks_waiting_for_a_repair(generation)
         if waiting and self._post_rip_step_busy("_ctdb_thread"):
             return False, waiting
@@ -100,26 +93,38 @@ class PromisedRepairMixin(RemakeMixin):
 
         The next disc goes in as soon as the last one is out, which is before the
         check after the rip has finished, or even begun. Not asked of a scripted run,
-        or of a window nobody can see: it goes on, and what was lost is said. Rip on
-        insert waits instead (``main_window_rip_on_insert``).
+        however it was started (TASKS R488), or of a window nobody can see: it goes
+        on, and what was lost is said. Rip on insert waits instead
+        (``main_window_rip_on_insert``).
+
+        The check goes on while the box is open, so a *Yes* counts only for what was
+        asked: when a rip costs something else by then, that is asked (TASKS R490).
         """
-        cost = self._a_new_rip_would_cost()
-        if cost is None or self._no_one_to_ask():
+        # Three ways for nobody to be there. The last two are not in `_no_one_to_ask`,
+        # which also answers a check of cyanrip that a person asked for.
+        if self._no_one_to_ask() or self._unattended or self._test_run_going():
             return True
-        running, waiting = cost
+        cost = self._a_new_rip_would_cost()
         record = self._post_rip_record(self._rip_generation)
         folder = record.log_file.parent.name if record and record.log_file else ""
-        answer = message_boxes.question(
-            self,
-            "The last disc is not finished",
-            unfinished_question(waiting, folder, running=running),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if answer == QMessageBox.StandardButton.Yes:
-            return True
-        self._rip_progress.append_log_line(WAITING_FOR_REPAIR)
-        return False
+        while cost is not None:
+            running, waiting = asked = cost
+            answer = message_boxes.question(
+                self,
+                "The last disc is not finished",
+                unfinished_question(waiting, folder, running=running),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            cost = self._a_new_rip_would_cost()
+            if answer != QMessageBox.StandardButton.Yes:
+                self._rip_progress.append_log_line(
+                    WAITING_FOR_REPAIR if cost is not None else REPAIR_ENDED_SINCE
+                )
+                return False
+            if cost == asked:
+                break
+        return True
 
     def _give_up_on_repair(self, generation: int, why: str) -> None:
         """Say that a repair this rip counted on will not be asked for, once.

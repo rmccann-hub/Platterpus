@@ -182,8 +182,8 @@ class HostTeardown:
         if not running:
             return ""
         return (
-            "Platterpus is open. Close it, then uninstall again; nothing was removed.\n"
-            + "\n".join(f"  {line}" for line in running)
+            "Another Platterpus is open. Close that one, then uninstall again; nothing "
+            "was removed.\n" + "\n".join(f"  {line}" for line in running)
         )
 
     # --- Scan ----------------------------------------------------------------

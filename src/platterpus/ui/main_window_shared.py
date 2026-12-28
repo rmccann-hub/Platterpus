@@ -105,6 +105,7 @@ if TYPE_CHECKING:
     from platterpus.c2_result import C2Result
     from platterpus.cancel_cause import CancelCause
     from platterpus.config import Config
+    from platterpus.cover_again_job import CoverAgainJob
     from platterpus.ctdb.toc import DiscToc
     from platterpus.ctdb.verify import CtdbVerifyResult
     from platterpus.deps.manager import DependencyManager, DependencyReport
@@ -122,6 +123,7 @@ if TYPE_CHECKING:
     from platterpus.read_speed_ladder import SpeedAttempt
     from platterpus.report_types import EtaSampleBlock, RetriedTrackBlock, TimingBlock
     from platterpus.submit_url_toc import DiscToc as ScanToc
+    from platterpus.test_session import SessionLayout
     from platterpus.tray_reading import TrayReader
     from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
     from platterpus.ui.disc_info_panel import DiscInfoPanel
@@ -223,6 +225,7 @@ class MainWindowShared(_SeamBase):
     #: moment a spontaneous modal would appear, never at the moment one is
     #: scheduled. See ``ProvisioningMixin._maybe_offer_first_run_setup``.
     _unattended: bool
+    _acceptance_layout: SessionLayout | None
 
     # Active rip's worker/thread (concrete types so member access resolves).
     _rip_worker: RipWorker | None
@@ -292,6 +295,7 @@ class MainWindowShared(_SeamBase):
 
     # In-flight rip bookkeeping.
     _active_rip_params: RipParameters | None
+    _start_in_hand: bool
     _rip_cancelled: bool
     _rip_cancel_cause: CancelCause | None
     _auto_retry_done: bool
@@ -471,6 +475,16 @@ class MainWindowShared(_SeamBase):
 
         # The rip, its repair and the update check ask one another (TASKS R477):
         def _no_one_to_ask(self) -> str: ...
+        def _test_run_going(self) -> bool: ...
+        def _ask_before_closing(
+            self,
+            doing: str,
+            ask: Callable[[str], QMessageBox.StandardButton],
+            *,
+            app_stays: bool = ...,
+        ) -> bool: ...
+        def _ask_and_start_rip(self, params: RipParameters) -> None: ...
+        def cancel_rip_on_insert(self, why: str) -> bool: ...
         def _post_rip_step_busy(self, step: str) -> bool: ...
         def _a_new_rip_may_start(self) -> bool: ...
         def _a_new_rip_would_cost(self) -> tuple[bool, tuple[int, ...]] | None: ...
@@ -606,6 +620,14 @@ class MainWindowShared(_SeamBase):
         def _note_finished_rip(self, rip: FinishedRip) -> None: ...
         def _watch_for_cover_again(self, generation: int) -> None: ...
 
+        _cover_again_running: tuple[int, CoverAgainJob] | None
+
+        # Defined in ClosingMixin (main_window_closing.py), what a close stops:
+        def _say_cut_short(self, generation: int, files: tuple[str, ...]) -> None: ...
+
+        # Defined in RipMixin: the rip each after-rip step was last started for.
+        _post_rip_step_rip: dict[str, int]
+
         # Defined in UpdateMixin (main_window_update.py). Declared on the seam
         # because it answers "may I raise a dialog right now?" for EVERY surface
         # that raises one, not just the cyanrip check it was written for — which
@@ -665,6 +687,11 @@ class MainWindowShared(_SeamBase):
         def _drive_review_reasons_now(self) -> tuple[str, ...]: ...
         def _maybe_start_drive_review(self, device: str, num_tracks: int) -> bool: ...
         def _begin_drive_review(self, reasons: tuple[str, ...]) -> None: ...
+
+        _drive_set_up: tuple[str, str]
+
+        def _drive_now(self) -> tuple[str, str]: ...
+        def _drive_set_up_is_selected(self) -> bool: ...
         def _end_drive_review_window(self) -> None: ...
         def _review_keeps_saved_offset(self, found: int) -> bool: ...
         def _stamp_measurements(self, drive: object) -> None: ...

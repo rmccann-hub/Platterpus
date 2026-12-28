@@ -316,7 +316,10 @@ def test_the_cli_does_not_remove_under_an_open_copy(
     try:
         assert uninstall_cli.main(["--yes"]) == 1
         out = capsys.readouterr().out
-        assert "Close it, then uninstall again; nothing was removed." in out
+        # "Another": the uninstaller also runs inside a Platterpus window, which read
+        # "Platterpus is open. Close it" as itself (TASKS R491).
+        assert "Another Platterpus is open. Close that one, then uninstall again" in out
+        assert "nothing was removed." in out
         assert "an open window" in out, "which one"
         assert set(before) <= {str(p) for p in cli_home.rglob("*")}
     finally:

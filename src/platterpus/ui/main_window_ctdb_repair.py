@@ -66,8 +66,8 @@ from platterpus.ctdb.repair_wording import (
 )
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.ui.failure_text import LOG_POINTER
+from platterpus.ui.main_window_closing import ClosingMixin
 from platterpus.ui.main_window_helpers import fidelity_summary
-from platterpus.ui.main_window_promised_repair import PromisedRepairMixin
 from platterpus.ui.main_window_remake import REPAIRED_FLAC, forget_replaced_files
 from platterpus.work_progress import WorkCounter
 from platterpus.workers import start_worker_thread
@@ -86,7 +86,7 @@ _DIAGNOSTIC: Final[dict[RepairStatus, tuple[str, str]]] = {
 }
 
 
-class CtdbRepairMixin(PromisedRepairMixin):
+class CtdbRepairMixin(ClosingMixin):
     """The window's half of the automatic CTDB repair (TASKS R133).
 
     Its slots (``_ctdb_repair_worker``, ``_ctdb_repair_thread``, ``_ctdb_repair_busy``
@@ -260,8 +260,7 @@ class CtdbRepairMixin(PromisedRepairMixin):
         """Record the outcome against its album and say what happened.
 
         Shared by the worker's signal and the window closing, so the two cannot
-        record a repair two ways. ``closing`` skips what a closing window must not
-        start: the UI and the re-runs.
+        record a repair two ways. ``closing`` starts no re-run and no UI.
         """
         generation = self._ctdb_repair_generation
         self._ctdb_repair_pending = None
@@ -295,15 +294,16 @@ class CtdbRepairMixin(PromisedRepairMixin):
         if repaired:
             self._rewrite_eac_log_with_ctdb(generation, result)
             if record is not None:
-                # Here, before the report is written, and not only in the re-run
-                # below: a closing window and a newer rip both skip that, and the
-                # report then kept the checksums of files this repair replaced.
+                # Here, before the report is written: a closing window and a newer
+                # rip skip the re-run below, and the replaced files' sums stayed.
                 forget_replaced_files(record)
         self._record_post_rip_result(generation, "ctdb", result)
         if not closing:
             self._tell_ctdb_repair(generation, result)
-            if repaired:
-                self._rerun_after_masters_changed(generation, REPAIRED_FLAC)
+        if repaired:
+            self._rerun_after_masters_changed(
+                generation, REPAIRED_FLAC, closing=closing
+            )
         self._ctdb_repair_busy = False
 
     def _diagnose_ctdb_repair(self, result: CtdbVerifyResult) -> None:

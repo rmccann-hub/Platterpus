@@ -1188,17 +1188,22 @@ class UpdateMixin(MainWindowShared):
             ai.integrate(new_path)
         except Exception:  # noqa: BLE001 — the update itself succeeded
             log.exception("post-update re-integration failed")
-        choice = message_boxes.question(
-            self,
-            "Update installed",
-            "The new version is installed. Restart Platterpus now?\n\n"
-            "Heads-up: the first launch of a new version unpacks itself, so "
-            "the window can take 20–30 seconds to reappear — that's normal. "
-            "Give it a moment before reopening it yourself.",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
-        )
-        if choice == QMessageBox.StandardButton.Yes:
+        if self._ask_before_closing(
+            "Restarting",
+            lambda stops: message_boxes.question(
+                self,
+                "Update installed",
+                "The new version is installed. Restart Platterpus now?\n\n"
+                + (f"⚠ {stops}\n\n" if stops else "")
+                + "Heads-up: the first launch of a new version unpacks itself, so "
+                "the window can take 20–30 seconds to reappear — that's normal. "
+                "Give it a moment before reopening it yourself.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+                if stops
+                else QMessageBox.StandardButton.Yes,
+            ),
+        ):
             import subprocess
 
             # Log the relaunch explicitly. The new AppImage cold-extracts on its

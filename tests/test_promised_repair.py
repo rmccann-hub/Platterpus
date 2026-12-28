@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import ast
 import dataclasses
-import inspect
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,9 +25,13 @@ from test_repair_first_in_a_rip import _Check, _finished, _promise
 from test_rip_worker import _FakeBackend, _FakeHandle, _params
 from test_rip_worker_verified_read import _ALBUM_PASS, _securing_pass, _single_read
 
-from platterpus import diagnostics
+from platterpus import cover_again, cue_emphasis, derived_extras, diagnostics
+from platterpus.adapters.transcode import TranscodeResult
 from platterpus.config import Config
-from platterpus.ctdb.repair_promise import tracks_left_to_the_repair
+from platterpus.ctdb.repair_promise import (
+    REPAIR_ENDED_SINCE,
+    tracks_left_to_the_repair,
+)
 from platterpus.ctdb.repair_types import refused
 from platterpus.ctdb.verify import CtdbVerifyResult, Verdict
 from platterpus.ui import main_window_rip, message_boxes
@@ -290,43 +293,235 @@ def test_nothing_is_asked_when_there_is_nothing_to_lose(
     assert asked == []
 
 
-def test_a_scripted_run_is_never_stopped_by_the_question(
-    rip: _Rip, asked: list[str], monkeypatch: pytest.MonkeyPatch
+def test_a_yes_counts_only_for_what_was_asked(
+    rip: _Rip, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    rip.check_runs()
-    monkeypatch.setattr(rip.window, "_no_one_to_ask", lambda: "a test is running")
-    assert rip.window._a_new_rip_may_start()
-    assert asked == []
-
-
-def test_a_repair_being_made_is_asked_about_only_when_copies_depend_on_it(
-    rip: _Rip, asked: list[str]
-) -> None:
-    rip.window._ctdb_repair_generation = rip.generation
+    """TASKS R490: the repair began while the question was open, and *Yes* had said
+    that a repair not yet begun may be given up, not that MP3s may stay as they were."""
     context = rip.window._finished_rips[rip.generation]
-    for fmt, questions in (("", 0), ("mp3", 1)):
-        rip.window._finished_rips[rip.generation] = dataclasses.replace(
-            context, transcode_fmt=fmt, extras_plan=None
-        )
-        rip.window._a_new_rip_may_start()
-        assert len(asked) == questions
-    assert "It goes on either way" in asked[0]
-    rip.window._ctdb_repair_generation = None
-
-
-def test_start_asks_before_it_touches_the_last_album() -> None:
-    """The question is worth nothing after the pane is cleared and the album sealed."""
-    source = inspect.getsource(main_window_rip.RipMixin._on_rip_requested)
-    asks = source.index("self._a_new_rip_may_start()")
-    assert asks < source.index("self._rip_progress.clear()")
-    assert asks < source.index("self._seal_superseded_post_rip_work()")
-
-
-def test_closing_the_app_names_the_repair_as_work_in_flight(rip: _Rip) -> None:
+    rip.window._finished_rips[rip.generation] = dataclasses.replace(
+        context, transcode_fmt="mp3", extras_plan=None
+    )
     rip.check_runs()
-    assert rip.window._work_in_flight() == "the last disc's repair"
-    rip.check_runs(False)
-    assert rip.window._work_in_flight() == ""
+    questions: list[str] = []
+
+    def question(_parent: object, _title: str, text: str, *_buttons: object) -> object:
+        questions.append(text)
+        rip.window._ctdb_repair_generation = rip.generation  # it begins now
+        return _YES
+
+    monkeypatch.setattr(rip.window, "_no_one_to_ask", lambda: "")
+    monkeypatch.setattr(message_boxes, "question", question)
+    try:
+        assert rip.window._a_new_rip_may_start()
+    finally:
+        rip.window._ctdb_repair_generation = None
+    assert len(questions) == 2, "asked again, once: the second Yes was for this"
+    assert "it will not be" in questions[0] and "It goes on either way" in questions[1]
+
+
+def test_a_no_says_what_has_happened_since(
+    rip: _Rip, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The line said that the repair was still being worked on, when it had ended."""
+    rip.check_runs()
+
+    def question(*_a: object) -> object:
+        rip.check_runs(False)
+        return _NO
+
+    monkeypatch.setattr(rip.window, "_no_one_to_ask", lambda: "")
+    monkeypatch.setattr(message_boxes, "question", question)
+    assert not rip.window._a_new_rip_may_start()
+    assert [s for s in rip.said if "Not started" in s] == [REPAIR_ENDED_SINCE]
+
+
+# --- nobody is there to ask (TASKS R488) ----------------------------------------
+
+
+def _a_run_from_a_command(window: Any) -> None:
+    """``--run-script`` or the saved *run at start* (``app.py`` sets this)."""
+    window._unattended = True
+
+
+def _a_run_in_the_console(window: Any) -> None:
+    window._script_console = SimpleNamespace(runner=SimpleNamespace(running=True))
+
+
+def _an_acceptance_session(window: Any) -> None:
+    window._acceptance_layout = object()
+
+
+@pytest.mark.parametrize(
+    "run", [_a_run_from_a_command, _a_run_in_the_console, _an_acceptance_session]
+)
+def test_a_scripted_run_is_never_stopped_by_the_question(
+    rip: _Rip,
+    monkeypatch: pytest.MonkeyPatch,
+    run: Callable[[Any], None],
+) -> None:
+    """On the window's own state. The first version of this test answered for
+    ``_no_one_to_ask`` itself, so it passed while a run started from a command
+    stopped at the question for good."""
+    window = rip.window
+    asked: list[object] = []
+    monkeypatch.setattr(message_boxes, "question", lambda *_a: asked.append(_a) or _NO)
+    rip.check_runs()
+    before = {
+        name: getattr(window, name)
+        for name in ("_unattended", "_script_console", "_acceptance_layout")
+    }
+    with monkeypatch.context() as shown:
+        shown.setattr(window, "isVisible", lambda: True)
+        try:
+            assert not window._a_new_rip_may_start(), "floor: a person is asked"
+            assert len(asked) == 1
+            run(window)
+            assert window._a_new_rip_may_start()
+            assert len(asked) == 1
+        finally:
+            for name, value in before.items():
+                setattr(window, name, value)
+
+
+# --- copies left as they were (TASKS R490) ---------------------------------------
+
+
+@pytest.mark.parametrize("newer_rips", [0, 1, 2, 3])
+@pytest.mark.parametrize(("fmt", "said"), [("", False), ("mp3", True)])
+def test_copies_not_made_again_for_an_album_left_behind_are_said(
+    rip: _Rip, fmt: str, said: bool, newer_rips: int
+) -> None:
+    """Only the log file knew: the album read as repaired, its MP3s did not hold it.
+    With no newer rip, the window is closing, and then nobody was told either."""
+    context = rip.window._finished_rips[rip.generation]
+    rip.window._finished_rips[rip.generation] = dataclasses.replace(
+        context, transcode_fmt=fmt, extras_plan=None
+    )
+    for _ in range(newer_rips):
+        rip.next_rip()
+    closing = newer_rips == 0
+    rip.window._rerun_after_masters_changed(
+        rip.generation, "the repaired FLAC", closing=closing
+    )
+    lines = [line for line in rip.said if "were not made again" in line]
+    assert len(lines) == said and ("copies.not_made_again" in rip.recorded) == said
+    if said:
+        assert "(MP3)" in lines[0] and context.rip_dir.name in lines[0]
+        assert "What you can do" in lines[0]
+        assert ("Platterpus was closed first" in lines[0]) == closing
+
+
+def _the_repair_landed(rip: _Rip, closing: bool) -> None:
+    rip.window._rerun_after_masters_changed(
+        rip.generation, "the repaired FLAC", closing=closing
+    )
+
+
+_MADE = TranscodeResult(transcoded=1)
+
+
+def _the_cover_came(rip: _Rip, closing: bool) -> None:
+    """A second try for the cover, which changes the FLACs too (TASKS R498)."""
+    outcome = cover_again.Outcome("found", "ok", tracks_changed=True)
+    rip.window._land_cover_again(rip.generation, outcome, closing=closing)
+
+
+@pytest.mark.parametrize("landed", [_the_repair_landed, _the_cover_came])
+@pytest.mark.parametrize("closing", [True, False])
+@pytest.mark.parametrize(("fmt", "said"), [("", False), ("mp3", True)])
+def test_with_the_default_settings_only_real_copies_are_spoken_of(
+    rip: _Rip,
+    landed: Callable[[_Rip, bool], None],
+    closing: bool,
+    fmt: str,
+    said: bool,
+) -> None:
+    """The tests above plan no extras, and that hid it: by default a de-emphasised copy
+    is asked for, so an album of FLACs only was said to have one (TASKS R492)."""
+    context = rip.window._finished_rips[rip.generation]
+    plan = derived_extras.plan_from_config(Config(), cue_emphasis.KEPT)
+    assert plan.deemphasised_copy, "floor: the default asks for it"
+    rip.window._finished_rips[rip.generation] = dataclasses.replace(
+        context, transcode_fmt=fmt, extras_plan=plan
+    )
+    if not closing:
+        rip.next_rip()
+    rip.said.clear()
+    landed(rip, closing)
+    lines = [line for line in rip.said if "were not made again" in line]
+    assert len(lines) == said
+    if said:
+        assert "(MP3)" in lines[0]
+
+
+@pytest.mark.parametrize("closing", [True, False])
+@pytest.mark.parametrize(
+    ("fmt", "landed", "said"),
+    [
+        ("wav", _the_cover_came, False),
+        ("mp3", _the_cover_came, True),
+        ("wav", _the_repair_landed, True),
+    ],
+)
+def test_a_late_cover_does_not_make_a_wav_old(
+    rip: _Rip,
+    fmt: str,
+    landed: Callable[[_Rip, bool], None],
+    said: bool,
+    closing: bool,
+) -> None:
+    """A WAV holds no cover, so a new one would not either (TASKS R503)."""
+    rip.window._finished_rips[rip.generation] = dataclasses.replace(
+        rip.window._finished_rips[rip.generation], transcode_fmt=fmt
+    )
+    rip.record.transcode = _MADE
+    if not closing:
+        rip.next_rip()
+    landed(rip, closing)
+    assert any("were not made again" in line for line in rip.said) == said
+
+
+_NO_FFMPEG = TranscodeResult(error="ffmpeg is missing")
+
+
+@pytest.mark.parametrize(
+    ("made", "said"),
+    [
+        (_MADE, True),
+        (_NO_FFMPEG, False),
+    ],
+)
+def test_a_copy_that_could_not_be_made_is_not_one_that_is_old(
+    rip: _Rip, made: TranscodeResult, said: bool
+) -> None:
+    context = rip.window._finished_rips[rip.generation]
+    rip.window._finished_rips[rip.generation] = dataclasses.replace(
+        context, transcode_fmt="mp3"
+    )
+    rip.record.transcode = made
+    rip.next_rip()
+    _the_repair_landed(rip, False)
+    assert any("were not made again" in line for line in rip.said) == said
+
+
+@pytest.mark.parametrize(("fmt", "asked"), [("", False), ("mp3", True)])
+def test_a_repair_being_made_costs_a_new_rip_only_real_copies(
+    rip: _Rip, fmt: str, asked: bool
+) -> None:
+    """With FLACs only there was a question, and rip on insert waited, for nothing."""
+    context = rip.window._finished_rips[rip.generation]
+    rip.window._finished_rips[rip.generation] = dataclasses.replace(
+        context,
+        transcode_fmt=fmt,
+        extras_plan=derived_extras.plan_from_config(Config(), cue_emphasis.KEPT),
+    )
+    rip.window._ctdb_repair_generation = rip.generation
+    try:
+        cost = rip.window._a_new_rip_would_cost()
+    finally:
+        rip.window._ctdb_repair_generation = None
+    assert cost == ((True, ()) if asked else None)
 
 
 # --- the pane describes one album ---------------------------------------------

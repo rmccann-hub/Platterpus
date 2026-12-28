@@ -96,9 +96,10 @@ class _Controls:
 
     def _on_start(self) -> None:
         self.pressed += 1
-        # The real slot, on the stand-in: the params are unread before the gate
-        # returns on this path, which is the only path these tests drive.
-        RipMixin._on_rip_requested(self._win, None)  # type: ignore[arg-type]  # a stand-in window
+        # The real method behind Start's door (`_on_rip_requested`), on the stand-in:
+        # the params are unread before the gate returns on this path, which is the
+        # only path these tests drive.
+        RipMixin._ask_and_start_rip(self._win, None)  # type: ignore[arg-type]  # a stand-in window
 
 
 def _offset_window(drive: DriveDescriptor | None, **overrides: Any) -> Any:
@@ -217,7 +218,7 @@ def test_the_title_the_verb_waits_for_is_the_one_the_gate_raises() -> None:
     rests on: the gate asks `_auto_apply_known_offset` first, and its box has a
     No button (`DECLINE_LABEL`) to decline the wizard with.
     """
-    source = inspect.getsource(RipMixin._on_rip_requested)
+    source = inspect.getsource(RipMixin._ask_and_start_rip)
     gate = source.split("Self-heal a stale", 1)[0]
     assert f'"{OFFSET_REFUSAL_TITLE}"' in gate, "the refusal's title moved"
     assert "_auto_apply_known_offset()" in gate

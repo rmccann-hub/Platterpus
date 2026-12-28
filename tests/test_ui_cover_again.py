@@ -452,7 +452,7 @@ def test_a_cover_landing_after_a_newer_rip_started_is_on_its_own_record(
     newer = window._open_post_rip_record()
     remade: list[int] = []
     monkeypatch.setattr(
-        window, "_rerun_after_masters_changed", lambda *a: remade.append(1)
+        window, "_launch_post_rip_daemon", lambda *a, **k: remade.append(1)
     )
     cover = no_answer()
     cover.found, cover.reason, cover.embedded_count = True, "ok", 2

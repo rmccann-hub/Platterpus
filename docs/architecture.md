@@ -636,6 +636,9 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
 | A repair the rip counted on (TASKS R468: the check during the rip is `workers/repair_first_check.py`, asked by `workers/chase_passes.py`): asking before a new rip costs it, and saying once that it was not made (R476, R477). `CtdbRepairMixin` builds on it | `main_window_promised_repair.py` (`PromisedRepairMixin`) |
+| Which drive is selected, by who it is and not only its path, and whether it is still the one a window is about (TASKS R499). `DriveMixin` builds on it | `main_window_selected_drive.py` (`SelectedDriveMixin`) |
+| What closing the window would stop (TASKS R489, R495 to R497, R500 to R502, R505), and the one way the three questions that end in a close ask it. Under `CtdbRepairMixin`, over `PromisedRepairMixin` | `main_window_closing.py` (`ClosingMixin`) |
+| Start's door (TASKS R487): one Start at a time, the *Rip on insert* countdown ended by it, and a last look at the rip, the drive and the disc after Start's last question. `RipMixin` builds on it | `main_window_one_start.py` (`OneStartMixin`) |
 | A finished rip whose cover never came: when it is offered again, the job behind *Get the cover*, what is recorded of it (TASKS R427) | `main_window_cover_again.py` (`CoverAgainMixin`) |
 | When a finished rip's FLACs were replaced: the copies, the checksums and the checks made again. Both mixins above build on it, so the class list has no line for it (TASKS R133, R427) | `main_window_remake.py` (`RemakeMixin`) |
 | The post-rip jobs' time-left lines on the Details tab: each job's `WorkCounter`, read by a one-second GUI timer (TASKS R263) | `main_window_work_time.py` (`WorkTimeMixin`) |
@@ -1604,6 +1607,30 @@ another dialog has not landed.
 All three were learned the same afternoon, each from a different surface, each
 after the previous one looked like the whole fix. `_maybe_check_ripper_updates`
 carries them in that order with the incident behind each.
+
+**A box is a deferral too: the app goes on behind it** (TASKS R487, R490, 2026-12-28).
+Modal means that the person cannot click past it. Timers, workers and the tray poll
+run on in its nested loop. *Rip on insert* counted down behind a question of Start's
+and began the rip; *Yes* then began a second one on the same drive. And a repair began
+behind a question that said it had not begun, so the *Yes* was to something else. So:
+
+- **After the last question, look again at what the answer rests on**, and put no
+  question below that look (`main_window_one_start.py`'s `_start_still_stands`;
+  `tests/test_one_start.py` reads the order from the source).
+- **A handler that asks may be entered again by a timer that presses the same
+  button.** One flag, set before the first question, cleared in a ``finally``.
+- **What it is compared with is noted before the FIRST question**, not on the way. The
+  disc was noted after the first of three, so a disc changed during that one equalled
+  itself (TASKS R493).
+- **Look before the answer is USED, not only before the rip.** A *Yes* that saves
+  something saves it for what is selected at that moment. The first drive's read offset
+  was saved for the second (TASKS R499). A test that always answers *No* cannot see it:
+  cross each question with **each of its answers**.
+- **Compare who a thing is, not where it is.** Another drive can take the path of one
+  that went away, and the app selects it by itself (`SelectedDriveMixin._drive_now`).
+- **An answer is to the question as it was put.** When the facts in it have changed by
+  the time it comes, ask about the new ones (`_a_new_rip_may_start`,
+  `_ask_before_closing`).
 
 Two corollaries, both cheap:
 

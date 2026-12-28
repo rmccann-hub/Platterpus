@@ -27,6 +27,11 @@ on every drive, and from ``.28`` no slower pass ever ran.
    R480): a disc read at 8.8x has little to lose at 8x, and 7.7x from a drive that
    obeyed was called "no slower", so 4x and 2x were never tried. It is more than the
    same speed read twice gives, so the next rung is asked for, and that one shows it.
+   **A known limit, kept on purpose:** a disc that the drive already reads at about 8x
+   or below shows no fall at 8x either, so there the lock closes even on a drive that
+   would have obeyed 4x. Asking on regardless would cost the BDR-209D, which measures 1
+   to 3x at full speed, two whole passes for nothing on every such disc. Knowing the
+   drive ends it (TASKS R457), not a guess from the pass.
 
 Pure, no Qt, no I/O, and never raises. A wrong "it did not slow down" costs the
 slower passes, which is where every drive stood before; a wrong "it did" costs a

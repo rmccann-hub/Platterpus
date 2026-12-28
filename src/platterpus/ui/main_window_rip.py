@@ -146,8 +146,8 @@ from platterpus.ui.main_window_helpers import (
     free_album_folder_template,
     known_album_folders,
 )
+from platterpus.ui.main_window_one_start import OneStartMixin
 from platterpus.ui.main_window_remake import FinishedRip
-from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.post_rip_record import EacLogRender, PostRipRecord
 from platterpus.ui.unknown_album import (
     apply_track_tags,
@@ -629,7 +629,7 @@ class _PendingBundle:
 _POST_RIP_RECORDS_KEPT: Final[int] = 2
 
 
-class RipMixin(MainWindowShared):
+class RipMixin(OneStartMixin):
     """Start/cancel/finish a rip, plus eject, unknown-album, and cover art."""
 
     # State only this mixin touches, so it is declared here rather than on the
@@ -664,21 +664,25 @@ class RipMixin(MainWindowShared):
     #: Start), and the last-signal time of the stall last recorded (once each).
     _rip_failure_report: Path | None
     _rip_stall_recorded_for: float
+    #: The rip each step was last started for. A newer one can have begun while a
+    #: step still works for the last (TASKS R500). Replaced, never changed in place.
+    _post_rip_step_rip: dict[str, int] = {}
 
     # --- Slots: rip flow ----------------------------------------------------
 
-    def _on_rip_requested(self, params: RipParameters) -> None:
-        """User clicked Start. Validate, then start the worker thread."""
+    def _ask_and_start_rip(self, params: RipParameters) -> None:
+        """Validate and ask, then start the worker thread (`_on_rip_requested`)."""
         # A read offset is mandatory: an accurate offset is what makes the rip
         # bit-perfect. It is the SELECTED drive's own (`_selected_drive_offset`,
         # one per drive since 2026-11-12): a drive with none gets its
         # AccurateRip-list value, else the user is pointed at the drive-setup
         # wizard — never another drive's value, which is how a second drive once
         # ripped silently at the first one's offset.
-        if (
-            not is_offset_configured(self._selected_drive_offset())
-            and not self._auto_apply_known_offset()
-        ):
+        offset_known = is_offset_configured(self._selected_drive_offset())
+        if not offset_known and self._auto_apply_known_offset():
+            if not self._start_still_stands():
+                return  # it said so in a box, and time passed (TASKS R499)
+        elif not offset_known:
             # No offset for THIS drive AND its model is not in the list →
             # the only case that still needs the wizard.
             answer = message_boxes.warning(
@@ -754,6 +758,8 @@ class RipMixin(MainWindowShared):
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                     QMessageBox.StandardButton.Yes,
                 )
+                if not self._start_still_stands():
+                    return  # before the write: it is for the SELECTED drive (R499)
                 if answer == QMessageBox.StandardButton.Yes:
                     # Recorded as MANUAL because accepting this prompt IS a
                     # deliberate user choice — and MANUAL is the one source that
@@ -826,6 +832,8 @@ class RipMixin(MainWindowShared):
             if confirmed is None:
                 return  # user cancelled
             params = confirmed
+        if not self._start_still_stands():
+            return  # something changed while a question was open (TASKS R487)
 
         self._rip_progress.clear()
         self._work_end_all()  # the last rip's post-rip jobs (TASKS R263)
@@ -3588,6 +3596,10 @@ class RipMixin(MainWindowShared):
         ``step`` is the attribute its thread is kept under.
         """
         self._post_rip_landing[step] = self._post_rip_landing.get(step, 0) + 1
+        self._post_rip_step_rip = {
+            **self._post_rip_step_rip,
+            step: self._rip_generation,
+        }
 
     def _post_rip_step_ended(self, step: str) -> None:
         """Say a step is over (its own thread, as the last thing it does).

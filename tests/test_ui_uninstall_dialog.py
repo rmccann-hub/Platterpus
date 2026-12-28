@@ -137,7 +137,7 @@ def test_confirm_yes_runs_the_engine_with_the_boxes(
     asked: list[str] = []
 
     class _Engine:
-        still_open = "Platterpus is open. Close it, then uninstall again."
+        still_open = "Another Platterpus is open. Close that one, then try again."
 
         def open_copies(self) -> str:
             return self.still_open

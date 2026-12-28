@@ -32,6 +32,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 
 from platterpus import cover_again
 from platterpus.adapters.cover_art import CoverArtResult
+from platterpus.copies_made import COVER
 from platterpus.cover_again_job import CoverAgainJob
 from platterpus.ui.main_window_remake import FLAC_WITH_COVER, RemakeMixin
 
@@ -191,8 +192,8 @@ class CoverAgainMixin(RemakeMixin):
         """Record what changed against its own album, say it, and make the rest again.
 
         With nothing changed there is nothing to record, so not even the report is
-        written. ``closing`` and a rip the window has moved on from get the record
-        and no more: the re-makes belong to the album on screen.
+        written. ``closing`` and a rip the window has moved on from get the record,
+        and are told which copies stay without the cover (TASKS R498).
         """
         record = self._post_rip_record(generation)
         if outcome.cover is not None and record is not None:
@@ -201,11 +202,12 @@ class CoverAgainMixin(RemakeMixin):
                 # gone. The audio's own MD5s stay, since the audio is proved the same.
                 record.checksums = None
             self._record_post_rip_result(generation, "cover_art", outcome.cover)
-        if closing or generation != self._rip_generation:
-            return
-        self._show_cover_again(outcome)
+        if not closing and generation == self._rip_generation:
+            self._show_cover_again(outcome)
         if outcome.tracks_changed:
-            self._rerun_after_masters_changed(generation, FLAC_WITH_COVER)
+            self._rerun_after_masters_changed(
+                generation, FLAC_WITH_COVER, closing=closing
+            )
 
     def _show_cover_again(self, outcome: cover_again.Outcome) -> None:
         """Put the outcome's words on the line, and in the log view."""
@@ -237,3 +239,6 @@ class CoverAgainMixin(RemakeMixin):
                 )
         if job.outcome is not None:
             self._land_cover_again(generation, job.outcome, closing=True)
+        ended = job.outcome
+        if ended is None or (ended.cover is None and ended.ask_again):
+            self._say_cut_short(generation, (COVER,))  # R502: nobody was told

@@ -284,7 +284,11 @@ tiers. "I added a happy-path test" is not done.
    below the newest release tag's. **Set it to CI's count, not a working tree's**
    (2026-11-16): local-only files can add tests CI never collects, and a merge
    that took a local count of 10873 failed every leg at CI's 10871. Take `main`'s
-   CI-verified floor and add the tests the change adds, counted per file.
+   CI-verified floor and add the tests the change adds, counted per file; or, in a
+   clean tree, count as the legs do, without the UI conformance matrix:
+   `PLATTERPUS_TEST_COUNT_FILE=<file> pytest --collect-only -q
+   --ignore=tests/test_ui_conformance.py` (2026-12-28: a count that left the
+   `--ignore` out was 40 too high, and failed #713).
 5. **Version matrix.** CI runs the suite on every supported Python (3.12–3.14;
    3.11 until 2026-11-02, `PLANNING.md` KDD-46),
    each leg in parallel (`pytest -n auto`). The coverage floor runs on the 3.14
@@ -4117,6 +4121,11 @@ and nothing said so. The next disc going in did the same.
 
 **And have a change read by somebody who did not write it before asking for a release.**
 Ten faults were found that way in one evening, behind green checks (R476 to R485).
+**Then have the fixes read too.** Three more readers, each given only the fixes for what
+the last one found, came back with seven faults each (R487 to R504). About half were made
+by a fix and half were older and beside one. Four of the tests written with those fixes
+could not see the next fault, always for the same reason: the test met one state of
+several (one answer of two, one setting, two questions of three, the newest rip only).
 
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 

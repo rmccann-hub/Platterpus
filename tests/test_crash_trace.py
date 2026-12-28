@@ -9,6 +9,7 @@ import subprocess
 import sys
 import textwrap
 from pathlib import Path
+from typing import Any
 
 import pytest
 from hypothesis import given
@@ -440,3 +441,34 @@ def test_another_open_copy_is_seen_and_this_one_is_not(
     running.file.close()
     assert crash_trace.others_open(folder) == ()
     assert crash_trace.others_open(tmp_path / "no such folder") == ()
+
+
+@pytest.mark.parametrize("unreadable", ["run-00.txt", "run-zz.txt"])
+def test_a_run_file_that_cannot_be_opened_hides_no_open_copy(
+    this_run: crash_trace._ThisRun,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    unreadable: str,
+) -> None:
+    """TASKS R491. The search ended at the first file it could not open, so the
+    uninstaller went on beside an open Platterpus. Root may read anything, so the
+    refusal is given here; one file sorts before the open copy's and one after."""
+    folder = this_run.path.parent
+    (folder / unreadable).write_text("another user's\n", "utf-8")
+    running = crash_trace._ThisRun(tmp_path / "other", "Platterpus 8.8.8")
+    os.rename(running.path, folder / "run-5.txt")
+    really_open = Path.open
+
+    def refuse(path: Path, *args: Any, **named: Any) -> Any:
+        if path.name == unreadable:
+            raise PermissionError(13, "Permission denied", str(path))
+        return really_open(path, *args, **named)
+
+    monkeypatch.setattr(Path, "open", refuse)
+    try:
+        found = crash_trace.others_open(folder)
+        assert len(found) == 1 and found[0].startswith("Platterpus 8.8.8, process ")
+        assert unreadable in caplog.text, "and the one that could not be read is named"
+    finally:
+        running.file.close()
