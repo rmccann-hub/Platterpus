@@ -636,6 +636,7 @@ _BUTTONS: Final[dict[str, bool]] = {
     "drive_setup_dialog._detect_button": False,
     "drive_setup_dialog._offset_button": False,
     "drive_setup_dialog._save_offset_button": True,
+    "drive_setup_speed.button": False,
     "find_release_dialog._search_button": False,
     "getting_started_dialog._pause_button": False,
     "guide_navigation._next": False,
