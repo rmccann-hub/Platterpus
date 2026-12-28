@@ -281,9 +281,9 @@ def _stamped_eac_log(body: str = "Track  1\n     Copy OK\n") -> str:
 
 
 def test_empty_audio_after_a_cancel_is_reported_as_expected(tmp_path: Path) -> None:
-    """The fork measured this (round 4, Q9): cyanrip encodes on a separate
-    thread behind a queue, so it logs a track — CRC and all — before the encoder
-    flushes. Kill it and you get a 0-byte FLAC for a "successful" track. That is
+    """The fork measured this (round 4, Q9, and its US-102): cyanrip logs a track, CRC
+    and all, when it is read, and writes every file after the album's last track. Kill
+    it and you get a 0-byte FLAC for a "successful" track. That is
     upstream behaviour, not corruption, and telling the user it is corruption
     would send them hunting a disc problem that does not exist.
     """

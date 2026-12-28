@@ -56,8 +56,9 @@ log = logging.getLogger(__name__)
 
 #: A FLAC smaller than this is not plausibly a track. The fork measured that a
 #: killed rip leaves **0-byte** files even for tracks its log reports complete
-#: (handshake round 4, Q9) — encoding runs on a separate thread behind a queue,
-#: so the log record and the audio have independent durability. A few hundred
+#: (handshake round 4, Q9). cyanrip holds every track's audio in memory and writes the
+#: files after the last one, since an album's ReplayGain is known only then (the fork's
+#: US-102, 2026-12-28), so the log record is there long before the audio. A few hundred
 #: bytes is header-only; a real track is megabytes.
 MIN_PLAUSIBLE_TRACK_BYTES: int = 4096
 
@@ -717,10 +718,9 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
 
     **This is the check the fork's Q9 measurement made necessary**, and it is
     the reason a "successful" track cannot be trusted on a cancelled rip:
-    cyanrip encodes on a separate thread behind a queue, so it writes a track's
-    log record — CRC and all — before the encoder has flushed. Kill the process
-    and you get a 0-byte FLAC for a track the log calls complete. The log record
-    and the audio have independent durability.
+    cyanrip writes a track's log record, CRC and all, when the track is read, and its
+    audio only after the album's last track (:data:`MIN_PLAUSIBLE_TRACK_BYTES`). Kill
+    the process and you get a 0-byte FLAC for a track the log calls complete.
 
     So a track's presence in the log is *not* evidence its file is playable, and
     an app that reports such a track as verified is making a claim it cannot
@@ -781,8 +781,8 @@ def _audit_files_check(report: dict[str, Any], album: AlbumAudit) -> None:
         album.add(
             LEVEL_WARN,
             f"{len(empty)} empty/truncated audio file(s) after an incomplete rip "
-            f"— EXPECTED, not corruption; the ripper logs a track before its "
-            f"encoder flushes. Re-rip this disc. {names}{more}",
+            f"— EXPECTED, not corruption; the ripper logs a track long before it "
+            f"writes its audio. Re-rip this disc. {names}{more}",
         )
     else:
         album.add(

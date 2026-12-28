@@ -301,6 +301,7 @@ class MainWindowShared(_SeamBase):
     _rip_cancel_cause: CancelCause | None
     _auto_retry_done: bool
     _force_stop_done: bool
+    _rip_force_stopped: bool
     _force_stop_timer: QTimer
     _force_stop_thread: threading.Thread | None
     #: What the last post-cancel rescue came to, appended by its thread when it

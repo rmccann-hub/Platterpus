@@ -278,10 +278,13 @@ out a disc you made yourself, as MusicBrainz asks. You can still rip either way.
   its tooltip says why.
 - If the drive keeps spinning, **Force stop** (it appears beside Cancel once Cancel is
   pressed) ejects and kills the reader; after about two minutes the GUI asks only the cancelled rip's own reader to stop.
-- **After a cancel, some audio files will be empty — that is expected.** The
-  ripper writes a track's log record before its encoder has finished flushing to
-  disk, so a cancelled rip can leave a 0-byte `.flac` for a track the log says
-  succeeded. It is not corruption and not a damaged disc: just re-rip. Run
+- **Cancel keeps the tracks that are finished; Force stop can lose them all.**
+  cyanrip writes the audio files at the very end of the rip, because an album's
+  ReplayGain is known only when the last track is read. After **Cancel** it still
+  writes the tracks it has finished, unless the drive is stuck in one read for more
+  than about two minutes and cyanrip has to be stopped there. After **Force stop**, a crash or a power cut it
+  cannot, and every file of that rip can be empty (0 bytes), also of a track the
+  log calls complete. That is not a damaged disc: rip it again. Run
   **`--audit-rips`** (below) if you want the app to tell you exactly which files
   are affected.
 - **A disc *scan* can get stuck too** (a slow drive's table-of-contents read

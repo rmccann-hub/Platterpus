@@ -1592,6 +1592,26 @@ def test_starting_a_rip_hands_the_worker_the_drives_reading_speed(
     )
 
 
+def test_a_new_rip_forgets_the_force_stop_of_the_one_before(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its files are its own: a Cancel of it keeps the finished tracks (R511)."""
+    monkeypatch.setattr(
+        "platterpus.ui.main_window_rip.is_offset_configured", lambda _o: True
+    )
+    window = teardown_threads()
+    _pin_pioneer(window, monkeypatch)
+    started: list[object] = []
+    monkeypatch.setattr(window, "_start_rip_worker", started.append)
+    monkeypatch.setattr(message_boxes, "information", lambda *a, **k: None)
+    window._rip_force_stopped = True
+
+    window._on_rip_requested(_params_unknown())
+
+    assert started, "floor: the rip never reached the worker"
+    assert window._rip_force_stopped is False
+
+
 def test_starting_a_rip_hands_the_worker_each_tracks_length_from_the_scan(
     teardown_threads, monkeypatch: pytest.MonkeyPatch
 ) -> None:

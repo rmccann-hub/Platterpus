@@ -588,6 +588,8 @@ class MainWindow(
         # confirmed CTDB repair lands, while it is still the line on screen.
         self._finished_line: FinishedLine | None = None
         self._force_stop_done: bool = False
+        #: The person pressed Force stop in this rip, so its files may all be empty.
+        self._rip_force_stopped: bool = False
         # The device the pending rescue is FOR, captured when the timer is armed.
         # It must not be read at fire time: `_do_force_stop` used to ask the drive
         # picker for its *current* device five seconds later, so cancelling a rip

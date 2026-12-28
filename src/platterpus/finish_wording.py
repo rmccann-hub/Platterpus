@@ -166,8 +166,24 @@ def cancelled_folder(log_path: str, output_dir: object | None) -> Path | None:
     return Path(text) if text else None
 
 
-def cancelled_status(log_path: str, output_dir: object | None) -> str:
+#: What *Force stop* costs, said wherever the app names that button during a rip.
+#: cyanrip writes the audio of every track only after the last one is read, because
+#: an album's ReplayGain is known only then. A sudden kill therefore empties the files
+#: of the tracks it had finished as well (the fork measured it on a disc image, its
+#: US-102). An ordinary Cancel lets it write those first.
+FORCE_STOP_COST: Final[str] = (
+    "Force stop ends it now and opens the tray, but can leave every audio file of "
+    "this rip empty, also those of finished tracks."
+)
+
+
+def cancelled_status(
+    log_path: str, output_dir: object | None, *, forced: bool = False
+) -> str:
     """The status line after a cancel: what is left behind, and where.
+
+    ``forced``: *Force stop* was pressed, so nothing may be left of the tracks that
+    finished either (:data:`FORCE_STOP_COST`; TASKS R511).
 
     It used to read *"Rip cancelled by user. Partial files may remain."*:
     honest, but it named no folder, and "by user" was said of every cancel,
@@ -175,6 +191,12 @@ def cancelled_status(log_path: str, output_dir: object | None) -> str:
     which the rig scripts' ``expect-status cancelled`` reads.
     """
     folder = cancelled_folder(log_path, output_dir)
+    if forced:
+        where = "" if folder is None else f" They are in {folder}."
+        return (
+            "Rip cancelled by Force stop. Its audio files may all be empty, also "
+            f"those of finished tracks: rip the disc again.{where}"
+        )
     if folder is None:
         return "Rip cancelled. Tracks that finished, and partial files, may remain."
     where = f"in {folder}" if log_path.strip() else f"in the album's folder in {folder}"
@@ -190,7 +212,7 @@ def stall_next_step(cancelled: bool) -> str:
     Force stop, the button now beside Cancel, with its cost.
     """
     if cancelled:
-        return "Force stop ends it now, but the rip's log will then be incomplete."
+        return FORCE_STOP_COST
     return (
         "Press Cancel to recover; if the drive keeps spinning, Force stop "
         "appears beside it."

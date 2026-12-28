@@ -107,7 +107,8 @@ class RipControls(QWidget):
         self._force_stop_button: QPushButton = QPushButton("F&orce stop", self)
         self._force_stop_button.setToolTip(
             "Stop the drive if it keeps spinning — after Cancel during a rip, "
-            "or if a disc scan gets stuck."
+            "or if a disc scan gets stuck. In a rip, every audio file it made can "
+            "then be empty, also those of finished tracks."
         )
         # Beside Cancel, because it is the gentler stop: one track, and the rip
         # goes on. Alt+K ("trac&k"): S, C and O are taken here, F, T and H by the
