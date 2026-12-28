@@ -472,11 +472,16 @@ def _run_collect(
     rip = home / "Music" / "rips" / "Artist" / "Album"
     rip.mkdir(parents=True)
     (rip / "album.log").write_text("Track 1 | CRC32 A1B2C3D4\n", encoding="utf-8")
-    # Its own settings folder too: the collector asks `xdg-user-dir`, where the
+    # Its own settings and state folders too: the collector asks `xdg-user-dir`, where the
     # machine has it, for the Downloads folder, and that reads the suite's shared
     # `XDG_CONFIG_HOME` (`conftest.py`). CI has the program and the container this
     # was written in has not, so only CI read another test's files (2026-12-26).
-    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"))
+    env = dict(
+        os.environ,
+        HOME=str(home),
+        XDG_CONFIG_HOME=str(home / ".config"),
+        XDG_STATE_HOME=str(home / ".local" / "state"),
+    )
     if extra_path is not None:
         env["PATH"] = f"{extra_path}{os.pathsep}{env.get('PATH', '')}"
     return subprocess.run(
@@ -566,11 +571,13 @@ def _xdg_user_dir_shim(tmp_path: Path) -> Path:
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash not available")
+@pytest.mark.parametrize("logs_in", ["the state folder", "0.7.143"])
 @pytest.mark.parametrize("downloads", ["Downloads", "Telechargements", None])
 def test_the_collector_reads_the_downloads_folder_the_desktop_names(
-    tmp_path: Path, downloads: str | None
+    tmp_path: Path, downloads: str | None, logs_in: str
 ) -> None:
-    """The log is read from the one folder in Downloads, by whatever name (R442).
+    """The runs are read from the one folder in Downloads, by whatever name (R442),
+    and the log from where the app keeps it, or kept it (R508).
 
     `None` is a desktop that names none: `xdg-user-dir` then prints the home
     folder, which must be read as "not set" and not as the place itself.
@@ -581,9 +588,12 @@ def test_the_collector_reads_the_downloads_folder_the_desktop_names(
         (home / ".config" / "user-dirs.dirs").write_text(
             f'XDG_DOWNLOAD_DIR="$HOME/{downloads}"\n', encoding="utf-8"
         )
-    logs = home / (downloads or "Downloads") / "output-platterpus" / "logs"
-    (logs / "uiscript").mkdir(parents=True)
-    (logs / "uiscript" / "transcript.txt").write_text("step 1 ok\n", encoding="utf-8")
+    output = home / (downloads or "Downloads") / "output-platterpus"
+    run = output / "tests" / "scriptrun20261228t032020z"
+    logs = output / "logs" if logs_in == "0.7.143" else home / ".local/state/platterpus"
+    for folder in (run, logs):
+        folder.mkdir(parents=True)
+    (run / "transcript.txt").write_text("step 1 ok\n", encoding="utf-8")
     (logs / "log.txt").write_text("the log in use\n", encoding="utf-8")
 
     result = _run_collect(tmp_path, extra_path=_xdg_user_dir_shim(tmp_path))

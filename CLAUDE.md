@@ -287,11 +287,10 @@ The full text: `docs/architecture.md` §6.5.
 
 - Source root: `src/platterpus/`
 - User config: `~/.config/platterpus/config.toml`
-- Logs and test files: `~/Downloads/output-platterpus/`
+- Logs: `~/.local/state/platterpus/`; copies, tests, bundles: `~/Downloads/output-platterpus/`
 - Ripper binary (host-exported from Distrobox): `~/.local/bin/cyanrip`
 - Legacy `whipper.conf`: `~/.config/whipper/whipper.conf` — **not read** by the app since 2026-09-24
-  (`drive_profiles.py`); cyanrip does not use it, and each drive's offset is in `drive_profiles.json`.
-  Only the uninstaller still removes it
+  (`drive_profiles.py`): each drive's offset is in `drive_profiles.json`. Only the uninstaller removes it
 - MusicBrainz Picard (Flatpak; opened only when the user ticks its box):
   `flatpak run org.musicbrainz.Picard`
 - **The full map of everything Platterpus has or relies on** (languages, packages, external

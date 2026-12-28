@@ -87,6 +87,7 @@ from platterpus.ui.main_window_settings import SettingsMixin
 from platterpus.ui.main_window_stop_track import StopTrackMixin
 from platterpus.ui.main_window_tags import TagViewMixin
 from platterpus.ui.main_window_tray_poll import TrayPollMixin
+from platterpus.ui.main_window_unfinished_tests import UnfinishedTestsMixin
 from platterpus.ui.main_window_update import UpdateMixin
 from platterpus.ui.main_window_work_time import WorkTimeMixin
 from platterpus.ui.old_rip_dialog import OldRipDialog
@@ -282,6 +283,7 @@ class MainWindow(
     UpdateMixin,
     ProvisioningMixin,
     RunTestsMixin,
+    UnfinishedTestsMixin,
     DriveMixin,
     CacheCheckMixin,
     DriveReviewMixin,
@@ -354,6 +356,9 @@ class MainWindow(
     # one file" dialog opens on the GUI thread. Fires whether the archive was
     # written or failed — `.error` is a real answer and reaches the user.
     acceptance_bundle_done = Signal(object)  # evidence_bundle.BundleResult
+    # Emitted (from the start-up daemon; queued to the GUI thread) with the tests that
+    # were cut short and now have a file to send (`UnfinishedTestsMixin`).
+    unfinished_tests_packed = Signal(object)  # tuple[unfinished_tests.Unfinished, ...]
     # Emitted (from the post-transcode derived-verify daemon thread; queued to
     # the GUI thread) with the DerivedVerifyResult, so the per-format proof of
     # the derived MP3/WavPack/WAV files renders on the GUI thread.
@@ -583,6 +588,8 @@ class MainWindow(
         # confirmed CTDB repair lands, while it is still the line on screen.
         self._finished_line: FinishedLine | None = None
         self._force_stop_done: bool = False
+        #: The person pressed Force stop in this rip, so its files may all be empty.
+        self._rip_force_stopped: bool = False
         # The device the pending rescue is FOR, captured when the timer is armed.
         # It must not be read at fire time: `_do_force_stop` used to ask the drive
         # picker for its *current* device five seconds later, so cancelling a rip
@@ -885,6 +892,7 @@ class MainWindow(
         # the one file to send). Both daemons emit these; the slots run here.
         self.acceptance_inhibitor_done.connect(self._on_acceptance_inhibitor_ready)
         self.acceptance_bundle_done.connect(self._on_acceptance_bundle_done)
+        self.unfinished_tests_packed.connect(self._on_unfinished_tests_packed)
         self.checksums_done.connect(self._on_checksums_done)
         # Re-rip comparison banner (when a prior rip of the same disc exists).
         self.rip_comparison_done.connect(self._on_rip_comparison_done)
@@ -2104,10 +2112,12 @@ class MainWindow(
         open_path_externally(folder, parent=self, what="folder of files to send")
 
     def _on_open_logs_folder(self) -> None:
-        """Help → Report a problem → Open logs folder: reveal the app's log directory.
+        """Help → Report a problem → Open logs folder: reveal the copies of the logs.
 
-        Opens the folder (not the file) so the user can grab `log.txt` and any
-        rotated logs to share when reporting a problem — no terminal needed.
+        Opens the folder (not the file) so the user can grab `log.txt` to share when
+        reporting a problem — no terminal needed. The copies, not the folder the app
+        writes in: that one is hidden, so an "attach a file" window does not show it
+        (TASKS R508). They are made again now, off this thread.
         Hands off to the desktop's file manager via QDesktopServices (which is
         non-blocking: it spawns the file manager and returns). Falls back to a
         dialog showing the path if no file manager is wired up — that fallback
@@ -2115,13 +2125,15 @@ class MainWindow(
         viewer's "Open externally" get it too; they were written without it and
         were silently dead on a desktop with no handler.
         """
-        from platterpus.paths import LOG_DIR
+        from platterpus import log_copies, paths
         from platterpus.ui.external_open import open_path_externally
 
-        # The dir may not exist yet if nothing has been logged — create it so the
-        # file manager has something to open (cheap: one mkdir, GUI-thread safe).
+        # It may have been deleted — create it so the file manager has something to
+        # open (cheap: one mkdir, GUI-thread safe).
+        folder = paths.LOG_COPIES_DIR
         try:
-            LOG_DIR.mkdir(parents=True, exist_ok=True)
+            folder.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            log.warning("could not create log dir %s: %s", LOG_DIR, exc)
-        open_path_externally(LOG_DIR, parent=self, what="logs folder")
+            log.warning("could not create %s: %s", folder, exc)
+        log_copies.refresh_soon()
+        open_path_externally(folder, parent=self, what="logs folder")

@@ -125,7 +125,8 @@ Container backend: podman ___  / docker ___  (distrobox list)
 ```
 
 A run is only meaningful with the **log** attached:
-`~/Downloads/output-platterpus/logs/log.txt` (and the rip's `.log` next to the FLACs).
+`~/Downloads/output-platterpus/logs/log.txt` (a copy; **Help → Report a problem → Open
+logs folder** makes it fresh), and the rip's `.log` next to the FLACs.
 For a hard-to-reproduce issue, turn on **Debug logging** (Settings → Configure Platterpus…, Advanced tab) first — it
 raises the log file to verbose DEBUG.
 
@@ -191,7 +192,7 @@ for this procedure:
 | Box | What it does | For this procedure |
 |---|---|---|
 | *Keep* → **My settings and measured drive data** | Keeps `~/.config/platterpus`: settings, the drive's offset and cache verdict, the first-run answers | **Unticked (Recommended).** A reinstall that keeps them never asks the first-run questions or shows Set up drive finding the offset, which are what this run tests |
-| *Keep* → **Logs, test runs and report bundles** | Keeps `~/Downloads/output-platterpus`: the app's log, the test runs and the files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `bundles/` in it holds a bundle you have not sent yet |
+| *Keep* → **Logs, test runs and report bundles** | Keeps `~/.local/state/platterpus`, the app's logs and histories, and `~/Downloads/output-platterpus`: copies of the logs, the test runs and the files to send | **Unticked (Recommended)** for a clean slate. Tick it only if `bundles/` in it holds a bundle you have not sent yet |
 | *Keep* → **MusicBrainz Picard** | Keeps Picard (a Flatpak) and its settings | **Unticked (Recommended)**, so the first run offers Picard again; ticked saves the download |
 | *Also remove* → **Distrobox and podman** | Shown only when Platterpus installed them | Not shown on Bazzite, where they are the system's. Left unticked wherever it shows |
 
@@ -206,7 +207,7 @@ uninstaller removes that file too.
 
 | Check | Who checks | Expected |
 |---|---|---|
-| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/Downloads/output-platterpus`, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
+| Everything Platterpus made is gone: `~/.local/bin/cyanrip` and the other exported tools, the `ripping` container and its image (unless another container uses it), `~/.config/platterpus`, `~/.cache/platterpus`, the menu and desktop entries and their icons, the AppImage, `~/Downloads/output-platterpus`, `~/.local/state/platterpus`, `~/platterpus-rig`, Picard, and any leftovers of older versions | **The uninstaller.** After removing, it scans every one of those places again and compares (TASKS R190) | Its last line: *✓ Uninstalled, and a check afterwards found nothing of Platterpus's left behind.* Anything else (*⚠ N item(s) are still on this computer*) names each item: copy the window's log into the report |
 | Your rips are intact | **The app** after A5: **File → Check an old rip…**, choose one album's folder, **Check** | Every track *verified* as it was |
 | Distrobox and podman still work, and any other container is still there | **Setup**, in A4 | Setup does not offer to install Distrobox or podman, and asks for no password on Bazzite |
 | The menu entry is gone from the launcher | **You**: only your desktop can show this | No Platterpus in the application launcher. The uninstaller asks KDE to refresh its menu; if an entry lingers, it goes at the next log-in |
@@ -458,7 +459,7 @@ recovers, never hangs or silently fails). One row = one test.
 | D9 | **CD-R (home-burned)** | just works — cyanrip is CD-R-native (no toggle) | — |
 | D10 | **Scratched / unreadable track** | clear "Track N couldn't be read… clean it" hint; the secure re-read's ceiling (Max retries, `-r`) + stall detection (0.4.13) bound the retry time | clean the disc, or raise "Extra matching reads to trust a track" (keeping Max retries above it) |
 | D11 | **Drive offset unknown** (drive not in the list) | rip is blocked with a "set up your drive first" prompt → wizard | type the offset from the AccurateRip list |
-| D12 | **Cancel mid-rip** | the drive stops once the read in progress ends; if it has not after about two minutes, Platterpus asks the cancelled rip's own reader to stop, without opening the tray (or press **Force stop**, which ejects) | — |
+| D12 | **Cancel mid-rip** | the drive stops once the read in progress ends; if it has not after about two minutes, Platterpus asks the cancelled rip's own reader to stop, without opening the tray (or press **Force stop**, which ejects, and can leave every audio file of the rip empty, as the window then says) | — |
 | D13 | **Update downloaded over the old file's path** | integration still offered; menu entry/icon fixed | accept the offer |
 | D14 | **Quit while a rip / wizard / update runs** | clean shutdown (threads joined); no crash/zombie | — |
 | D15 | **Network off when a known rip ends** (unplug it during the last track; Settings' Cover art on) | the log says how often the cover was asked for, then a line under the finished rip says the Cover Art Archive could not be reached, with **Get the cover** (TASKS R427) | plug it in and press the button: every track has the cover, the copies, checksums and report are made again, and the audio's own MD5 in the report is unchanged |
@@ -1523,12 +1524,13 @@ same words as the status line in the window. It lasts a few seconds.
 
 ### By hand 5 — [ ] Clear old files, and see them in the Trash
 
-*New on 2026-12-26; `TASKS.md` R446.* Tests hold which files are listed and that the
+*New on 2026-12-26, amended 2026-12-28; `TASKS.md` R446 and R509.* Tests hold which files are listed and that the
 music never is, with a stand-in for the Trash. Only a real desktop shows that the files
 arrive there and can be put back. No disc is needed.
 
-1. Open **Tools → Clean up old files…** and read the list. Your music, your settings and
-   the app must not be in it.
+1. Open **Tools → Clean up old files…**, set **List** to *Everything Platterpus does not
+   need*, and read the list. Your music, your settings and the app must not be in it, and
+   what is under *Not offered now* must say why.
 2. Leave one test run ticked, untick everything else, and press **Move to the Trash**.
 3. Open the desktop's Trash and use its *Restore*.
 4. Start a rip, open **Tools → Clean up old files…** again, then cancel the rip.
@@ -1539,6 +1541,20 @@ with its files. In step 4 a message says that a rip is running, and no list open
 
 **It failed if:** anything of yours is in the list, the folder is not in the Trash, or the
 list opens during a rip.
+
+### By hand 6 — [ ] Close the window in the middle of a test, and get its file
+
+*New on 2026-12-28; `TASKS.md` R510.* Tests hold the packing, also after a crash, with a
+stand-in for the ripper. Only a real run shows that a rip cut short in it is in the file.
+
+1. Start **Quick** in **Tools → Run tests…**, and close Platterpus while it rips.
+2. Start Platterpus again and wait a minute.
+
+**You should see:** before step 1 ends, a question that names the rip and the test, and
+says that the next start packs what the test had. After step 2, a line at the bottom of
+the window with a button that opens the folder, and in it one file named for that test.
+
+**It failed if:** there is no such file, or it holds no `transcript.txt` or no `log.txt`.
 
 ### Where every old item went
 

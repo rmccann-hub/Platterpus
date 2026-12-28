@@ -11,7 +11,7 @@ answers. For the drive we test on, that loses nothing. For a stranger's drive
 (the owner's word of 2026-12-21: *"we can't know what we don't know, like other
 drives"*) the raw answers are what would teach us what it is.
 
-**Where, and how many.** In the app's log folder (``paths.LOG_DIR``), beside
+**Where, and how many.** In the app's own log folder (``paths.LOG_DIR``), beside
 ``log.txt`` and the drive-speed history: the report bundle already sweeps that
 folder's ``.json`` files, and every test bundle carries what it holds (the
 acceptance session names them in ``test_session.session_sources``). Every
@@ -110,6 +110,11 @@ def _parse(name: str) -> tuple[str, str] | None:
     """``(drive key, stamp)`` of a kept record's name, or ``None``."""
     match = _NAME.match(name)
     return (match.group("key"), match.group("stamp")) if match else None
+
+
+def drive_of(name: str) -> str:
+    """The drive key in a kept record's name; "" when it is not one. Pure."""
+    return (_parse(name) or ("", ""))[0]
 
 
 def kept_records(folder: Path) -> list[Path]:

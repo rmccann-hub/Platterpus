@@ -313,10 +313,8 @@ def test_parse_found_offset_takes_anything_that_is_not_text() -> None:
 @pytest.fixture
 def _run_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Where `_ensure_artifact_dir` puts this test's run folder."""
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
-    return tmp_path / "share" / "uiscript"
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
+    return tmp_path / "share"
 
 
 def test_expect_newest_pair_reads_both_releases_off_the_gui_thread(

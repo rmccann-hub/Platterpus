@@ -484,7 +484,7 @@ class TestTheBundleWaitsForAStoppedStepsReader:
     ) -> threading.Thread:
         from platterpus import evidence_bundle, reader_release
 
-        monkeypatch.setattr("platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt")
+        monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share")
         monkeypatch.setattr(
             "platterpus.adapters.rip_backend.cancel_script_ripper_step", lambda: None
         )

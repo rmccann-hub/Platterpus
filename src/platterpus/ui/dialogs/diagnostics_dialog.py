@@ -56,7 +56,7 @@ from platterpus import __version__, build_info, diagnostics, handshake_approval
 from platterpus.deps import build_notes
 from platterpus.deps import manager as dep_manager
 from platterpus.paste_redaction import privacy_lines, redact_for_paste
-from platterpus.paths import LOG_PATH, PROBLEM_LOG_PATH
+from platterpus.paths import LOG_COPIES_DIR, LOG_PATH, PROBLEM_LOG_PATH
 from platterpus.ui.dialogs.centering import CenteredDialog
 
 log = logging.getLogger(__name__)
@@ -226,7 +226,8 @@ def build_diagnostics_text(
         "",
         "--- Where the rest lives ---",
         f"app log: {LOG_PATH}",
-        f"problems and crashes alone: {PROBLEM_LOG_PATH} (a copy is beside the app log)",
+        f"problems and crashes alone: {PROBLEM_LOG_PATH}",
+        f"copies of both, to attach: {LOG_COPIES_DIR}",
         "per-rip report: a `.platterpus.json` beside each album's audio — it embeds "
         "the ripper's own output and that session's debug log.",
     ]

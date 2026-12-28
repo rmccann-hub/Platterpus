@@ -632,6 +632,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | *Stop this track* beside Cancel: the stop file a pass was handed, the request written off the GUI thread, cyanrip's own sentence about what it did (TASKS R49) | `main_window_stop_track.py` (`StopTrackMixin`) |
 | Rip on insert: a ten-second countdown to Start once an inserted disc's release is applied, cancellable, off by default (TASKS R214) | `main_window_rip_on_insert.py` (`RipOnInsertMixin`) |
 | Tools → *Run tests…*: opens the window, starts the chosen test as a session, opens a script in the console (TASKS R188) | `main_window_run_tests.py` (`RunTestsMixin`) |
+| A test that a crash or a closed window cut short, packed at the next start and said in the status area (TASKS R510) | `main_window_unfinished_tests.py` (`UnfinishedTestsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
@@ -647,11 +648,11 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, CoverAgainMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, CoverAgainMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, UnfinishedTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
 (copied from `ui/main_window.py` on 2026-12-27; the class line there is the authority)
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, and `TrayPollMixin`, `CoverAgainMixin` and `RemakeMixin` on 2026-12-27; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, `TrayPollMixin`, `CoverAgainMixin` and `RemakeMixin` on 2026-12-27, and `UnfinishedTestsMixin` on 2026-12-28; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 
@@ -693,8 +694,9 @@ comments accurate too — they document *which* mixin owns each concern).
   `x is not None` / `isinstance(...)` for mypy, and
   `tests/test_critical_rules_are_enforced.py::test_asserts_in_src_only_narrow_types`
   refuses anything else.
-- **Use the `logging` module, never `print`.** The user's log lives at
-  `~/Downloads/output-platterpus/logs/log.txt` — the first thing to ask for in a bug
+- **Use the `logging` module, never `print`.** The app's log is
+  `~/.local/state/platterpus/log.txt`; a person finds a copy of it in
+  `~/Downloads/output-platterpus/logs/`, the first thing to ask for in a bug
   report (the Settings *debug logging* toggle raises it to verbose DEBUG). Log
   at the right level: `debug` for probe detail, `info` for lifecycle,
   `warning` for recoverable failures, `exception` for unexpected ones.
@@ -718,7 +720,7 @@ comments accurate too — they document *which* mixin owns each concern).
 - **Two audiences, two artifacts (maintainer's call, 2026-07-01).** Platterpus's
   app log lands in exactly two places — *not* redundant — and there is **no**
   standalone `.platterpus.log` sidecar:
-  1. **Global** `~/Downloads/output-platterpus/logs/log.txt` — a `LogFile` (`log_files.py`)
+  1. **Global** `~/.local/state/platterpus/log.txt` — a `LogFile` (`log_files.py`)
      installed once at startup by `logging_setup.configure_logging`, capturing
      every line since launch across *all* rips and *before any rip starts*. It's
      the cross-session catch-all for **program-level failures** — the only record
@@ -874,13 +876,22 @@ captured, enumerated in the JSON, and *invisible* in the one file most bug repor
 contain. Failure records land at ERROR or WARNING; `tests/test_diagnostics.py`
 asserts the level, not merely that something was logged.
 
-**`problems.txt` — the problems alone, in two places** (`problem_log.py`; the owner,
-2026-12-27, TASKS R462). Every record at WARNING and above, in
-`~/.local/state/platterpus/`, where the XDG specification puts logs, and beside
-`log.txt`. Either file is made again from the other, at the start and while the app
-runs, because people empty Downloads. **A log file is opened again when it is deleted
-under us** (`log_files.LogFile`): until then the records went on into a file with no
-name and vanished. **So what removes a folder of ours for good first calls
+**`problems.txt` — the problems alone** (`problem_log.py`; the owner, 2026-12-27, TASKS
+R462): every record at WARNING and above, beside `log.txt`.
+
+**The app works from its own folder; Downloads holds copies** (`log_copies.py`; the
+owner, 2026-12-28, TASKS R508). Both logs and every history are written and read in
+`paths.LOG_DIR` alone, `~/.local/state/platterpus/`, where the XDG specification puts
+logs. `log_copies.refresh` puts duplicates in `paths.LOG_COPIES_DIR` when the app
+starts, after each file to send, and as it closes; nothing reads them back except
+`take_back`, at the start, for a file the app's own folder has lost. So either folder
+can be deleted, open or closed: what is left makes the other again, and with both gone
+the app starts from nothing. **A new history file goes in `LOG_DIR`** and is copied by
+its name (`log_copies.is_ours`); read it as if it may not be there.
+
+**A log file is opened again when it is deleted under us** (`log_files.LogFile`), from
+its copy when there is one: until R462 the records went on into a file with no name and
+vanished. **So what removes a folder of ours for good first calls
 `log_files.let_go`**, or the log puts the folder back after the uninstaller said that
 everything was gone.
 
@@ -1417,15 +1428,21 @@ location"*; TASKS R442, `PLANNING.md` KDD-54):
 | Folder | What is in it | Constant |
 |---|---|---|
 | `bundles/` | the files to send, each one named for what it is and when | `paths.SEND_DIR` |
-| `logs/` | the app's log, its histories, and cyanrip's record of each rip | `paths.LOG_DIR` |
+| `logs/` | copies of the app's logs and histories; the app's own are in the state folder (§3.7a) | `paths.LOG_COPIES_DIR` |
 | `tests/` | one folder per test run | `paths.TESTS_DIR` |
 
+**It is output only** (the owner, 2026-12-28, R508): nothing the app needs is kept here,
+and any part of it may be deleted at any time.
+
 Downloads is where the desktop says it is (`user_dirs.py`), not a name we assume.
-`old_places.py` moves an older version's log there at the first start.
+`old_places.py` and `log_copies.take_back` move an older version's logs to the state
+folder at the first start.
 **Extending it:** a new kind of generated file goes in one of the three, and gets a
 line in `old_files.py` so *Tools → Clean up old files…* can clear it; a file the app
-must not lose goes with the settings, because people empty Downloads; the one log
-kept for that reason, `problems.txt`, is in the standard state folder as well (§3.7a).
+reads back goes in the state folder, and one it must never lose goes with the settings.
+**A copy in there is a copy, never a link to a file in use** (TASKS R509): a hard link to
+the log made a finished test's folder change with every line the app wrote, and the
+clean-up took it for one in use for as long as the app was open.
 **Not in it,
 on the owner's word the same day:** the app, its dependencies, the settings and the
 music, each in its usual place or the one the person chose. Nothing may remove the

@@ -102,6 +102,7 @@ from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
 from platterpus.error_positions import report_block as error_positions_block
 from platterpus.finish_wording import (
+    FORCE_STOP_COST,
     NO_DIAGNOSIS,
     cancelled_folder,
     cancelled_status,
@@ -974,6 +975,7 @@ class RipMixin(OneStartMixin):
         self._force_stop_timer.stop()
         self._stop_post_cancel_rescue()
         self._force_stop_done = False
+        self._rip_force_stopped = False
         self._force_stop_device = ""
         self._force_stop_record = ""
 
@@ -1436,8 +1438,7 @@ class RipMixin(OneStartMixin):
         # force-stop in 5 seconds, which nothing had done since R357.
         self._rip_progress.set_status(
             "Cancelling rip… the drive finishes the read in progress first, up to a "
-            "minute or two on a damaged disc. Force stop ends it now and opens the "
-            "tray, but the rip's log is then incomplete."
+            f"minute or two on a damaged disc. {FORCE_STOP_COST}"
         )
         self._rip_worker.cancel()
         self._rescue_outcome = []  # this cancel's rescue has not answered yet
@@ -1532,8 +1533,8 @@ class RipMixin(OneStartMixin):
         if self._rip_worker is not None:
             self._rip_progress.set_status(
                 "Stopping the ripper… on a slow or damaged disc it finishes the "
-                "read in progress first, which can take a minute or two. Force "
-                "stop ends it now, but the rip's log will then be incomplete."
+                "read in progress first, which can take a minute or two. "
+                f"{FORCE_STOP_COST}"
             )
         # Read where the rescue fires and handed over as a value: the thread must
         # touch no attribute a slot might change. The predicate itself runs on the
@@ -1630,6 +1631,7 @@ class RipMixin(OneStartMixin):
         first. See drive_control for the (user-approved) Rule #3 exception.
         """
         self._force_stop_done = True
+        self._rip_force_stopped = True
         # Force stop is the user deliberately stopping the rip, so record it as a
         # CANCELLATION. Without this, only `_on_rip_cancel` set the flag, so
         # pressing Force stop on its own (the button is enabled for the whole rip)
@@ -2432,7 +2434,9 @@ class RipMixin(OneStartMixin):
             # Say WHERE, and offer the folder (UX review E2): "Partial files may
             # remain." was honest and left the user to find them.
             output_dir = params.output_dir if params is not None else None
-            status = cancelled_status(log_path, output_dir)
+            status = cancelled_status(
+                log_path, output_dir, forced=self._rip_force_stopped
+            )
             self._rip_progress.offer_cancelled_folder(
                 cancelled_folder(log_path, output_dir)
             )
@@ -4019,7 +4023,7 @@ class RipMixin(OneStartMixin):
         fast". A plain daemon rather than a ``QThread``: it owns no Qt object and
         guards its own emit, so it adds no ``closeEvent`` teardown obligation.
         """
-        from platterpus import evidence_bundle, rip_records_folder
+        from platterpus import evidence_bundle, log_copies, rip_records_folder
         from platterpus.paths import LOG_DIR, SEND_DIR
 
         album_dir = pending.album_dir
@@ -4052,6 +4056,7 @@ class RipMixin(OneStartMixin):
             )
             if not result.error:  # the bundle has them: out of the music folder
                 rip_records_folder.file_away(pending.records_to_file)
+            log_copies.refresh()
             try:
                 self.evidence_bundle_done.emit(result)
             except RuntimeError:  # window destroyed while we worked

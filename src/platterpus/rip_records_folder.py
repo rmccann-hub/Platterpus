@@ -7,9 +7,8 @@ rip's report holds them whole since schema 49 and its report bundle carries copi
 so after the bundle is written nothing reads the loose files again. They stayed in
 the music folder for good, a few more with every rip.
 
-They now go to :data:`RIP_RECORDS_DIR` in the one folder of files Platterpus makes
-(the owner, 2026-12-26: *"bundles, logs, etc, should all be in 1 location"*, TASKS
-R442). **Moved and not deleted**: if a report could not embed one, the loose file is
+They now go to :func:`rip_records_dir`, beside the app's own log (TASKS R442, R508).
+**Moved and not deleted**: if a report could not embed one, the loose file is
 the only copy. *Clean up old files* clears old ones.
 
 **Not while a test or a script runs.** Those find the records on the disc of the rips

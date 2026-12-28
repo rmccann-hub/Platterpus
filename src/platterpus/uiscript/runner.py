@@ -145,6 +145,7 @@ from platterpus.uiscript.step_label import verb_of
 from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
 from platterpus.uiscript.timing_verbs import TimingVerbsMixin
+from platterpus.uiscript.transcript_so_far import TRANSCRIPT_NAME, TranscriptSoFarMixin
 from platterpus.uiscript.unanswered_dialog_guard import UnansweredDialogGuardMixin
 from platterpus.uiscript.unknown_disc_verbs import UnknownDiscVerbsMixin
 from platterpus.uiscript.verbs import VERBS
@@ -282,6 +283,9 @@ _MBID_RE: Final[re.Pattern[str]] = re.compile(
 #: container exec (measured at 3.45 s) and a `-x` cache probe, bounded so an
 #: unattended batch cannot be stranded by a wedged drive.
 CYANRIP_VERB_TIMEOUT_S: float = 300.0
+
+#: What a script run's own folder in `paths.TESTS_DIR` is called, before its time.
+RUN_DIR_PREFIX: Final[str] = "scriptrun"
 
 #: Cap on captured tool output carried into a single transcript record. It holds a
 #: whole ``cyanrip -I`` of a 16-track disc (23 KB). At 8,000 the middle was cut, and
@@ -544,6 +548,7 @@ class ScriptRunner(
     DriveGoneStopMixin,
     RunFolderWatchMixin,
     RunNoticeMixin,
+    TranscriptSoFarMixin,
     QObject,
 ):
     """Runs parsed steps against a live MainWindow, one per event-loop tick.
@@ -785,6 +790,7 @@ class ScriptRunner(
         self._reset_swap_state()
         self._reset_drive_gone()
         self._reset_run_folders()
+        self._reset_transcript()
         # TASKS R388: every need open, no disc read, no set disc's rip kept.
         self._reset_disc_needs()
         self._reset_disc_parts()
@@ -1239,6 +1245,7 @@ class ScriptRunner(
             # WARNING, not DEBUG: a failing assertion in an unattended run is
             # exactly what a later bug report needs to carry.
             log.warning("ui script L%d %s: %s", step.line_no, outcome.value, detail)
+        self._write_new_steps()  # so a crash leaves the steps before it (R510)
         self.step_recorded.emit(record)
 
     # --- Dispatch ------------------------------------------------------------
@@ -4644,8 +4651,9 @@ class ScriptRunner(
         directory = self._ensure_artifact_dir()
         if directory is None:
             return  # `_ensure_artifact_dir` already logged why
+        self._transcript_open = False  # the whole one takes its place
         for name, text in (
-            ("transcript.txt", render(self._report)),
+            (TRANSCRIPT_NAME, render(self._report)),
             ("report.json", json.dumps(self._report.as_dict(), indent=2)),
         ):
             try:
@@ -4703,14 +4711,13 @@ class ScriptRunner(
 
         from platterpus import __version__, build_info, evidence_bundle, paths
         from platterpus.deps import manager as dep_manager
-        from platterpus.send_folder import bundle_kind
 
         log_dir = paths.LOG_PATH.parent
         # EVERY BUNDLE GOES TO THE ONE FOLDER OF FILES TO SEND (the owner,
         # 2026-12-05, TASKS R270), named for the test it ran. It used to go under
         # the app's hidden data folder, where nobody looks without being told.
         send_dir = paths.SEND_DIR
-        kind = bundle_kind(self._report.test_name or self._script_file_name)
+        kind = self._bundle_kind()
         # WHAT A SESSION'S BUNDLE CARRIES, this one carries too (R270): the
         # settings file, every component's version and the diagnostics text.
         # Read here, on the GUI thread, so the daemon closes over plain values;
@@ -4786,7 +4793,12 @@ class ScriptRunner(
         sources_head = run_bundle_records.script_run_sources_head(directory)
 
         def work() -> None:
-            from platterpus import diagnostics_record, reader_release
+            from platterpus import (
+                diagnostics_record,
+                log_copies,
+                reader_release,
+                session_marker,
+            )
 
             # A stopped `cyanrip` step's reader may still be finishing its log:
             # pack only once it has let go, or the bound has run out (R258).
@@ -4824,6 +4836,8 @@ class ScriptRunner(
                     until=datetime.now(UTC),
                 ),
             )
+            log_copies.refresh()
+            session_marker.ended(directory, result.path if result.ok else None)
             if result.ok and result.path is not None:
                 log.info(
                     "SEND THIS ONE FILE: %s (%d file(s) in, %d excluded; no audio)",
@@ -4878,10 +4892,12 @@ class ScriptRunner(
                 log.error("cannot make %s again: %r", self._artifact_dir, exc)
                 return None
             return self._artifact_dir
-        from platterpus.paths import LOG_PATH
+        from platterpus.evidence_bundle import stamp_slug
+        from platterpus.paths import TESTS_DIR
 
-        stamp = self._report.started_at.replace(":", "").replace("-", "")
-        directory = self._contained_dir or LOG_PATH.parent / "uiscript" / stamp
+        # With the other test runs, in the folder a person can reach (TASKS R508).
+        stamp = stamp_slug(self._report.started_at)
+        directory = self._contained_dir or TESTS_DIR / f"{RUN_DIR_PREFIX}{stamp}"
         self._look_at_run_folders(now=True)  # before a new one takes its name
         try:
             directory.mkdir(parents=True, exist_ok=True)
@@ -4890,6 +4906,8 @@ class ScriptRunner(
             return None
         self._artifact_dir = directory
         self._report.artifact_dir = str(directory)
+        if self._builds_own_bundle:  # a session's folder says so itself (R510)
+            self._note_that_it_began(directory)
         self._watch_run_folder(EVIDENCE, directory)
         return directory
 

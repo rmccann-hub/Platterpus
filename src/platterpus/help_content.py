@@ -278,10 +278,13 @@ out a disc you made yourself, as MusicBrainz asks. You can still rip either way.
   its tooltip says why.
 - If the drive keeps spinning, **Force stop** (it appears beside Cancel once Cancel is
   pressed) ejects and kills the reader; after about two minutes the GUI asks only the cancelled rip's own reader to stop.
-- **After a cancel, some audio files will be empty — that is expected.** The
-  ripper writes a track's log record before its encoder has finished flushing to
-  disk, so a cancelled rip can leave a 0-byte `.flac` for a track the log says
-  succeeded. It is not corruption and not a damaged disc: just re-rip. Run
+- **Cancel keeps the tracks that are finished; Force stop can lose them all.**
+  cyanrip writes the audio files at the very end of the rip, because an album's
+  ReplayGain is known only when the last track is read. After **Cancel** it still
+  writes the tracks it has finished, unless the drive is stuck in one read for more
+  than about two minutes and cyanrip has to be stopped there. After **Force stop**, a crash or a power cut it
+  cannot, and every file of that rip can be empty (0 bytes), also of a track the
+  log calls complete. That is not a damaged disc: rip it again. Run
   **`--audit-rips`** (below) if you want the app to tell you exactly which files
   are affected.
 - **A disc *scan* can get stuck too** (a slow drive's table-of-contents read
@@ -667,11 +670,15 @@ in the folder of files to send (Help → Report a problem → Open the folder of
 
 ## Cleaning up old files (Tools → Clean up old files…)
 
-Everything Platterpus makes that is not music or a setting is in one folder,
-`~/Downloads/output-platterpus/`: the files to send (`bundles`), the app's log and
-its histories (`logs`), and one folder per test run (`tests`). This window lists
-the old ones, by kind, with their size and when they last changed. Pick how old
-with **List**, untick anything you want to keep, and press **Move to the Trash**.
+Everything Platterpus makes for you to look at or send is in one folder,
+`~/Downloads/output-platterpus/`: the files to send (`bundles`), copies of the app's
+logs (`logs`), and one folder per test run (`tests`). The app needs none of it, so
+you can delete the whole folder at any time, and it comes back when there is
+something to put in it. The logs themselves are in `~/.local/state/platterpus/`,
+where Linux programs keep theirs. This window lists the old files of both places, by
+kind, with their size and when they last changed. Pick how old with **List**, or
+*Everything Platterpus does not need* for all of it, untick anything you want to keep,
+and press **Move to the Trash**.
 You can restore a file from the Trash until you empty it, and emptying it is what
 frees the space. The one exception is the group of temporary files a crash left
 behind: those are deleted, because nothing in them can be used again.
@@ -681,9 +688,11 @@ behind: those are deleted, because nothing in them can be used again.
 - Files Platterpus did not make, or whose name could be anyone's, start
   **unticked** too, with the reason beside them.
 - What older versions left elsewhere is listed too, such as `~/platterpus-rig`.
-- **Never listed:** your music, your settings, the app and what it needs, the log
-  in use, and anything that changed in the last hour. The window does not open
-  while a rip or a test runs.
+- **Never listed:** your music, your settings, the app, and what it still uses: the
+  log in use, its record of rip times and drive speeds, and each drive's newest setup
+  result. The window does not open while a rip or a test runs.
+- **Not offered now**, at the end of the list, is what was left out and why: a test
+  that still runs, or a folder that changed in the last hour and may be in use.
 
 ## Uninstalling (Tools → Uninstall Platterpus…)
 
@@ -810,10 +819,10 @@ older setup.
   test run's **test bundle**, every one named for what it is and when
   (`platterpusReportbundle…`, `platterpusDisccensus…`). Each already carries
   the app log, so one file is all you attach. **Help → Report a problem → Open logs folder** opens
-  the folder containing `log.txt` itself, and `problems.txt`: only the warnings,
-  errors and crashes, which is the quicker one to read. That one is kept in
-  `~/.local/state/platterpus/` too, where Linux programs keep their logs, so
-  emptying your Downloads folder does not lose it. For a *verbose* log, turn on
+  a folder with a fresh copy of `log.txt`, and of `problems.txt`: only the warnings,
+  errors and crashes, which is the quicker one to read. The app keeps its own in
+  `~/.local/state/platterpus/`, where Linux programs keep their logs, so emptying
+  your Downloads folder loses nothing. For a *verbose* log, turn on
   **Debug logging** in Settings, reproduce the problem, then send the next
   bundle — the log records every step (off by default to keep the log light).
 - **If a rip failed** → the album folder also holds a `.platterpus.json`. A rip that
@@ -861,6 +870,10 @@ https://github.com/rmccann-hub/Platterpus/issues/new, say what you ran, and
 attach the file. If GitHub says the file is too large to attach, put it on any
 file-sharing service and paste its link in the issue instead. The box at the end
 of the run says the same.
+
+**If a test is cut short** by a closed window, a crash or a power cut, start
+Platterpus again: it packs what the test had, with the logs and every step up to
+that moment, and a line at the bottom of the window says when the file is there.
 
 **Three ways to choose**, one tab each:
 

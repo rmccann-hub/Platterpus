@@ -360,14 +360,14 @@ def footprint(
         ),
         FootprintItem(
             "problems",
-            "the log of problems and crashes",
+            "the app's logs and histories",
             Kind.TREE,
             logs,
             path=loc.state_home / APP_NAME,
         ),
         FootprintItem(
             "output",
-            "logs, test runs and files to send",
+            "test runs, files to send and copies of the logs",
             Kind.TREE,
             logs,
             path=loc.downloads_folder / OUTPUT_DIR_NAME,

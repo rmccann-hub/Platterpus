@@ -7,8 +7,8 @@ four destinations:
   1. A rotating file at `LOG_PATH` — INFO by default, DEBUG when the
      "Debug logging" setting is on (`set_debug_logging`). The always-on,
      cross-session catch-all for problems with no rip folder to attach to.
-  2. The problem log, warnings and up, in two places (`problem_log`), so an emptied
-     Downloads folder does not take every record of a crash with it.
+  2. The problem log, warnings and up, beside it (`problem_log`). Copies of both are
+     put in the one folder of files the app makes (`log_copies`).
   3. The console (INFO and up, configurable). A record may carry a shorter
      rendering for the terminal (:func:`console_summary`); the file and the
      buffer always keep the full message.
@@ -32,12 +32,12 @@ from typing import Final
 
 from platterpus import problem_log
 from platterpus.log_buffer import SessionLogBuffer, set_session_buffer
-from platterpus.log_files import LogFile
+from platterpus.log_files import FOLDER_MODE, LogFile
 from platterpus.paths import (
+    LOG_COPIES_DIR,
     LOG_DIR,
     LOG_PATH,
     OLD_LOG_DIR,
-    PROBLEM_LOG_COPY_PATH,
     PROBLEM_LOG_PATH,
 )
 
@@ -151,11 +151,13 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
         set_debug_logging(debug)
         return
 
-    # An older version's log and histories, brought into the one folder BEFORE the
-    # log file is opened, so the history goes on instead of starting again (R442).
-    # Imported here: `old_places` is needed once per start and by nothing else.
-    from platterpus import old_places
+    # What an older version kept elsewhere, or what is left when the folder was
+    # deleted, brought back BEFORE the log file is opened, so the history goes on
+    # instead of starting again (R442, R508). The Downloads copies first: they are the
+    # newer. Imported here: both are needed once per start.
+    from platterpus import log_copies, old_places
 
+    taken_back = log_copies.take_back(LOG_DIR, LOG_COPIES_DIR)
     brought = old_places.bring_old_logs(new=LOG_DIR)
 
     # Root captures everything; per-handler levels do the filtering.
@@ -173,10 +175,9 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
 
     banner = f"──── Platterpus {__version__} (build {build_fingerprint()}) ────"
 
-    # A LOG THAT CANNOT BE WRITTEN MUST NOT KEEP THE APP FROM STARTING. Downloads is
-    # a person's own folder: it can be read-only or on a full disk, which the hidden
-    # folder used until R442 hardly ever was. The terminal and the in-memory log
-    # still work, and both say so.
+    # A LOG THAT CANNOT BE WRITTEN MUST NOT KEEP THE APP FROM STARTING: the disk can
+    # be full, or the folder somebody else's. The terminal and the in-memory log still
+    # work, and both say so.
     file_handler: logging.Handler | None = None
     no_file = ""
     try:
@@ -185,6 +186,8 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
             banner=banner,
             max_bytes=_LOG_MAX_BYTES,
             backups=_LOG_BACKUP_COUNT,
+            restore_from=LOG_COPIES_DIR / LOG_PATH.name,
+            folder_mode=FOLDER_MODE,
         )
     except OSError as exc:
         no_file = f"no log file: {LOG_PATH} could not be opened ({exc})"
@@ -192,11 +195,14 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
         file_handler.setLevel(logging.DEBUG if debug else logging.INFO)
         file_handler.setFormatter(formatter)
         root.addHandler(file_handler)
-    problem_logs, about_problem_logs = problem_log.open_logs(
-        PROBLEM_LOG_PATH, PROBLEM_LOG_COPY_PATH, banner=banner, formatter=formatter
+    problem_handler, no_problem_log = problem_log.open_log(
+        PROBLEM_LOG_PATH,
+        LOG_COPIES_DIR / PROBLEM_LOG_PATH.name,
+        banner=banner,
+        formatter=formatter,
     )
-    for handler in problem_logs:
-        root.addHandler(handler)
+    if problem_handler is not None:
+        root.addHandler(problem_handler)
 
     console_handler = logging.StreamHandler()
     console_handler.setLevel(console_level)
@@ -237,10 +243,23 @@ def configure_logging(console_level: int = logging.INFO, debug: bool = False) ->
     # Said now that there is a log to say it in.
     if said := brought.line(OLD_LOG_DIR, LOG_DIR):
         logging.getLogger(__name__).info("%s", said)
+    if taken_back.done:
+        logging.getLogger(__name__).info(
+            "moved %d file(s) from %s, which holds only copies now: %s",
+            len(taken_back.done),
+            LOG_COPIES_DIR,
+            ", ".join(taken_back.done),
+        )
+    if taken_back.failed:
+        logging.getLogger(__name__).warning(
+            "not brought back from %s: %s",
+            LOG_COPIES_DIR,
+            "; ".join(taken_back.failed),
+        )
     if no_file:
         logging.getLogger(__name__).error("%s", no_file)
-    for line in about_problem_logs:
-        logging.getLogger(__name__).warning("%s", line)
+    if no_problem_log:
+        logging.getLogger(__name__).warning("%s", no_problem_log)
 
 
 def set_debug_logging(enabled: bool) -> None:

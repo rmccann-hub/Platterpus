@@ -22,15 +22,11 @@ def clean_root(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> Iterator[logging.Logger]:
     """Give each test a fresh, isolated root logger + a tmp log path."""
-    log_dir = tmp_path / "logs"
+    log_dir = tmp_path / "state"
     monkeypatch.setattr(logging_setup, "LOG_DIR", log_dir)
     monkeypatch.setattr(logging_setup, "LOG_PATH", log_dir / "log.txt")
-    monkeypatch.setattr(
-        logging_setup, "PROBLEM_LOG_COPY_PATH", log_dir / "problems.txt"
-    )
-    monkeypatch.setattr(
-        logging_setup, "PROBLEM_LOG_PATH", tmp_path / "state" / "problems.txt"
-    )
+    monkeypatch.setattr(logging_setup, "PROBLEM_LOG_PATH", log_dir / "problems.txt")
+    monkeypatch.setattr(logging_setup, "LOG_COPIES_DIR", tmp_path / "Downloads/logs")
 
     root = logging.getLogger()
     saved_handlers = root.handlers[:]

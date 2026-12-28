@@ -1592,6 +1592,26 @@ def test_starting_a_rip_hands_the_worker_the_drives_reading_speed(
     )
 
 
+def test_a_new_rip_forgets_the_force_stop_of_the_one_before(
+    teardown_threads, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its files are its own: a Cancel of it keeps the finished tracks (R511)."""
+    monkeypatch.setattr(
+        "platterpus.ui.main_window_rip.is_offset_configured", lambda _o: True
+    )
+    window = teardown_threads()
+    _pin_pioneer(window, monkeypatch)
+    started: list[object] = []
+    monkeypatch.setattr(window, "_start_rip_worker", started.append)
+    monkeypatch.setattr(message_boxes, "information", lambda *a, **k: None)
+    window._rip_force_stopped = True
+
+    window._on_rip_requested(_params_unknown())
+
+    assert started, "floor: the rip never reached the worker"
+    assert window._rip_force_stopped is False
+
+
 def test_starting_a_rip_hands_the_worker_each_tracks_length_from_the_scan(
     teardown_threads, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -5539,11 +5559,19 @@ def test_help_menu_has_open_logs_folder(teardown_threads) -> None:
     assert any("logs folder" in lbl.lower() for lbl in labels)
 
 
-def test_open_logs_folder_opens_the_log_dir(teardown_threads, monkeypatch) -> None:
-    """Help → Open logs folder hands the LOG_DIR path to the file manager."""
+def test_open_logs_folder_opens_fresh_copies(teardown_threads, monkeypatch) -> None:
+    """Help → Open logs folder opens the folder an "attach a file" window shows, even
+    when it was deleted, and has its copies made again (TASKS R508)."""
+    import shutil
+
     from PySide6.QtGui import QDesktopServices
 
-    from platterpus.paths import LOG_DIR
+    from platterpus import log_copies
+    from platterpus.paths import LOG_COPIES_DIR
+
+    asked: list[str] = []
+    monkeypatch.setattr(log_copies, "refresh_soon", lambda: asked.append("copies"))
+    shutil.rmtree(LOG_COPIES_DIR, ignore_errors=True)
 
     opened: list[str] = []
     monkeypatch.setattr(
@@ -5553,7 +5581,8 @@ def test_open_logs_folder_opens_the_log_dir(teardown_threads, monkeypatch) -> No
     )
     window = teardown_threads()
     window._on_open_logs_folder()
-    assert opened == [str(LOG_DIR)]
+    assert opened == [str(LOG_COPIES_DIR)]
+    assert LOG_COPIES_DIR.is_dir() and asked == ["copies"]
 
 
 def test_force_stop_during_scan_frees_without_eject(

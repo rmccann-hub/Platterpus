@@ -38,6 +38,7 @@ from platterpus import (
     exit_work,
     hard_exit,
     help_content,
+    log_copies,
     window_system,
 )
 from platterpus.paths import APP_ID, APP_NAME, APP_SUMMARY
@@ -1057,6 +1058,9 @@ def main(argv: list[str] | None = None) -> int:
     from platterpus import crash_trace
 
     crash_trace.watch(f"Platterpus {__version__} (build {build_fingerprint()})")
+    # The copies in Downloads, with that report in them. On a thread of its own:
+    # Downloads may be slow, and the app needs nothing in it (TASKS R508).
+    log_copies.refresh_soon()
     # BEFORE anything below can spawn a child: a container one of our tools
     # starts must not belong to this window's systemd unit, or closing the
     # window can kill a rip running in another (2026-09-23; see the module).
@@ -1493,6 +1497,8 @@ def main(argv: list[str] | None = None) -> int:
                 window.schedule_ripper_update_check()
             except Exception:  # noqa: BLE001 — last-resort guard
                 log.exception("could not arm the cyanrip update check; continuing")
+            # A test that a crash or a closed window cut short gets its file to send.
+            window.pack_unfinished_tests()
         else:
             log.info(
                 "not arming the automatic cyanrip check — this launch runs a script"
@@ -1577,6 +1583,8 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError:  # the window's Qt side is already gone: check no drive
         audit_device = ""
     exit_audit.audit(audit_device)
+    # The copies of the logs in Downloads, now that the last line is written (R508).
+    log_copies.refresh_within(log_copies.LAST_COPY_S)
     # If any worker thread had to be abandoned still-running, returning from here
     # would let interpreter shutdown clear `workers._abandoned_threads`, drop the
     # last reference to a live QThread, and abort with SIGABRT (the v0.5.8 crash —

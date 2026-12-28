@@ -88,6 +88,7 @@ from platterpus.evidence_bundle import (
     BundleResult,
     build_bundle,
     bundle_filename,
+    stamp_slug,
 )
 from platterpus.paths import PROBLEM_LOG_NAME
 from platterpus.rip_log_tally import RipCount
@@ -197,23 +198,6 @@ def session_stamp(moment: datetime) -> str:
     return moment.strftime(STAMP_FORMAT)
 
 
-def _stamp_slug(stamp: str) -> str:
-    """A stamp reduced to the cross-machine filename alphabet.
-
-    `CLAUDE.md` → *Artifact filenames that cross machines*: lowercase ASCII
-    letters and digits only, because a rig run was once lost to the same artifact
-    being `round08joint.txt` on one disk and `round-08-joint.txt` in the
-    instructions written for it. A path is an exact-match string.
-
-    This is the same reduction :func:`~platterpus.evidence_bundle.bundle_filename`
-    applies. It is repeated here rather than imported because that function
-    returns a whole *filename*, not a slug — and the two are pinned to each other
-    by a test (the bundle's name must contain this slug), so they cannot drift
-    apart quietly.
-    """
-    return "".join(ch for ch in stamp.lower() if ch.isascii() and ch.isalnum())
-
-
 # --------------------------------------------------------------------------
 # Deciding the paths
 # --------------------------------------------------------------------------
@@ -273,7 +257,7 @@ class SessionLayout:
 
 
 #: Session-folder prefix. Lowercase and separator-free for the same reason the
-#: archive's name is (see :func:`_stamp_slug`) — the "send this" message names
+#: archive's name is (see :func:`~platterpus.evidence_bundle.stamp_slug`) — the "send this" message names
 #: this directory when the archive itself could not be written, so an operator
 #: may well type it.
 SESSION_DIR_PREFIX: Final[str] = "platterpustestsession"
@@ -303,10 +287,17 @@ def plan_session(*, output: Path, stamp: str, test_name: str = "") -> SessionLay
     one folder per test to find each file. The session's closing dialog names
     the bundle's absolute path and opens its folder.
     """
-    slug = _stamp_slug(stamp)
-    root = paths.tests_dir(output) / f"{SESSION_DIR_PREFIX}{slug}"
+    root = paths.tests_dir(output) / f"{SESSION_DIR_PREFIX}{stamp_slug(stamp)}"
+    return session_in(root, output=output, stamp=stamp, kind=bundle_kind(test_name))
+
+
+def session_in(root: Path, *, output: Path, stamp: str, kind: str) -> SessionLayout:
+    """The layout of the session whose folder is ``root``. **PURE**, as above.
+
+    Its own function because a session that was cut short is packed at a later start,
+    from its folder and the note in it (`unfinished_tests`, TASKS R510).
+    """
     evidence = root / "evidence"
-    kind = bundle_kind(test_name)
     # The archive's *name* comes from the bundler, so this module and the module
     # that writes the file cannot disagree about what the deliverable is called.
     return SessionLayout(
@@ -477,21 +468,15 @@ def _member_slug(name: str) -> str:
     return cleaned.strip("._-") or "unnamed"
 
 
-def _link_or_copy(source: Path, destination: Path) -> None:
-    """Put ``source``'s content at ``destination``, cheaply where possible.
+def _copy(source: Path, destination: Path) -> None:
+    """Put ``source``'s content at ``destination``, as a file of its own.
 
-    A hard link first: staging a session's files should not double a
-    multi-megabyte log on a machine that has just finished ripping. Falls back to
-    a copy when a link is impossible (a different filesystem, a directory that
-    already holds the name, a filesystem with no link support).
-
-    Nothing here ever *writes* to a staged file, so sharing an inode with the
-    user's real log is safe — it is read, archived, and left alone.
+    **Never a hard link.** Up to 0.7.143 it was one, to save a few megabytes. The
+    staged log was then the log in use under a second name, so the finished test's
+    folder changed with every line the app wrote, and *Clean up old files* took it for
+    one in use, for as long as the app was open (TASKS R509).
     """
-    try:
-        os.link(source, destination)
-    except OSError:
-        shutil.copy2(source, destination)
+    shutil.copy2(source, destination)
 
 
 def _is_within(path: Path, root: Path) -> bool:
@@ -646,7 +631,7 @@ def _stage(layout: SessionLayout, sources: Sequence[Path]) -> _Staged:
         destination = folder / source.name
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            _link_or_copy(source, destination)
+            _copy(source, destination)
         except OSError as exc:
             failed += 1
             lines.append(f"  {source}\n      COULD NOT COLLECT: {exc}")

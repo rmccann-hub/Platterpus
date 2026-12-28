@@ -211,6 +211,18 @@ class BundleResult:
         return self.path is not None and not self.error
 
 
+def stamp_slug(stamp: str) -> str:
+    """A run's time in the cross-machine spelling: ``20261228t031320z``. Pure.
+
+    The one place it is made, for a run's folder and for its file to send, which are
+    matched by it. An ISO time's ``+00:00`` is the ``z`` it means: written out, it gave
+    a script's file the name ``…20261123t2349480000.tar.gz``, which matched no folder
+    (TASKS R510).
+    """
+    text = re.sub(r"\+00:?00$", "z", stamp.strip().lower())
+    return "".join(ch for ch in text if ch.isascii() and ch.isalnum())
+
+
 def bundle_filename(stamp: str, kind: str = "bundle") -> str:
     """The archive's name, in the cross-machine artifact spelling.
 
@@ -232,9 +244,8 @@ def bundle_filename(stamp: str, kind: str = "bundle") -> str:
     `stamp` is supplied by the caller rather than read from the clock here, so a
     test can pin the name.
     """
-    cleaned = "".join(ch for ch in stamp.lower() if ch.isascii() and ch.isalnum())
     word = "".join(ch for ch in kind if ch.isascii() and ch.isalpha()) or "bundle"
-    return f"platterpus{word}{cleaned}.tar.gz"
+    return f"platterpus{word}{stamp_slug(stamp)}.tar.gz"
 
 
 #: First bytes of the audio containers a rip folder can hold. **This is a

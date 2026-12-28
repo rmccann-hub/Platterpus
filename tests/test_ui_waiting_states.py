@@ -29,8 +29,10 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QApplication
 from test_ui_main_window import _make_window
 
+from platterpus import drive_control
 from platterpus.config import Config
 from platterpus.finish_wording import (
+    FORCE_STOP_COST,
     cancelled_folder,
     cancelled_status,
     stall_next_step,
@@ -127,6 +129,29 @@ def test_the_stall_notice_sends_the_user_to_the_button_that_is_there() -> None:
     after = stall_next_step(True)
     assert before.startswith("Press Cancel"), before
     assert "Force stop" in after and "Cancel" not in after, after
+    assert after == FORCE_STOP_COST
+
+
+def test_force_stop_says_that_finished_tracks_can_be_lost(
+    make_window: Callable[..., Any],
+) -> None:
+    """It said only that the log would be incomplete. cyanrip writes every file after
+    the album's last track, so a sudden kill can empty them all (TASKS R511)."""
+    assert "every audio file" in FORCE_STOP_COST and "finished" in FORCE_STOP_COST
+    window = make_window()
+    controls = window._rip_controls
+    assert "every audio file" in controls._force_stop_button.toolTip()
+    controls.set_rip_active(True)
+    window._rip_worker = SimpleNamespace(
+        cancel=lambda: None,
+        abandon_log_wait=lambda: None,
+        stop_signal_reach=lambda: None,
+    )
+    try:
+        window._on_rip_cancel()
+        assert FORCE_STOP_COST in window._rip_progress.current_status()
+    finally:
+        window._force_stop_timer.stop()
 
 
 # --- E2: cancelled, and where the files are ---------------------------------
@@ -169,10 +194,22 @@ def test_open_folder_opens_the_cancelled_folder_and_clears_with_the_next_rip(
     assert button.isHidden()
 
 
+def test_the_line_after_a_force_stop_does_not_promise_the_finished_tracks() -> None:
+    for folder in ("/music", None):
+        plain = cancelled_status("", folder)
+        forced = cancelled_status("", folder, forced=True)
+        assert "Tracks that finished" in plain
+        assert "Tracks that finished" not in forced and "rip the disc again" in forced
+        assert "cancelled" in forced  # the rig scripts' `expect-status cancelled`
+        assert ("/music" in forced) is (folder is not None)
+
+
+@pytest.mark.parametrize("forced", [False, True])
 def test_a_cancelled_rip_says_where_and_offers_the_folder(
     make_window: Callable[..., Any],
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    forced: bool,
 ) -> None:
     window = make_window()
     window._rip_worker = SimpleNamespace(failure_hint="")
@@ -184,6 +221,12 @@ def test_a_cancelled_rip_says_where_and_offers_the_folder(
         unknown=True,
     )
     window._rip_cancelled = True
+    if forced:
+        monkeypatch.setattr(
+            drive_control, "force_stop_drive", lambda device="", **_kw: "stopped"
+        )
+        window._on_force_stop_button()
+        window._force_stop_thread.join(10)
     statuses: list[str] = []
     real_set_status = window._rip_progress.set_status
 
@@ -195,6 +238,7 @@ def test_a_cancelled_rip_says_where_and_offers_the_folder(
     window._finish_rip(success=False, log_path="")
     assert statuses, "floor: the finish set no status"
     assert any("cancelled" in s and str(tmp_path) in s for s in statuses), statuses
+    assert any("rip the disc again" in s for s in statuses) is forced, statuses
     assert not window._rip_progress._open_cancelled_folder_button.isHidden()
     assert window._rip_progress._cancelled_folder == tmp_path
 

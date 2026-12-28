@@ -21,6 +21,7 @@ rule requires be centralized — stays here.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -303,12 +304,18 @@ def _now_iso() -> str:
 # PROCESS ran", it is None until one runs, and it is not persisted. Tests reset
 # it by remembering None.
 _LATEST_REPORT: DependencyReport | None = None
+#: Set while there is one, for a thread that waits for it (:func:`report_within`).
+_REPORT_READY: threading.Event = threading.Event()
 
 
 def remember_report(report: DependencyReport | None) -> None:
     """Record the newest probe result for later readers. Never raises."""
     global _LATEST_REPORT
     _LATEST_REPORT = report
+    if report is None:
+        _REPORT_READY.clear()
+    else:
+        _REPORT_READY.set()
 
 
 def latest_report() -> DependencyReport | None:
@@ -317,6 +324,15 @@ def latest_report() -> DependencyReport | None:
     None is a real answer — "no check has completed yet" — and is never to be
     rendered as "no dependencies".
     """
+    return _LATEST_REPORT
+
+
+def report_within(seconds: float) -> DependencyReport | None:
+    """:func:`latest_report`, waited for up to ``seconds`` when no probe has ended yet.
+
+    Never on the window's thread: it blocks.
+    """
+    _REPORT_READY.wait(max(0.0, seconds))
     return _LATEST_REPORT
 
 

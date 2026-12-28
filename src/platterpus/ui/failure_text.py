@@ -33,7 +33,8 @@ LOG_POINTER: str = (
 #: For a message that is already pointing the user at a bug report.
 BUG_REPORT_POINTER: str = (
     f"Please attach this file to a bug report — it carries the exact commands that "
-    f"ran and everything they printed:\n{LOG_PATH}"
+    f"ran and everything they printed:\n{LOG_PATH}\n"
+    "(Help → Report a problem → Open logs folder shows a copy you can attach.)"
 )
 
 #: For a *rip* failure, where a per-album report exists as well as the app log.

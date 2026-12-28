@@ -421,9 +421,7 @@ def engine(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> type[_Engine]:
     _Engine.made = []
     _Engine.hold = None
     monkeypatch.setattr(host_setup_module, "HostSetup", _Engine)
-    monkeypatch.setattr(
-        "platterpus.paths.LOG_PATH", tmp_path / "share" / "log.txt", raising=False
-    )
+    monkeypatch.setattr("platterpus.paths.TESTS_DIR", tmp_path / "share", raising=False)
     return _Engine
 
 

@@ -22,9 +22,10 @@ REPO = Path(__file__).resolve().parents[1]
 #: The real start of the app, as far as the logs: `app.main` does these in this order.
 _START = """
 import sys
-from platterpus import crash_trace, logging_setup, qt_messages
+from platterpus import crash_trace, log_copies, logging_setup, qt_messages
 logging_setup.configure_logging()
 crash_trace.watch("Platterpus 9.9.9 (build test)")
+log_copies.refresh_soon().join()
 qt_messages.install()
 from PySide6.QtCore import QCoreApplication, QThread
 app = QCoreApplication([])
@@ -209,8 +210,9 @@ def test_an_error_python_cannot_raise_is_logged(machine: _Machine) -> None:
                 raise ValueError("from the clean-up")
         Thing()
     """)
-    for text in machine.problems():
-        assert "ValueError: from the clean-up" in text
+    assert "ValueError: from the clean-up" in machine.problems()[0]
+    machine.run()  # the copy is made at the next start, when a run ended like this
+    assert "ValueError: from the clean-up" in machine.problems()[1]
 
 
 def test_a_run_still_going_is_left_alone(machine: _Machine) -> None:
@@ -241,7 +243,8 @@ def test_the_files_do_not_pile_up(machine: _Machine) -> None:
     for _ in range(3):
         machine.run()
     names = [p.name for p in machine.state.iterdir()]
-    assert sorted(n.split("-")[0] for n in names) == ["problems.txt", "run"], names
+    kinds = sorted(n.split("-")[0] for n in names)
+    assert kinds == ["log.txt", "problems.txt", "run"], names
 
 
 def test_the_crash_reaches_copy_diagnostics(tmp_path: Path) -> None:
@@ -330,7 +333,7 @@ def test_the_place_is_the_one_the_specification_names(
         str(machine.state / "problems.txt"),
         "/elsewhere/platterpus/problems.txt",
     ]
-    assert paths.PROBLEM_LOG_COPY_PATH.parent == paths.LOG_PATH.parent
+    assert paths.PROBLEM_LOG_PATH.parent == paths.LOG_PATH.parent
 
 
 # --- what looks like a freeze and is not (TASKS R483) ---------------------------------
