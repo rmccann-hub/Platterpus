@@ -71,6 +71,7 @@ from platterpus.ui.dialogs.fit_scroll_area import FitScrollArea
 from platterpus.ui.scroll_guards import append_keeping_position
 from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript import run_sizes
+from platterpus.uiscript.locked_eject import PRESSED_BUTTON
 from platterpus.uiscript.report import Outcome, RunReport, StepRecord, render
 from platterpus.uiscript.runner import ScriptRunner
 from platterpus.uiscript.script import parse
@@ -262,9 +263,7 @@ class ScriptConsoleDialog(CenteredDialog):
         # that asks for it and shown only while that step waits, so no dialog
         # ever waits for a person. Not in the button box, which shows every
         # button it lays out.
-        self._pressed_button: QPushButton = QPushButton(
-            "I &pressed the eject button", self
-        )
+        self._pressed_button: QPushButton = QPushButton(PRESSED_BUTTON, self)
         self._pressed_button.setVisible(False)
         self._pressed_button.clicked.connect(self._on_pressed)
         layout.addWidget(self._pressed_button)
@@ -451,7 +450,9 @@ class ScriptConsoleDialog(CenteredDialog):
         ]
         self._status_line.setText("\n".join(lines))
         self._status_line.setVisible(bool(lines))
-        self._pressed_button.setVisible(bool(hand))
+        button = runner.hand_button_text()
+        self._pressed_button.setText(button)
+        self._pressed_button.setVisible(bool(button))
         # R388: offered only while the disc loop waits for a disc; once clicked
         # it says so and cannot be clicked again for that disc.
         offering = runner.disc_offer_open()

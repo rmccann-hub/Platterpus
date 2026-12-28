@@ -6,8 +6,8 @@ disk change you have a different one saying waiting on me to change the disk to
 X"*). A run asks a person for two opposite things, and one line in the console
 said both the same way:
 
-* **the drive is moving by itself** (``cycle-tray``, ``eject-while-ripping``):
-  hands off; a tray pushed or a disc pulled then is a measurement spoiled;
+* **the drive is moving by itself** (``cycle-tray``, ``eject-while-ripping``,
+  ``record-search-stopped``): hands off; a tray pushed or a disc pulled then is a measurement spoiled;
 * **your turn** (``swap-disc`` waiting for a disc, ``press-eject-button``
   waiting for the drive's own button, or a drive that has gone and needs its
   cable looked at, TASKS R419): the run waits for the person, and says
@@ -23,6 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from platterpus.uiscript import search_eject
+
 if TYPE_CHECKING:
     from platterpus.uiscript.script import Step
 
@@ -32,7 +34,7 @@ YOUR_TURN: Final[str] = "your turn"
 
 #: The steps that move the tray by themselves while they run.
 TRAY_MOVING_VERBS: Final[frozenset[str]] = frozenset(
-    {"cycle-tray", "eject-while-ripping"}
+    {"cycle-tray", "eject-while-ripping", "record-search-stopped"}
 )
 
 DRIVE_MOVING_TITLE: Final[str] = "Drive test in progress: don't touch the tray"
@@ -55,11 +57,10 @@ class Notice:
 
 def drive_moving(step: Step) -> Notice:
     """The hands-off notice for a step that moves the tray by itself."""
-    what = (
-        "opening and closing the tray with the disc in"
-        if step.verb == "cycle-tray"
-        else "asking the tray to open while a rip holds it locked"
-    )
+    what = {
+        "cycle-tray": "opening and closing the tray with the disc in",
+        "record-search-stopped": "closing the tray you opened",
+    }.get(step.verb, "asking the tray to open while a rip holds it locked")
     return Notice(
         DRIVE_MOVING,
         DRIVE_MOVING_TITLE,
@@ -89,9 +90,12 @@ def disc_wanted(words: str, countdown: str, line_no: int) -> Notice:
 
 def button_wanted(prompt: str, line_no: int) -> Notice:
     """The your-turn notice for the drive's own eject button (the BY HAND press)."""
+    coming = prompt == search_eject.READY_PROMPT  # the drive first, the button later
     return Notice(
         YOUR_TURN,
-        "Your turn: press the drive's eject button once",
+        search_eject.READY_TITLE
+        if coming
+        else "Your turn: press the drive's eject button once",
         prompt,
         f"button:{line_no}",
     )

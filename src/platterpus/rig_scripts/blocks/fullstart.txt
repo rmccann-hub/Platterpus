@@ -44,9 +44,10 @@
 #                   close the tray with no disc in it: whatever is still wanted
 #                   is declined, not failed (Z21 says which disc filled what).
 #                   Then it asks for the disc you started with, back (Z17),
-#                   your last disc change, and a few minutes later X7 may ask
-#                   you to press the drive's eject button once while a rip
-#                   holds the tray locked. Then you can go: that disc runs
+#                   your last disc change, and a few minutes later it asks
+#                   you to press the drive's eject button twice: once while
+#                   cyanrip searches (X8), and once while a rip holds the tray
+#                   locked (X7). Then you can go: that disc runs
 #                   everything else alone, about eleven hours on the rig (F to
 #                   Q: the main run, about 2 to 2.5 hours on a healthy disc, 16
 #                   minutes more for K5 to K8, under 2 hours more while a round
@@ -214,7 +215,7 @@
 # disc loop (Z7, then per disc Z8 and the parts it fills: Z20 a set, Z11 to Z13
 # a disc MusicBrainz does not know, Z19 a CD-R, Z2 to Z6 with N2 to N6 a damaged
 # disc), Z21's summary, the disc you started with back (Z17, then Z14's probe)
-# and X7's eject-button press. Then that disc runs F to Q alone, cheapest first
+# and the two eject-button presses (X8, X7). Then that disc runs F to Q alone, cheapest first
 # as above, and the run ends by itself. Until R362 the swaps came after Q (R356,
 # 2026-12-14, "in one evening"); the run of 2026-12-14 reached its first by-hand
 # step after 10 h 15 min, so the disc changes fell at 4 to 5 AM. Put first, they

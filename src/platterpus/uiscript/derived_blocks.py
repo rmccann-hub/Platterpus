@@ -236,6 +236,13 @@ _LOCKED_EJECT_READY: Final[tuple[str, ...]] = (
     "no rip to lock the tray on; the run carries on at the next section",
 )
 
+#: The same before X8, whose search needs that disc too (TASKS R507).
+_SEARCH_PRESS_READY: Final[tuple[str, ...]] = (
+    "pick-release started 600",
+    f"skip-rest-if-failed {STARTED_WITH_WORDS} is not in the drive, so there is "
+    "nothing to search; the run carries on at the next section",
+)
+
 #: Before each unknown-disc rip: E's question again, holding only that rip.
 UNKNOWN_DISC_READY: Final[tuple[str, ...]] = (
     "expect-unidentified",
@@ -367,14 +374,15 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("F", "X4", (RIG_START_GATE,)),
             Cut("G", "X5"),
             Cut("G2", "X7"),  # R265: the eject under a live lock
+            Cut("G3", "X8"),  # R507: the button pressed under `cyanrip -f`
             Cut("H", "X6"),
         ),
         (("record-drive-speed start", "record-drive-speed capstart"), _PICK_STARTED),
     ),
     # The Full acceptance run's Read-speed cap since TASKS R362 (the owner's
-    # "Your turns first"): the same sections less G2 (X7), whose eject-button
-    # press needs the person, so it runs among the Full run's first, attended
-    # parts as `lockedeject`, below. X6's kernel log keeps the drive's lines
+    # "Your turns first"): the same sections less G2 and G3 (X7 and X8), whose
+    # eject-button presses need the person, so they run among the Full run's
+    # first, attended parts as `lockedeject`, below. X6's kernel log keeps the drive's lines
     # since the run began, so it still covers X7's moment, hours earlier.
     Derived(
         "drivecapunattended",
@@ -398,11 +406,17 @@ DERIVED: Final[tuple[Derived, ...]] = (
     # section if it is not. Its one probe runs under Z17's `cyanrip-timeout
     # 300`, as U's do; X1's 900 is not asked for, or the reference-disc part
     # after it would start from 900 instead of the runner's own 300.
+    # X8 (TASKS R507) is cut BEFORE X7, though it follows it in the file: X8 is
+    # over in two minutes, while X7's rip reads on after its press for up to an
+    # hour, which nobody should have to wait out to press a second time.
     Derived(
         "lockedeject",
         "drivecap.txt",
         "Read-speed cap",
-        (Cut("G2", "X7", _LOCKED_EJECT_READY),),
+        (
+            Cut("G3", "X8", _SEARCH_PRESS_READY),
+            Cut("G2", "X7", _LOCKED_EJECT_READY),
+        ),
         (_PICK_STARTED,),
     ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).

@@ -1574,7 +1574,7 @@ opens?* If the honest answer is "whatever happened to be running", it is `open()
 
 **And the companion question: is anybody there to answer it?** An unattended
 `--run-script` session drives this same GUI, from under ten minutes (*Quick
-acceptance*) to about 5 to 17 hours (*Full acceptance* by estimate; 11½ to 12½ measured on one disc alone, 18 h 40 min with every kind of disc on 2026-12-25 to 26), much of it with nobody watching,
+acceptance*) to about 5 to 18 hours (*Full acceptance* by estimate; 11½ to 12½ measured on one disc alone, 18 h 40 min with every kind of disc on 2026-12-25 to 26), much of it with nobody watching,
 so anything that can raise a dialog must stand down for it — `app.py` does not arm
 the automatic ripper check when a script is in play. A modal in an unattended run
 does not merely annoy: it blocks the batch, and if answered it can change the

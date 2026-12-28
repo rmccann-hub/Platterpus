@@ -88,8 +88,11 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # c5c7b0c7…; before R267's comments, a619549b….
     # 2026-12-28 (TASKS R473): drivecap's request to close the console also says to
     # leave the app open and the disc in; one `log` line, no step. Was 30ac8e3d….
-    "drivecap.txt": "ecb4d6d14766cc8958770848b5019b72c92834208b92958868766e3775f3392c",
-    "drivespeed.txt": "2f087e7bcfdfc2dab2e9845719abfd2e093620b2a471df4bd443f4a3251579c5",
+    # 2026-12-28 (TASKS R507): drivecap's G3, the button pressed while cyanrip
+    # searches (was ecb4d6d1…), and drivespeed's `record-speed-at-exit` after the
+    # first rip at each set speed (was 2f087e7b…).
+    "drivecap.txt": "06d7422dfb2d12af100da02c78fb27e2e26386457b3e09f5489668e0d9aafe62",
+    "drivespeed.txt": "e45a573415437fd594dc8b098f910decd4fd063c9ef026d71374125f981531d4",
     "drivemode.txt": "3e51d3dc392488705c8f2da44963a44bc5d8c9bbbf2855f4d80c4baee5eeeeb4",
     "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",
     "overreadprobe.txt": "4068ead4cbf583dcc7c3bb34a94cbccfb279b6aa06526730f8b527ee0f34de36",
@@ -293,7 +296,8 @@ def test_your_turns_come_first_and_the_run_ends_by_itself_at_q() -> None:
 
     Every section that needs the person comes straight after the opening (A to
     E2, U and U3): the disc loop (Z7) and its summary (Z21), the disc the run
-    started with back (Z17, the one return), Z14's probe and X7's press. Then
+    started with back (Z17, the one return), Z14's probe and the two presses of
+    the drive's button (X8, X7). Then
     that disc runs from F, and the run's LAST section is Q, which needs nobody.
     Read from the shipped file, by section letter and by step.
     """
@@ -306,7 +310,8 @@ def test_your_turns_come_first_and_the_run_ends_by_itself_at_q() -> None:
         "Z21",  # which disc filled which need, which were declined
         "Z17",  # the disc the run started with, back: the one return
         "Z14",  # the fork's A, with no disc change of its own since R388
-        "X7",  # the eject-button press, a few minutes after
+        "X8",  # the button pressed while cyanrip searches (R507), over in minutes
+        "X7",  # the button pressed under a rip, which reads on for up to an hour
     ]
     assert sections[-1] == "Q", "the run ends by itself, at Q"
     assert "Z9" not in sections, "closing the console ends a run: not Full's"
@@ -315,9 +320,15 @@ def test_your_turns_come_first_and_the_run_ends_by_itself_at_q() -> None:
         letter: next(
             i for i, s in enumerate(steps) if s.source.startswith(f"log --- {letter}.")
         )
-        for letter in ("U3", "Z7", "Z17", "X7", "F")
+        for letter in ("U3", "Z7", "Z17", "X8", "X7", "F")
     }
-    asks = ("swap-disc", "next-disc", "press-eject-button")
+    asks = (
+        "swap-disc",
+        "next-disc",
+        "press-eject-button",
+        "ready-to-press",
+        "press-eject-in-search",
+    )
     by_hand = [i for i, s in enumerate(steps) if s.verb in asks]
     assert by_hand and min(by_hand) > at["U3"] and max(by_hand) < at["F"], (
         "a step that needs the person is outside the run's first part"
@@ -332,6 +343,21 @@ def test_your_turns_come_first_and_the_run_ends_by_itself_at_q() -> None:
     assert "the disc you started with" in swaps[0].joined()
     presses = [i for i in by_hand if steps[i].verb == "press-eject-button"]
     assert len(presses) == 1 and at["X7"] < presses[0], "X7's press, after Z17"
+    # X8 comes to its press by asking the person over first, and is over before
+    # X7 starts its rip.
+    in_search = [i for i in by_hand if steps[i].verb == "press-eject-in-search"]
+    ready = [i for i in by_hand if steps[i].verb == "ready-to-press"]
+    assert len(in_search) == len(ready) == 1
+    assert at["X8"] < ready[0] < in_search[0] < at["X7"]
+    x8 = [s.verb for s in _section_steps("X8")]
+    assert x8[1:] == [
+        "pick-release",
+        "skip-rest-if-failed",
+        "ready-to-press",
+        "press-eject-in-search",
+        "record-search-stopped",
+        "pick-release",
+    ], x8
     # X7 runs hours before the rest of Read-speed cap, so it asks for the disc
     # the run started with itself before its rip, holding only itself if not.
     x7 = [(s.verb, s.joined()) for s in _section_steps("X7")]

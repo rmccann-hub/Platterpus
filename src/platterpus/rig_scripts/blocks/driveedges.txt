@@ -28,9 +28,11 @@ if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's ow
 cyanrip-timeout 1800
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 1 -l 3 -D despeedone1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedone1 despeedone1
+record-speed-at-exit
 record-drive-speed speedone
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -S 40 -l 3 -D despeedforty1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedforty1 despeedforty1
+record-speed-at-exit
 record-drive-speed speedforty
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 3 -D despeedunset1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedunset1 despeedunset1

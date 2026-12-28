@@ -44,7 +44,9 @@ once by ``eject``'s CD-ROM request alone (the kernel is expected to refuse it
 while the drive is open), and the second asks a person to press the drive's own
 button, which is what the lock guards; ``cycle-tray`` still refuses under a rip.
 Neither fails, and a tray that opens is closed again once the rip ends
-(``uiscript/locked_eject_verbs.py``).
+(``uiscript/locked_eject_verbs.py``). ``press-eject-in-search`` asks for the same
+press while ``cyanrip -f`` reads and nothing locks the tray (TASKS R507,
+``uiscript/search_eject.py``); what opens it is the person's hand, not a step.
 
 **There is no escape hatch, on purpose.** ``eval`` and ``call`` (arbitrary Python
 against the window) were reserved here from the start, with a separate "allow the
@@ -1091,6 +1093,34 @@ _VERB_LIST: tuple[Verb, ...] = (
         "nobody pressing is 'not measured' (info, never fails)",
     ),
     Verb(
+        "ready-to-press",
+        0,
+        1,
+        "ready-to-press [seconds] — before press-eject-in-search: ask the person, in "
+        "the console, to come to the drive and say so within the time box (default "
+        "180, 10 to 600); a build that would search an empty drive asks nobody "
+        "(info, never fails)",
+    ),
+    Verb(
+        "press-eject-in-search",
+        0,
+        0,
+        "press-eject-in-search — where ready-to-press found somebody at the drive: "
+        "run `cyanrip -N -d (device) -f` and, once it reads a track, show the words "
+        "to press the drive's own eject button; it is recorded as any cyanrip step "
+        "is. With nobody there no search runs, and it is 'not measured' (info)",
+    ),
+    Verb(
+        "record-search-stopped",
+        0,
+        0,
+        "record-search-stopped — how that search ended: on the disc going and exit "
+        "74, as `.42` should; to its end, where nobody pressed ('not measured'); a "
+        "tray found open is closed and its disc waited for. Fails only where cyanrip "
+        "said the disc had gone and exited with anything else, or the search read on "
+        "from an open drive until it was killed",
+    ),
+    Verb(
         "swap-disc",
         1,
         None,
@@ -1199,6 +1229,14 @@ _VERB_LIST: tuple[Verb, ...] = (
         "record-drive-speed <label> — the drive's read-speed cap from the -j record "
         "the cyanrip step before wrote, with this boot, the disc and the SATA "
         "link (info)",
+    ),
+    Verb(
+        "record-speed-at-exit",
+        0,
+        0,
+        "record-speed-at-exit — what the cyanrip step before, a rip with -S, said "
+        "came of asking for the drive's best speed again when it finished (`.42`'s "
+        "`Speed at exit:` line); a build without the line is 'not measured' (info)",
     ),
     Verb(
         "compare-drive-speed",

@@ -128,6 +128,9 @@ text is taken verbatim as one value.
 | `cycle-tray` | 0–2 | ready | cycle-tray [times] [held-is-measured] — open and close the tray with the disc in and wait for the disc, 1 to 5 times (default 1); fails if the tray will not move, except that with held-is-measured a tray that will not open is recorded as a measurement (after a SIGKILLed --lock-tray rip) |
 | `eject-while-ripping` | 0 | ready | eject-while-ripping — once, while a rip this script started reads with --lock-tray on a build that lists it, and only once that rip's own Tray lock: row says held (waited for up to 300 s): ask the tray to open (eject's CD-ROM request only), and say whether the tray moved and how the rip ended; a tray that opened is closed after it (info, never fails; a lock not held, or anything else, is 'not measured') |
 | `press-eject-button` | 0–1 | ready | press-eject-button [seconds] — under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved, and what the rip's own record shows of the tray and the lock; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails) |
+| `ready-to-press` | 0–1 | ready | ready-to-press [seconds] — before press-eject-in-search: ask the person, in the console, to come to the drive and say so within the time box (default 180, 10 to 600); a build that would search an empty drive asks nobody (info, never fails) |
+| `press-eject-in-search` | 0 | ready | press-eject-in-search — where ready-to-press found somebody at the drive: run `cyanrip -N -d (device) -f` and, once it reads a track, show the words to press the drive's own eject button; it is recorded as any cyanrip step is. With nobody there no search runs, and it is 'not measured' (info) |
+| `record-search-stopped` | 0 | ready | record-search-stopped — how that search ended: on the disc going and exit 74, as `.42` should; to its end, where nobody pressed ('not measured'); a tray found open is closed and its disc waited for. Fails only where cyanrip said the disc had gone and exited with anything else, or the search read on from an open drive until it was killed |
 | `swap-disc` | 1+ (rest of line) | ready | swap-disc [minutes] [until-none | optional | back | again] <which disc, in words> — open the tray, say in the console which disc to put in, and wait (default 240 minutes, at most 1440) for the drive to read a disc other than the one taken out; fails when none comes, and every step to the next swap-disc is then prevented. With until-none (a census) it may instead end the census: the tray closed empty, a disc this run already read put back, or no new disc in time; the rest of its run-block is then not run. With optional it ends the same ways and the rest of its run-block (outside one, its section) is declined, not failed. A disc already read that ends either has its release picker or unknown-album offer closed with Cancel, said in the row. With back it asks for the disc the run began with, passes at once if that disc is in, and only that disc ends the wait. With again it asks, the same way, for the last disc a census counted in this run (the fork's A); with none counted, the rest of its section is declined |
 | `start-disc` | 0 | ready | start-disc — after the disc is read and identified: record it as the disc the run started with, and pass when the run can start on it (MusicBrainz knows it, at least 5 tracks), saying whether it is one of this rig's own discs; fails otherwise. Its release is what `pick-release started` picks again |
 | `next-disc` | 0–1 | ready | next-disc [minutes] — the disc loop's ask: say in plain words what the run still wants, open the tray and take any disc this run has not read (default 240 minutes, at most 1440), then ready it to rip (a release picker answered with the release of the disc before it if offered, else its first row; the unknown-album offer accepted). The tray closed empty, a disc already read put back, or no new disc in time ends the loop: the rest of its run-block is not run and every optional need still open is declined, not failed; a disc put back has its picker answered with the release this run read for it (else Cancel) and its unknown-album offer closed with Cancel, said in the row. While it waits the console offers 'This disc is damaged' |
@@ -138,6 +141,7 @@ text is taken verbatim as one value.
 | `expect-disc-set` | 0 | ready | expect-disc-set — after a set disc's rip: its FLAC's DISCNUMBER is its position in the release, its total the release's disc count, and it has an ALBUM tag; on the second disc of a pair, also that the two numbers differ and the album names agree (waits for the report) |
 | `skip-rest-if-failed` | 0+ (rest of line) | ready | skip-rest-if-failed [reason] — if a step in this section has failed, the rest of the SECTION is prevented and the run carries on at the next one (abort-if-failed's smaller sibling, for a block inside a long run) |
 | `record-drive-speed` | 1 | ready | record-drive-speed <label> — the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info) |
+| `record-speed-at-exit` | 0 | ready | record-speed-at-exit — what the cyanrip step before, a rip with -S, said came of asking for the drive's best speed again when it finished (`.42`'s `Speed at exit:` line); a build without the line is 'not measured' (info) |
 | `compare-drive-speed` | 0 | ready | compare-drive-speed — where the drive's read-speed cap changed: in this run after a named step, or since the last run (fails if read under twice) |
 | `record-drive-declared` | 1 | ready | record-drive-declared <label> — what the drive declares in the -j record the cyanrip step before wrote: its firmware revision, features and mode pages, with its read retry count, read cache switch, spin-down and standby timers, tray lock and read speed (info) |
 | `compare-drive-declared` | 2 | ready | compare-drive-declared <before> <after> — what the drive declares that changed between two record-drive-declared labels, by feature and by mode page byte; `first` is this run's earliest other reading (info; fails if either was not read) |
@@ -1094,6 +1098,30 @@ found nothing wrong*.
       "help": "press-eject-button [seconds] \u2014 under the same locked rip, once its Tray lock: row says held: ask the person, in the console, to press the drive's own eject button once within the time box (default 120, 10 to 600), then wait for the rip and say whether the tray moved, and what the rip's own record shows of the tray and the lock; a lock not held asks nobody, and nobody pressing is 'not measured' (info, never fails)"
     },
     {
+      "name": "ready-to-press",
+      "min_args": 0,
+      "max_args": 1,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "ready-to-press [seconds] \u2014 before press-eject-in-search: ask the person, in the console, to come to the drive and say so within the time box (default 180, 10 to 600); a build that would search an empty drive asks nobody (info, never fails)"
+    },
+    {
+      "name": "press-eject-in-search",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "press-eject-in-search \u2014 where ready-to-press found somebody at the drive: run `cyanrip -N -d (device) -f` and, once it reads a track, show the words to press the drive's own eject button; it is recorded as any cyanrip step is. With nobody there no search runs, and it is 'not measured' (info)"
+    },
+    {
+      "name": "record-search-stopped",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-search-stopped \u2014 how that search ended: on the disc going and exit 74, as `.42` should; to its end, where nobody pressed ('not measured'); a tray found open is closed and its disc waited for. Fails only where cyanrip said the disc had gone and exited with anything else, or the search read on from an open drive until it was killed"
+    },
+    {
       "name": "swap-disc",
       "min_args": 1,
       "max_args": null,
@@ -1172,6 +1200,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "record-drive-speed <label> \u2014 the drive's read-speed cap from the -j record the cyanrip step before wrote, with this boot, the disc and the SATA link (info)"
+    },
+    {
+      "name": "record-speed-at-exit",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-speed-at-exit \u2014 what the cyanrip step before, a rip with -S, said came of asking for the drive's best speed again when it finished (`.42`'s `Speed at exit:` line); a build without the line is 'not measured' (info)"
     },
     {
       "name": "compare-drive-speed",

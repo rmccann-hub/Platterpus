@@ -39,6 +39,7 @@ if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's ow
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedfour1 dsspeedfour1
+record-speed-at-exit
 record-drive-speed speedfour
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 4 -l 3 -D dsspeedfour2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
@@ -67,6 +68,7 @@ if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's ow
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour1 (consumer) (diagnostics) (read-c2)
 expect-exit 0
 record-accuracy speedtwentyfour1 dsspeedtwentyfour1
+record-speed-at-exit
 record-drive-speed speedtwentyfour
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 24 -l 3 -D dsspeedtwentyfour2 (consumer) (diagnostics) (read-c2)
 expect-exit 0
@@ -109,6 +111,7 @@ run-size full
 if-disc is pNtImOkdBm9RMBIalzx0w9cfsYY- it reads tracks 3 and 5 of this rig's own start disc, which this rig's drive reads oddly (the fork's open drive rows)
 cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 --cache-probe -S 48 -l 3 -D dsspeedfortyeight1 (consumer) (diagnostics) (read-c2)
 record-accuracy speedfortyeight1 dsspeedfortyeight1
+record-speed-at-exit
 record-drive-speed speedfortyeight
 cyanrip -N -d (device) -I --read-vendor-settings (consumer) (diagnostics)
 record-drive-speed afterspeedfortyeight

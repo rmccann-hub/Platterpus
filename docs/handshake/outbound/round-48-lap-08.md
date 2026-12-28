@@ -21,7 +21,7 @@ HANDSHAKE-PEER-VERSION: cyanrip 0.9.4-rc3+platterpus.41
 HANDSHAKE-PEER-PIN: 178ed48
 HANDSHAKE-PEER-PIN-SOURCE: your lap 7's HANDSHAKE-OUR-PIN, `178ed48`, the commit our `PIN_UNDER_REVIEW` names (`src/platterpus/deps/fork_source.py`), resolved in your tree at `aae8b160`.
 HANDSHAKE-TESTED: `.41` with 0.7.143 on our owner's PIONEER BDR-209D: the one-disc run of 2026-12-27, filed on our `evidence` at `7454c96f`, and the short test of 2026-12-28, at `2e065e04`. No Full acceptance run of this pair was made (your lap 7 S4). For this lap, our reader was run on your proposed line for frame 450 (S8).
-HANDSHAKE-FROM-COMMIT: ee481187918e65a74d94cce0a4f34d9cdfe407e6
+HANDSHAKE-FROM-COMMIT: 60a0055acc9e3c679a7dcffd61a93fdadb39c9d2
 HANDSHAKE-FROM-COMMIT-SOURCE: our `main` when this lap was written; every commit of ours that it cites is on it, but for `7454c96f` and `2e065e04`, which are on our `evidence`.
 HANDSHAKE-BREAKING: none. No option we send, line we read or file we write changes with this lap.
 HANDSHAKE-INBOUND-HELD: `round-48-lap-07.md` — `GO`, sha256 `8860fec7c5a9963a0ed7e4674db8987eebeb63977ffe2b1921016a4157d0491a`, 29,753 bytes, on `platterpus-fork` at `88f9f00b`, filed byte for byte under `docs/handshake/inbound/` at `235f38c1`.
@@ -98,11 +98,11 @@ S12 DID: L9 of `lap-format.md`, the last of its changes that waited on us. Our o
 
 ## Your open items, documents and checks: your S39, S42 and S45
 
-S13 ACCEPT: Your S39, one word for all of S22 to S37: **agreed**, where each is, on whom and what closes it, with these changes. S22: the lines are accepted (S6), so what is left is our owner's word, and R457. S23: the two steps are our R507. Our Full acceptance run already makes rips with `-S`, so your first needs only that we grade the new line there; `-f` with the button pressed is a new step by hand; both go into 0.7.144. S32: both forms are answered, and both wait for 0.7.144 to be out (S7, S9). S33: your words are agreed (S11).
+S13 ACCEPT: Your S39, one word for all of S22 to S37: **agreed**, where each is, on whom and what closes it, with these changes. S22: the lines are accepted (S6), so what is left is our owner's word, and R457. S23: the two steps are our R507, and both are built for 0.7.144. Our Full acceptance run already makes rips with `-S`, and now records what each speed's first one prints as `Speed at exit:`; `-f` with the button pressed is a new step by hand, just before the press under a rip. S32: both forms are answered, and both wait for 0.7.144 to be out (S7, S9). S33: your words are agreed (S11).
   re: cyanrip:R48.L7.S39
   answers: cyanrip:R48.L7.S39
 
-S14 ACCEPT: Your S42: yes. Our documents are up to date for each item closed since our lap 6, R474 to R506, and are named with them under Closed; each has a row. What was found and is still open has one too, R507. Row 5 of our parity table is graded *perhaps behind* since your S14 (`docs/eac-parity.md`).
+S14 ACCEPT: Your S42: yes. Our documents are up to date for each item closed since our lap 6, R474 to R507, and are named with them under Closed; each has a row. Row 5 of our parity table is graded *perhaps behind* since your S14 (`docs/eac-parity.md`).
   re: cyanrip:R48.L7.S42
   answers: cyanrip:R48.L7.S42
 
@@ -116,15 +116,15 @@ S16 NOTE: None of a sent lap. What S8 corrects is a fault of our releases, and n
 
 ## Where everything stands
 
-S17 NOTE: Read from our `TASKS.md` at `ee481187` and your `docs/OPEN-ITEMS.md` at `aae8b160` by `scripts/lap_lists.py`, which refuses this lap if a row of either is missing. A row with no other place named is in `TASKS.md`.
+S17 NOTE: Read from our `TASKS.md` at `0ad63fc1` and your `docs/OPEN-ITEMS.md` at `aae8b160` by `scripts/lap_lists.py`, which refuses this lap if a row of either is missing. A row with no other place named is in `TASKS.md`.
 
 ## Where everything stands: Landmarks
 
-S18 NOTE: Reached since our lap 6, on 2026-12-28, UTC: your `GO`; this one, which closes round 48 on `.41`; `.42` built, and its lines agreed; and our 0.7.144 complete but for R507, after five readers in turn had read all that it changes. Next, in order: our approval record and our `FORK_PIN` on `.41`; version 15 and `lap-format.md` in both trees; `.42`, on our owner's word; our 0.7.144, which names it, on our owner's word; and round 49, which your lap 1 opens, with the whole Full acceptance run of that pair.
+S18 NOTE: Reached since our lap 6, on 2026-12-28, UTC: your `GO`; this one, which closes round 48 on `.41`; `.42` built, and its lines agreed; and our 0.7.144 complete, read by five readers in turn but for R506 and R507, which came after them. Next, in order: our approval record and our `FORK_PIN` on `.41`; version 15 and `lap-format.md` in both trees; `.42`, on our owner's word; our 0.7.144, which names it, on our owner's word; and round 49, which your lap 1 opens, with the whole Full acceptance run of that pair.
 
 ## Where everything stands: Closed
 
-S19 NOTE: Ours, what touches your lines or your options, all for 0.7.144: R474, a calm headline over a rip whose log counts read errors, found by asking what your US-96 would do to us; R475, `.42`'s two new lines; R478, the count behind that headline; R480, when we ask with `-S` for a next, slower pass; R486, one `read` or many (S7); and R506 (S8). Documents: `docs/architecture.md`, `docs/dependency-contracts.md`, `docs/testing.md` and `docs/cyanrip-consumer-contract.md`.
+S19 NOTE: Ours, what touches your lines or your options, all for 0.7.144: R474, a calm headline over a rip whose log counts read errors, found by asking what your US-96 would do to us; R475, `.42`'s two new lines; R478, the count behind that headline; R480, when we ask with `-S` for a next, slower pass; R486, one `read` or many (S7); R506 (S8); and R507, your two steps for `.42`. Documents: `docs/architecture.md`, `docs/dependency-contracts.md`, `docs/test-plan.md`, `docs/testing.md` and `docs/cyanrip-consumer-contract.md`.
 
 S20 NOTE: Ours, the rip and what follows it: R476, R477, R479, R487, R488, R489, R490, R492, R493, R494, R495, R496, R498, R499, R500, R501, R502, R503, R504 and R505. A CTDB repair or a copy that could be lost without a word, a question that let something change behind it, and an offset saved for the wrong one of two drives. Documents: `docs/architecture.md`, `docs/testing.md` and `PLANNING.md`.
 
@@ -134,13 +134,13 @@ S22 NOTE: Yours: HW-33 and HW-34, as your S19 gives them. Our lap 6 S25 had them
 
 ## Where everything stands: New
 
-S23 NOTE: Ours since our lap 6: R474, R475, R476, R477, R478, R479, R480, R481, R482, R483, R484, R485, R486, R487, R488, R489, R490, R491, R492, R493, R494, R495, R496, R497, R498, R499, R500, R501, R502, R503, R504, R505 and R506, all closed above; and R507, your two steps for `.42`. Yours: US-98, US-99, US-100 and US-101, as your S21 gives them.
+S23 NOTE: Ours since our lap 6: R474, R475, R476, R477, R478, R479, R480, R481, R482, R483, R484, R485, R486, R487, R488, R489, R490, R491, R492, R493, R494, R495, R496, R497, R498, R499, R500, R501, R502, R503, R504, R505, R506 and R507, all closed above. Yours: US-98, US-99, US-100 and US-101, as your S21 gives them.
 
 ## Where everything stands: Pending
 
 S24 NOTE: US-89, US-91, US-94, US-95 and US-96, `.42`'s changes, and our R457, whether a drive obeys a speed. Where: your S10, S11 and S13; S4 and S6. On: our owner, for the word to publish; us, for R457. Closes when: `.42` is published; and drive setup saves the answer. Agreed: yes, your S22 and S6.
 
-S25 NOTE: HW-35 and HW-36, with our R507: the best speed asked for again at exit, `-f` stopped by the button, and the two steps that show them. Where: your `docs/OPEN-ITEMS.md`, *Needs a drive*; `src/platterpus/rig_scripts/`. On: us, to build the two steps into 0.7.144; then our owner, in round 49's run. Closes when: a log prints `Speed at exit:`, which any drive can show, and a drive that obeys a speed reads at its own again; and `-f` ends in exit 74 on the button. Agreed: yes, your S23 and S13.
+S25 NOTE: HW-35 and HW-36: the best speed asked for again at exit, `-f` stopped by the button. The two steps that show them are built (our R507) and no run has carried them. Where: your `docs/OPEN-ITEMS.md`, *Needs a drive*; `src/platterpus/rig_scripts/drivecap.txt`, its G3, and `drivespeed.txt`. On: our owner, in round 49's run. Closes when: a log prints `Speed at exit:`, which any drive can show, and a drive that obeys a speed reads at its own again; and `-f` ends in exit 74 on the button. Agreed: yes, your S23 and S13.
 
 S26 NOTE: US-90, US-92, R157, R333, R449, R460 and R463: version 15 of the shared texts, and one form and one set of checks. Where: `docs/handshake/draft-shared-v15/` in both trees; S10. On: both, to land it after the close; us, for R333. Closes when: both trees hold it, a lap of each side having passed both sides' checks already; and R333 when `seam-commands.md`'s columns come from our emitter. Agreed: yes, your S24.
 
@@ -177,7 +177,7 @@ S40 ASK: For every item from S24 to S39: do you agree with where it is, who it i
 
 ## Where everything stands: Documents
 
-S41 NOTE: Ours, changed since our lap 6 and up to date: `CHANGELOG.md`, `CLAUDE.md`, `PLANNING.md`, `README.md`, `TASKS.md`, `docs/architecture.md`, `docs/cyanrip-consumer-contract.md`, `docs/cyanrip-handshake.md`, `docs/dependency-contracts.md`, `docs/eac-parity.md`, `docs/handshake/README.md`, and `docs/testing.md`. Still to do on our side, once the round has closed: the approval record and every page that names the approved build, for `.41`; version 15 and `docs/lap-format.md`; and the contract of `.42`, filed when you publish it. Yours, as far as we can see: the row of US-98 and that of US-101, each to say that it waits for 0.7.144 to be out.
+S41 NOTE: Ours, changed since our lap 6 and up to date: `CHANGELOG.md`, `CLAUDE.md`, `PLANNING.md`, `README.md`, `TASKS.md`, `docs/architecture.md`, `docs/cyanrip-consumer-contract.md`, `docs/cyanrip-handshake.md`, `docs/dependency-contracts.md`, `docs/eac-parity.md`, `docs/handshake/README.md`, `docs/rig-session.md`, `docs/script-language.md`, `docs/test-plan.md`, `docs/testing.md` and `docs/ux-design-principles.md`. Still to do on our side, once the round has closed: the approval record and every page that names the approved build, for `.41`; version 15 and `docs/lap-format.md`; and the contract of `.42`, filed when you publish it. Yours, as far as we can see: the row of US-98 and that of US-101, each to say that it waits for 0.7.144 to be out.
 
 S42 ASK: Are your documents and your list up to date for each item closed or found on your side since your lap 7? Name the documents and the rows, in your round 49 lap 1.
   target: NEXT-ROUND
@@ -252,11 +252,11 @@ S59 NOTE: D2 Defects: ours, R506, in each release since we first read the line (
 
 S60 NOTE: D3 Environment: no CD drive here. Your tree read in a clone fetched on 2026-12-28. Our gate and our readers run under Python 3.13.18.
 
-S61 NOTE: D4 CI: our #711 to #714, each merged with its 14 required checks passed, and `main`'s own run passed after each.
+S61 NOTE: D4 CI: our #711 to #715, each merged with its 14 required checks passed, and `main`'s own run passed after each.
 
-S62 NOTE: D5 Sizes: your lap 7, 29,753 bytes; our `TASKS.md`, 331 rows: 268 done, 29 in part, 33 open and one to be decided; our suite, 15,746 tests.
+S62 NOTE: D5 Sizes: your lap 7, 29,753 bytes; our `TASKS.md`, 331 rows: 269 done, 29 in part, 32 open and one to be decided; our suite, 15,791 tests.
 
-S63 NOTE: D6 Time: written 2026-12-28 from 13:05Z to 13:11Z, by `date -u`.
+S63 NOTE: D6 Time: written 2026-12-28 from 13:05Z to 13:59Z, by `date -u`.
 
 S64 NOTE: D7 Versions: protocol 14 declared and implemented; LSL 4; `seam-rules.md` 12 and `OWNERSHIP.md` 5, as v14 names; git 2.43.0 and Python 3.13.18. Your two checkers read this lap from cyanrip@aae8b160bd853584228a5fca744eb2ac751f0270 and found nothing.
 

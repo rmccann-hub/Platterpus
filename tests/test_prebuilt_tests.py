@@ -276,14 +276,20 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # Re-pinned 2026-12-26 (TASKS R442): the closing lines of all five name the one
     # folder, `~/Downloads/output-platterpus/bundles/`; no step changed. Were
     # a4542a9f…, e71d10d6…, d039b9ed…, 43d38b7d… and 31dcb7a4….
+    # Re-pinned 2026-12-28 (TASKS R507): X8, the button pressed while cyanrip
+    # searches (8 steps in Full, before X7; 6 in the one-disc file, whose disc never
+    # changes), and `record-speed-at-exit` after the first rip at each set speed (5
+    # in both, 2 in anydrive.txt); in Full, Z17's words for the two presses. Were
+    # e6a368b9…, 1251, 2720 expanded; the one-disc file e156bfd6…, 1239;
+    # anydrive.txt 601fd6b1…, 107, 166 expanded.
     "fullacceptance.txt": (
-        "e6a368b95fcbca6e90f8d78d9271de7f7e4bd3610ff314da219d9de4cd8802ef",
-        1251,
+        "ef4dd4cc94a403bccc29f12c594ea6500a42bb96634c15086bb35593e8c68b8d",
+        1264,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "e156bfd649f222c8c82b086fb5b15637493d15001a8d8caac3e15248717f240b",
-        1239,
+        "f264c81b87259743870dee25a533f97d0d59862eddb3792ccce2dc7ad36a6f06",
+        1250,
     ),
     "quickcheck.txt": (
         "2c9d61e4ee67dfb1d2a022d53c49935720f55d413504b50a87980863fdd9a528",
@@ -297,12 +303,12 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # TASKS R137, part 2 (2026-12-16): the Any drive test, for any drive and any
     # disc AccurateRip knows: its opening, three setup blocks, U and U3, the
     # Drive setup check, track 1 with and without a set speed, three whole-disc
-    # rips compared (one `run-block`, 166 steps once expanded), U2 and its end.
+    # rips compared (one `run-block`, 168 steps once expanded), U2 and its end.
     # Re-pinned the same day: its track-1 rips send no `(read-c2)`, which goes
     # only where a handshake round named it (test_round44_drive_scripts.py).
     "anydrive.txt": (
-        "601fd6b108512a5ea2e84bf2906842a746b3c4d3b278d128946572beca2f4493",
-        107,
+        "7beceeff85ce23ec20317def1b52019c821b06074d3730c37f8b8fcdf6ebb64e",
+        109,
     ),
 }
 
@@ -321,12 +327,12 @@ def test_the_full_run_has_its_blocks_in_order() -> None:
         "drivespeedstart",
         # TASKS R362 (the owner, 2026-12-16, "Your turns first"): every part that
         # needs the person, straight after the opening, in their first hour or
-        # two; X7's press last, a few minutes after the disc the run started with
+        # two; X8's and X7's presses last, minutes after the disc the run started with
         # is back. Then that disc alone, and the run ends by itself at Q.
         # TASKS R388 (2026-12-19): the swaps are one disc loop, any order.
         "discsasked",  # Z7 (the loop, Z8 and each disc's parts) and Z21
         "referenceback",  # Z17, the one return, and Z14's probe
-        "lockedeject",  # X7, cut alone
+        "lockedeject",  # X8 and X7, cut alone
         "wholedisc",
         "overwrite",
         "cancelrecovery",
@@ -510,10 +516,10 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 2720),
+        ("full", "fullacceptance.txt", 2733),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
-        ("anydrive", "anydrive.txt", 166),
+        ("anydrive", "anydrive.txt", 168),
     ],
 )
 def test_full_and_quick_expand_to_their_files_byte_for_byte(

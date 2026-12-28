@@ -116,6 +116,8 @@ PRESS_MAX_S: Final[int] = 600
 #: ``EBUSY``'s "Device or resource busy", or util-linux's own "in use".
 _KERNEL_BUSY: Final[re.Pattern[str]] = re.compile(r"\bbusy\b|\bin use\b", re.I)
 
+#: The console's own button, clicked once the drive's has been pressed.
+PRESSED_BUTTON: Final[str] = "I &pressed the eject button"
 #: What the console shows the person while ``press-eject-button`` waits.
 PRESS_PROMPT: Final[str] = (
     ">>> BY HAND, NOW: press the eject button on the FRONT OF THE DRIVE once. A rip "

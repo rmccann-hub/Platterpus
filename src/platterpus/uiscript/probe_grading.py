@@ -1,6 +1,6 @@
 """The acceptance script's graders for the rig, not for a rip.
 
-Two questions a run asks of its surroundings rather than of what a rip left:
+Three questions a run asks of its surroundings rather than of what a rip left:
 
 * **Is this the newest pair?** Round 30's D3, agreed with the cyanrip fork and
   ruled by our operator (option A): a run tests only the newest pair, so section
@@ -12,6 +12,9 @@ Two questions a run asks of its surroundings rather than of what a rip left:
 * **What offset does cyanrip itself find?** The fork's round 30 lap 3 S24: this
   rig's drive has ground truth, +667, and nothing had ever run ``cyanrip -f``,
   cyanrip's own offset finder, against it.
+* **Did cyanrip ask for the drive's best speed again?** From ``.42`` a rip that sent
+  ``-S`` says so in one line, ``Speed at exit:`` (the fork's round 48 lap 7 S23, its
+  HW-35). Words only: any value is what the drive did, and none is a fault.
 
 Pure and Qt-free, like :mod:`platterpus.uiscript.artifact_grading`, whose
 :class:`~platterpus.uiscript.artifact_grading.Grade` they return. The network
@@ -21,6 +24,7 @@ the reads returned. Nothing here raises.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Final
 
 from platterpus.deps.fork_source import same_commit
@@ -36,6 +40,10 @@ from platterpus.parsers.cyanrip_offset_search import (
 )
 from platterpus.parsers.cyanrip_offset_search import (
     parse_found_offset as parse_found_offset,
+)
+from platterpus.parsers.cyanrip_run_notes import (
+    SPEED_AT_EXIT_LINE,
+    read_speed_at_exit,
 )
 from platterpus.uiscript.artifact_grading import Grade
 from platterpus.update_check import ReleaseInfo, is_newer
@@ -153,3 +161,35 @@ def grade_found_offset(found: FoundOffset, expected: int | None) -> Grade:
             f"to {expected:+d}",
         )
     return Grade(True, f"cyanrip -f found {found.offset:+d} ({agreed}), as set")
+
+
+#: The first fork build that prints ``Speed at exit:`` (its US-91).
+SPEED_AT_EXIT_FIRST_BUILD: Final[int] = 42
+
+
+def speed_at_exit_words(argv: Sequence[str], output: str, build: int | None) -> str:
+    """What the last ``cyanrip`` step's ``Speed at exit:`` line says. Never raises.
+
+    ``build`` is the fork's own number for the installed ripper, None where no banner
+    has been read. A rip that sent no ``-S`` has nothing to put back, so it is not
+    asked; a build that prints the line prints it only where the drive took the speed.
+    """
+    if "-S" not in argv:
+        return "not measured: the cyanrip step before this one sent no -S"
+    said = [
+        read_speed_at_exit(match.group("value"))
+        for line in (output if isinstance(output, str) else "").splitlines()
+        if (match := SPEED_AT_EXIT_LINE.match(line.rstrip()))
+    ]
+    if said:
+        return f"cyanrip says of the drive's speed when it finished: {said[-1]}"
+    if build is None or build < SPEED_AT_EXIT_FIRST_BUILD:
+        which = "a build whose number was not read" if build is None else f".{build}"
+        return (
+            f"not measured: the installed ripper is {which}, and the Speed at exit: "
+            f"line came with .{SPEED_AT_EXIT_FIRST_BUILD}"
+        )
+    return (
+        "no Speed at exit: line: cyanrip prints one only where the drive took the "
+        "speed -S asked for, so this drive refused it or the rip did not finish"
+    )

@@ -28,6 +28,7 @@ from platterpus.parsers import cyanrip_run_notes as notes
 from platterpus.uiscript import locked_eject as le
 from platterpus.uiscript import locked_eject_record as ler
 from platterpus.uiscript import locked_eject_verbs as lev
+from platterpus.uiscript import search_eject
 from platterpus.uiscript.find_script import packaged_scripts_dir
 from platterpus.uiscript.report import Outcome
 from platterpus.uiscript.script import parse
@@ -225,6 +226,7 @@ class _Runner:
         self.mixin._window = SimpleNamespace(_rip_worker=worker, _rip_progress=status)
         self.mixin._ripper_build_tag = "v0.6.37"
         self.mixin._own_rip_running = lambda: own
+        self.mixin._search_press_line = lambda: ""  # no X8 search is on (R507)
         self.announced: list[str] = []
         self.mixin.announced = SimpleNamespace(emit=self.announced.append)
         self.records: list[tuple[Outcome, str]] = []
@@ -442,6 +444,7 @@ def test_the_console_shows_the_button_only_while_the_step_waits(qapp: Any) -> No
     window = QWidget()
     console = ScriptConsoleDialog(window)
     answered: list[bool] = []
+    text = [le.PRESSED_BUTTON]
     try:
         assert console._pressed_button.isHidden()  # hidden until a step asks
         console._runner = SimpleNamespace(  # type: ignore[assignment]  # a stand-in runner
@@ -449,6 +452,7 @@ def test_the_console_shows_the_button_only_while_the_step_waits(qapp: Any) -> No
             progress_line=lambda: "",
             swap_countdown_line=lambda: "",
             hand_prompt_line=lambda: le.PRESS_PROMPT,
+            hand_button_text=lambda: text[0],
             answer_hand_prompt=lambda: answered.append(True),
             # The real runner's R353 surface: no notice, so no notice window.
             current_notice=lambda: None,
@@ -460,8 +464,19 @@ def test_the_console_shows_the_button_only_while_the_step_waits(qapp: Any) -> No
         assert not console._pressed_button.isHidden()
         assert console._damaged_button.isHidden(), "offered only while the loop asks"
         assert le.PRESS_PROMPT in console.status_text()
+        assert console._pressed_button.text() == le.PRESSED_BUTTON
         console._pressed_button.click()
         assert answered == [True] and console._pressed_button.isHidden()
+        # X8 (TASKS R507): its first step's button says what that click means, and
+        # its press shows the words with nothing to click.
+        text[0] = search_eject.READY_BUTTON
+        console._refresh_status()
+        assert not console._pressed_button.isHidden()
+        assert console._pressed_button.text() == search_eject.READY_BUTTON
+        text[0] = ""
+        console._refresh_status()
+        assert console._pressed_button.isHidden()
+        assert le.PRESS_PROMPT in console.status_text()
     finally:
         console._runner = None
         console.close()

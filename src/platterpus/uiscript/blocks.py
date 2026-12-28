@@ -253,11 +253,11 @@ BY_NAME: Final[dict[str, Block]] = {block.name: block for block in BLOCKS}
 #: into one and keep the test as easy and simple as possible"*): the disc loop
 #: (`discsasked`: every other disc, in any order, each read once and every part
 #: it fills run while it is in), then the disc you started with, back (Z17, the
-#: run's one return, with Z14's probe after it), and last the eject-button press
-#: under a locked rip (X7). Until R388 it was the census, Z14's two extra swaps,
+#: run's one return, with Z14's probe after it), and last the two eject-button
+#: presses, under a search (X8, R507) and under a locked rip (X7). Until R388 it was the census, Z14's two extra swaps,
 #: the unknown disc, the damaged disc by title, then the reference disc back.
 #:
-#: **X7 last, on purpose.** It rips the disc the run started with, so it goes
+#: **X8 and X7 last, on purpose.** X7 rips the disc the run started with, so it goes
 #: where that disc is in and costs no swap: after Z17. The press comes a few
 #: minutes after the disc goes back, and the rest of its rip runs with nobody
 #: waiting.

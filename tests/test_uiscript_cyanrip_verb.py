@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -105,8 +106,9 @@ class _FakeCapture:
         cwd: Path | None = None,
         slot: str = "info",
         kill_is_planned: bool = False,
+        on_line: Callable[[str], None] | None = None,
     ) -> tuple[int, str]:
-        del tool_name, timeout, stdin_devnull, kill_is_planned
+        del tool_name, timeout, stdin_devnull, kill_is_planned, on_line
         self.calls.append([binary, *args])
         self.cwds.append(cwd)
         self.slots.append(slot)

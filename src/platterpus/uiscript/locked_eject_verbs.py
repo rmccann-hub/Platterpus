@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Final
 from platterpus.drive_tray import TrayCycle
 from platterpus.uiscript import locked_eject as le
 from platterpus.uiscript import locked_eject_record as ler
+from platterpus.uiscript import search_eject
 from platterpus.uiscript.report import Outcome
 
 if TYPE_CHECKING:
@@ -131,6 +132,8 @@ class LockedEjectVerbsMixin:
             predicate: Callable[[], bool] | None = None,
         ) -> None: ...
 
+        def _search_press_line(self) -> str: ...
+
     #: What the console shows while ``press-eject-button`` waits; "" otherwise.
     _hand_prompt: str = ""
     _hand_answered: bool = False
@@ -139,10 +142,17 @@ class LockedEjectVerbsMixin:
 
     def hand_prompt_line(self) -> str:
         """The by-hand instruction to keep on show, "" when none waits."""
-        return self._hand_prompt
+        return self._hand_prompt or self._search_press_line()
+
+    def hand_button_text(self) -> str:
+        """What the console's button says, "" when nothing needs clicking."""
+        if not self._hand_prompt:
+            return ""  # none waits, or a search's own, which its ending answers
+        coming = self._hand_prompt == search_eject.READY_PROMPT
+        return search_eject.READY_BUTTON if coming else le.PRESSED_BUTTON
 
     def answer_hand_prompt(self) -> None:
-        """The person says they pressed the button (the console's button)."""
+        """The person did what the instruction asked (the console's button)."""
         if self._hand_prompt:
             self._hand_answered = True
 

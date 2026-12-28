@@ -49,8 +49,10 @@ our lap 2):
 1. **The CD-R of disc ID `PKt4tUZ9zkm_5aEh6ButPQLlNs0-` among its discs**, for the disc
    MusicBrainz does not know. Its track 2 left two sectors of a gap undecided in two
    rips, and `.41` is the first build that reads such a stretch again.
-2. **Somebody at the drive for step X7**, to press the drive's own button once while a rip
-   holds the tray. It comes in the run's first one to two hours, and its prompt says when.
+2. **Somebody at the drive for steps X8 and X7**, to press the drive's own button once
+   while cyanrip searches for the offset (X8, new, for `.42`), and once while a rip holds
+   the tray (X7). They come one after the other in the run's first one to two hours, and
+   each prompt says when.
 3. **The run left to its end, and its folder left where it is until then.** The run of
    2026-12-25 lost its folder to the Trash in the night, and all ten of its faults were
    that.

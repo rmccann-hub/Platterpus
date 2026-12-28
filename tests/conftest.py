@@ -557,6 +557,22 @@ def reader_release_answers(monkeypatch: pytest.MonkeyPatch) -> ReaderRelease:
 
 
 @pytest.fixture(autouse=True)
+def no_report_left_behind(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Start every test with no dependency check on record.
+
+    `deps.manager` keeps the newest check for the whole process, and About, the
+    Diagnostics window and a rip's report read it. Any test that builds a main
+    window can leave one there, so what another test saw followed the order they
+    ran in: About's size test went red that way on `main` (#604) and again on
+    #716. Autouse for `hard_exit_calls`' reason: the test that needed it did not
+    know. A test that wants a check on record calls `remember_report` itself.
+    """
+    from platterpus.deps import manager
+
+    monkeypatch.setattr(manager, "_LATEST_REPORT", None)
+
+
+@pytest.fixture(autouse=True)
 def accuraterip_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Record, never send, every AccurateRip request a client without a fetcher makes.
 

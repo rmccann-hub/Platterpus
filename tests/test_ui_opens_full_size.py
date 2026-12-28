@@ -24,6 +24,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PySide6.QtCore import QSize
@@ -36,6 +37,7 @@ from PySide6.QtWidgets import (
 )
 
 from platterpus.config import Config
+from platterpus.deps.manager import DependencyReport
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
 from platterpus.ui.dialogs.fit_scroll_area import (
@@ -477,58 +479,97 @@ def test_a_window_that_widens_to_fit_gives_back_the_height_it_no_longer_needs(
     )
 
 
+def _a_real_installs_report(*, stopped_early: bool) -> DependencyReport:
+    """What a check of an install with every tool finds, or one that stopped early.
+
+    One report feeds the dependency rows, the note of what was not checked and the
+    ripper section, so giving About this pins all three (docs/testing.md §5.ah)."""
+    from platterpus.deps.build_notes import cyanrip_build_note
+    from platterpus.deps.checks import ProbeResult
+
+    banner = "cyanrip 0.9.4-rc3+platterpus.41 (platterpus-fork 178ed48)"
+    names = "cyanrip distrobox ffmpeg flac metaflac numpy picard podman".split()
+    specs = [SimpleNamespace(dep_id=name, display_name=name) for name in names]
+    late = specs[4:] if stopped_early else []
+    found = [spec for spec in specs if spec not in late]
+    probes = {
+        spec.dep_id: ProbeResult(
+            present=True,
+            version=(1, 2, 3),
+            location=f"/home/someuser/.local/bin/{spec.dep_id}",
+            raw_output=banner if spec.dep_id == "cyanrip" else "",
+        )
+        for spec in found
+    }
+    return DependencyReport(
+        ok=found,  # type: ignore[arg-type]  # stand-in specs
+        ok_versions={spec.dep_id: (1, 2, 3) for spec in found},
+        ok_probes=dict(probes),
+        build_notes={"cyanrip": cyanrip_build_note(probes["cyanrip"])},
+        measured_at="2026-12-09T12:00:00+00:00",
+        unchecked=late,  # type: ignore[arg-type]  # stand-in specs
+        unchecked_reason="the check stopped before it reached them" if late else "",
+    )
+
+
+def _a_set_up_installs_lines() -> list[tuple[str, str]]:
+    """About's Setup section where nothing is left to do, in the app's own words."""
+    from platterpus import install_health
+    from platterpus.ui.dependency_check_status import dependency_summary_line
+
+    report = _a_real_installs_report(stopped_early=False)
+    drive = install_health.DriveSetupFacts(
+        label="PIONEER BD-RW BDR-209D",
+        firmware_now="1.51",
+        cache_state="measured",
+        cache_measured_under="1.51",
+        offset_saved=True,
+        offset_saved_at="2026-12-24T02:05:00+00:00",
+        measured_at="2026-12-24T02:05:00+00:00",
+        last_review_at="2026-12-24T02:05:00+00:00",
+    )
+    return [
+        ("Dependencies", dependency_summary_line(report)),
+        ("Setup", install_health.host_setup_line(report, [])),
+        ("Drive", install_health.drive_setup_line(drive)),
+    ]
+
+
+@pytest.mark.parametrize("state", ["never checked", "complete", "stopped early"])
 def test_about_opens_sized_to_its_content_with_nothing_scrolled(
     qapp: QApplication,
     pinned_font: None,
     shown: list[QWidget],
     monkeypatch: pytest.MonkeyPatch,
+    state: str,
 ) -> None:
     """Gap G10 (TASKS R283): About was hard-sized 560 x 460, its text in a
     300 px box, and the Ripper section scrolled. Sized from its content through
     the shared fit, it opens with its whole text in view on a 1,100 px screen;
-    on a screen too short for it, it stops at the cap and the text scrolls."""
-    from platterpus import build_info
+    on a screen too short for it, it stops at the cap and the text scrolls.
+
+    Until 2026-12-28 this pinned the dependency rows only. The ripper section and
+    the note of what was not checked came from the report another test had left, so
+    the result followed test order (CI, Python 3.12, PR #716), and it passed only
+    with no ripper installed: a real install's page scrolled by 128 px."""
+    from platterpus.deps import manager as dep_manager
     from platterpus.ui.help_dialogs import ABOUT_WIDTH_PX, AboutDialog
 
-    # WHAT PINS THE INPUT (docs/testing.md §5.ah): About's text grows with the
-    # dependency report other tests leave in the shared store, so unpinned this
-    # passed or failed by test order (CI, Python 3.12, PR #604 and main). Pinned
-    # here to the long case a real install shows: every dependency found, each
-    # with a version text and a path.
-    real = build_info.component_inventory
-
-    def full_inventory(report: object) -> object:
-        inventory = dict(real(report))  # type: ignore[arg-type]  # the real shape, extended
-        names = [
-            "cyanrip",
-            "distrobox",
-            "ffmpeg",
-            "flac",
-            "metaflac",
-            "numpy",
-            "picard",
-            "podman",
-        ]
-        inventory["dependencies"] = {
-            name: {
-                "present": True,
-                "min_version_met": True,
-                "version": "1.2.3",
-                "version_text": "1.2.3-long-version-text+build",
-                "location": f"/home/someuser/.local/bin/{name}",
-            }
-            for name in names
-        }
-        inventory["dependencies_measured_at"] = "2026-12-09T12:00:00+00:00"
-        return inventory
-
-    monkeypatch.setattr(build_info, "component_inventory", full_inventory)
+    report = (
+        None
+        if state == "never checked"
+        else _a_real_installs_report(stopped_early=state == "stopped early")
+    )
+    monkeypatch.setattr(dep_manager, "latest_report", lambda: report)
     screen = QSize(1920, 1100)
-    dialog = AboutDialog()
+    dialog = AboutDialog(standing=_a_set_up_installs_lines)
     dialog.available_screen_size = lambda: screen  # type: ignore[method-assign]  # test seam
     _show(shown, dialog)
     viewer = dialog._viewer
-    assert "Ripper" in viewer.toPlainText()  # floor: the section is there
+    text = viewer.toPlainText()
+    assert "Ripper" in text and "nothing to redo" in text  # floor: both sections
+    assert ("the Platterpus fork of cyanrip" in text) == (report is not None), text
+    assert ("Check incomplete" in text) == (state == "stopped early")
     assert dialog.width() >= ABOUT_WIDTH_PX
     assert dialog.height() > 460, "still the old hard-coded size"
     assert dialog.height() < _cap(screen) - 1, f"at the cap ({dialog.height()} px)"
@@ -539,3 +580,9 @@ def test_about_opens_sized_to_its_content_with_nothing_scrolled(
     small.available_screen_size = lambda: short  # type: ignore[method-assign]  # test seam
     _show(shown, small)
     assert small.height() <= _cap(short), "About outgrew a short screen"
+
+    narrow = QSize(800, 600)
+    slim = AboutDialog(standing=_a_set_up_installs_lines)
+    slim.available_screen_size = lambda: narrow  # type: ignore[method-assign]  # test seam
+    _show(shown, slim)
+    assert slim.width() <= narrow.width(), "About is wider than the screen"
