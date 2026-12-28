@@ -1786,7 +1786,7 @@ class RipMixin(MainWindowShared):
         )
 
     def exit_audit_device(self) -> str:
-        """The drive the exit check asks about (``exit_work.audit``).
+        """The drive the exit check asks about (``exit_audit.audit``).
 
         The one a rip last armed for a force-stop, else the picker's. Read by
         ``app.main`` on the GUI thread after the event loop has returned.

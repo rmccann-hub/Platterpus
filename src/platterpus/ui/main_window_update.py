@@ -43,7 +43,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from platterpus import hard_exit
+from platterpus import exit_audit, hard_exit
 from platterpus.ui import message_boxes, status_notes
 from platterpus.ui.dialogs.open_windows import newest_modal
 from platterpus.ui.main_window_shared import MainWindowShared
@@ -1234,6 +1234,13 @@ class UpdateMixin(MainWindowShared):
             # in-container reader and flushes the rip state. We skip *teardown*,
             # not *shutdown*.
             self.close()
+            # And closeEvent only STARTS freeing the drive, on a helper thread that
+            # leaving would kill: on the rig (2026-12-27) this copy left 2 ms after
+            # it began, so its `cyanrip` read on beside the new copy's (TASKS R465).
+            # Bounded, and the window is already gone. The new copy cannot be hit by
+            # it: the kill goes out in about 0.1 s, and that copy opened the drive
+            # 1.2 s after it was started.
+            exit_audit.finish(self.exit_audit_device())
             hard_exit.exit_without_teardown(0, "relaunching into the updated version")
 
 

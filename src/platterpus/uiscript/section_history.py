@@ -41,6 +41,7 @@ from __future__ import annotations
 import json
 import logging
 import statistics
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -143,8 +144,16 @@ def _clamped(value: float) -> float:
     return min(FACTOR_CEILING, max(FACTOR_FLOOR, value))
 
 
-def _ratios(history: Sequence[Mapping[str, object]], key: SectionKey) -> list[float]:
-    """Each run's ratio for ``key``'s section, oldest first."""
+def _ratios(
+    history: Sequence[Mapping[str, object]], key: SectionKey, parts: int = 1
+) -> list[float]:
+    """Each run's ratio for ``key``'s section, oldest first.
+
+    ``parts`` is how many headings of the script share its code. A row kept for
+    another number of them is not of the same work: until 2026-12-28 a shared
+    code's row held both sections' time over ONE's figure (TASKS R467), and it
+    names no ``parts``, so it is passed over.
+    """
     ratios: list[float] = []
     for line in history:
         rows = line.get("sections")
@@ -155,6 +164,7 @@ def _ratios(history: Sequence[Mapping[str, object]], key: SectionKey) -> list[fl
             if (
                 row.get("code") == key.code
                 and row.get("title") == key.title
+                and row.get("parts", 1) == parts
                 and isinstance(ratio, int | float)
                 and not isinstance(ratio, bool)
                 and ratio > 0
@@ -175,9 +185,11 @@ def factors_for(
     """
     out: dict[str, float] = {}
     try:
-        for key in section_keys(steps):
+        keys = section_keys(steps)
+        parts = Counter(key.code for key in keys)
+        for key in keys:
             stand_in = stand_in_key(key)
-            ratios = _ratios(history, key)
+            ratios = _ratios(history, key, parts[key.code])
             if not ratios and stand_in is not None:
                 ratios = _ratios(history, stand_in)
             if ratios:
@@ -198,9 +210,12 @@ def history_rows(
 
     ``model_s`` is each section's figure BEFORE any factor; ``actual_s`` what it
     took, without a person's time. A section missing either, or under
-    :data:`MIN_SECONDS` in either, adds nothing. Pure; never raises.
+    :data:`MIN_SECONDS` in either, adds nothing. Both are by code, so sections
+    that share one make one row, which says how many (``parts``). Pure; never
+    raises.
     """
     rows: list[dict[str, object]] = []
+    parts = Counter(key.code for key in keys)
     seen: set[str] = set()
     for key in keys:
         if key.code in seen:
@@ -212,15 +227,16 @@ def history_rows(
             continue
         if model < MIN_SECONDS or actual < MIN_SECONDS:
             continue
-        rows.append(
-            {
-                "code": key.code,
-                "title": key.title,
-                "ratio": round(actual / model, 3),
-                "model_s": round(model, 1),
-                "actual_s": round(actual, 1),
-            }
-        )
+        row: dict[str, object] = {
+            "code": key.code,
+            "title": key.title,
+            "ratio": round(actual / model, 3),
+            "model_s": round(model, 1),
+            "actual_s": round(actual, 1),
+        }
+        if parts[key.code] > 1:
+            row["parts"] = parts[key.code]
+        rows.append(row)
     return rows
 
 
@@ -260,6 +276,25 @@ def history_path() -> Path:
     return paths.LOG_DIR / HISTORY_FILE_NAME
 
 
+def _model_by_code(figure: RunEstimate) -> dict[str, float]:
+    """Each section code's figure before any factor, over every section with it.
+
+    The actual times are added up by code, so the figures are too: section P3 is
+    two sections, and both their times over the second's figure alone made a run
+    of 3 minutes be estimated at 11 to 17 (the owner's run of 2026-12-27, TASKS
+    R467). A code with a part that has no whole figure, or that waits on a
+    person, has none.
+    """
+    model: dict[str, float] = {}
+    left_out: set[str] = set()
+    for s in figure.sections:
+        if s.uncounted or s.waits_on_a_person or s.factor <= 0:
+            left_out.add(s.name)
+            continue
+        model[s.name] = model.get(s.name, 0.0) + s.seconds / s.factor
+    return {code: value for code, value in model.items() if code not in left_out}
+
+
 def record_run(
     figure: RunEstimate | None,
     report: RunReport,
@@ -288,11 +323,7 @@ def record_run(
         if report.ended_reason and ran:
             ran = ran[:-1]
         actual = {a.name: a.run_s for a in ran}
-        model = {
-            s.name: s.seconds / s.factor
-            for s in figure.sections
-            if not s.uncounted and not s.waits_on_a_person and s.factor > 0
-        }
+        model = _model_by_code(figure)
         rows = history_rows(section_keys(steps), model, actual)
         if not rows:
             return 0

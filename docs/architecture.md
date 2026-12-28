@@ -564,8 +564,12 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   device-scoped kill cannot tell their reader from a probe's. Why: on the
   owner's rig (2026-11-05) a script rip stopped from the console left two
   `cyanrip` reading `/dev/sr0` after the app had closed, until the disc was
-  ejected by hand. The exit check (`exit_work.audit`) runs after every free, so
-  it reports only what is left.
+  ejected by hand. The exit check (`exit_audit.audit`) runs after every free, and
+  looks again for up to five seconds while something is still there, because a
+  killed reader ends only when its read returns (TASKS R466); so it reports only
+  what is left, and how long it has run. **Leaving by `os._exit` joins the exit
+  work too** (`hard_exit.exit_without_teardown`): the restart after an update left
+  2 ms after a free began, which killed the thread doing it (TASKS R465).
 
 ### 3.4 Parsers never raise (institutional rule)
 Anything that parses external output uses **named-group regexes** (not column

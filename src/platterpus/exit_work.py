@@ -36,8 +36,8 @@ owner's rig, 2026-11-05: a ui-script rip stopped from the console left two
 ejected by hand). The app's own rip has always freed the drive after its cancel;
 this is the same ``drive_control`` step for every other path that cancels a
 ripper child. Started here so that, whenever it is started, the process does not
-exit before it has finished, and the exit check (:func:`audit`) reports only what
-is left after it.
+exit before it has finished, and the exit check (``exit_audit``) reports only
+what is left after it.
 """
 
 from __future__ import annotations
@@ -265,87 +265,3 @@ def free_drive_after_cancel(device: str, *, writes_log: bool, why: str) -> bool:
     with _LOCK:
         _FREEING[device] = thread
     return True
-
-
-#: The exit audit's whole budget: two quick host probes, run when the window has
-#: gone and nothing waits on the process but its own exit.
-AUDIT_BUDGET_S: Final[float] = 4.0
-
-
-@dataclass(frozen=True)
-class ExitAudit:
-    """What the host saw of the drive and the ripper as Platterpus left.
-
-    Both fields are tri-state: ``None`` is "no answer", never "all clear".
-    """
-
-    device: str
-    #: Whether anything still holds ``device`` (``fuser``).
-    device_held: bool | None
-    #: The reader processes still running, as ``"<pid> <name>"`` (``pgrep``).
-    readers: tuple[str, ...] | None
-
-    @property
-    def clean(self) -> bool | None:
-        """True when the drive is free and no reader runs; None when unknown."""
-        if self.device_held is True or self.readers:
-            return False
-        if self.device_held is False and self.readers == ():
-            return True
-        return None
-
-    def sentence(self) -> str:
-        """One line for the log, naming what was seen and what could not be."""
-        drive = self.device or "the drive"
-        if self.device_held is True:
-            held = f"{drive} is STILL HELD"
-        elif self.device_held is False:
-            held = f"nothing holds {drive}"
-        elif self.device:
-            held = f"whether {drive} is held is not known (fuser gave no answer)"
-        else:
-            held = "no drive was in use, so none was checked"
-        if self.readers:
-            procs = "a ripper is STILL RUNNING (" + ", ".join(self.readers) + ")"
-        elif self.readers == ():
-            procs = "no ripper process is running"
-        else:
-            procs = "whether a ripper is running is not known (pgrep gave no answer)"
-        verdict = {
-            True: "Platterpus left nothing behind",
-            False: "Platterpus has closed but left this behind",
-            None: "so it is not known whether Platterpus left anything behind",
-        }[self.clean]
-        return f"exit check: {held}; {procs}, as the host sees them — {verdict}"
-
-
-def audit(device: str, *, runner: drive_control.Runner | None = None) -> ExitAudit:
-    """Check, once the exit work is done, that the drive and the ripper are free.
-
-    Asked for by our operator (2026-10-05): a bundle is written while Platterpus
-    runs, so nothing in it can show that a close let go of the drive. This line
-    goes to the log at the moment of exit, where the next session's log, and its
-    bundle, carry it. It reports; it does not kill: stopping the ripper is the
-    exit work above (the app's own rip's stop, and every
-    :func:`free_drive_after_cancel`), which :func:`wait` has joined before this
-    runs, so what it shows is what was left AFTER the drive was freed. A
-    straggler it shows is a fact to read, not to act on silently. Bounded by :data:`AUDIT_BUDGET_S`. Never raises.
-
-    "As the host sees them": a reader in the ripping container is normally
-    visible on the host, which is why the force-stop asks the host first. If a
-    host ever cannot see it, this reads "nothing", and the sentence says whose
-    view it is so that reading is not taken for more than it is.
-    """
-    run = runner or drive_control.budgeted_runner(AUDIT_BUDGET_S)
-    try:
-        held = drive_control.device_is_held(device, run) if device else None
-        readers = drive_control.running_readers(run)
-    except Exception:  # noqa: BLE001 — an audit must never stop the exit
-        log.exception("exit check could not run")
-        held, readers = None, None
-    result = ExitAudit(device=device, device_held=held, readers=readers)
-    if result.clean is True:
-        log.info(result.sentence())
-    else:
-        log.warning(result.sentence())
-    return result

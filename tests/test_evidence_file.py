@@ -681,6 +681,37 @@ def test_set_up_drive_s_kept_record_has_a_filed_name() -> None:
     assert staged_name(f"session/artifacts/07platterpus/{name}") == name
 
 
+def test_the_log_folder_the_app_uses_now_has_filed_names() -> None:
+    """0.7.143 moved the logs to a folder called `logs` (TASKS R442). A bundle names
+    each folder of its `artifacts/` after the one a file came from, so the first
+    bundle filed since (2026-12-28) stopped this tool at its own app log. Every
+    file kept beside the log is asked for here, in a member path built as the app
+    builds it: the real folder's name, through the app's own `_member_slug`."""
+    from evidence_names import staged_name
+
+    from platterpus import paths, test_session
+
+    folder = f"02{test_session._member_slug(paths.LOG_PATH.parent.name)}"
+    rotated = f"session/{test_session._ROTATION_STAGE_DIR}/{folder}"
+    beside = f"session/artifacts/{folder}"
+    record = "drivesetuppioneerbdrw20261227t132824z.json"
+    for rel, filed in (
+        (f"{beside}/{paths.LOG_PATH.name}", "platterpusapplog.txt"),
+        (f"{rotated}/{paths.LOG_PATH.name}.1", "platterpusapplog1.txt"),
+        (f"{beside}/{paths.PROBLEM_LOG_NAME}", "platterpusproblems.txt"),
+        (f"{rotated}/{paths.PROBLEM_LOG_NAME}.2", "platterpusproblems2.txt"),
+        (f"{beside}/drive-speed-history.jsonl", "drivespeedhistory.jsonl"),
+        (f"{beside}/run-section-times.jsonl", "runsectiontimes.jsonl"),
+        (f"{beside}/{record}", record),
+        (f"applog/{paths.LOG_PATH.name}", "platterpusapplog.txt"),
+        (f"applog/{paths.PROBLEM_LOG_NAME}", "platterpusproblems.txt"),
+        (f"applog/{paths.PROBLEM_LOG_NAME}.1", "platterpusproblems1.txt"),
+        # A bundle made before the move still files as it did.
+        ("session/artifacts/02platterpus/log.txt", "platterpusapplog.txt"),
+    ):
+        assert staged_name(rel) == filed, rel
+
+
 def test_the_record_of_what_no_step_graded_has_a_filed_name() -> None:
     """TASKS R363: every run's bundle carries UNGRADED.txt from 0.7.138, so the
     filing tool names it and does not refuse the first bundle that carries it.

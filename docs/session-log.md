@@ -11,6 +11,15 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-28 — the one-disc run of `.41`, and three faults it showed
+
+- **The run.** The owner's one-disc run of `.41` with 0.7.143: 1,095 steps passed, none failed, one cannot run on this drive. Every whole-disc rip of the eight ended at CTDB's exact checksum, one by AccurateRip and seven by repair. Filed at `7454c96f`, in a folder of its own with its reading as the README, the first in the form both sides agreed. It closes nothing: round 48 waits for the Full acceptance run.
+- **A sentence of ours to the owner was wrong and is put right.** We said the pregap lines were what the fork's HW-33 waited for. They are not: HW-33 needs a stretch of more than one sector, and this disc has one.
+- **The filing tool stopped on a folder our own release had renamed** (R442: `logs`, not `platterpus`). Its test builds the names from the app's own path constants now, so the next rename fails a test and not a filing.
+- **Three faults found by reading the app's log around the run, not the run's result:** the restart after an update left before the drive was let go (R465); the check at closing spoke too soon (R466); and an estimate divided two sections' time by one's figure (R467). No step of the run could have failed over any of them.
+- **How R465 was found:** two log lines 2 ms apart, *started, budget 25s* and *exiting without teardown*. The comment above that exit said the close stops the reader. It only starts to.
+- **Not done.** The slower reads (R456), the AccurateRip record (R459) and the problem log (R462) have still run on no real drive; nobody pressed the eject button (R439, the fork's HW-34).
+
 ## 2026-12-27, evening — the fork's answer, and one form for every lap
 
 - **The fork had the same word from the owner, and answered it the same day.** Its lap 5 puts both sides' practice into one text for both trees, `lap-format.md`, and takes ours in most places. Taken in with the one command built that afternoon.

@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING, cast
 from platterpus import (
     __version__,
     diagnostics,
+    exit_audit,
     exit_work,
     hard_exit,
     help_content,
@@ -1575,7 +1576,7 @@ def main(argv: list[str] | None = None) -> int:
         audit_device = window.exit_audit_device()
     except RuntimeError:  # the window's Qt side is already gone: check no drive
         audit_device = ""
-    exit_work.audit(audit_device)
+    exit_audit.audit(audit_device)
     # If any worker thread had to be abandoned still-running, returning from here
     # would let interpreter shutdown clear `workers._abandoned_threads`, drop the
     # last reference to a live QThread, and abort with SIGABRT (the v0.5.8 crash —
