@@ -56,24 +56,28 @@ def test_every_way_a_read_can_be_kept_has_been_judged() -> None:
 
 
 @pytest.mark.parametrize(
-    ("kind", "more", "chosen"),
+    ("kind", "kept_because", "reads_agreed", "chosen"),
     [
-        ("first_read", {}, False),
-        ("reread", {}, False),
-        ("not_verified", {}, False),
-        ("repaired_from_ctdb", {}, False),  # the repair rule's own, not twice
-        ("kept_at_limit_for_accuraterip", {}, True),
-        ("accuraterip_guided_convergence", {}, True),
-        ("chase_attempt", {}, True),
+        ("first_read", None, None, False),
+        ("reread", None, None, False),
+        ("not_verified", None, None, False),
+        # The repair rule's own, not counted twice.
+        ("repaired_from_ctdb", None, None, False),
+        ("kept_at_limit_for_accuraterip", None, None, True),
+        ("accuraterip_guided_convergence", None, None, True),
+        ("chase_attempt", None, None, True),
         # A later pass replaced the first read. AccurateRip's reason alone is the
         # database choosing; reads that agreed would have been kept in silence.
-        ("reread", _retried("accuraterip", False), True),
-        ("reread", _retried("accuraterip", None), True),
-        ("reread", _retried("accuraterip", True), False),
-        ("reread", _retried("converged", True), False),
+        ("reread", "accuraterip", False, True),
+        ("reread", "accuraterip", None, True),
+        ("reread", "accuraterip", True, False),
+        ("reread", "converged", True, False),
     ],
 )
-def test_who_chose_the_read(kind: str, more: dict[str, Any], chosen: bool) -> None:
+def test_who_chose_the_read(
+    kind: str, kept_because: str | None, reads_agreed: bool | None, chosen: bool
+) -> None:
+    more = {} if kept_because is None else _retried(kept_because, reads_agreed)
     assert read_choices(_report(kind, **more)) == ReadChoices((1,) if chosen else ())
 
 

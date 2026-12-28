@@ -221,11 +221,12 @@ Platterpus/
 `reread_until_accuraterip_args.py`, `rip_backend.py`, `ripper_log_verify.py`,
 `stop_track_file_args.py`, `tool_run.py`, `transcode.py`.
 
-**`src/platterpus/ctdb/`** (34):
+**`src/platterpus/ctdb/`** (37):
 `calibrate.py`, `coverage.py`, `crc.py`, `decode.py`, `diagnose.py`, `differences.py`, `gf16.py`,
 `localise.py`, `matching.py`, `metadata.py`, `metadata_checks.py`, `repair.py`,
-`repair_accuraterip.py`, `repair_apply.py`, `repair_commit.py`, `repair_plan.py`, `repair_run.py`,
-`repair_types.py`, `repair_wording.py`, `rs_decode.py`, `submission.py`, `submission_check.py`,
+`repair_accuraterip.py`, `repair_apply.py`, `repair_commit.py`, `repair_disc.py`,
+`repair_first.py`, `repair_plan.py`, `repair_promise.py`, `repair_run.py`, `repair_types.py`,
+`repair_wording.py`, `rs_decode.py`, `submission.py`, `submission_check.py`,
 `submission_dry_run.py`, `submission_eligibility.py`, `submission_gate.py`, `submission_names.py`,
 `submission_record.py`, `sweep.py`, `syndrome_parity.py`, `syndromes.py`, `toc.py`,
 `track_wording.py`, `verify.py`, `verify_parity.py`.
@@ -279,11 +280,11 @@ Platterpus/
 `script_console.py`, `script_settings_box.py`, `stacking.py`, `tag_view_dialog.py`,
 `tick_box_columns.py`.
 
-**`src/platterpus/workers/`** (19):
+**`src/platterpus/workers/`** (20):
 `chase_passes.py`, `ctdb_repair_worker.py`, `ctdb_worker.py`, `dependency_worker.py`,
 `derived_verify_worker.py`, `disc_info_worker.py`, `drive_list_worker.py`, `drive_setup_worker.py`,
 `flac_verify_worker.py`, `host_setup_worker.py`, `mb_search_worker.py`, `mb_worker.py`,
-`old_files_worker.py`, `old_rip_worker.py`, `rip_worker.py`, `ripper_update_worker.py`,
+`old_files_worker.py`, `old_rip_worker.py`, `repair_first_check.py`, `rip_worker.py`, `ripper_update_worker.py`,
 `uninstall_worker.py`, `update_worker.py`, `verified_read_run.py`.
 
 Beside the top-level modules, `src/platterpus/` holds `rig_session.sh`, whose line is in §2's *Files that are not package modules*.
@@ -713,6 +714,9 @@ Clean-room CTDB verify support (KDD-16), kept as a standalone library so the det
 - **`repair_commit.py`** (2026-11-04, TASKS R43) — keeps the original as `<name>.flac.before-ctdb-repair` (hard link, or a compared copy on FAT/exFAT), never over an earlier one, renames the proved file in, and undoes everything on a failure part-way.
 - **`repair.py`** (2026-11-04, TASKS R43) — the repair core, in order: plan, unchanged check, apply, encode through `adapters/flac_rewrite.py`, re-decode, prove, commit, with AccurateRip recomputed by `accuraterip_crc.py`. Never raises; blocking, so off the GUI thread. No GUI action or worker yet.
 - **`repair_run.py`** (2026-11-04, TASKS R43) — the thin caller: reads the inputs off a `CtdbVerifyResult` and the files' lengths, and returns the result with `repair` set. From 2026-11-05 (TASKS R133) also the two predicates the worker and the window share: `differs_from_strongest` (when to repair at all) and `accuraterip_answers` (AccurateRip's per-track answer from the rip log, `None` when the log and the files cannot be lined up, which refuses the repair).
+- **`repair_disc.py`** (2026-12-28, TASKS R468) — the measuring steps the repair and its forecast share, so a forecast cannot promise what the repair refuses: decode one track, put the disc together as it would be, and compute a track's AccurateRip checksums; and `RepairStopped`, a guard's "no".
+- **`repair_first.py`** (2026-12-28, TASKS R468, KDD-55) — would a CTDB repair put these tracks right? Asked before they are read again and again. Works the repair out in memory, writes nothing, and says yes only when CTDB's strongest entry comes out exactly and AccurateRip holds each corrected track; `why_not_repair_first` says which rips ask (not Archival Exact). Never raises: no answer means the track is read again.
+- **`repair_promise.py`** (2026-12-28, TASKS R468) — the tracks a rip left to that repair which it then did not get (the network dropped, a tool went missing), and what the person is told. Pure and Qt-free.
 - **`repair_wording.py`** (2026-11-05, TASKS R133) — what the user is told: a repair (track, samples, entry and submissions, the proof, the fresh CTDB check, AccurateRip v1 and v2 of the repaired audio against the database, matched / not in it / not determined with why, from 2026-11-11 (R138), where the original is kept) or why there was none and what to do, each with its ✓/⚠/ⓘ marker and level. Pure and Qt-free.
 - **`repair_accuraterip.py`** (2026-11-11, TASKS R138) — after a REPAIRED commit, the worker's two calls: `lookup_for_repair` reads the disc's AccurateRip ID from the rip's log and asks once (no ID, no client, a cancel or a raising client is a stated reason, never a request), and `with_accuraterip` writes each rewritten track's v1/v2 answer (`accuraterip_db_answer.py`) and the lookup's summary onto the record, which the report carries as `ctdb.repair` (schema 45). Never raises.
 
@@ -897,7 +901,8 @@ module's `QThread` keep working) and connects its own result slots first.
 - **`securing_time_limit.py`** — `securing_pass_time_limit`: the securing pass's one `--reread-time-limit` value, the largest of its tracks' rule-2 budgets, so no track is cut below its own; none when a track's length is not stated (round 39, TASKS R49). From 2026-12-16 (the owner's "Same limit on the album pass") `album_pass_time_limit` gives the archival album pass's `-Z` the same rule's first term, 5 x the longest track it reads, from the scanned TOC (`toc_track_seconds`). Pure, never raises.
 - **`ctdb_user_id.py`** (2026-12-16, TASKS R43, the owner's "Random, made once per install") — the user ID a CTDB submission carries: 32 random bytes from `secrets`, stored once at `paths.CTDB_USER_ID_PATH` (read at call time), never anything of the machine; `valid_user_id` is the one check, a damaged file is kept aside, an unreadable one never replaced. Never raises.
 - **`verified_read_run.py`** — the verified-read chase's loop (TASKS R7): for each track `verified_read_chase.plan_chase` lets through, single reads (`-l N`, no `-Z`) through `RipWorker._read_once_for_chase`, so the argv chokepoint and `cancel()` cover them, until one AccurateRip verifies (kept through `verdict.reread_supersedes`) or the limit; plain functions with their collaborators handed in, so the loop is tested without Qt. Bounded by `chase_budget.py`'s count and time budget (round 39). Never raises.
-- **`chase_passes.py`** — the verified-read chase over a pass's tracks (`chase_tracks`): after the securing pass, or, from round 39, after Archival Exact's `-Z` album pass (`album_pass_entries`, `after: album_pass`, TASKS R7's open item); and `keep_chase_logs`, which appends when one rip chases twice. Never raises.
+- **`chase_passes.py`** — the verified-read chase over a pass's tracks (`chase_tracks`): after the securing pass, or, from round 39, after Archival Exact's `-Z` album pass (`album_pass_entries`, `after: album_pass`, TASKS R7's open item); and `keep_chase_logs`, which appends when one rip chases twice. From 2026-12-28 (TASKS R468) it asks `repair_check` first, when the rip has one: tracks a CTDB repair would put right are not read again, the others are read first, and the question is asked anew once a read is kept. Never raises.
+- **`repair_first_check.py`** (2026-12-28, TASKS R468) — `RepairFirstCheck`: one rip's question to CTDB and AccurateRip while the disc is still in the drive, from the files as they are now and the reads kept so far. On the rip worker's thread; `cancel()` kills the `flac` it waits for. Never raises.
 - **`disc_info_worker.py`** — `DiscInfoWorker`: reads the inserted disc's TOC and MusicBrainz disc id off the GUI thread. `RipBackend.disc_info()` shells out (cyanrip `-I`), which on a cold Distrobox container takes seconds — the never-block-the-GUI-thread rule (Critical rule #9) makes a worker mandatory, not a nicety.
 - **`drive_list_worker.py`** — `DriveListWorker`: runs `list_drives()` off the GUI thread for the same reason — the probe can enter the container, and a cold exec was measured at 3.45 s.
 - **`mb_worker.py`** — `MusicBrainzWorker(QObject)` moved to a `QThread`. Drives `MusicBrainzClient` calls (which can take a few seconds and shouldn't block input). Emits `releases_returned(list)` or `error(message)`. The one *persistent* worker (window lifetime), so it's wired by hand rather than via `start_worker_thread`.
@@ -1345,7 +1350,7 @@ Each decision below, by number and heading, and where it stands, read from the d
 | KDD-52 | Checkpoints: a release proven good is frozen on a locked branch, ours and the fork's (decided 2026-12-12) | in force | — |
 | KDD-53 | We cannot test the drives we do not have, so every rip reports enough for a stranger's drive to teach us; we fix what we know (decided 2026-12-21) | in force | — |
 | KDD-54 | Everything Platterpus generates goes in one folder, `Downloads/output-platterpus`, shared with the cyanrip fork's tools; the music is never removed (decided 2026-12-26) | amended | its own amendment of 2026-12-27: the log of problems is kept in the standard place as well |
-| KDD-55 | The read, the music file and the submission each have their own proof: a read is kept as it was, the file is the best audio we can prove, and only a read no database chose is ever submitted (decided 2026-12-28) | in force | — |
+| KDD-55 | The read, the music file and the submission each have their own proof (decided 2026-12-28) | in force | — |
 
 ### KDD-01 — PySide6, not PyQt6
 

@@ -49,9 +49,8 @@ because nothing calls this from the GUI; that wiring is TASKS R43's.
 from __future__ import annotations
 
 import logging
-import subprocess
 import zlib
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from platterpus.adapters.ctdb_client import CtdbEntry
@@ -60,6 +59,13 @@ from platterpus.ctdb import decode
 from platterpus.ctdb.differences import CtdbLocalisation
 from platterpus.ctdb.repair_apply import apply_fixes, prove, unchanged_reason
 from platterpus.ctdb.repair_commit import CommitRefused, candidate_path, commit
+from platterpus.ctdb.repair_disc import (
+    PcmDecoder,
+    RepairStopped,
+    accuraterip_witness,
+    decode_track,
+    rebuilt_disc,
+)
 from platterpus.ctdb.repair_plan import plan_repair
 from platterpus.ctdb.repair_types import (
     RepairedTrack,
@@ -83,56 +89,6 @@ UNTOUCHED: tuple[str, ...] = (
     "samples, and its last 10 to 20, at the entry's offset), which no parity "
     "covers: damage there is neither found nor repaired",
 )
-
-PcmDecoder = Callable[[Path], bytes]
-
-_DECODE_ERRORS = (
-    decode.DecoderUnavailable,
-    OSError,
-    RuntimeError,
-    subprocess.TimeoutExpired,
-)
-
-
-class _Refused(Exception):
-    """Internal: a guard said no; carries the sentence and whether it was a failure."""
-
-    def __init__(self, reason: str, *, failure: bool = False) -> None:
-        super().__init__(reason)
-        self.reason: str = reason
-        self.failure: bool = failure
-
-
-def _decode(decoder: PcmDecoder, path: Path) -> bytes:
-    try:
-        return decoder(path)
-    except _DECODE_ERRORS as exc:
-        raise _Refused(f"could not decode {path.name}: {exc}", failure=True) from exc
-
-
-def _rebuilt(
-    plan: RepairPlan,
-    paths: Sequence[Path],
-    decoder: PcmDecoder,
-    repaired: Mapping[int, bytes],
-) -> Iterator[bytes]:
-    """The disc as it will be: repaired tracks from memory, the rest re-read and checked."""
-    for number, path in enumerate(paths, start=1):
-        if number in repaired:
-            yield repaired[number]
-            continue
-        pcm = _decode(decoder, path)
-        problem = unchanged_reason(pcm, number, plan)
-        if problem:
-            raise _Refused(problem)
-        yield pcm
-
-
-def _witness(pcm: bytes, track: int, total: int) -> tuple[int | None, int | None]:
-    from platterpus.accuraterip_crc import accuraterip_crcs  # numpy, probed first
-
-    crcs = accuraterip_crcs(pcm, track, total)
-    return (None, None) if crcs is None else (crcs.v1, crcs.v2)
 
 
 def repair_rip(
@@ -188,10 +144,14 @@ def repair_rip(
             track_crcs_before,
             candidates,
         )
-    except (_Refused, OSError) as exc:
+    except (RepairStopped, OSError) as exc:
         # An OSError here is the disk itself (a leftover temporary that cannot be
         # removed, a folder gone read-only): a failure, never an exception out.
-        refusal = exc if isinstance(exc, _Refused) else _Refused(str(exc), failure=True)
+        refusal = (
+            exc
+            if isinstance(exc, RepairStopped)
+            else RepairStopped(str(exc), failure=True)
+        )
         for path in candidates:
             try:
                 path.unlink(missing_ok=True)
@@ -223,45 +183,45 @@ def _repair(
         path = paths[track - 1]
         shape = writer.stream_shape(path)
         if shape != CD_SHAPE:
-            raise _Refused(f"{path.name} is not 44.1 kHz 16-bit stereo ({shape})")
-        original = _decode(decoder, path)
+            raise RepairStopped(f"{path.name} is not 44.1 kHz 16-bit stereo ({shape})")
+        original = decode_track(decoder, path)
         problem = unchanged_reason(original, track, plan)
         if problem:
-            raise _Refused(problem)
+            raise RepairStopped(problem)
         fixed = apply_fixes(original, plan.fixes_for(track))
         if isinstance(fixed, str):
-            raise _Refused(fixed)
+            raise RepairStopped(fixed)
         new = candidate_path(path)
         new.unlink(missing_ok=True)  # our own leftover from an interrupted repair
         candidates.append(new)
         for problem in (writer.encode(fixed, new), writer.copy_metadata(path, new)):
             if problem:
-                raise _Refused(problem, failure=True)
+                raise RepairStopped(problem, failure=True)
         # The proof below measures the NEW FILE's decoded bytes, not the bytes we
         # meant to write: the artifact is what gets replaced, so it is what is
         # proved. They must also equal the original XOR the plan exactly.
-        written = _decode(decoder, new)
+        written = decode_track(decoder, new)
         if written != fixed:
-            raise _Refused(
+            raise RepairStopped(
                 f"the new {path.name} does not decode to the corrected audio; "
                 "nothing is replaced",
                 failure=True,
             )
         repaired[track] = written
-        witness_before[track] = _witness(original, track, total)
-    proof = prove(plan, _rebuilt(plan, paths, decoder, repaired))
+        witness_before[track] = accuraterip_witness(original, track, total)
+    proof = prove(plan, rebuilt_disc(plan, paths, decoder, repaired))
     if isinstance(proof, str):
-        raise _Refused(proof)
+        raise RepairStopped(proof)
     try:
         kept = commit(
             [(paths[t - 1], candidate_path(paths[t - 1])) for t in plan.tracks]
         )
     except CommitRefused as exc:
-        raise _Refused(exc.reason, failure=exc.failure) from exc
+        raise RepairStopped(exc.reason, failure=exc.failure) from exc
     rows: list[RepairedTrack] = []
     for track in plan.tracks:
         v1_before, v2_before = witness_before[track]
-        v1_after, v2_after = _witness(repaired[track], track, total)
+        v1_after, v2_after = accuraterip_witness(repaired[track], track, total)
         path = paths[track - 1]
         before_track = (
             track_crcs_before[track - 1].get(plan.offset)

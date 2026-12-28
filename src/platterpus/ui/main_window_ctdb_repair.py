@@ -53,6 +53,7 @@ from PySide6.QtCore import QThread
 
 from platterpus import diagnostics
 from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
+from platterpus.ctdb.repair_promise import never_repaired_text
 from platterpus.ctdb.repair_run import differs_from_strongest
 from platterpus.ctdb.repair_types import RepairStatus, failed, refused
 from platterpus.ctdb.repair_wording import (
@@ -160,10 +161,14 @@ class CtdbRepairMixin(RemakeMixin):
         """
         from platterpus.ctdb.verify import CtdbVerifyResult
 
-        if not isinstance(result, CtdbVerifyResult) or not differs_from_strongest(
-            result
-        ):
+        if not isinstance(result, CtdbVerifyResult):
             self._release_ctdb_repair_hold(generation)
+            return result
+        if not differs_from_strongest(result):
+            self._release_ctdb_repair_hold(generation)
+            # No repair to make: said only when the rip had counted on one.
+            self._diagnose_never_repaired(generation, result)
+            self._tell_ctdb_repair(generation, result)
             return result
         if generation not in self._finished_rips:
             # Only a CTDB check the finish handler started can be repaired: it is
@@ -181,6 +186,7 @@ class CtdbRepairMixin(RemakeMixin):
         if blocker is not None:
             self._release_ctdb_repair_hold(generation)
             declined = dataclasses.replace(result, repair=refused(blocker))
+            self._diagnose_never_repaired(generation, declined)
             self._tell_ctdb_repair(generation, declined)
             return declined
         self._start_ctdb_repair(generation, result)
@@ -271,6 +277,7 @@ class CtdbRepairMixin(RemakeMixin):
         if record is not None:
             record.pending.discard("ctdb")
         self._diagnose_ctdb_repair(result)
+        self._diagnose_never_repaired(generation, result)
         # THE RECORD (G3, the owner-approved plan of 2026-11-11). The EAC-layout
         # log was written at the rip's end and again when CTDB answered, both
         # before this repair, so a repaired track's block said only what the read
@@ -322,9 +329,18 @@ class CtdbRepairMixin(RemakeMixin):
         )
 
     def _tell_ctdb_repair(self, generation: int, result: CtdbVerifyResult) -> None:
-        """Show the outcome on the results pane and in the log view, if on screen."""
+        """Show the outcome on the results pane and in the log view, if on screen.
+
+        With it, a track the rip left to this repair and which it did not put
+        right (``ctdb/repair_promise.py``): that one was never read again either.
+        """
         said = repair_text(result, log_pointer=LOG_POINTER)
-        if said is None or generation != self._rip_generation:
+        left = self._never_repaired_text(generation, result)
+        if generation != self._rip_generation:
+            return
+        if left is not None:
+            said = ("warn", left if said is None else f"{left}\n\n{said[1]}")
+        if said is None:
             return
         level, text = said
         # The result too, so the reconciled verdict line and the track table's
@@ -333,6 +349,28 @@ class CtdbRepairMixin(RemakeMixin):
         self._rip_progress.set_ctdb_repair(text, level, result=result)
         self._rip_progress.append_log_line(text)
         self._refresh_finished_line(result)
+
+    def _never_repaired_text(
+        self, generation: int, result: CtdbVerifyResult
+    ) -> str | None:
+        """What to say of a repair the rip counted on and did not get, or None."""
+        record = self._post_rip_record(generation)
+        return never_repaired_text(
+            record.retried_tracks if record is not None else None, result
+        )
+
+    def _diagnose_never_repaired(
+        self, generation: int, result: CtdbVerifyResult
+    ) -> None:
+        """Put the same in the diagnostics, before the report is written."""
+        text = self._never_repaired_text(generation, result)
+        if text is not None:
+            diagnostics.record(
+                diagnostics.WARNING,
+                "ctdb_repair.not_made_after_all",
+                text,
+                where="ui.main_window_ctdb_repair",
+            )
 
     def _refresh_finished_line(self, result: CtdbVerifyResult) -> None:
         """Rebuild the finished status line once a CTDB repair is confirmed.

@@ -4160,7 +4160,7 @@ def test_start_rip_worker_snapshots_track_table_metadata(
     seen: list[RipParameters] = []
 
     class _NoopWorker:
-        def __init__(self, backend, params):
+        def __init__(self, backend, params, **_kwargs):
             seen.append(params)
 
         def moveToThread(self, thread):
@@ -4220,7 +4220,7 @@ def test_starting_a_rip_blanks_the_disc_panels_accuraterip_row(
     window._disc_info_panel._accuraterip_value.setText("13 of 14 tracks matched")
 
     class _NoopWorker:
-        def __init__(self, backend, params):
+        def __init__(self, backend, params, **_kwargs):
             pass
 
         def moveToThread(self, thread):
@@ -4268,7 +4268,7 @@ def test_the_tags_a_rip_was_handed_are_kept_on_its_record(
     seen: list[RipParameters] = []
 
     class _NoopWorker:
-        def __init__(self, backend, params):
+        def __init__(self, backend, params, **_kwargs):
             seen.append(params)
 
         def moveToThread(self, thread):

@@ -75,6 +75,7 @@ from platterpus import (
     unrecognised_output,
 )
 from platterpus.adapters import cover_art
+from platterpus.adapters.accuraterip_db import AccurateRipHttpImpl
 from platterpus.adapters.cache_probe import active_probe_groups
 from platterpus.adapters.cover_retry import CoverRetry
 from platterpus.adapters.cyanrip_name_lengths import RipNaming
@@ -96,6 +97,7 @@ from platterpus.cancel_cause import CancelCause
 from platterpus.classical_tags import ClassicalTags
 from platterpus.cover_again import CoverPlan
 from platterpus.ctdb.decode import decode_flac_to_pcm
+from platterpus.ctdb.repair_first import why_not_repair_first
 from platterpus.disc_identity import IDENTITY_MISMATCH, check_disc_identity
 from platterpus.drive_profiles import OffsetSource
 from platterpus.error_positions import report_block as error_positions_block
@@ -167,6 +169,7 @@ from platterpus.workers.derived_verify_worker import (
     verify_rip_dir as verify_derived_dir,
 )
 from platterpus.workers.flac_verify_worker import verify_rip_dir as verify_flac_dir
+from platterpus.workers.repair_first_check import RepairFirstCheck
 from platterpus.workers.rip_worker import RipParameters, RipWorker
 
 log = logging.getLogger(__name__)
@@ -1243,7 +1246,20 @@ class RipMixin(MainWindowShared):
         # Remember the params so the finish handler knows the mode + output dir.
         self._active_rip_params = params
 
-        self._rip_worker = RipWorker(self._backend, params)
+        # Before a track is read again and again, CTDB is asked whether its repair
+        # would do (KDD-55), when this rip's settings let it. Read once, at Start.
+        why_not = why_not_repair_first(self._config)
+        if why_not is not None:
+            log.info("this rip will not ask CTDB for a repair first: %s", why_not)
+        self._rip_worker = RipWorker(
+            self._backend,
+            params,
+            repair_first=(
+                RepairFirstCheck(self._ctdb_client, AccurateRipHttpImpl())
+                if why_not is None
+                else None
+            ),
+        )
         self._rip_thread = QThread(self)
 
         # Fresh rip → clear any leftover per-track status from a previous run so

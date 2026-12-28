@@ -137,12 +137,19 @@ def chase_block(
 
 
 def skipped_block(
-    decision: ChasePlan, after: str = CHASE_AFTER_SECURING_PASS
+    decision: ChasePlan,
+    after: str = CHASE_AFTER_SECURING_PASS,
+    *,
+    outcome: str | None = None,
 ) -> VerifiedReadChaseBlock:
-    """The record of a chase that was considered and not attempted."""
+    """The record of a chase that was considered and not attempted.
+
+    ``outcome`` is for a reason found after the decision was made: the decision
+    said to read, and a repair both databases confirm made it unnecessary.
+    """
     return chase_block(
         decision,
-        outcome=decision.outcome,
+        outcome=outcome or decision.outcome,
         attempts=[],
         kept_attempt=None,
         after=after,

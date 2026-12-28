@@ -1138,11 +1138,39 @@ class ChaseAttemptBlock(TypedDict):
     read_seconds: NotRequired[float | None]
 
 
+class RepairCheckTrackBlock(TypedDict):
+    """One track as the CTDB repair would leave it (`ctdb/repair_first.py`)."""
+
+    track: int
+    samples_corrected: int
+    pcm_crc32_after: str
+    # The confidence AccurateRip holds the corrected track at; None: not matched.
+    accuraterip_v1_confidence: int | None
+    accuraterip_v2_confidence: int | None
+
+
+class RepairCheckBlock(TypedDict):
+    """Whether a CTDB repair would do instead of re-reads, asked before them.
+
+    A forecast, worked out in memory: what the repair DID is `ctdb.repair`.
+    """
+
+    confirmed: bool
+    # Why the tracks were read again all the same; None when `confirmed`.
+    reason: str | None
+    entry_id: str | None
+    entry_confidence: int | None
+    # The check's own wall-clock time, both database lookups included.
+    seconds: float | None
+    tracks: list[RepairCheckTrackBlock]
+
+
 class VerifiedReadChaseBlock(TypedDict):
     """The verified-read chase of one track (`verified_read_chase.py`, TASKS R7)."""
 
     # `verified_read_chase.CHASE_*`: kept a verified read, none verified, stopped,
-    # or skipped because the reads did not vary (or could not be compared).
+    # or skipped because the reads did not vary (or could not be compared), or
+    # because a CTDB repair both databases confirm was found first (schema 61).
     outcome: str
     attempt_limit: int
     # How many different values the drive returned for this track, as far as
@@ -1176,6 +1204,9 @@ class VerifiedReadChaseBlock(TypedDict):
     # by the read before it (`whole_track_read`), cannot be assured to
     # (`not_assured`, a track under 567 sectors), or the length is not stated.
     cache_defeat: NotRequired[str]
+    # Schema 61 (TASKS R468): what the check for a repair said. Absent when none
+    # was made: Archival exact, a setting off, or a record from before it.
+    repair_check: NotRequired[RepairCheckBlock]
 
 
 class RetriedTrackBlock(TypedDict):

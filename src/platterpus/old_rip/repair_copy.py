@@ -37,9 +37,9 @@ from pathlib import Path
 from platterpus.accuraterip_db_answer import AR_MATCHED
 from platterpus.adapters.ctdb_client import CTDBClient
 from platterpus.adapters.flac_rewrite import FlacRewriter
-from platterpus.ctdb.repair import PcmDecoder
 from platterpus.ctdb.repair_accuraterip import with_accuraterip
 from platterpus.ctdb.repair_commit import backup_path
+from platterpus.ctdb.repair_disc import PcmDecoder
 from platterpus.ctdb.repair_run import repair_verified_rip
 from platterpus.ctdb.repair_types import RepairStatus, failed
 from platterpus.ctdb.toc import SamplesProbe

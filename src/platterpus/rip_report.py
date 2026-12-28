@@ -1117,6 +1117,13 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `ctdb.submission` and `accuraterip_submission`, `read_chosen_by_a_database`
 #      and `read_choice_not_determined` (`read_choice.py`, KDD-55). A rip that had
 #      such a read was `eligible: true` until now.
+#      Also v61, unreleased (TASKS R468, KDD-55): `verified_read_chase.outcome` can
+#      be `skipped_repair_confirmed` (the track was not read again, because a CTDB
+#      repair puts it right and AccurateRip confirms the result), and the block can
+#      carry `repair_check`: whether the repair was confirmed, why not, the entry,
+#      the seconds it took, and per track the checksum the repair leaves and
+#      AccurateRip's confidence in it. Absent where the rip did not ask. The repair
+#      itself is `ctdb.repair`, as before.
 REPORT_SCHEMA_VERSION: int = 61
 
 

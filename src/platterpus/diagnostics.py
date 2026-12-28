@@ -133,11 +133,13 @@ KNOWN_CODES: Final[frozenset[str]] = frozenset(
         # `adapters/flac_rewrite.py` records a failing `flac`/`metaflac` under;
         # they were in use from 2026-11-04 without being listed here. The three
         # outcomes are what the window records when the automatic repair lands.
+        # The last is a repair the rip counted on and did not get (R468).
         "ctdb_repair.flac",
         "ctdb_repair.metaflac",
         "ctdb_repair.repaired",
         "ctdb_repair.refused",
         "ctdb_repair.failed",
+        "ctdb_repair.not_made_after_all",
         # Environment / dependency subsystem.
         "deps.missing",
         "deps.version_unreadable",
