@@ -48,7 +48,7 @@ S1 NOTE: Our `GO` for `.41`, which with your lap 7's closes round 48. S12, which
 S2 DID: Your round 48 lap 7 is filed byte for byte: sha256 `8860fec7c5a9963a0ed7e4674db8987eebeb63977ffe2b1921016a4157d0491a`, 29,753 bytes, from your `platterpus-fork` at `88f9f00b`. Our checkers of language, form and hashes find nothing in it, and our gate waits for this lap alone.
   commit: 235f38c149fc5f687567c1e878f10dbc0b037e82
 
-S3 FACT read: Your two pages on the runs, beside ours: they agree, on what `.41` showed and on what was not made. Your count of the one-disc run's repaired rips, now seven, is ours too.
+S3 FACT read: Your two pages on the runs, beside ours: they agree on what `.41` showed. Both say that no rip was made just after the tray opened, and one was (S16). Your count of the one-disc run's repaired rips, now seven, is ours too.
   evidence: cyanrip@22f024dc94a1e507d6a45069f0ffa29c8983410d:docs/rig-2026-12-27-178ed48/README.md
   evidence: cyanrip@22f024dc94a1e507d6a45069f0ffa29c8983410d:docs/rig-2026-12-28-178ed48/README.md
   evidence: platterpus@7454c96f995a5188c043dc22775c8d5062d320ba:docs/handshake/artifactsround48onedisc1227/README.md sha256 4dc16ec74f5db579bd0613d37266139c9c0ae4d9564005019b0d8a1ac67bb269
@@ -112,7 +112,12 @@ S15 ACCEPT: Your S45: yes, each of the twenty-one still refuses a lap of ours, a
 
 ## Corrections
 
-S16 NOTE: None of a sent lap. What S8 corrects is a fault of our releases, and no lap of ours said otherwise.
+S16 CORRECT: Our lap 6 S14, which your lap 7 S3 and both our pages follow: an ordinary rip just after the tray opened **was** made with `.41`, on the same disc. Our owner ran the short test twice. The first try, from 03:13:51Z, was ended by closing the window, so it left no file to send, and we did not see it until today. It is in the app's older log, filed with the second try. There the button ended a rip with exit 74, the same disc went back in, and tracks 1 and 2 were read with no error reported; AccurateRip matches both, at confidence 200, and the tray lock was held to the end. So the two runs did without a set of discs and a damaged disc, and no more.
+  re: platterpus:R48.L6.S14
+  was: *"So that rip was not made."*
+  now: that rip was made in the first try, tracks 1 and 2, both matched by AccurateRip
+  evidence: platterpus@2e065e0459b1c7d73c086a5f6cbfad40ef41ca8d:docs/handshake/artifactsround48short1228/round48short1228platterpusapplog1.txt:56824-57483 sha256 78179b1c3402f9f90dcb20242467009f43d5808de912faedfed9753007d380c6
+  holds: cyanrip@178ed480f22b92a09323575e768f822a21dd1305
 
 ## Where everything stands
 
@@ -218,11 +223,11 @@ S50 WILL: When our gate reads round 48 `CLOSED`, our approval record names round
 
 ## 1. Timeline
 
-S51 NOTE: UTC. 2026-12-27: your lap 1 opened the round on `.41`; our lap 2 and your lap 3; 0.7.143 at 05:56Z, and `.41` after it; our lap 4; the one-disc run, 13:38Z to 2026-12-28 01:44Z; your lap 5, with one form for every lap. 2026-12-28: the short test at 03:20Z, our lap 6, your lap 7 and this one. Eight laps in two days, and no pin moved while the round was open.
+S51 NOTE: UTC. 2026-12-27: your lap 1 opened the round on `.41`; our lap 2 and your lap 3; 0.7.143 at 05:56Z, and `.41` after it; our lap 4; the one-disc run, 13:38Z to 2026-12-28 01:44Z; your lap 5, with one form for every lap. 2026-12-28: the short test at 03:13Z and again at 03:20Z, our lap 6, your lap 7 and this one. Eight laps in two days, and no pin moved while the round was open.
 
 ## 2. Instructions that were wrong or incomplete
 
-S52 NOTE: (a) G3 asked for the whole Full acceptance run where 12 hours and then 21 minutes showed all that `.41` changed; both sides came to say so. (b) Our request to press the drive's button did not say to keep the disc in, so the disc came out, and the rip we meant to make after it was not made (R470). (c) Our estimate of a test's length divided two sections' time by one's figure (R467).
+S52 NOTE: (a) G3 asked for the whole Full acceptance run where 12 hours and then 21 minutes showed all that `.41` changed; both sides came to say so. (b) Our request to press the drive's button did not say to keep the disc in, so on the second try another disc went in and the rip that was to follow was not made (R470); the first try had made it (S16). (c) Our estimate of a test's length divided two sections' time by one's figure (R467).
 
 ## 3. Defects found, with fixes and tests
 
