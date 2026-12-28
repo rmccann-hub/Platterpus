@@ -23,6 +23,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **For contributors: the tool that files a test run knows the new name of the log folder.** 0.7.143 renamed it (TASKS R442), and the tool stopped at the first run sent since, filing nothing.
 - **The log goes on when its folder is deleted while Platterpus is open** (TASKS R462). Until now everything after that moment was lost, without a word.
 - **A disc with read errors is read more slowly again** (TASKS R456; the cyanrip fork found it). *Adaptive ladder* reads such a disc again at 8×, 4× and 2× before it re-reads more strictly; since cyanrip's `.28` none of the slower passes ran, on any drive. Some drives take the request and read as fast as before, the BDR-209D among them. Platterpus now sees that from the tracks' measured speed after one pass, says so in the log, and goes straight to the stricter re-reads. The report says what speed each pass was asked for, what it measured, and why the slower ones stopped (schema 61).
 - **A disc that had to be read again no longer makes later time estimates too long** (TASKS R456). The drive's speed was learned from the last pass, which can be a slow or a strict one; such a rip now teaches nothing.

@@ -154,16 +154,16 @@ RUN_SCRIPT_LAYOUT: tuple[tuple[str, str], ...] = (
 
 def _as_session_member(rel: str) -> str:
     """``rel`` from a ``--run-script`` bundle, as the session member it stands for."""
-    if rel == "applog/log.txt":
-        return "session/artifacts/0platterpus/log.txt"
-    if m := re.fullmatch(r"applog/log\.txt\.(\d)", rel):
-        return f"session/zz-applog-rotations/0platterpus/log.txt.{m[1]}"
+    if rel in ("applog/log.txt", "applog/problems.txt"):
+        return f"session/artifacts/0logs/{rel.removeprefix('applog/')}"
+    if m := re.fullmatch(r"applog/((?:log|problems)\.txt\.\d)", rel):
+        return f"session/zz-applog-rotations/0logs/{m[1]}"
     if rel == "applog/drive-speed-history.jsonl":
-        return "session/artifacts/0platterpus/drive-speed-history.jsonl"
+        return "session/artifacts/0logs/drive-speed-history.jsonl"
     if rel == "applog/run-section-times.jsonl":
-        return "session/artifacts/0platterpus/run-section-times.jsonl"
+        return "session/artifacts/0logs/run-section-times.jsonl"
     if m := re.fullmatch(r"applog/(drivesetup[a-z0-9]{1,80}\.json)", rel):
-        return f"session/artifacts/0platterpus/{m[1]}"
+        return f"session/artifacts/0logs/{m[1]}"
     for prefix, session in RUN_SCRIPT_LAYOUT:
         if rel.startswith(prefix):
             return session + rel[len(prefix) :]
@@ -179,6 +179,17 @@ DRIVETEST_FIXED: dict[str, str] = {
     "kernel.txt": "kernel.txt",
     "records/RECORDS.txt": "records.txt",
 }
+
+
+#: The folder of a session's ``artifacts/`` that holds the app log and what is kept
+#: beside it. A bundle names each such folder after the one its file came from, so
+#: 0.7.143's move of the logs from ``~/.local/share/platterpus`` to ``logs`` (TASKS
+#: R442) renamed it, and this tool stopped at the first bundle filed since (2026-12-28).
+#: Both are read as ``applog`` below; the settings file's folder is not one of them.
+_BESIDE_LOG = re.compile(
+    r"^(session/(?:artifacts|zz-applog-rotations)/\d+)(?:platterpus|logs)"
+    r"(/(?!config\.toml$))"
+)
 
 
 #: The fork's two-state test's upload (`cyanrip@9e00a688:tools/speed-state-test.py`),
@@ -231,29 +242,34 @@ def staged_name(rel: str) -> str | None:
     if rel.startswith("probe/") and rel.count("/") == 1:
         inner = _probe_member_name(rel.removeprefix("probe/"))
         return f"probe{inner}" if inner else None
-    rel = _as_session_member(rel)
+    rel = _BESIDE_LOG.sub(r"\1applog\2", _as_session_member(rel), count=1)
     if rel in FIXED:
         return FIXED[rel]
-    if m := re.fullmatch(r"session/artifacts/\d+platterpus/log\.txt", rel):
+    if re.fullmatch(r"session/artifacts/\d+applog/log\.txt", rel):
         return "platterpusapplog.txt"
-    if m := re.fullmatch(
-        r"session/zz-applog-rotations/\d+platterpus/log\.txt\.(\d)", rel
-    ):
+    if m := re.fullmatch(r"session/zz-applog-rotations/\d+applog/log\.txt\.(\d)", rel):
         return f"platterpusapplog{m[1]}.txt"
+    # The log of problems and crashes alone, beside it from 0.7.144 (TASKS R462).
+    if re.fullmatch(r"session/artifacts/\d+applog/problems\.txt", rel):
+        return "platterpusproblems.txt"
+    if m := re.fullmatch(
+        r"session/zz-applog-rotations/\d+applog/problems\.txt\.(\d)", rel
+    ):
+        return f"platterpusproblems{m[1]}.txt"
     if m := re.fullmatch(r"session/artifacts/\d+platterpus/config\.toml", rel):
         return "config.toml"
     # The drive-speed history beside the app log, in every bundle from R270
     # (2026-12-05); the owner uploaded it by hand until then.
-    if re.fullmatch(r"session/artifacts/\d+platterpus/drive-speed-history\.jsonl", rel):
+    if re.fullmatch(r"session/artifacts/\d+applog/drive-speed-history\.jsonl", rel):
         return "drivespeedhistory.jsonl"
     # Each section's real time against its estimate, which the Run tests estimate
     # learns from (TASKS R355, 0.7.137; first filed 2026-12-16).
-    if re.fullmatch(r"session/artifacts/\d+platterpus/run-section-times\.jsonl", rel):
+    if re.fullmatch(r"session/artifacts/\d+applog/run-section-times\.jsonl", rel):
         return "runsectiontimes.jsonl"
     # Set up drive's own record of the drive's raw answers, kept beside the app
     # log from 0.7.139 (TASKS R404); its name is already letters and digits only.
     if m := re.fullmatch(
-        r"session/artifacts/\d+platterpus/(drivesetup[a-z0-9]{1,80}\.json)", rel
+        r"session/artifacts/\d+applog/(drivesetup[a-z0-9]{1,80}\.json)", rel
     ):
         return m[1]
     # The number is the step's script line; 0.7.134's Full acceptance run probes
