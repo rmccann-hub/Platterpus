@@ -1508,7 +1508,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         None,
         "rig-check [album-folder] — run the seam check the cyanrip fork asked "
         "for: compose a real rip's argv, read it back out of the ripper's own -j "
-        "record, classify the build, and parse the album's log. Read-only",
+        "record, classify the build, and parse the album's log. Read-only. With no "
+        "folder it grades the rip this script made, and FAILs when that rip left no "
+        "log; in a script that made none, the newest rip on the computer",
         takes_paths=True,
     ),
 )

@@ -166,7 +166,7 @@ text is taken verbatim as one value.
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
 | `expect-deemphasis-pair` | 2 | ready | expect-deemphasis-pair <forced-folder> <disabled-folder> — read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter or cannot be placed; a build our record lacks is placed by the fork's manifest an earlier expect-newest-pair read |
-| `rig-check` | 0+ (rest of line) | ready | rig-check [album-folder] — run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only |
+| `rig-check` | 0+ (rest of line) | ready | rig-check [album-folder] — run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only. With no folder it grades the rip this script made, and FAILs when that rip left no log; in a script that made none, the newest rip on the computer |
 
 A verb marked **NOT IMPLEMENTED** is listed on purpose rather than
 omitted: a documented capability that is not a capability fails at *run*
@@ -1407,7 +1407,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": true,
       "implemented": true,
-      "help": "rig-check [album-folder] \u2014 run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only"
+      "help": "rig-check [album-folder] \u2014 run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only. With no folder it grades the rip this script made, and FAILs when that rip left no log; in a script that made none, the newest rip on the computer"
     }
   ],
   "openable_dialogs": [

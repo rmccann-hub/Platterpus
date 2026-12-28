@@ -166,8 +166,8 @@ expect-cover-art
 # --- G. POST-RIP VERIFICATION ----------------------------------------------
 # `rig-check` is the seam check the cyanrip fork asked for, reachable both as a
 # script verb and as `--rig-check` so both projects append to one manifest. With
-# no argument it DISCOVERS the album folder, which is why it can run here without
-# this file knowing a path.
+# no argument it grades the last rip this script asked for (section F's, here),
+# so this file need not know a path; that rip leaving no log is a FAIL.
 #
 # It composes a real rip's argv, runs it against a device that cannot open, reads
 # `invocation` back out of cyanrip's own `-j` record, parses the rip's log, reads

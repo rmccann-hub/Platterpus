@@ -384,9 +384,9 @@ expect-rip-complete
 # says `unrecognised` rather than defaulting to either. An open round silently
 # reported as closed would clear a release gate.
 #
-# NO PATH. From 0.6.12b1 `rig-check` finds the newest rip on this machine by
-# itself, using the same rule `--compare` uses, and names the folder it chose in
-# the manifest. The line here used to read "replace the path with the folder the
+# NO PATH. `rig-check` grades the last rip this script made (until 2026-12-28 the
+# newest on this machine, the rule `--compare` uses), and names the folder it
+# read in the manifest. The line here used to read "replace the path with the folder the
 # rip actually wrote", which was a hand-edit standing in for something the
 # program could do. Pass a path only to point at a DIFFERENT rip than the last.
 rig-check

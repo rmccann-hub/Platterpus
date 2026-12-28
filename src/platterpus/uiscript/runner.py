@@ -668,6 +668,8 @@ class ScriptRunner(
         # (`_cancel_own_rip`). `_last_rip_step` is that step, for the record.
         self._last_rip_step_started: bool = False
         self._last_rip_step: Step | None = None
+        # The window's parsed log when this run last asked for a rip (`_do_rip`).
+        self._rip_log_when_requested: object = _NO_RIP_REQUESTED
         # Set by `wait-for-rip`: a wait that times out with the rip still reading
         # ends the run (`_service_deadline`).
         self._deadline_ends_run_on_timeout: bool = False
@@ -2367,11 +2369,15 @@ class ScriptRunner(
         :func:`platterpus.rig_check.run_rig_check` — neither reimplements it, so
         the two surfaces cannot disagree about what the check found.
 
-        The album folder is optional and is **not** guessed from the window: the
-        log-reading checks report ``SKIP`` without it, and SKIP means *did not
-        run*, which is the honest answer. Auditing the wrong album still produces
-        a clean-looking report, so a folder the script names is worth more than a
-        folder something inferred.
+        **It is told which rip it grades** (TASKS R165). With no folder named it took
+        the newest rip on the COMPUTER, and a rip that never started writes nothing:
+        a cancelled section's check could grade the section before it, and say so
+        only by a folder name among twenty lines. So: the folder the step names;
+        else the rip this script asked for, by the rule every other step grades a
+        rip by (`_rip_album_dir`), which records a FAIL when no rip has finished
+        since. The rest of the check runs either way, its log checks as SKIP. Only a
+        script that asked for no rip still gets the newest on the computer, and the
+        check names it as that.
         """
         from platterpus.rig_check import run_rig_check
 
@@ -2380,7 +2386,9 @@ class ScriptRunner(
             self._record(step, Outcome.ERROR, "cannot create the artifact directory")
             return
         album: Path | None = None
+        subject = ""
         if step.args:
+            subject = "the folder this step names"
             album = Path(step.joined()).expanduser()
             if not album.is_dir():
                 self._record(
@@ -2391,6 +2399,9 @@ class ScriptRunner(
                     "is a mistake, not an omission.",
                 )
                 return
+        elif self._rip_log_when_requested is not _NO_RIP_REQUESTED:
+            album = self._rip_album_dir(step)
+            subject = "the rip this script made"
         job = _RigCheckJob(
             step=step,
             out_dir=directory / "rig-check",
@@ -2407,6 +2418,7 @@ class ScriptRunner(
                     job.out_dir,
                     album_dir=job.album_dir,
                     sink=job.lines.append,
+                    subject=subject,
                 )
             except Exception as exc:  # noqa: BLE001 — a helper thread must not die silently
                 job.error = f"unexpected {type(exc).__name__}: {exc}"
@@ -2935,8 +2947,7 @@ class ScriptRunner(
         from platterpus.parsers.rip_log import RipLog
 
         parsed = getattr(self._window, "_last_rip_log", None)
-        requested = getattr(self, "_rip_log_when_requested", _NO_RIP_REQUESTED)
-        if requested is not _NO_RIP_REQUESTED and parsed is requested:
+        if parsed is self._rip_log_when_requested:
             self._record(
                 step,
                 Outcome.FAIL,
