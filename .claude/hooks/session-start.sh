@@ -35,7 +35,9 @@ exclude_evidence() {
     if ! git -C "$repo" config --get-all "remote.$remote.fetch" >/dev/null 2>&1; then
       continue
     fi
-    if git -C "$repo" config --get-all "remote.$remote.fetch" | grep -qxF '^refs/heads/evidence'; then
+    # Read into grep and not piped: under `pipefail`, a pipe into `grep -q` can
+    # report failure on a match, since grep stops reading at the first one.
+    if grep -qxF '^refs/heads/evidence' < <(git -C "$repo" config --get-all "remote.$remote.fetch"); then
       continue
     fi
     if git -C "$repo" config --add "remote.$remote.fetch" '^refs/heads/evidence'; then

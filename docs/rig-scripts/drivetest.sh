@@ -494,7 +494,7 @@ make_upload() {
   mkdir -p "$stage/bundles"
   local piece
   for piece in "$@"; do
-    [ -e "$DM/$piece" ] && cp -r "$DM/$piece" "$stage/"
+    [ -e "$DM/$piece" ] && cp -R "$DM/$piece" "$stage/"
   done
   cp "$LOG" "$stage/"
   # The kernel's own messages about the drive since the test began (resets,
