@@ -96,6 +96,9 @@ produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
 The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and the
 drive's cache-defeat verdict are folded into **Disc details** above the album
 fields (Alt+A opens it); a **⚠** on it means one of those rows holds a warning.
+Some discs also carry a **catalogue number**, 13 digits stored on the disc itself
+and usually the barcode on its case. When yours has one, it is there too; most
+discs have none, and then there is no such row.
 
 **The front cover** shows at the right of that panel as soon as the release
 loads. The **Cover art** line says where it came from (the Cover Art Archive and

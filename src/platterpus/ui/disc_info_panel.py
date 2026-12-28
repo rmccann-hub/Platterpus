@@ -24,6 +24,8 @@ of 0.7.127, M1: seven rows of reference data sat above the editable track table,
 which then showed 4 of 11 tracks at the default window size):
   MusicBrainz disc ID — from the ripper's disc probe (`cyanrip -I`)
   CDDB disc ID        — same source
+  Catalogue number    — the 13-digit number stored on the disc itself, a row that
+                        is there only while a disc that has one is in (TASKS R176)
   AccurateRip         — blank until a rip finishes, then the real outcome
                         (how many tracks the AccurateRip database confirmed).
                         Per-track detail is in the track table's Verified column.
@@ -56,6 +58,7 @@ from PySide6.QtWidgets import (
 
 from platterpus.adapters.musicbrainz_client import ReleaseSummary
 from platterpus.data_tracks import audio_track_totals, is_data_track
+from platterpus.disc_mcn import MCN_READ, DiscMcn
 from platterpus.parsers.cd_info import DiscInfo
 from platterpus.parsers.drive_list import DriveDescriptor
 from platterpus.parsers.rip_log import track_accuraterip_verified
@@ -81,6 +84,10 @@ DETAILS_HINT: str = "disc IDs, AccurateRip result, cache defeat"
 #: The marker the toggle carries while a folded row holds a warning. The same
 #: glyph the rows themselves use, so the toggle says "there is a ⚠ in here".
 _WARNING_MARK: str = "⚠"
+#: The catalogue-number row's text. It says what the number usually is, because
+#: the release picker's *Catalog #* column is a different number (the record
+#: label's own), and digits alone do not say which of the two these are.
+_CATALOGUE_TEXT: str = "{number} (stored on the disc, usually the case's barcode)"
 
 
 def format_drive_summary(
@@ -143,6 +150,9 @@ class DiscInfoPanel(QWidget):
             _PLACEHOLDER, "MusicBrainz disc ID"
         )
         self._cddb_id_value: QLabel = self._value_label(_PLACEHOLDER, "CDDB disc ID")
+        self._catalogue_value: QLabel = self._value_label(
+            _PLACEHOLDER, "Catalogue number"
+        )
         self._mb_match_value: QLabel = self._value_label(
             _PLACEHOLDER, "MusicBrainz match"
         )
@@ -255,15 +265,20 @@ class DiscInfoPanel(QWidget):
         form.addRow(toggle_row)
 
         # --- The folded rows ---------------------------------------------------
-        # Hidden as form rows, all four together (`set_details_expanded`). The
+        # Hidden as form rows, all together (`set_details_expanded`). The
         # labels keep their names and their text while hidden: the script
         # runner's `snapshot` and every test read them by attribute, so folding
         # them changes what a person sees and nothing a reader reads.
         self._detail_rows: tuple[int, ...] = tuple(
-            form.rowCount() + offset for offset in range(4)
+            form.rowCount() + offset for offset in range(5)
         )
         form.addRow("MusicBrainz disc ID:", self._mb_id_value)
         form.addRow("CDDB disc ID:", self._cddb_id_value)
+        # The one row that can be absent while the others are open: most discs
+        # have no catalogue number, and a dash there would read as a fact that
+        # is missing rather than one the disc never had.
+        self._catalogue_row: int = form.rowCount()
+        form.addRow("Catalogue number:", self._catalogue_value)
         form.addRow("AccurateRip:", self._accuraterip_value)
         form.addRow("Cache defeat:", self._cache_value)
         for row in self._detail_rows:
@@ -342,6 +357,7 @@ class DiscInfoPanel(QWidget):
         """
         self._mb_id_value.setText(_PLACEHOLDER)
         self._cddb_id_value.setText(_PLACEHOLDER)
+        self._show_catalogue_number(None)
         self._mb_match_value.setText(_PLACEHOLDER)
         self._accuraterip_value.setText(_PLACEHOLDER)
         # The cover belonged to the disc that went: never leave it beside the next.
@@ -450,12 +466,29 @@ class DiscInfoPanel(QWidget):
         """Show 'reading disc…' while the disc_info subprocess runs."""
         self._mb_id_value.setText("…")
         self._cddb_id_value.setText("…")
+        self._show_catalogue_number(None)
         self._mb_match_value.setText("reading disc…")
 
     def set_disc_info(self, info: DiscInfo) -> None:
-        """Populate the MB/CDDB disc-ID fields."""
+        """Populate the MB/CDDB disc-ID fields and the catalogue number."""
         self._mb_id_value.setText(info.musicbrainz_disc_id or _PLACEHOLDER)
         self._cddb_id_value.setText(info.cddb_disc_id or _PLACEHOLDER)
+        self._show_catalogue_number(info.disc_mcn)
+
+    def _show_catalogue_number(self, mcn: DiscMcn | None) -> None:
+        """Show the disc's catalogue number, or take its row away.
+
+        Only a number the ripper really read (:data:`MCN_READ`: 13 digits, not
+        all zero) gets a row. "None", "not known", an all-zero code and a value
+        with a shape nobody expects are in the log and the rip report; none of
+        them is a number a person can look up. Every reset comes through here
+        with ``None``, so one disc's number is never left beside the next disc.
+        """
+        shown = mcn is not None and mcn.state == MCN_READ
+        self._catalogue_value.setText(
+            _CATALOGUE_TEXT.format(number=mcn.value) if mcn and shown else _PLACEHOLDER
+        )
+        self._form.setRowVisible(self._catalogue_row, shown and self.details_expanded())
 
     def set_no_disc(self) -> None:
         """The drive reported the disc gone: say so, and what happens next.
@@ -480,6 +513,7 @@ class DiscInfoPanel(QWidget):
         """
         self._mb_id_value.setText("…")
         self._cddb_id_value.setText("…")
+        self._show_catalogue_number(None)
         self._mb_match_value.setText(message)
         announce(self._mb_match_value, message)
 
@@ -487,6 +521,7 @@ class DiscInfoPanel(QWidget):
         """Mark the disc fields as failed and show a short error."""
         self._mb_id_value.setText(_PLACEHOLDER)
         self._cddb_id_value.setText(_PLACEHOLDER)
+        self._show_catalogue_number(None)
         error_text = f"error: {message}"
         self._mb_match_value.setText(error_text)
         # A failed disc scan otherwise updates a passive label a screen-reader
@@ -594,8 +629,10 @@ class DiscInfoPanel(QWidget):
         self._details_toggle.setArrowType(
             Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow
         )
+        has_number = self._catalogue_value.text() != _PLACEHOLDER
         for row in self._detail_rows:
-            self._form.setRowVisible(row, expanded)
+            wanted = has_number if row == self._catalogue_row else True
+            self._form.setRowVisible(row, expanded and wanted)
         # Now, not at the next layout pass: a listener resizing the splitter in
         # its slot would otherwise meet the old minimum, and closing the rows
         # could not give their height back.
