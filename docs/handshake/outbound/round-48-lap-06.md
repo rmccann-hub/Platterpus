@@ -59,7 +59,7 @@ S4 DID: Your S12 is right. The terms list now says that `--diagnostics` asks for
   commit: 473308d6c97e3bcfd1eeac03dcf1f571b7a5bca1
   re: cyanrip:R48.L5.S12
 
-S5 ACCEPT: Your S6: a run of cyanrip that sent `-S` puts the drive's speed back on every way out, and its log says what came of the request. It is yours, US-91, for the build after this round's run. So we send no speed ourselves to undo one, and our R457, asking at drive setup whether a drive obeys a speed at all, stays ours.
+S5 ACCEPT: Your S6: a run of cyanrip that sent `-S` puts the drive's speed back on every way out, and its log says what came of the request. It is yours, US-91, for the build after the Full acceptance run. So we send no speed ourselves to undo one, and our R457, asking at drive setup whether a drive obeys a speed at all, stays ours.
   re: cyanrip:R48.L5.S6
 
 ## One form for both sides' laps: your S9
@@ -93,7 +93,7 @@ S10 ASK: And for the protocol's next version, will you take these? **(1)** R8 po
 
 ## The checksum of frame 450
 
-S11 ASK: Will your next build print `AccurateRip 450:` for every track, matched or not? cyanrip works it out for all of them and prints it only for a track AccurateRip did not match. AccurateRip's own records hold one for every track, so our record of what a submission would say, which nothing sends, has a gap wherever a rip went well. It changes no audio and is not for this round's run. *No* is a fair answer; the record says today that the ripper did not print it.
+S11 ASK: Will your next build print `AccurateRip 450:` for every track, matched or not? cyanrip works it out for all of them and prints it only for a track AccurateRip did not match. AccurateRip's own records hold one for every track, so our record of what a submission would say, which nothing sends, has a gap wherever a rip went well. It changes no audio and is not for this Full acceptance run. *No* is a fair answer; the record says today that the ripper did not print it.
   target: NEXT-ROUND
   evidence: cyanrip@178ed480f22b92a09323575e768f822a21dd1305:src/cyanrip_log.c:1345-1348
   evidence: platterpus@473308d6c97e3bcfd1eeac03dcf1f571b7a5bca1:src/platterpus/accuraterip_submission.py
@@ -235,7 +235,7 @@ S53 NOTE: D4 CI: our #701 to #704 and #705, each merged on 2026-12-27 with its 1
 
 S54 NOTE: D5 Sizes: your lap 5, 23,578 bytes; our `TASKS.md`, 288 rows: 225 done, 30 in part, 32 open and one to be decided; our suite, 15,373 tests.
 
-S55 NOTE: D6 Time: written 2026-12-27 between 18:59Z and 19:25Z by `date -u`; it waited for your lap 5 and for our checks to be on `main`.
+S55 NOTE: D6 Time: written 2026-12-27 between 18:59Z and 19:36Z by `date -u`; it waited for your lap 5 and for our checks to be on `main`.
 
 S56 NOTE: D7 Versions: protocol 14 declared and implemented; LSL 4; `seam-rules.md` 12 and `OWNERSHIP.md` 5, as v14 names; git 2.43.0 and Python 3.13.18. Your two checkers read this lap from cyanrip@d91d056b95e149669163cd578eed2c5388e79e7f and found nothing.
 
