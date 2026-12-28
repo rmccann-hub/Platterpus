@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from platterpus.setup_runs import HOW_LONG
 from platterpus.ui.accessibility import announce
 
 log = logging.getLogger(__name__)
@@ -54,7 +55,8 @@ log = logging.getLogger(__name__)
 #: was attempted, so nothing failed.
 NOTICE_TEXT: Final[str] = (
     "⚠ The ripping tools are not installed yet, so discs can't be ripped. "
-    "Setup installs them for you; it takes a few minutes and needs no terminal."
+    "Setup installs them for you; it takes "
+    f"{HOW_LONG} and needs no terminal."
 )
 
 #: The button's label. The ellipsis says it opens a window rather than acting at

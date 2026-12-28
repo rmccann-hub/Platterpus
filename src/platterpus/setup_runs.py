@@ -34,6 +34,11 @@ from platterpus.deps.step_engine import StepResult, StepStatus
 
 log = logging.getLogger(__name__)
 
+#: How long the app says setup, or a build of cyanrip, takes: the one wording, so no
+#: two places differ. Four of them said "a few minutes" for the same wait that two
+#: others called twenty (TASKS R518).
+HOW_LONG: Final[str] = "up to twenty minutes"
+
 #: The file's name in the app's data folder (``paths.LOG_DIR``).
 HISTORY_FILE_NAME: Final[str] = "setup-runs.jsonl"
 
