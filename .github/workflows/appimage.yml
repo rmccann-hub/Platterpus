@@ -58,8 +58,9 @@ jobs:
           # FUSE isn't available on GitHub runners; build/appimagetool honour
           # this and extract-and-run instead of mounting.
           APPIMAGE_EXTRACT_AND_RUN: "1"
-          # Authenticated API access avoids 403s on python-appimage's CPython
-          # base-image download.
+          # build/base_image.py asks GitHub for the CPython base image, signed in
+          # with this: the limit for callers who are not failed main's build on
+          # 2026-12-28 (TASKS R91). python-appimage itself never reads it.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash build/build_appimage.sh
 
