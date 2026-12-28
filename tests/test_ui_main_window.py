@@ -4695,7 +4695,7 @@ def test_update_install_success_offers_restart(
         message_boxes, "question", lambda *a, **k: QMessageBox.StandardButton.Yes
     )
     # The check on the way out runs `fuser` and `pgrep`, through this stand-in too.
-    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device: None)
+    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device, **_k: None)
     launched: list[list[str]] = []
     monkeypatch.setattr(
         subprocess_mod, "Popen", lambda argv, **kw: launched.append(argv)
@@ -4756,12 +4756,21 @@ def test_the_restart_after_an_update_finishes_freeing_the_drive_first(
         order.append(f"freed {device}")
 
     monkeypatch.setattr(exit_work, "probe_reader_stop", slow_stop)
-    monkeypatch.setattr(
-        exit_audit, "audit", lambda device: order.append(f"checked {device}")
-    )
+    new_copy_since: list[float | None] = []
+
+    def audit(device: str, *, replaced_at: float | None = None) -> None:
+        order.append(f"checked {device}")
+        new_copy_since.append(replaced_at)
+
+    monkeypatch.setattr(exit_audit, "audit", audit)
+    before = time_mod.monotonic()
     with pytest.raises(HardExitCalled):
         window._on_update_install_finished(True, str(tmp_path / "new.AppImage"))
     assert order == ["freed /dev/sr0", "checked /dev/sr0"]
+    # And the check knows when the new copy began, so it does not take that one's
+    # look at the disc for a reader this copy left (TASKS R484).
+    [since] = new_copy_since
+    assert since is not None and before <= since <= time_mod.monotonic() - 0.2
 
 
 def test_update_install_failure_changes_nothing(teardown_threads, monkeypatch) -> None:
@@ -4889,7 +4898,7 @@ def test_update_relaunch_passes_scrubbed_env_and_new_session(
         calls.append({"argv": argv, "kw": kw})
 
     # The check on the way out runs `fuser` and `pgrep`, through this stand-in too.
-    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device: None)
+    monkeypatch.setattr("platterpus.exit_audit.audit", lambda device, **_k: None)
     monkeypatch.setattr(subprocess_mod, "Popen", record)
 
     class _FakeDialog:

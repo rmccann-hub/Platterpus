@@ -142,6 +142,9 @@ def main(argv: list[str] | None = None) -> int:
     if not args.yes and not _confirm("Remove everything under “Will remove”? [y/N]"):
         print("Nothing was removed.")
         return 0
+    if still_open := engine.open_copies():
+        print(still_open)
+        return 1
     print("Removing:")
     try:
         report = engine.run(choices, progress=_print_step)

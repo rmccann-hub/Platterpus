@@ -1208,6 +1208,7 @@ class UpdateMixin(MainWindowShared):
             # (real-user question, 2026-06-27), and lets us catch a spawn that
             # fails instead of silently closing into nothing.
             log.info("relaunching into the new version: %s", new_path)
+            replaced_at = time.monotonic()
             try:
                 subprocess.Popen(  # noqa: S603 — our own verified binary
                     [str(new_path)], start_new_session=True, env=_relaunch_env()
@@ -1237,10 +1238,11 @@ class UpdateMixin(MainWindowShared):
             # And closeEvent only STARTS freeing the drive, on a helper thread that
             # leaving would kill: on the rig (2026-12-27) this copy left 2 ms after
             # it began, so its `cyanrip` read on beside the new copy's (TASKS R465).
-            # Bounded, and the window is already gone. The new copy cannot be hit by
-            # it: the kill goes out in about 0.1 s, and that copy opened the drive
-            # 1.2 s after it was started.
-            exit_audit.finish(self.exit_audit_device())
+            # Bounded, and the window is already gone. The kill goes out about 0.1 s
+            # after the close, and the new copy opened the drive 1.2 s after it was
+            # started. A close that takes longer than that can hit the new copy's
+            # first look at the disc, which then says so and offers Rescan.
+            exit_audit.finish(self.exit_audit_device(), replaced_at=replaced_at)
             hard_exit.exit_without_teardown(0, "relaunching into the updated version")
 
 

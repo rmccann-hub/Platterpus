@@ -49,7 +49,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
-from platterpus import drive_control
+from platterpus import crash_trace, drive_control
 
 log = logging.getLogger(__name__)
 
@@ -117,7 +117,11 @@ def wait(
     Returns ``True`` when every job finished, ``False`` when one was still
     running at its deadline. That one is left to die with the process, and the
     log says which, because the work it was doing is then not known to be done.
+
+    The window has gone, so nothing shows a sign of life while this waits: the watch
+    for a frozen window ends here, or a slow last read reads as one (TASKS R483).
     """
+    crash_trace.window_gone()
     with _LOCK:
         jobs = list(_JOBS)
     finished = True

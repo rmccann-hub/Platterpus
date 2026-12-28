@@ -693,7 +693,8 @@ Platterpus installed is ever removed; one from your app store stays, with its
 settings). **Your music is never removed**, and neither is any folder that holds
 it. If Platterpus installed *Distrobox and podman*, a box under **Also remove**
 offers to take them out too (left alone, other containers keep working). The list below the boxes shows exactly what will go, and you confirm
-before anything is removed.
+before anything is removed. If another Platterpus window is open, you are asked to
+close it first.
 
 **Uninstalling to test a clean reinstall?** The project's test plan has the whole
 run, three steps and the Full acceptance run, with every check and who makes it:

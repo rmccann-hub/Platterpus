@@ -23,6 +23,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **Platterpus opens even when it may not look into its settings or log folder** (TASKS R481), for instance after it was once started as root. It ended before showing a window. It now opens with standard settings and says why.
+- **The uninstaller asks you to close Platterpus first when it is still open** (TASKS R482), and removes nothing until then. The open window used to make its folders again after the uninstaller had said that nothing was left.
 - **The restart after an update lets go of the drive first** (TASKS R465). It left before the old copy's `cyanrip` had been stopped, so two of them could be reading the drive at once and the disc could be slow to appear. It now waits for the drive to be let go, which takes a fraction of a second.
 - **The log no longer says the drive was left held when it was not** (TASKS R466). The check made as Platterpus closes looked once, a moment after it had stopped `cyanrip`. It now looks again for up to five seconds, and says how long anything still there has been running.
 - **The test run's time estimate no longer counts one section too high** (TASKS R467): section P3 takes 3 minutes and was put at 11 to 17.
