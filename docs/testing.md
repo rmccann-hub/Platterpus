@@ -2954,7 +2954,7 @@ at all**. The app log agreed from the other side: exactly one
 `Transcode: 2 file(s) written.` line in the whole run, for the WAV section. Two
 `verification.transcode: null` blocks agreed from a third.
 
-**The mechanism.** The post-rip daemon runs colon-restore → tagging → cover art →
+**The mechanism.** The post-rip daemon ran colon-restore (gone since) → tagging → cover art →
 re-compress → transcode on one thread, and each step ended with
 `if self._rip_generation != gen: return`. That is a *result* guard — the next
 album's report must not receive the previous album's verdicts — and it was written

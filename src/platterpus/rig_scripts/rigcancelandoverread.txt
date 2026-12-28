@@ -280,12 +280,12 @@ select-tracks 1
 # THE COLON IS DELIBERATE — IT IS THE ONLY THING THAT EXERCISES THE TAG ESCAPE.
 #
 # `_escape_meta_value` sends a literal ':' to cyanrip as '\:' (round 7 lap 31,
-# replacing the old U+2236 substitution). A safety net still reverses any
-# leftover '∶' in the written tags, and it is armed ONLY when the metadata
-# actually contains a colon. Every scripted rig rip until now set a colon-free
-# album title, so that gate was False on all of them and the escape was never
-# once exercised on hardware — a check waiting on evidence its own harness could
-# not produce (found 2026-08-20).
+# replacing the old U+2236 substitution), and nothing repairs the tags after the
+# rip (a net that did came down on 2026-12-28, TASKS R338). Every scripted rig rip
+# until 2026-08-20 set a colon-free album title, so the escape was never once
+# exercised on hardware — a check waiting on evidence its own harness could not
+# produce.
+#
 #
 # WHAT TO LOOK FOR in the bundle afterwards: this album's tag must read
 # 'cancel me: <build>' with a REAL colon. A '∶' (U+2236 RATIO) there means the

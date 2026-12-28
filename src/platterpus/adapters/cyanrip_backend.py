@@ -79,9 +79,6 @@ from platterpus.ripper_identity import RipperIdentity, identify_from_banner
 from platterpus.ripper_path_names import cuts_long_names
 
 if TYPE_CHECKING:
-    # Type-only import — the runtime call stays duck-typed (the backend must not
-    # hard-depend on the metaflac adapter), but this gives the checker the shape.
-    from platterpus.adapters.metaflac import MetaflacAdapter
     from platterpus.drive_declarations import DeclarationsReading
 
 log = logging.getLogger(__name__)
@@ -927,12 +924,6 @@ def _read_sysfs(path: Path) -> str:
 # --- Metadata feed (-a / -t) -------------------------------------------------
 
 
-# cyanrip turns ':' into this RATIO lookalike (U+2236) when it sanitizes a tag
-# value for a path — so using it ourselves for the *value* keeps the folder name
-# identical to what cyanrip would produce, just without tripping its parser.
-_COLON_SUBSTITUTE: str = "∶"  # ∶
-
-
 #: Prefix for cyanrip's `-j` diagnostics record. The full name carries a
 #: per-rip stamp — see :func:`diagnostics_record_name`.
 #:
@@ -987,7 +978,10 @@ def _escape_meta_value(value: str) -> str:
     naively** — so a backslash-escaped colon did not survive it, and a real user's
     album came out as the folder ``Every Breath You Take∶album_artist= The
     Classics`` (2026-06-27). We substituted U+2236 RATIO instead and repaired the
-    real colon afterwards in a post-rip ``metaflac`` pass.
+    real colon afterwards in a post-rip ``metaflac`` pass. That pass stayed as a net
+    until 2026-12-28 (TASKS R338), when four Full acceptance runs on the test drive
+    (0.6.66b1 to 0.7.104) had read ``:`` back from every file of an album with one in
+    its title, and the net had changed none of them.
 
     **What changed is their code, not our opinion of it.** ``append_missing_keys``
     is now escape-aware, in *both* trees — verified by reading them, not by taking
@@ -1023,78 +1017,6 @@ def _escape_meta_value(value: str) -> str:
             out.append("\\")
         out.append(ch)
     return "".join(out)
-
-
-def restore_substituted_colons(
-    metaflac: MetaflacAdapter, flac_files: list[Path]
-) -> int:
-    """Put the real ``:`` back into any FLAC tag still carrying the U+2236
-    lookalike. **This is now a safety net, not the design** — and saying so is the
-    point of this paragraph.
-
-    **Read the tense carefully.** Until round 7 lap 31 we *substituted* ``∶`` for
-    ``:`` because cyanrip's ``append_missing_keys`` split on ``:`` before honouring
-    escapes, so a real user's album became the folder ``Every Breath You Take∶
-    album_artist= The Classics`` (2026-06-27). Since lap 31 `_escape_meta_value`
-    sends ``\\:`` instead, both trees' pre-splitters are escape-aware, and **nothing
-    in this codebase writes the substitute any more** — grep ``_COLON_SUBSTITUTE``
-    and you will find only this function reading it.
-
-    So this exists to catch the case where that reasoning is wrong on real
-    hardware, and it is armed only when the metadata actually contains a colon
-    (``main_window_rip._metadata_has_colon``), which makes it a no-op for the
-    common album. This docstring previously described the *old* design in the
-    present tense — a reader who opened this function and not its call site would
-    have concluded we still substitute. Two descriptions of one mechanism, one of
-    them stale, is how the substitution would get reintroduced.
-
-    **What would retire it:** one hardware rip whose metadata contains a colon,
-    with the written tag confirmed to hold a real ``:``. That evidence did not
-    exist as of 2026-08-20 and the rig script could not produce it — every scripted
-    rip overrides the album title to a colon-free string, so ``restore_colons`` was
-    False on all of them (fixed in the script the same day by putting a colon in
-    the title deliberately).
-
-    The folder name keeps cyanrip's own ``∶`` path-sanitisation either way — a
-    filesystem path is a separate concern, and that is where U+2236 came from.
-
-    One consequence worth stating, since it is the cost of keeping this armed: a
-    title that legitimately contains U+2236 RATIO would be rewritten to ``:``.
-    That is vanishingly rare and strictly less bad than the folder-name corruption
-    this replaced, but it is not nothing, and it is another reason the net should
-    come down once the evidence exists.
-
-    Reads each file and rewrites ONLY the tags that actually contain the
-    substitute, so it's a no-op for the (common) colon-free album. Best-effort
-    and never raises — it matches the rest of the post-rip pipeline. ``metaflac``
-    is the :class:`~platterpus.adapters.metaflac.MetaflacAdapter` (duck-typed
-    here so the backend doesn't hard-depend on it). Returns how many files were
-    rewritten.
-    """
-    from platterpus.adapters.metaflac import MetaflacError
-
-    changed = 0
-    for path in flac_files:
-        try:
-            tags = metaflac.read_tags(path)
-            fixes = {
-                key: value.replace(_COLON_SUBSTITUTE, ":")
-                for key, value in tags.items()
-                if _COLON_SUBSTITUTE in value
-            }
-            if fixes:
-                metaflac.write_tags(path, fixes)
-                changed += 1
-        except MetaflacError as exc:
-            # Include the exception. This logged "metaflac failed on <path>" and
-            # nothing else — the argv, the exit code and metaflac's own sentence
-            # were all on the exception and all discarded. (The adapter now also
-            # records the full diagnostic itself, so the report has it regardless;
-            # this line is what a reader scanning the log sees.)
-            log.warning("colon-restore: metaflac failed on %s: %s", path, exc)
-        except Exception:  # noqa: BLE001 — a post-rip step must never crash the GUI
-            log.exception("colon-restore: unexpected failure on %s", path)
-    return changed
 
 
 def _reject_path_reference_values(meta: RipMetadata) -> None:

@@ -16,7 +16,7 @@ are the question. So the lyrics written into a file are the ones for exactly
 what that file says it is, whatever was edited in the track list before the rip.
 
 **Written through the metaflac adapter**, the one way a FLAC's tags are written
-after the rip (unknown-album tags, the colon net), after the cover is embedded
+after the rip (unknown-album tags), after the cover is embedded
 and before the copies are made: every copy is derived from its FLAC
 (Critical rule 4), so the copies take the words from there. Opus and Vorbis
 carry both tags as they are, ALAC and AAC carry ``LYRICS`` as the iTunes

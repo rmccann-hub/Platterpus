@@ -286,7 +286,7 @@ class TaggingResult:
 def _rip_master_paths(rip_dir: Path, rip_log: object | None) -> list[Path]:
     """The FLAC masters **this rip** wrote, for a step that is about to change them.
 
-    Every post-rip step below (tagging, colon-restore, transcode, and the FLAC
+    Every post-rip step below (tagging, transcode, and the FLAC
     re-compress removed on 2026-10-07) used to answer this with
     ``rip_dir.rglob("*.flac")``. Unlike the verification steps — which only
     *read* — these **mutate or derive from** whatever they find, and "the FLACs
@@ -314,43 +314,6 @@ def _rip_master_paths(rip_dir: Path, rip_log: object | None) -> list[Path]:
             rip_dir,
         )
     return list(file_set.files)
-
-
-def _metadata_contains_colon(metadata: RipMetadata | None, release_id: str) -> bool:
-    """Whether any tag value handed to cyanrip carries a literal ``:``.
-
-    Drives the post-rip colon-restore (KDD-22). Since round 7 lap 31 such a value
-    is fed **backslash-escaped** rather than substituted, so what this arms is a
-    net rather than a repair — see :meth:`_metadata_has_colon` for why it is still
-    armed and what would retire it. This must cover EVERY field the
-    backend's ``_escape_meta_value`` touches — album artist/title, year, genre,
-    the ``musicbrainz_albumid`` (``release_id``), and each track's title, artist,
-    and ISRC. It previously checked only album/track title+artist, so a colon in
-    year/genre/isrc/albumid kept its U+2236 in the tag forever (#29). Pure and
-    testable; reads the assembled ``RipMetadata`` so it can't drift from what was
-    actually sent.
-    """
-    if ":" in (release_id or ""):
-        return True
-    if metadata is None:
-        return False
-    for value in (
-        metadata.album_artist,
-        metadata.album_title,
-        metadata.year,
-        metadata.genre,
-    ):
-        if ":" in (value or ""):
-            return True
-    return any(
-        ":" in (track.title or "")
-        or ":" in (track.artist or "")
-        or ":" in (track.isrc or "")
-        # The classical tags are escaped too (TASKS R213); a work title holds a
-        # colon more often than not.
-        or any(":" in value for _key, value in track.classical.tag_pairs())
-        for track in metadata.tracks
-    )
 
 
 # Field-preserving merge below: one type parameter, `T`, so the "keep what we
@@ -2699,7 +2662,7 @@ class RipMixin(OneStartMixin):
         # **No log means no known album folder, and there is NO safe fallback.** This
         # used to fall back to `params.output_dir`, which is the configured output
         # ROOT — the whole music library. Every step below walks `rip_dir`
-        # recursively, so that pointed tagging, colon-restore, the (since removed)
+        # recursively, so that pointed tagging, the (since removed)
         # FLAC re-compress, transcode and the checksum manifest at every album the
         # user had ever ripped: MP3s derived from the entire library, and a report
         # that hashed it. The library-move step already refused this case, which
@@ -2782,12 +2745,6 @@ class RipMixin(OneStartMixin):
                 and (self._current_release_id or "").strip()
             ):
                 save_file = True
-            # cyanrip can't take a literal ':' in its tag args, so we fed it the
-            # ∶ lookalike; restore the real ':' in the written tags afterward
-            # (KDD-22 colon handling). Only on the cyanrip path, and only when
-            # the metadata actually contains a colon — so a colon-free album
-            # (the common case) doesn't spin up the post-rip thread for nothing.
-            restore_colons = self._metadata_has_colon()
             # Lyrics (TASKS R352): only with Settings' Lyrics on and a disc
             # MusicBrainz identified, decided here on the GUI thread. An
             # unknown-album rip sends no release (as the tag view says).
@@ -2805,7 +2762,6 @@ class RipMixin(OneStartMixin):
                 or embed
                 or save_file
                 or transcode_fmt
-                or restore_colons
                 or local_cover
                 or extras_plan.any
                 or fetch_lyrics
@@ -2822,7 +2778,6 @@ class RipMixin(OneStartMixin):
                     opus_bitrate_kbps=self._config.opus_bitrate_kbps,
                     vorbis_quality=self._config.vorbis_quality,
                     aac_bitrate_kbps=self._config.aac_bitrate_kbps,
-                    restore_colons=restore_colons,
                     fetch_lyrics=fetch_lyrics,
                     album_metadata=album_snapshot,
                     track_rows=tracks_snapshot,
@@ -3034,35 +2989,6 @@ class RipMixin(OneStartMixin):
             failures=failures,
         )
 
-    def _metadata_has_colon(self) -> bool:
-        """True if any metadata value fed to cyanrip contains a ``:``.
-
-        Drives the cyanrip colon-restore (KDD-22). **Since round 7 lap 31 this
-        gates a safety net rather than a repair**: values now go out
-        backslash-escaped (``\\:``) instead of substituted, so in a correct build
-        there is no U+2236 left in the tags and the pass finds nothing to fix.
-
-        It is deliberately still armed. Our side can prove we *emit* the escape
-        and that both cyanrip source trees parse it; only a real rip can prove it
-        survives all the way into the written tags. Dropping the escape and the
-        net in one unverified release is the "each fix introduces the next"
-        pattern this project has paid for three times — so the net stays until a
-        rig rip says otherwise, at which point this becomes dead code and should
-        go. We
-        check the assembled ``RipMetadata`` that was actually sent (album fields,
-        year, genre, the release id, and every track's title/artist/isrc) rather
-        than re-deriving from the track table — the table exposes only
-        title/artist, so a colon in year/genre/isrc/albumid used to be missed and
-        left un-restored (#29). Falls back to the current release id if no rip
-        params are recorded (e.g. exercised directly in a test).
-        """
-        params = self._active_rip_params
-        metadata = params.metadata if params is not None else None
-        release_id = (
-            params.release_id if params is not None else self._current_release_id
-        )
-        return _metadata_contains_colon(metadata, release_id)
-
     # --- Post-rip processing: tagging + cover art (one off-GUI thread) -------
 
     def _start_post_rip_processing(
@@ -3079,7 +3005,6 @@ class RipMixin(OneStartMixin):
         opus_bitrate_kbps: int = 160,
         vorbis_quality: int = 6,
         aac_bitrate_kbps: int = 256,
-        restore_colons: bool = False,
         fetch_lyrics: bool = False,
         album_metadata: AlbumMetadata | None = None,
         track_rows: Sequence[TrackSummary] | None = None,
@@ -3188,24 +3113,7 @@ class RipMixin(OneStartMixin):
                 pass
 
         def work() -> None:
-            # 0) Safety net: restore the real ':' in cyanrip's tags if any ∶
-            #    lookalike is still there. Since lap 31 we escape the colon
-            #    instead of substituting it, so this should now find nothing —
-            #    it is kept armed until a rig rip confirms the escape survives
-            #    into the written tags (see `_metadata_has_colon`). Runs FIRST so
-            #    cover-art and the transcode see corrected tags either way.
-            #    Never raises; a no-op for colon-free albums.
-            if restore_colons:
-                from platterpus.adapters.cyanrip_backend import (
-                    restore_substituted_colons,
-                )
-
-                fixed = restore_substituted_colons(
-                    self._metaflac, _rip_master_paths(rip_dir, rip_log)
-                )
-                if fixed:
-                    log.info("colon-restore: fixed tags in %d file(s)", fixed)
-            # 1) Tagging next. run_unknown_post_processing is the synchronous
+            # 1) Tagging first. run_unknown_post_processing is the synchronous
             #    worker body (tests call it directly); we just invoke it here,
             #    off the GUI thread, instead of inline in _on_rip_finished.
             if tag:
