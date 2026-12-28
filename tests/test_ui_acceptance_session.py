@@ -29,7 +29,9 @@ returns.
 from __future__ import annotations
 
 import dataclasses
+import tarfile
 import threading
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -37,8 +39,9 @@ from typing import Any
 import pytest
 from conftest import stop_window_threads
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox, QWidget
 
+from platterpus import paths, session_marker, unfinished_tests
 from platterpus.adapters.metaflac import MetaflacAdapter
 from platterpus.adapters.musicbrainz_client import MusicBrainzClient
 from platterpus.adapters.rip_backend import DiscInfo, RipBackend, RipHandle
@@ -57,6 +60,7 @@ from platterpus.ui.dialogs.script_console import ScriptConsoleDialog
 from platterpus.ui.main_window import MainWindow
 from platterpus.uiscript import blocks
 from platterpus.uiscript.report import Outcome, RunReport, StepRecord
+from platterpus.uiscript.transcript_so_far import UNFINISHED
 
 #: The real `run_now`, captured at import time — BEFORE any fixture patches the
 #: class. `live_run` needs the genuine article, and reading it off the class
@@ -2751,3 +2755,148 @@ def test_a_transcript_is_written_though_its_folder_is_gone(
     shutil.rmtree(layout.root)
     _finish(win, process_until)
     assert layout.transcript.is_file()
+
+
+# --- A test that was cut short gets its file at the next start (TASKS R510) ---
+
+
+@pytest.fixture()
+def end_of_process(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Callable[[], None]]:
+    """What the system does with a run's lock when its process ends, however it does.
+
+    With an output folder of its own: every session of this file leaves one in the
+    folder the tests share, and here each would be a test cut short.
+    """
+    output = tmp_path / "output-platterpus"
+    monkeypatch.setattr(paths, "OUTPUT_DIR", output)
+    monkeypatch.setattr(paths, "TESTS_DIR", paths.tests_dir(output))
+    monkeypatch.setattr(paths, "SEND_DIR", paths.send_dir(output))
+
+    def end() -> None:
+        for file in session_marker._held.values():
+            file.close()
+        session_marker._held.clear()
+
+    yield end
+    end()
+
+
+def _notes(win: MainWindow) -> list[str]:
+    return [
+        label.text()
+        for label in win.statusBar().findChildren(QLabel)
+        if label.accessibleName() == "Unfinished test note"
+    ]
+
+
+@pytest.mark.parametrize("ended_by", ["a closed window", "a crash"])
+def test_a_test_cut_short_is_packed_at_the_next_start(
+    window,
+    live_run,
+    process_until,
+    end_of_process: Callable[[], None],
+    monkeypatch: pytest.MonkeyPatch,
+    ended_by: str,
+) -> None:
+    """The owner's first try at the short test (2026-12-28) left a folder and no file."""
+    from platterpus.ui import main_window_unfinished_tests
+
+    monkeypatch.setattr(main_window_unfinished_tests, "_TOOLS_WAIT_S", 0.0)
+    win = _start(window, live_run, process_until)
+    layout = win._acceptance_layout
+    assert layout is not None
+    so_far = layout.run_dir / "transcript.txt"
+    # The transcript is written as the test goes: this is all a crash leaves.
+    assert process_until(so_far.exists)
+    assert "batch that is still running" in so_far.read_text("utf-8")
+    assert UNFINISHED in so_far.read_text("utf-8")
+    assert session_marker.is_running(layout.root)
+    assert unfinished_tests.find(paths.OUTPUT_DIR) == []
+
+    left_by_a_crash = so_far.read_text("utf-8")
+    win.close()
+    if ended_by == "a crash":
+        so_far.write_text(left_by_a_crash, encoding="utf-8")
+        (layout.run_dir / "report.json").unlink()
+    else:
+        assert UNFINISHED not in so_far.read_text("utf-8")
+    assert not layout.bundle.exists()
+    end_of_process()
+
+    following = window()
+    packing = following.pack_unfinished_tests()
+    assert process_until(lambda: not packing.is_alive(), timeout=30)
+    assert process_until(lambda: bool(_notes(following)))
+    assert "That file is there now." in _notes(following)[0]
+    with tarfile.open(layout.bundle) as tar:
+        names = tar.getnames()
+        (name,) = [n for n in names if n.endswith("session/transcript.txt")]
+        file = tar.extractfile(name)
+        assert file is not None and b"batch that is still running" in file.read()
+    assert any(n.endswith("/log.txt") for n in names), names
+    # Said once: the start after that has nothing to do.
+    window().pack_unfinished_tests().join(30)
+    assert unfinished_tests.find(paths.OUTPUT_DIR) == []
+
+
+def test_a_test_that_ended_says_so_in_its_folder(
+    window, session, process_until, end_of_process: Callable[[], None]
+) -> None:
+    win = _start(window, session, process_until)
+    layout = win._acceptance_layout
+    assert layout is not None
+    _finish(win, process_until)
+    note = session_marker.read(layout.root)
+    assert note is not None and note.packed == layout.bundle.name
+    end_of_process()
+    assert unfinished_tests.find(paths.OUTPUT_DIR) == []
+
+
+def test_a_test_whose_packing_failed_is_packed_at_the_next_start(
+    window,
+    session,
+    process_until,
+    end_of_process: Callable[[], None],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with monkeypatch.context() as broken:
+        broken.setattr(
+            "platterpus.test_session.finish_session",
+            lambda layout, **kwargs: BundleResult(error="No space left on device"),
+        )
+        win = _start(window, session, process_until)
+        layout = win._acceptance_layout
+        assert layout is not None
+        _finish(win, process_until)
+    (run,) = unfinished_tests.find(paths.OUTPUT_DIR)
+    assert run.folder == layout.root
+
+
+def test_a_test_with_nothing_to_send_is_not_packed_later(
+    window, session, process_until, end_of_process: Callable[[], None]
+) -> None:
+    """It ended by itself and said what to fix: a file later would be for nothing."""
+    win = _start(window, session, process_until)
+    assert win._acceptance_console is not None
+    report = RunReport(started_at="t", app_version="v")
+    report.steps = [StepRecord(1, "expect-ripper-under-test", Outcome.FAIL)]
+    assert report.produced_no_artifacts()
+    win._acceptance_console.run_finished.emit(report)
+    assert process_until(lambda: win._acceptance_layout is None)
+    end_of_process()
+    assert unfinished_tests.find(paths.OUTPUT_DIR) == []
+
+
+def test_closing_on_a_test_says_what_becomes_of_it(
+    window, session, process_until
+) -> None:
+    win = _start(window, session, process_until)
+    said = win._closing_would_stop("Quitting")
+    assert said == (
+        "Quitting now stops the acceptance test. What the test has so far is packed "
+        "into a file to send at the next start."
+    )
+    # After an uninstall there is no next start.
+    assert "next start" not in win._closing_would_stop("Closing", app_stays=False)

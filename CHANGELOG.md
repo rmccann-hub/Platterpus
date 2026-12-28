@@ -24,6 +24,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A test that is cut short still gives you a file to send** (TASKS R510, your word of 2026-12-28). Closing the window in the middle of a test, a crash or a power cut used to leave only a folder, as your first try at the short test did. What the test did is now written down step by step, and the next start packs it with the logs, the settings and the rips' text into one file, as a finished test is, and says so at the bottom of the window. Closing on a test says that this will happen.
+- **The file of a test script is named by its time only** (TASKS R510). The time zone was in the name as well, as four zeros, so *Clean up old files* could not tell that such a run had its file.
 - **Platterpus opens even when it may not look into its settings or log folder** (TASKS R481), for instance after it was once started as root. It ended before showing a window. It now opens with standard settings and says why.
 - **The uninstaller asks you to close Platterpus first when it is still open** (TASKS R482, R491), and removes nothing until then. The open window used to make its folders again after the uninstaller had said that nothing was left.
 - **Pressing Start can no longer begin two rips on one drive** (TASKS R487, R493, R494). With *Rip on insert* on, its countdown went on behind a question that Start had asked, and could begin a rip of its own. Pressing Start now ends the countdown, a second Start waits for the first one's answer, and if the disc or the drive was changed while a question was open, the rip does not start and says so. That now covers the question about the read offset as well: a disc changed during that one was ripped under the title of the disc before it.

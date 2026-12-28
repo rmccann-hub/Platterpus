@@ -36,6 +36,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QMessageBox
 
+from platterpus import __version__, session_marker
 from platterpus.ui import message_boxes
 from platterpus.ui.dialogs.front_events import front_events_text
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
@@ -1130,6 +1131,17 @@ class ProvisioningMixin(MainWindowShared):
         if not console.run_now():
             self._refuse_acceptance_start(console, script)
             return
+        # From here a crash or a closed window leaves a test with no file to send,
+        # and the next start makes one (`unfinished_tests`, TASKS R510).
+        session_marker.begin(
+            layout.root,
+            session_marker.Note(
+                stamp=layout.stamp,
+                kind=layout.kind,
+                started=self._acceptance_started_at,
+                version=__version__,
+            ),
+        )
 
     def _refuse_acceptance_start(
         self, console: ScriptConsoleDialog, script: Path
@@ -1521,6 +1533,8 @@ class ProvisioningMixin(MainWindowShared):
         # Where the attempt's transcript stays goes to the app log, for whoever
         # reads that, rather than into the dialog as a second place to look.
         log.info("a run with nothing to send; its transcript stays in %s", artifact_dir)
+        if self._acceptance_root is not None:
+            session_marker.over(self._acceptance_root)
         reason = str(getattr(report, "ended_reason", "") or "")
         first = ""
         for step in getattr(report, "steps", []) or []:
@@ -1904,6 +1918,7 @@ class ProvisioningMixin(MainWindowShared):
             except Exception as exc:  # noqa: BLE001 — must never crash the session
                 log.exception("could not pack the acceptance session")
                 result = BundleResult(error=f"{type(exc).__name__}: {exc}")
+            session_marker.ended(layout.root, result.path if result.ok else None)
             log_copies.refresh()
             try:
                 self.acceptance_bundle_done.emit(result)

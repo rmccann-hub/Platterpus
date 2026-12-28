@@ -1497,6 +1497,8 @@ def main(argv: list[str] | None = None) -> int:
                 window.schedule_ripper_update_check()
             except Exception:  # noqa: BLE001 — last-resort guard
                 log.exception("could not arm the cyanrip update check; continuing")
+            # A test that a crash or a closed window cut short gets its file to send.
+            window.pack_unfinished_tests()
         else:
             log.info(
                 "not arming the automatic cyanrip check — this launch runs a script"

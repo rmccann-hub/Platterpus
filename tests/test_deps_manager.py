@@ -9,12 +9,14 @@ check_all probe/classify path. (Resolution routing lives in the GUI —
 from __future__ import annotations
 
 import subprocess
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+from platterpus.deps import manager
 from platterpus.deps.checks import ProbeResult, check_cyanrip
 from platterpus.deps.manager import DependencyManager, DependencyReport
 from platterpus.deps.registry import DependencySpec, Tier
@@ -291,3 +293,23 @@ def test_describe_unchecked_names_every_tool_and_the_reason() -> None:
     sentence = describe_unchecked(report)
     assert "not checked: a, b" in sentence
     assert "stopped after 120 s" in sentence
+
+
+def test_a_thread_can_wait_for_the_first_report() -> None:
+    """The packing of a test that was cut short does, at a start (TASKS R510)."""
+    manager.remember_report(None)
+    try:
+        assert manager.report_within(0.0) is None
+        assert manager.report_within(-1.0) is None
+        report = DependencyReport()
+        got: list[object] = []
+        waiting = threading.Thread(target=lambda: got.append(manager.report_within(30)))
+        waiting.start()
+        manager.remember_report(report)
+        waiting.join(10)
+        assert got == [report]
+        # And a report that is taken back is waited for again.
+        manager.remember_report(None)
+        assert manager.report_within(0.0) is None
+    finally:
+        manager.remember_report(None)

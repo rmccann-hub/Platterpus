@@ -39,6 +39,10 @@ FILES_LATER: Final[str] = (
     "Those files may then be missing, or be as they were before: to have them, wait "
     "until the lines in the log view say they are done."
 )
+#: What becomes of a test that is stopped (`unfinished_tests`, TASKS R510).
+TEST_LATER: Final[str] = (
+    "What the test has so far is packed into a file to send at the next start."
+)
 #: What a move to the library leaves when it is stopped: it copies the folder and then
 #: removes the first one, when the library is on another disk.
 MOVE_LATER: Final[str] = (
@@ -101,9 +105,10 @@ class ClosingMixin(PromisedRepairMixin):
         files = self._files_being_made()
         moving = self._post_rip_step_busy("_library_move_thread")
         stopped: list[str] = []
+        test = self._acceptance_layout is not None
         if rip:
             stopped.append("a rip")
-        elif self._acceptance_layout is not None:
+        if test:
             stopped.append("the acceptance test")
         if repair:
             stopped.append(repair)
@@ -119,6 +124,8 @@ class ClosingMixin(PromisedRepairMixin):
             parts.append(
                 "The rip is stopped, and its log is finished where it stopped."
             )
+        if test and app_stays:
+            parts.append(TEST_LATER)
         if repair:
             parts.append(REPAIR_LATER if app_stays else REPAIR_KEEP_OPEN)
         if files:

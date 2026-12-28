@@ -570,6 +570,7 @@ def no_report_left_behind(monkeypatch: pytest.MonkeyPatch) -> None:
     from platterpus.deps import manager
 
     monkeypatch.setattr(manager, "_LATEST_REPORT", None)
+    monkeypatch.setattr(manager, "_REPORT_READY", threading.Event())
 
 
 @pytest.fixture(autouse=True)

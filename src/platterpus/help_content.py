@@ -865,6 +865,10 @@ attach the file. If GitHub says the file is too large to attach, put it on any
 file-sharing service and paste its link in the issue instead. The box at the end
 of the run says the same.
 
+**If a test is cut short** by a closed window, a crash or a power cut, start
+Platterpus again: it packs what the test had, with the logs and every step up to
+that moment, and a line at the bottom of the window says when the file is there.
+
 **Three ways to choose**, one tab each:
 
 - **Pre-built and yours** lists the pre-built tests, then every script in your

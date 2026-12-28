@@ -350,11 +350,15 @@ def test_the_archive_name_is_machine_readable_everywhere(tmp_path: Path) -> None
     (`CLAUDE.md` → *Artifact filenames that cross machines*). A rig run was lost
     because one side spelled an artifact `round08joint.txt` and the other
     `round-08-joint.txt`."""
-    name = bundle_filename("2026-08-19T00:08:08+0000")
+    name = bundle_filename("2026-08-19T00:08:08+00:00")
     stem = name[: -len(".tar.gz")]
     assert stem.isalnum() and stem.islower(), name
     assert name.endswith(".tar.gz")
-    assert name == "platterpusbundle20260819t0008080000.tar.gz"
+    # One spelling of UTC (TASKS R510): `+00:00` used to be left in as `0000`, so a
+    # script's file to send matched neither its folder nor any other file's name.
+    assert name == "platterpusbundle20260819t000808z.tar.gz"
+    for same in ("2026-08-19T00:08:08+0000", "20260819T000808Z", "20260819t000808z"):
+        assert bundle_filename(same) == name
 
 
 def test_extra_text_is_embedded_verbatim(tmp_path: Path) -> None:

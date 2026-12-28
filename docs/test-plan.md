@@ -1541,6 +1541,20 @@ with its files. In step 4 a message says that a rip is running, and no list open
 **It failed if:** anything of yours is in the list, the folder is not in the Trash, or the
 list opens during a rip.
 
+### By hand 6 — [ ] Close the window in the middle of a test, and get its file
+
+*New on 2026-12-28; `TASKS.md` R510.* Tests hold the packing, also after a crash, with a
+stand-in for the ripper. Only a real run shows that a rip cut short in it is in the file.
+
+1. Start **Quick** in **Tools → Run tests…**, and close Platterpus while it rips.
+2. Start Platterpus again and wait a minute.
+
+**You should see:** before step 1 ends, a question that names the rip and the test, and
+says that the next start packs what the test had. After step 2, a line at the bottom of
+the window with a button that opens the folder, and in it one file named for that test.
+
+**It failed if:** there is no such file, or it holds no `transcript.txt` or no `log.txt`.
+
 ### Where every old item went
 
 This list was a run sheet written for versions 0.5.19 to 0.6.0. It was rewritten on

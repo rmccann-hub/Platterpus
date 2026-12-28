@@ -506,14 +506,8 @@ def _bounded(text: str) -> str:
     return f"{text[:half]}\n… [{dropped} characters omitted] …\n{text[-half:]}"
 
 
-def render(report: RunReport) -> str:
-    """The transcript as plain text — what the console shows and the user pastes.
-
-    Deliberately plain: it gets copied into a chat window, a GitHub issue and a
-    JSON string, and anything relying on colour or terminal width would survive
-    none of those.
-    """
-    tally = report.counts()
+def head_lines(report: RunReport) -> list[str]:
+    """The transcript's top: which run this is, and what it counts for. Pure."""
     head = [
         "=" * 64,
         f"Platterpus UI script run — {report.started_at}",
@@ -554,27 +548,41 @@ def render(report: RunReport) -> str:
         )
         head.extend(f"  {problem}" for problem in report.preflight)
     head.append("=" * 64)
+    return head
 
-    body: list[str] = []
-    for step in report.steps:
-        mark = {
-            Outcome.PASS: "  ok  ",
-            Outcome.FAIL: " FAIL ",
-            Outcome.ERROR: "ERROR ",
-            Outcome.SKIPPED: " skip ",
-            Outcome.BLOCKED: "BLOCK ",
-            Outcome.UNREACHABLE: "N/A   ",
-            Outcome.INFO: " info ",
-        }[step.outcome]
-        line = f"[{mark}] L{step.line_no:<4} {step.source}"
-        if step.elapsed_s >= 0.05:
-            line += f"   ({step.elapsed_s:.1f}s)"
-        body.append(line)
-        if step.detail:
-            for detail_line in step.detail.splitlines():
-                body.append(f"           {detail_line}")
-        if step.artifact:
-            body.append(f"           -> {step.artifact}")
+
+def step_lines(step: StepRecord) -> list[str]:
+    """One step's lines in the transcript. Pure."""
+    mark = {
+        Outcome.PASS: "  ok  ",
+        Outcome.FAIL: " FAIL ",
+        Outcome.ERROR: "ERROR ",
+        Outcome.SKIPPED: " skip ",
+        Outcome.BLOCKED: "BLOCK ",
+        Outcome.UNREACHABLE: "N/A   ",
+        Outcome.INFO: " info ",
+    }[step.outcome]
+    line = f"[{mark}] L{step.line_no:<4} {step.source}"
+    if step.elapsed_s >= 0.05:
+        line += f"   ({step.elapsed_s:.1f}s)"
+    lines = [line]
+    if step.detail:
+        lines.extend(f"           {text}" for text in step.detail.splitlines())
+    if step.artifact:
+        lines.append(f"           -> {step.artifact}")
+    return lines
+
+
+def render(report: RunReport) -> str:
+    """The transcript as plain text — what the console shows and the user pastes.
+
+    Deliberately plain: it gets copied into a chat window, a GitHub issue and a
+    JSON string, and anything relying on colour or terminal width would survive
+    none of those.
+    """
+    tally = report.counts()
+    head = head_lines(report)
+    body = [line for step in report.steps for line in step_lines(step)]
 
     # What each section took against the estimate (TASKS R263): one table,
     # read from the same records the steps above are.

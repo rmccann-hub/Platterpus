@@ -81,6 +81,7 @@ if TYPE_CHECKING:
         QMessageBox,
         QProgressDialog,
         QSplitter,
+        QStatusBar,
         QSystemTrayIcon,
     )
 
@@ -451,6 +452,7 @@ class MainWindowShared(_SeamBase):
     lyrics_done: Signal  # (generation, lyrics.LyricsResult)
     derived_verify_done: Signal
     evidence_bundle_done: Signal  # (evidence_bundle.BundleResult)
+    unfinished_tests_packed: Signal  # (tuple[unfinished_tests.Unfinished, ...])
     checksums_done: Signal
     rip_comparison_done: Signal
     kernel_link_checked: Signal
@@ -471,6 +473,8 @@ class MainWindowShared(_SeamBase):
 
         # Defined on the concrete MainWindow (main_window.py):
         def refresh_drives(self) -> None: ...
+        def _on_open_send_folder(self) -> None: ...
+        def statusBar(self) -> QStatusBar: ...  # noqa: N802 — QMainWindow's
         def _set_rip_lock(self, active: bool) -> None: ...
 
         # The rip, its repair and the update check ask one another (TASKS R477):

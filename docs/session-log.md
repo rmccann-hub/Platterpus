@@ -19,6 +19,8 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **The undo check showed two calls that no test held.** The tests started the app's own two steps themselves, so either could leave `app.py` unseen, and each covered for the other. One test now reads `app.py` for both and for their order.
 - **A folder we said was safe to clear never appeared in the list, and our reason for it was wrong.** We told the owner that the one-hour rule had kept it. The test folder held a second name of the live log (a hard link), so it changed with every line the app wrote, and the rule kept it for good. Read in the code, and still to be fixed (R509).
 - **The fork confirmed the lost tracks** (its US-102, on a disc image): a sudden kill leaves every track of that rip at 0 bytes, because each is written after the last is read. An orderly stop and a disc that goes keep the finished ones.
+- **A test cut short now gets its file at the next start** (R510). Closing the window drops the session on purpose, so that nothing is packed in the middle of a shutdown, and nobody came back for it: that is why the owner's first try at the short test was a folder and not a file. The transcript was only written at the end, so a crash would have left none. Now each run's folder says what became of the run, the transcript grows with each step, and a start packs what is left over. Closing the window said nothing of this; it does now.
+- **Two names of one run did not match**, found while matching runs to their files: a script's own file had the time zone in its name, as four zeros, and its folder did not. Both now come from one function.
 
 ## 2026-12-28, morning — the fork says yes, and our answer to it
 

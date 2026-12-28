@@ -632,6 +632,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | *Stop this track* beside Cancel: the stop file a pass was handed, the request written off the GUI thread, cyanrip's own sentence about what it did (TASKS R49) | `main_window_stop_track.py` (`StopTrackMixin`) |
 | Rip on insert: a ten-second countdown to Start once an inserted disc's release is applied, cancellable, off by default (TASKS R214) | `main_window_rip_on_insert.py` (`RipOnInsertMixin`) |
 | Tools → *Run tests…*: opens the window, starts the chosen test as a session, opens a script in the console (TASKS R188) | `main_window_run_tests.py` (`RunTestsMixin`) |
+| A test that a crash or a closed window cut short, packed at the next start and said in the status area (TASKS R510) | `main_window_unfinished_tests.py` (`UnfinishedTestsMixin`) |
 | Dependency check / resolve routing / summary | `main_window_deps.py` (`DependencyMixin`) |
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
@@ -647,11 +648,11 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | The tag view: the right-click doors, the tags a rip would be handed now, and which files of the last rip of this disc to read back (TASKS R351) | `main_window_tags.py` (`TagViewMixin`) |
 | Construction, menus, signal wiring, MusicBrainz slots | `main_window.py` (the assembler) |
 
-`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, CoverAgainMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
+`MainWindow(QMainWindow, RipMixin, CtdbRepairMixin, CoverAgainMixin, WorkTimeMixin, UpdateMixin, ProvisioningMixin, RunTestsMixin, UnfinishedTestsMixin, DriveMixin, CacheCheckMixin, DriveReviewMixin, DriveReportMixin, DiscReturnMixin, DriveGoneMixin, TrayPollMixin, KernelLinkMixin, StopTrackMixin, CoverPreviewMixin, TagViewMixin, ReleasePickerMixin, FindReleaseMixin, RipOnInsertMixin, DependencyMixin, SettingsMixin)`
 (copied from `ui/main_window.py` on 2026-12-27; the class line there is the authority)
 — a 1707-line god-object reduced to an assembler plus focused modules: the
 mixins in the table above and the pure helpers (`SettingsMixin` was the sixth
-mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, and `TrayPollMixin`, `CoverAgainMixin` and `RemakeMixin` on 2026-12-27; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
+mixin, 2026-09-24; `CtdbRepairMixin` joined on 2026-11-05, `CacheCheckMixin` on 2026-11-12, `RunTestsMixin` on 2026-11-23, `DiscFactsMixin` and `DriveReportMixin` on 2026-12-03, `WorkTimeMixin` on 2026-12-04, `DriveReviewMixin`, `FindReleaseMixin` and `RipOnInsertMixin` on 2026-12-05, `CoverPreviewMixin`, `TagViewMixin` and `KernelLinkMixin` on 2026-12-14, `StopTrackMixin`, `CtdbMetadataMixin` and `CtdbCoverMixin` on 2026-12-16, `DriveGoneMixin` on 2026-12-24, `TrayPollMixin`, `CoverAgainMixin` and `RemakeMixin` on 2026-12-27, and `UnfinishedTestsMixin` on 2026-12-28; dates are when each module was added). (The split first landed it at ~460 lines; it has since grown as
 new-feature wiring accreted — split again if a *concern*, not just a line
 count, starts sharing the file.)
 

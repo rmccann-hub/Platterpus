@@ -131,7 +131,7 @@ Platterpus/
 
 `__init__.py` is left out of each list; §2 describes the package's own. `tests/test_planning_module_map.py` fails when a module is missing here.
 
-**`src/platterpus/`, the top level** (246):
+**`src/platterpus/`, the top level** (248):
 `__main__.py`, `accurate_stream_measured.py`, `accuraterip_crc.py`, `accuraterip_db_answer.py`,
 `accuraterip_line.py`, `accuraterip_standing.py`, `accuraterip_submission.py`, `album_loudness.py`, `app.py`, `app_icon.py`,
 `appimage_integration.py`, `atomic_write.py`, `build_info.py`, `bundle_integrity.py`,
@@ -177,19 +177,19 @@ Platterpus/
 `ripper_message_inventory.py`, `ripper_messages.py`, `ripper_standing.py`, `ripper_track_notes.py`,
 `ripping_error_parts.py`, `run_bundle_records.py`, `safe_int.py`, `screen_inhibit.py`,
 `secure_rereads_footer.py`, `securing_exit.py`, `securing_pass.py`, `securing_time_limit.py`,
-`send_folder.py`, `session_gap.py`, `session_sources_record.py`, `settings_validation.py`,
+`send_folder.py`, `session_gap.py`, `session_marker.py`, `session_sources_record.py`, `settings_validation.py`,
 `setup_runs.py`, `sibling_names.py`, `sleep_inhibit.py`, `stop_track.py`, `submit_url_toc.py`,
 `svg_picture.py`, `tag_hygiene.py`, `tag_preview.py`, `test_session.py`, `tested_drives.py`,
 `time_left.py`, `tool_paths.py`, `track_proof.py`, `track_record.py`, `track_record_reads.py`,
 `track_record_repair.py`, `track_record_sources.py`, `tray_lock_report.py`, `tray_reading.py`,
-`unfinished_refix.py`,
+`unfinished_refix.py`, `unfinished_tests.py`,
 `ungraded_record.py`, `unreadable_passes.py`, `unreadable_track.py`, `unreadable_words.py`,
 `unrecognised_output.py`, `unsure_positions.py`, `update_attestation.py`, `update_check.py`,
 `update_install.py`, `update_reply.py`, `update_version_guard.py`, `user_dirs.py`,
 `user_settings.py`, `verdict.py`, `verification_gates.py`, `verified_read_chase.py`,
 `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (94):
+**`src/platterpus/uiscript/`** (95):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -210,7 +210,7 @@ Platterpus/
 `search_eject_verbs.py`, `section_history.py`,
 `sigterm_world.py`, `step_costs.py`, `step_holds.py`, `step_label.py`, `stop_track_verbs.py`, `tag_grading.py`,
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
-`unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
+`transcript_so_far.py`, `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
 **`src/platterpus/adapters/`** (33):
 `accuraterip_db.py`, `accuraterip_offsets.py`, `accuraterip_offsets_data.py`, `at_once.py`, `cache_probe.py`,
@@ -252,7 +252,7 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (79):
+**`src/platterpus/ui/`** (80):
 `accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_again_row.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
 `drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
@@ -267,8 +267,8 @@ Platterpus/
 `main_window_promised_repair.py`, `main_window_provision.py`,
 `main_window_remake.py`, `main_window_rip.py`, `main_window_rip_on_insert.py`, `main_window_run_tests.py`,
 `main_window_selected_drive.py`, `main_window_settings.py`, `main_window_shared.py`, `main_window_stop_track.py`,
-`main_window_tags.py`, `main_window_tray_poll.py`, `main_window_update.py`,
-`main_window_work_time.py`, `message_boxes.py`,
+`main_window_tags.py`, `main_window_tray_poll.py`, `main_window_unfinished_tests.py`,
+`main_window_update.py`, `main_window_work_time.py`, `message_boxes.py`,
 `no_drive_notice.py`, `old_rip_dialog.py`, `plain_text.py`, `post_rip_record.py`,
 `release_picker.py`, `rip_controls.py`, `rip_progress.py`, `ripper_picker.py`, `scroll_guards.py`,
 `setting_homes.py`, `settings_dialog.py`, `settings_groups.py`, `setup_needed_notice.py`,
@@ -406,6 +406,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/gated_flags.py`** — a `cyanrip` step's `(lock-tray)` and `(read-c2)` placeholders (our round 44 lap 4 S10): each expands to `.37`'s flag only for a build whose contract lists it, through `adapters/drive_flags_args.py`'s gates, else to nothing with a note beside the step; `(read-c2)` only beside a `--diagnostics` record (exit 64 without one). Called by `uiscript/script.py`'s `expand_identity` after `(diagnostics)` expands; `drivecap.txt` and `drivespeed.txt` use them.
 - **`uiscript/disc_swap.py`** — `swap-disc`'s grammar and `SwapWatch`, pure (TASKS R260, the owner's choices of 2026-12-04): when a disc the window read counts as new (other than the one taken out, read after it left, and for a census not read before), and when a census ends (the tray closed empty, a disc already read put back).
 - **`uiscript/disc_swap_verbs.py`** — a **mixin** on `ScriptRunner` (its one wait, `_wait_for_disc`, is `next-disc`'s too since TASKS R388): `swap-disc [minutes] [until-none | optional | back | again] <which disc>` opens the tray on a daemon thread (`drive_tray.open_tray`), says in the console which disc to put in (the runner's `announced` signal), and waits through the runner's deadline on what the window's own media poll and disc read concluded: a new disc is a PASS, a required swap that runs out a FAIL, a census that ends INFO; a census closes the release picker or unknown-album offer its new disc opens. Since TASKS R277, `optional` ends as a census does and DECLINES the rest of its part (the unknown disc), and `back` asks for the disc the run began with, passing at once if it is in (Z9). `again` asks the same way for the last disc a census counted. Since TASKS R388 the Full acceptance run's other discs come through `next-disc` instead, and `swap-disc` is left to the census (`until-none`, the All discs census and the Disc census) and to asking for the disc the run started with back (`back`, in the Full acceptance run and the console-close test); `decline-if-known`, which declined the old unknown-disc part on a disc MusicBrainz knows, was retired with that part.
+- **`uiscript/transcript_so_far.py`** — `TranscriptSoFarMixin` on `ScriptRunner`: adds each step's lines to the run folder's `transcript.txt` as the step is recorded, so a crash leaves every step before it; the whole transcript takes the file's place when the run ends (TASKS R510).
 - **`uiscript/disc_roles.py`** — what the Full acceptance run asks for, by what each disc IS, pure (TASKS R388, the owner's words of 2026-12-19: *"do not ask for specific disk, as not all people have that"*): the catalogue of needs (the disc you start with, required; a disc MusicBrainz does not know; a CD-R you burned; a scratched or damaged disc; two discs of one set one after the other), each with its generic name, the plain request, why, and the property a disc must have; `DiscFacts`, what the window concluded about a disc, and each fact with HOW it is known (measured, offered by the person, recognised as this rig's own disc by its MusicBrainz disc ID, not determined); and `RIG_DISCS`, the owner's two discs, which decide only whether a rig section runs, never what a person is asked for.
 - **`uiscript/disc_ledger.py`** — one run's `NeedLedger`, pure (TASKS R388): a need is assigned to the FIRST disc that meets it while it is open (one disc fills every need it meets; none twice), a set is two discs of one release in a row, ending the loop declines what is still optional (a required need stays open, to fail), and `render_summary` gives the transcript's *Discs, and what each was used for* from the dict the report carries.
 - **`uiscript/disc_gates.py`** — `if-disc`'s grammar and decision, pure (TASKS R388): `fills <need>`, `is <disc id>[,…]` (a section written for this rig's own disc) and `not <disc id>[,…]`, each disc ID validated against `disc_identity.MB_DISC_ID` at the boundary, so a mistyped ID is refused at its own line instead of declining every section it guards.
@@ -482,6 +483,8 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`classical_tags.py`** — classical work and movement tags from MusicBrainz's work relationships (TASKS R213, 2026-12-16): `from_recording` reads one recording of a release fetched with `recording-level-rels`, `work-level-rels`, `work-rels` and `artist-rels` into a `ClassicalTags` (WORK and COMPOSER when the recording performs a work; MOVEMENTNAME, MOVEMENT and MOVEMENTTOTAL only when that work is a numbered part of exactly one parent), named as Picard names them; `movement_total_from_work` counts a parent's numbered parts from a work lookup, which `MusicBrainzClient.release_by_mbid` makes once per parent, capped and stopped at the first failure. `TrackTag.classical` carries them to the `-t` blob, cleaned by `tag_hygiene`. Pure; the parsers never raise (a hypothesis property test). *New file because* `adapters/musicbrainz_client.py` is the I/O and already long, and this is pure parsing with its own tests.
 - **`sleep_inhibit.py`** — holds sleep, idle and lid-suspend off for the duration of an unattended run, and reports **tri-state** whether it managed to (`held` / `unavailable` / `not_installed`) because a missing tool and a refused lock need different advice. It **probes then adopts**: `systemd-inhibit` is frequently present and non-functional (no session bus over ssh or cron; no polkit privilege on a CI runner), so the capability is measured by running the real thing over `true` rather than inferred from the binary existing — and the probe asks for *byte-identical* `--what` to the real lock, which the shell version got wrong once. Moved here out of the former `platterpusovernight.sh` (2026-08-28) so the program holds its own lock; that wrapper and its morning collector have since been retired.
 - **`screen_inhibit.py`** — holds the screen awake, with no blanking and no lock, beside the sleep lock for an acceptance session, through the desktop's `org.freedesktop.ScreenSaver.Inhibit` on the session bus (QtDBus, part of the Qt we ship, so no new dependency). Added 2026-09-30 after round 29's Full acceptance run failed three screenshot steps with every window unexposed: the sleep lock stops the machine sleeping and says nothing to the screen saver. **Never blocks the GUI thread**: the call is asynchronous and bounded, and `UnInhibit` is sent, not awaited. Tri-state like the sleep lock, reusing its `InhibitOutcome`, and the hold also ends if Platterpus exits.
+- **`session_marker.py`** — the small `session.json` in each test run's folder (TASKS R510): that a run began, with its time, kind and version; that it was packed, into which file; or that it ended with nothing to send. The process that runs the test holds a system lock on it, so the lock ends with the process however that ends, and another Platterpus can tell a run that is going from one that was cut short. Never raises.
+- **`unfinished_tests.py`** — packs the tests that were cut short: `find` lists the folders whose note says that a run began and has no file, `pack` makes that file with the same bundler a finished test uses, from the transcript so far, the logs, the settings and the rips' text. A run that cannot be packed is tried at three starts and then left. Never raises.
 - **`test_session.py`** — the Qt-free core of an in-app acceptance session: decide the folder layout (`plan_session` is **pure**, so it is assertable without a filesystem), create it, gather the sources, and pack **one** file for the operator to send. The archive itself is delegated to `evidence_bundle.build_bundle` rather than reimplemented, so the text-extension allowlist, the manifest that names every omission and the never-raises contract are inherited, not restated. This is what lets the GUI absorb what three shell scripts used to hand back.
 - **`update_attestation.py`** — the adapter over `sigstore` (the only module that imports it, lazily): verifies a release's build-provenance attestation, **fail-closed**, before `update_install.py` swaps an update in. It passes only if the certificate was issued by GitHub Actions to `.github/workflows/release.yml` in this repository, run from `main` or from the release's own tag, and the signed statement names the downloaded file's SHA-256. Every answer is an `AttestationResult` (`verified` / `refused` / `not_checked`), never an exception. `TrustRefresh` starts Sigstore's trust-root refresh on a daemon thread before the download and waits for it a bounded time, falling back to the cached root. `release.yml` stages the asset with the same `select_verified`, so what a release publishes is what the updater accepts (KDD-37, D9; added 2026-09-25). It is the only authenticity check: the dormant minisign module that preceded it (`update_signing.py`, KDD-26) was never armed and was removed on 2026-11-25 (TASKS R239).
 - **`update_version_guard.py`** — pure rules, no I/O: an update is refused if the version asked for, or the version the file was **built as** (`__version__` at the commit the verified attestation names, fetched by `update_install.py`), is lower than the running app, and the built version must equal the asked one. Unparseable either side is a refusal. Added 2026-10-26 (the claude-code-skills review, item 2.3), because the attestation proves who built a file, not which version it is.
@@ -813,6 +816,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`hold_for_user.py`** — `busy_reason` and `hold_until_free`: a dialog that *can hold* (nothing waits on its answer) opens only when no modal dialog is open and no other window of ours is active, the script console excepted; it asks again every `RETRY_MS` and asks the caller whether it is still wanted before each try. A dialog that *must show now* does not use it. Added 2026-10-29 for TASKS R96.
 - **`main_window_drive.py`** — `DriveMixin`: the drive-setup wizard entry, read-offset auto-apply-by-drive-model / hand-entered override (`_set_read_offset_override`, the single write path, which saves the offset into the SELECTED drive's profile since 2026-11-12; `_selected_drive_offset` answers which offset the next rip uses, through `offset_config.offset_for_drive`), the drive-access (permission/no-device) diagnostics, and reading the disc without a click (the media poll, and the bounded retry of a failed read, policy in `disc_probe_retry.py`).
 - **`main_window_rip_on_insert.py`** — `RipOnInsertMixin` (TASKS R214, 2026-12-05): the media watcher's insertion arms it (`_arm_rip_on_insert`, keyed on the disc read), the applied MusicBrainz release starts a 10 s countdown (`_maybe_start_rip_on_insert`) shown as a PlainText `ⓘ` status-bar line with a 44 px **Cancel automatic rip**, each tick re-checks the pure `auto_start_refusal` (setting on, this inserted disc still on screen, a release and not unknown, no rip, no test run, Start available), and at zero it presses Start (`RipControls.press_start`). No thread and no poll of its own; `closeEvent` cancels a pending countdown. Off by default (`Config.rip_on_insert`).
+- **`main_window_unfinished_tests.py`** — `UnfinishedTestsMixin`: at a start that a person made, a daemon thread waits for the check of the tools, packs what `unfinished_tests` finds, and a note in the status area then says that the file is there, with a button that opens the folder.
 - **`main_window_run_tests.py`** — `RunTestsMixin`: opens Tools → Run tests… (one at a time, deleted when it closes), starts the chosen test through `run_acceptance_session` (the same session folder, sleep lock, settings restore and bundle), opens a chosen script in the console, and estimates a choice against this window's disc and drive.
 - **`main_window_drive_report.py`** — `DriveReportMixin`: Help → Report a problem → *Report this drive* copies the drive report (`drive_report.py`) to the clipboard and says where it can be pasted; nothing is sent (TASKS R137 part 3).
 - **`main_window_cache_check.py`** — `CacheCheckMixin`: the window's half of the automatic cache check (TASKS R53). It tells an open *Set up drive* that a disc has been read (so a check waiting for a CD starts), says whether something already reads the drive, and at rip start on a drive with no verdict shows a dismissible status-bar note; it never blocks a rip and never starts the probe itself. It also holds a disc read back while that window's check reads the same drive, and reads the disc when the check lets go or the window closes (TASKS R245).
