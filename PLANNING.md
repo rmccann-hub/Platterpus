@@ -252,13 +252,13 @@ Platterpus/
 `eac_log.py`, `lrclib_reply.py`,
 `metaflac_tags.py`, `pregap_peak.py`, `rip_log.py`.
 
-**`src/platterpus/ui/`** (80):
+**`src/platterpus/ui/`** (81):
 `accessibility.py`, `album_menu.py`, `clean_up_dialog.py`, `cover_again_row.py`, `cover_thumbnail.py`,
 `ctdb_album_offer.py`, `dependency_check_status.py`, `disc_info_panel.py`, `drive_picker.py`,
 `drive_report_dialog.py`, `drive_setup_auto_check.py`, `drive_setup_dialog.py`, `external_open.py`,
 `failure_text.py`, `field_marks.py`, `find_release_dialog.py`, `format_ticks.py`,
 `getting_started_dialog.py`, `guide_navigation.py`, `help_dialogs.py`, `hold_for_user.py`,
-`host_setup_dialog.py`, `main_window.py`, `main_window_cache_check.py`, `main_window_closing.py`, `main_window_cover.py`,
+`host_setup_dialog.py`, `local_time.py`, `main_window.py`, `main_window_cache_check.py`, `main_window_closing.py`, `main_window_cover.py`,
 `main_window_cover_again.py`, `main_window_ctdb_cover.py`, `main_window_ctdb_metadata.py`, `main_window_ctdb_repair.py`,
 `main_window_deps.py`, `main_window_disc_facts.py`, `main_window_disc_return.py`,
 `main_window_drive.py`, `main_window_drive_gone.py`, `main_window_drive_report.py`,
@@ -863,6 +863,7 @@ PySide6 widgets and dialogs. Each module is one screen or one widget; nothing he
 - **`dialogs/front_events.py`** (2026-12-24, TASKS R346, out of `quiet_presentation.py`) — the record of windows that came forward while they must not: `record_front_event` logs each one and keeps it, with the moment it happened, and `front_events_text` is the run's `WINDOWS-TO-FRONT.txt`, headed by the window system the app ran on (`window_system.in_use_sentence`). `quiet_presentation.py` decides what counts; `ungraded_record.py` reads the log line back.
 - **`drive_report_dialog.py`** (2026-12-16, TASKS R315) — `DriveReportDialog`, the reading window Help → Report a problem → *Report this drive* opens after it copies the report (one, non-modal, over the main window, R348): the drive-speed chart above the copied text, which carries the chart's numbers, *Copy again*, and the chart drawn again on a theme change. Asked again, the open window shows the report as it is then.
 - **`svg_render.py`** (2026-12-16, TASKS R314, R315) — `svg_image`: one of our SVG pictures drawn as a `QImage` for the theme of a palette (`palette_is_dark`), sharp at the screen's pixel ratio, through `svg_picture.for_theme`. The guide viewer and the drive report window use it; each draws again on a theme change.
+- **`local_time.py`** (2026-12-28, TASKS R514) — `day`, `clock` and `day_and_clock`: a date or a time a person reads in a window, in their own system's form (`QLocale.system()`), with the look's *Fri Jan 8, 2027* for a US system and for one that names no country. `""` for a moment it cannot read; never raises; never used for a record.
 - **`field_marks.py`** — how Settings marks a field it refuses (TASKS R225, WCAG items 1 to 3, measured from pixels): the desktop's own error or warning icon at the field's end (two shapes, which greyscale, colour blindness and forced colours leave), the banner's sentence as the icon's tooltip and first in the field's accessible description (a goal's own description kept), and a 2 px border in the colour for the WINDOW's palette (the window hears of a theme change before its widgets), or the palette's text colour under forced colours. Qt only; the dialog marks again on every palette change.
 - **`status_colours.py`** — the one place a status colour is chosen: a light-theme and a dark-theme variant per level (ok / warn / neutral / error), picked from the widget's own window colour and each checked at ≥4.5:1 against its side's backgrounds (WCAG 2.2 AA). `SECONDARY_STYLE` de-emphasises with italics rather than dimming. Gated by `tests/test_readable_colours.py`, which also refuses a raw hex colour or `palette(mid)` in any other UI string.
 - **`dialogs/current_page_tabs.py`** — `CurrentPageTabWidget`, the tab widget every window builds (TASKS R252): its size hints answer for the page in view, not the tallest page as Qt's `QTabWidget` does, and choosing a taller page grows a `CenteredDialog` to fit it. Used by Run tests and the rip pane; a plain `QTabWidget(` is refused by `tests/test_ui_opens_full_size.py`.

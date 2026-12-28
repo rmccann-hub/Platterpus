@@ -43,7 +43,7 @@ from platterpus.paths import (
     PROBLEM_LOG_PATH,
 )
 from platterpus.report_types import ComponentInventory
-from platterpus.ui import guide_navigation
+from platterpus.ui import guide_navigation, local_time
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
 
@@ -252,12 +252,12 @@ class AboutDialog(CenteredDialog):
         (``version_text``, e.g. ``0.9.4-rc2+platterpus.18``) and the parsed
         ``version`` otherwise. It is read from the inventory, the same key the
         bundle's ``COMPONENTS.json`` carries, so this view and that file cannot
-        name one binary two ways. (It used to arrive here beside the inventory as
-        ``full_versions``, until the key was declared to the fork in round 30 lap 4,
-        S43.)
+        name one binary two ways. The time it was measured is in the person's own
+        form here and in UTC in that file.
         """
         deps = inventory["dependencies"]
-        age = build_info.describe_measured_at(inventory["dependencies_measured_at"])
+        at = inventory["dependencies_measured_at"]
+        age = build_info.describe_measured_at(at, clock=local_time.clock)
         note = f"- ⚠ {unchecked_note}\n" if unchecked_note else ""
         if deps is None:
             return (

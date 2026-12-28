@@ -97,13 +97,13 @@ class DriveReview:
     because: tuple[str, ...] = ()
     items: tuple[ReviewItem, ...] = ()
 
-    def lines(self) -> list[str]:
-        """The review for the log and the window, one fact a line."""
-        head = f"Drive review of {self.reviewed_at[:16].replace('T', ' ')} UTC"
+    def lines(self, when: str = "") -> list[str]:
+        """One fact a line. ``when``: its time as a window writes it; the log's is UTC."""
+        utc = f"{self.reviewed_at[:16].replace('T', ' ')} UTC"
+        head = f"Drive review of {when or utc}"
         why = "; ".join(self.because)
-        out = [f"{head}, because {why}." if why else f"{head}."]
-        out.extend(item.line() for item in self.items)
-        return out
+        first = f"{head}, because {why}." if why else f"{head}."
+        return [first, *(item.line() for item in self.items)]
 
     def summary(self) -> str:
         """One short line: how many parts changed, stayed or went unmeasured."""

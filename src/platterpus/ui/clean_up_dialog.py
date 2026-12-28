@@ -26,7 +26,6 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
 
@@ -55,6 +54,7 @@ from platterpus.old_files import (
     OldFile,
     Places,
 )
+from platterpus.ui import local_time
 from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.failure_text import LOG_POINTER
@@ -232,9 +232,8 @@ class CleanUpDialog(CenteredDialog):
             shown = f"{shown}\n{file.note}"
         if file.path in self._why:
             shown = f"⚠ {shown}\n{self._why[file.path]}"
-        day = (
-            datetime.fromtimestamp(file.changed, UTC).astimezone().strftime("%Y-%m-%d")
-        )
+        # A disk can hold a date that no calendar here can; the file is still listed.
+        day = local_time.day(file.changed) or "unknown"
         row = QTreeWidgetItem([shown, old_files.size_text(file.size), day])
         row.setToolTip(0, plain_tooltip(shown))
         row.setData(0, Qt.ItemDataRole.UserRole, file)

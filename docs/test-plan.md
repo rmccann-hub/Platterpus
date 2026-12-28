@@ -322,8 +322,9 @@ full text in git history. Parity checklist: **Test 8**.)*
   **kill the app hard** (`kill -9` the process, or pull power). *Expected:* the
   album folder still has a `<album>.platterpus.json` with `outcome.status:
   "in_progress"` and the tracks completed so far (not an empty/missing report).
-- **Status timestamp:** during any rip, the status line reads `HH:MM:SS · <phase>`
-  and the time advances as phases change.
+- **Status timestamp:** during any rip, the status line reads `<time> · <phase>`, the
+  time with its seconds in the form the desktop's region settings give (`2:05:09 PM`
+  on a US system, `14:05:09` on a German one), and it advances as phases change.
 
 ### A10 — [ ] In-app update (when a newer release exists)
 **Help → Check for updates….** *Expected:* one reply names Platterpus's and
