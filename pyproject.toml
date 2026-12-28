@@ -122,7 +122,7 @@ dev = [
     "cyclonedx-python-lib[json-validation]>=11.12,<12",
     # --- gating: pinned to the measured minor, bump deliberately ---
     "ruff>=0.17.2,<0.18",   # `lint` + `format --check`; a new minor may reformat
-    "mypy>=2.4,<2.5",       # `typecheck`; the strict flag set is version-dependent
+    "mypy>=2.5,<2.6",       # `typecheck`; the strict flag set is version-dependent
     # `pip-audit` gates CI too (a required check), so rule #11 reaches it: pinned
     # to the minor main's CI ran: 2.10.1 (run 40425541839, 2026-10-27; PyPI's
     # newest since 2026-06-10). The `pip-audit` job reads this line rather than
