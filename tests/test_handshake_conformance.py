@@ -2500,7 +2500,7 @@ def test_the_gate_implements_14_and_still_reads_the_laps_that_declare_13_to_9(
     # v14 §22 (2026-12-27, round 48): the file is byte-identical in both trees (the
     # fork's `14753562`), C52 and C53 are built (`two_builds_problem`), and the fork's
     # lap 1 S2 says their gate implements it, so ours does; 13 to 9 stay readable, and
-    # 15, which no shared file defines, is refused.
+    # 15, which the fork's tree does not hold yet, is refused.
     assert hs.PROTOCOL_VERSION == 14
     for version in (9, 10, 11, 12, 13, 14):
         assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": str(version)})) is (
@@ -2523,7 +2523,11 @@ def test_the_gate_implements_14_and_still_reads_the_laps_that_declare_13_to_9(
     # the draft both sides accepted by hash, their round 47 lap 5 S10), and the gate
     # stayed at 13 by v14 §22 until the fork's tree held it too, from their round 48
     # lap 1. C52 and C53 had been refused for every round from 47 meanwhile.
-    assert hashlib.sha256(shared).hexdigest().startswith("3b11ae1d")
+    # The shared file is v15 from 2026-12-29 (`abcbc105…`, landed byte for byte from
+    # the draft both sides accepted by hash, our round 48 lap 8 S14 and their lap 9),
+    # after round 48 closed, and the gate stays at 14 by v15 §23 and §8's own words
+    # until the fork's tree holds it too. C54 is asked of a lap that declares 15.
+    assert hashlib.sha256(shared).hexdigest().startswith("abcbc105")
     # The fork's opening lap of round 42, as filed, passes the gate's version check
     # and declares 9, and stays readable. Since the fork's lap 3 declared 10 and
     # our lap 4 does (our lap 2 S6), DECLARED_PROTOCOL is 10.
@@ -2608,6 +2612,92 @@ def test_C53_a_closing_pin_that_cannot_be_compared_is_refused(
         assert any(
             "round-60-lap-03.md declares no one HANDSHAKE-PIN" in ln for ln in lines
         ), (name, lines)
+
+
+# --- C54: protocol v15 (§5b step 5, a closing lap names the lap it answers) ------
+
+
+@pytest.mark.parametrize("side", ["ours", "theirs"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        None,
+        "none — no lap of yours exists yet",
+        "your closing file",
+        "round-99-lap-08.md",
+    ],
+)
+def test_C54_a_closing_lap_that_names_no_lap_it_answers_closes_nothing(
+    hs: ModuleType, tmp_path: Path, side: str, source: str | None
+) -> None:
+    """C54 — *"a closing lap, of either side, whose HANDSHAKE-PEER-VERDICT-SOURCE names
+    no lap of the other side that the gate can place → refuse, naming the lap and the
+    value it gave (§5b step 5)."* The controls: the same record with both sources good
+    resolves, and a lap that declares 14 is read as v14 reads it, whatever we say of 15."""
+
+    def resolved(name: str, protocol: int, wrong: str | None) -> tuple[str, ...]:
+        good = {
+            "ours": "round-99-lap-01.md at cyanrip@abc1234",
+            "theirs": "round-99-lap-02.md at platterpus@def5678",
+        }
+        field, declared = hs.PEER_VERDICT_SOURCE_FIELD, "HANDSHAKE-PROTOCOL"
+        shown = {**good, side: wrong} if name != "good" else good
+        opened = {"HANDSHAKE-VERDICT": "OPEN", "HANDSHAKE-PEER-VERDICT": "OPEN"}
+        root = _v12_world(
+            hs,
+            tmp_path / name,
+            [
+                ("inbound", 1, {**opened, declared: str(protocol)}),
+                (
+                    "outbound",
+                    2,
+                    {
+                        "HANDSHAKE-PEER-VERDICT": "OPEN",
+                        field: shown["ours"],
+                        declared: str(protocol),
+                    },
+                ),
+                ("inbound", 3, {field: shown["theirs"], declared: str(protocol)}),
+            ],
+        )
+        answer = hs.resolve_peer_verdict(
+            root / "outbound" / "round-99-lap-02.md",
+            sorted((root / "inbound").glob("*.md")),
+            peer_from="cyanrip-fork",
+            round_num=99,
+            own_files=sorted((root / "outbound").glob("*.md")),
+            own_from="platterpus",
+        )
+        return tuple(answer.blockers)
+
+    from_v15 = hs.SOURCE_PLACED_FROM_PROTOCOL
+    assert from_v15 == 15 and resolved("good", from_v15, None) == ()
+    (blocker,) = resolved("wrong", from_v15, source)
+    lap = (
+        "outbound/round-99-lap-02.md"
+        if side == "ours"
+        else "inbound/round-99-lap-03.md"
+    )
+    assert "row C54" in blocker and blocker.startswith(lap), blocker
+    assert (source or "is absent") in blocker, blocker
+    assert not [b for b in resolved("v14", 14, source) if "C54" in b]
+
+
+def test_C54_leaves_an_open_lap_to_its_verdict(hs: ModuleType, tmp_path: Path) -> None:
+    """Their lap 1 opens a round and honestly answers nothing: it is refused for its
+    verdict alone, and not for a source it cannot have."""
+    lap = tmp_path / "round-99-lap-01.md"
+    shape = {
+        "HANDSHAKE-PROTOCOL": "15",
+        hs.PEER_VERDICT_SOURCE_FIELD: "none — the round opens here",
+    }
+    lap.write_text(
+        _v12_lap(hs, "cyanrip-fork", 1, **shape, **{"HANDSHAKE-VERDICT": "OPEN"}),
+        encoding="utf-8",
+    )
+    assert hs._unplaced_source(lap, set()) is None
+    lap.write_text(_v12_lap(hs, "cyanrip-fork", 1, **shape), encoding="utf-8")
+    assert "row C54" in hs._unplaced_source(lap, set())
 
 
 # --- C50-C51: protocol v12 (§5b step 5) ----------------------------------------

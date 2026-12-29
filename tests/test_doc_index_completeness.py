@@ -434,6 +434,15 @@ _DELIBERATELY_ABSENT: dict[str, str] = {
     # text; the item it names is in their repository at that path.
     "OPEN-ITEMS.md": "the cyanrip fork's open list, cited as theirs in §18 of the "
     "byte-identical docs/handshake-protocol.md (v10); it lives only in their tree",
+    # The same case from v15: where each side keeps its laps, with the round and the
+    # lap as letters, and two documents of the fork's named as "cyanrip's".
+    "handshake/round-NN-lap-LL.md": "a filename TEMPLATE in §1 of the byte-identical "
+    "docs/handshake-protocol.md (v15): the fork's layout",
+    "handshake/outbound/round-NN-lap-LL.md": "the same table's template of ours",
+    "handshake/PROPOSAL-lap-statement-language.md": "the cyanrip fork's file, cited as "
+    "theirs in §3 of the byte-identical docs/lap-format.md",
+    "TERMS.md": "the cyanrip fork's glossary, cited as theirs in §4 of the "
+    "byte-identical docs/lap-format.md; ours is in docs/ux-design-principles.md",
 }
 
 
@@ -1065,7 +1074,13 @@ _DOCUMENTS_20260925: frozenset[str] = frozenset(
 
 #: Documents added since, each with the existing homes that were considered and
 #: why each one failed. The reason must name at least one of those homes by path.
-_NEW_DOCUMENTS: dict[str, str] = {}
+_NEW_DOCUMENTS: dict[str, str] = {
+    "docs/lap-format.md": "the fifth file both projects hold byte for byte, so it "
+    "cannot be a section of a document of ours: docs/cyanrip-handshake.md is ours "
+    "alone, docs/handshake-protocol.md is the wire format a gate reads, and "
+    "docs/seam-rules.md the rules a round is held to; both sides agreed the split "
+    "by hash (the fork's round 48 lap 5, our lap 6)",
+}
 
 
 def _top_level_documents() -> set[str]:

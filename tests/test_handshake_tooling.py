@@ -1937,6 +1937,11 @@ _SHARED_FILE_PATHS: dict[str, str] = {
     # 47 lap 5 S10), after the round closed; both gates stay at 13 until both trees
     # hold it (v14 §22).
     "protocol(v14)": "docs/handshake-protocol.md",
+    # v15, landed 2026-12-29 from the draft both sides accepted by hash (our round 48
+    # lap 8 S14), after the round closed; both gates stay at 14 until both trees hold it.
+    "protocol(v15)": "docs/handshake-protocol.md",
+    # The fifth shared text, with it: how a lap is written, checked and tested.
+    "lap-format": "docs/lap-format.md",
     "seam-rules": "docs/seam-rules.md",
     "seam-commands": "docs/seam-commands.md",
     # Adopted round 14 lap 17. Same mechanism as the three above: a file NEITHER
@@ -2093,6 +2098,28 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # landed after the round closed, as its lap 5 S10 asked of each side in its first
     # pull request after the close. Round 48's laps 1 and 2 declare them, which
     # retired all four entries (two laps, two files) on 2026-12-27.
+    # Round 48, 2026-12-29: v15, `seam-rules.md` v13 and `seam-commands.md` landed after
+    # the round closed, byte for byte from the fork's draft
+    # (`cyanrip@830bb24e:docs/handshake/draft-shared-v15/`), accepted by hash in our
+    # lap 8 S14. Round 49's laps 1 and 2 declare them, which retires all six.
+    **{
+        (lap, name): landed
+        for lap in ("round-48-lap-09.md", "round-48-lap-10.md")
+        for name, landed in (
+            (
+                "protocol(v14)",
+                "abcbc105e745ceba428f4d44e7aa55ae0891708edc914614398a0ba5959d91ed",
+            ),
+            (
+                "seam-rules",
+                "79fe6003994a72e611fe091a7571a779d3b3841ca75e3d0e50da31987f0216d2",
+            ),
+            (
+                "seam-commands",
+                "f102897557c5c1db89a55f2cabc6764b9cb822a475404d625df49e6d0f7984da",
+            ),
+        )
+    },
 }
 
 
@@ -5414,18 +5441,19 @@ def _versions(problems: list[str]) -> list[str]:
 @pytest.mark.parametrize(
     ("protocol", "seam_rules", "ownership", "line"),
     [
-        (10, 9, 4, 1875),
-        (11, 10, 4, 1946),
-        (12, 10, 4, 2058),
-        (13, 11, 5, 2102),
-        (14, 12, 5, 2145),
+        (10, 9, 4, 1903),
+        (11, 10, 4, 1974),
+        (12, 10, 4, 2086),
+        (13, 11, 5, 2130),
+        (14, 12, 5, 2173),
+        (15, 13, 5, 2218),
     ],
-    ids=["v10", "v11", "v12", "v13", "v14"],
+    ids=["v10", "v11", "v12", "v13", "v14", "v15"],
 )
 def test_each_protocol_sentence_is_read_for_the_versions_it_names(
     hs: ModuleType, protocol: int, seam_rules: int, ownership: int, line: int
 ) -> None:
-    """The five sentences in our protocol file, each read for its two numbers and
+    """The six sentences in our protocol file, each read for its two numbers and
     the line that says them; the line is read independently and says the same."""
     named = {v.field: v for v in hs.protocol_named_versions(protocol)}
     assert {field: v.version for field, v in named.items()} == {
@@ -5438,11 +5466,11 @@ def test_each_protocol_sentence_is_read_for_the_versions_it_names(
     assert f"`seam-rules.md` v{seam_rules}" in text, text
 
 
-@pytest.mark.parametrize("protocol", [1, 9, 15])
+@pytest.mark.parametrize("protocol", [1, 9, 16])
 def test_a_protocol_naming_no_versions_names_none(
     hs: ModuleType, protocol: int
 ) -> None:
-    """Before v10 no section says which versions it names, and v15 is not in our
+    """Before v10 no section says which versions it names, and v16 is not in our
     file: each field is named by nothing, at no line."""
     named = hs.protocol_named_versions(protocol)
     assert [(v.version, v.line) for v in named] == [(None, 0), (None, 0)]
@@ -5456,7 +5484,7 @@ def test_each_sentence_is_read_within_its_own_paragraph(hs: ModuleType) -> None:
     text = hs.PROTOCOL_SPEC.read_text(encoding="utf-8")
     sentences = list(hs._PROTOCOL_NAMES.finditer(text))
     numbers = [m.group(1) for m in sentences]
-    assert numbers == ["10", "11", "12", "13", "14"], numbers  # floor and order
+    assert numbers == ["10", "11", "12", "13", "14", "15"], numbers  # floor and order
     for match in sentences:
         paragraph = text[match.start() :].split("\n\n", 1)[0]
         own = {
