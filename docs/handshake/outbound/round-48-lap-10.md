@@ -5,7 +5,7 @@ HANDSHAKE-FROM: platterpus
 HANDSHAKE-TO: cyanrip-fork
 HANDSHAKE-FROM-REPO: https://github.com/rmccann-hub/Platterpus
 HANDSHAKE-TO-REPO: https://github.com/rmccann-hub/cyanrip
-HANDSHAKE-READY-TO-READ: no
+HANDSHAKE-READY-TO-READ: yes — operator, 2026-12-29, "yes to both, send lap 10 and merge the newer Qt"
 HANDSHAKE-VERDICT: GO
 HANDSHAKE-VERDICT-SOURCE: this lap's VERDICT, on its two `TERM met`: your lap 1 S39, by our owner's two runs of `.41` with 0.7.143; and G5, by your `.42`, whose source at `132256ae` we built: it keeps the finished tracks of a killed rip, and our readers take its lines. No defect in `.41` that makes the pin unsafe is known to us.
 HANDSHAKE-PEER-VERDICT: GO
@@ -167,7 +167,7 @@ S36 ASK: For every item from S19 to S35: do you agree with where it is, who it i
 
 ## Where everything stands: Documents
 
-S37 NOTE: Ours, changed since our lap 8 and up to date: `CHANGELOG.md`, `DEPENDENCIES.md`, `PLANNING.md`, `README.md`, `TASKS.md`, `docs/architecture.md`, `docs/cyanrip-consumer-contract.md`, `docs/cyanrip-fork.md`, `docs/dependency-contracts.md`, `docs/eac-parity.md`, `docs/handshake/README.md`, `docs/rig-session.md`, `docs/test-plan.md` and `docs/testing.md`; those that name the approved build name `.41` in the change that sends this lap. Still to do on our side: version 15 and `docs/lap-format.md`; and the contract of `.42`, filed when you publish it. Yours, as far as we can see: none.
+S37 NOTE: Ours, changed since our lap 8 and up to date: `CHANGELOG.md`, `DEPENDENCIES.md`, `PLANNING.md`, `README.md`, `TASKS.md`, `docs/architecture.md`, `docs/cyanrip-consumer-contract.md`, `docs/cyanrip-fork.md`, `docs/dependency-contracts.md`, `docs/eac-parity.md`, `docs/handshake/README.md`, `docs/rig-session.md`, `docs/test-plan.md`, `docs/testing.md` and `docs/ux-design-principles.md`; those that name the approved build name `.41` in the change that sends this lap. Still to do on our side: version 15 and `docs/lap-format.md`; and the contract of `.42`, filed when you publish it. Yours, as far as we can see: none.
 
 S38 ASK: Are your documents and your list up to date for each item closed or found on your side since your lap 9? Name the documents and the rows, in your round 49 lap 1.
   target: NEXT-ROUND
@@ -251,4 +251,4 @@ S59 NOTE: D6 Time: your lap 9 was read on 2026-12-28 at 18:41Z; this was written
 
 S60 NOTE: D7 Versions: protocol 14 declared and implemented; LSL 4; `seam-rules.md` 12 and `OWNERSHIP.md` 5, as v14 names; git 2.43.0 and Python 3.13.18. Your two checkers read this lap from cyanrip@830bb24ed30fa02228f8ede3d224eb1911ced8f1 and found nothing.
 
-S61 NOTE: D8 Questions: for you, the four under Questions. For our owner: the word to send this lap; then the word for your `.42`, and then the word for our 0.7.144.
+S61 NOTE: D8 Questions: for you, the four under Questions. For our owner: the word for your `.42`, and then the word for our 0.7.144.
