@@ -1301,7 +1301,7 @@ exit
 ### Update Platterpus
 
 - **AppImage:** **Help → Check for updates…** — the app downloads, verifies and installs the new release, then restarts.
-- **pipx:** `pipx upgrade platterpus`
+- **pipx:** `pipx upgrade platterpus`. From 0.7.143 or older, `pipx reinstall platterpus` is the tidier way: it leaves no parts of the older Qt behind.
 - **From source:** `git pull && pip install -e .`
 
 ### Update cyanrip or metaflac
