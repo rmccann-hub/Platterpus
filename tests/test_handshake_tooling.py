@@ -2101,10 +2101,11 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # Round 48, 2026-12-29: v15, `seam-rules.md` v13 and `seam-commands.md` landed after
     # the round closed, byte for byte from the fork's draft
     # (`cyanrip@830bb24e:docs/handshake/draft-shared-v15/`), accepted by hash in our
-    # lap 8 S14. Round 49's laps 1 and 2 declare them, which retires all six.
+    # lap 8 S14. Round 49's lap 1 declares them, which retired the three entries of
+    # their lap 9 when it was filed on 2026-12-29; its lap 2, ours, retires the rest.
     **{
         (lap, name): landed
-        for lap in ("round-48-lap-09.md", "round-48-lap-10.md")
+        for lap in ("round-48-lap-10.md",)
         for name, landed in (
             (
                 "protocol(v14)",
