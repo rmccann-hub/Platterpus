@@ -39,7 +39,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ## 2026-12-28, night — `.42` a sixth time
 
-- **The fork withdrew three builds of `.42` in one day, none of them published, and the held lap follows the one that stands** (`cyanrip@132256ae`). A second reader of theirs found each fault. It was built here from its source again and its own tests of the last step run on our build; what they wrote is what our tests read (R525).
+- **The fork withdrew three builds of `.42` in one day, none of them published, and the held lap follows the one that stands** (`cyanrip@132256ae`). Two of the three faults were found by a second reader of theirs. It was built here from its source again and its own tests of the last step run on our build; what they wrote is what our tests read (R525).
 - **"Our parser reads the new lines" was their check, and it was true in the narrow sense**: nothing broke, and four things were left unread. Read over 73 logs, the reader's own list of unread lines named them all in one pass; that list is the check to ask for.
 - **A line printed where a fault happens is worth more than the same line at the end**, because a log can stop between the two. So a file named at once and never again counts as damaged too.
 

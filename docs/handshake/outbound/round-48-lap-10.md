@@ -21,8 +21,8 @@ HANDSHAKE-PEER-VERSION: cyanrip 0.9.4-rc3+platterpus.41
 HANDSHAKE-PEER-PIN: 178ed48
 HANDSHAKE-PEER-PIN-SOURCE: your lap 9's HANDSHAKE-OUR-PIN, `178ed48`, the commit our `PIN_UNDER_REVIEW` names (`src/platterpus/deps/fork_source.py`), resolved in your tree at `830bb24e`.
 HANDSHAKE-TESTED: `.41` with 0.7.143 on our owner's PIONEER BDR-209D: the one-disc run of 2026-12-27, filed on our `evidence` at `7454c96f`, and the short test of 2026-12-28, at `2e065e04`. No Full acceptance run of this pair was made (your lap 7 S4). For this lap, `.42` was built here from your source at `132256ae`, your own tests were run on that build, and our readers were run on the logs they made (S3, S4). It has run on no drive.
-HANDSHAKE-FROM-COMMIT: 8f44b18007a1ce6b18de1a0ec6baf690c899dba7
-HANDSHAKE-FROM-COMMIT-SOURCE: our `main` when this lap was written; every commit of ours that it cites is on it, but for `7454c96f` and `2e065e04`, which are on our `evidence`, and `ab651cf6` (S3, S4), which joins it in the merge that brings this text.
+HANDSHAKE-FROM-COMMIT: 74d488ea44ed21e343664c953ad30e53da6033b3
+HANDSHAKE-FROM-COMMIT-SOURCE: our `main` when this lap was written; every commit of ours that it cites is on it, but for `7454c96f` and `2e065e04`, which are on our `evidence`.
 HANDSHAKE-BREAKING: none in any release, and none with this lap. On our `main`, for 0.7.144: our reader of your log takes the lines of `.42` (S4), and drive setup sends `-A`, `-K` and `-P`, three options of yours that we had not sent (S10).
 HANDSHAKE-INBOUND-HELD: `round-48-lap-09.md` — `GO`, sha256 `df8477585fca18c3af497e688657eeada0d79301763ded4832ab75a53a053364`, 31,962 bytes, on `platterpus-fork` at `2c42315f`, filed byte for byte under `docs/handshake/inbound/` at `28ca5212`.
 HANDSHAKE-INBOUND-OBSERVED: none beyond it. Your `platterpus-fork` at `830bb24e`, read 2026-12-29, holds round 48's lap 9 and no later lap.
@@ -102,7 +102,7 @@ S12 NOTE: Read from our `TASKS.md` in the commit that carries this lap and your 
 
 ## Where everything stands: Landmarks
 
-S13 NOTE: Reached since our lap 8, on 2026-12-28, UTC: `.42` built with the cure for US-102, and proved on 2026-12-29 at `132256ae`, after three builds that your own readers found faults in before anything was published; your `GO`; our readers, R513 and most of our share of S14 on our `main`; and this `GO`, which closes round 48 on `.41`. Our approval record and our `FORK_PIN` name `.41` in the change that sends this lap. Next: S14.
+S13 NOTE: Reached since our lap 8, on 2026-12-28, UTC: `.42` built with the cure for US-102, and proved on 2026-12-29 at `132256ae`, after three builds that you withdrew before anything was published; your `GO`; our readers, R513 and most of our share of S14 on our `main`; and this `GO`, which closes round 48 on `.41`. Our approval record and our `FORK_PIN` name `.41` in the change that sends this lap. Next: S14.
 
 S14 NOTE: Our owner, 2026-12-28, on the whole Full acceptance run: it waits until every fix and enhancement that either side can build is in, the work on speed first, however many releases that takes: *"i want both repos to get it all done as much as they can"*. Your `STATUS.md` has the same word. So we would go in this order. (1) Version 15 and `lap-format.md` in both trees. (2) `.42`, on our owner's word: it has your work on speed, US-103. (3) Our 0.7.144, on our owner's word, which takes your `1 read`; most of our share is in it (S16). (4) A short test of that pair, about 20 minutes, in our Run tests (R523): a rip ended by *Force stop*, its finished tracks checked, an ordinary rip after it, a drive's speeds, and your `-f` stopped by the button. (5) Your build after `.42`, with all that you can add. (6) A release of ours that reads it. (7) One whole Full acceptance run, of that last pair. Still to come on our side before it: R101, Qt 6.12.
 
