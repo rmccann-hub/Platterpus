@@ -189,7 +189,7 @@ Platterpus/
 `user_settings.py`, `verdict.py`, `verification_gates.py`, `verified_read_chase.py`,
 `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (101):
+**`src/platterpus/uiscript/`** (103):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -211,6 +211,7 @@ Platterpus/
 `search_eject_verbs.py`, `section_history.py`, `section_results.py`,
 `sigterm_world.py`, `speed_check_verbs.py`, `step_costs.py`, `step_holds.py`, `step_label.py`, `stop_track_verbs.py`, `tag_grading.py`,
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
+`two_rips.py`, `two_rips_verbs.py`,
 `transcript_so_far.py`, `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
 **`src/platterpus/adapters/`** (39):
@@ -459,6 +460,8 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/estimate_verbs.py`** — a seventh **mixin**: `run-estimate` (INFO, the rest of the run from where it stands; the full script runs it after section E, once the disc's tracks have lengths) and `estimate_for_window`, which reads the window's settings, track lengths and drive speed for it and for the estimate the runner logs and shows at `start`. Never raises.
 - **`uiscript/install_verbs.py`** — a **mixin**: `install-ripper <commit|(pin)|(under-test)|(fork-pin)>`, the one argued exception to "no verb installs a dependency" (the owner's timed rip, 2026-10-21). It runs `ripper_install.run_install` on a daemon thread under the runner's deadline, cancels between steps when the run stops, writes each command's argv, exit and output to the run folder, reads the host export's banner back through the cyanrip adapter, latches it as the run's build tag, and FAILs when that banner names another build.
 - **`uiscript/timing_verbs.py`** — a **mixin** for section P5 (the fork's round 36 lap 1 S15): `skip-if-same-build` (one build: INFO "nothing to compare", and the section's later steps are recorded N/A by the runner's dispatch), `record-timing <label>` (the last rip's log, read from disk), `compare-timings` (one ratio, or two and their agreement). INFO or a not-determined ERROR, never a pass or a fail.
+- **`uiscript/two_rips.py`** — do two rips of one track hold the same sound, and where not (TASKS R530, the fork's round 49 lap 1 S60): each file decoded and the two compared one CD frame at a time: how many differ, which, and how many are silence in one rip only, beside each log's `Filled in:` numbers. Qt-free, and it never calls two rips that agree right.
+- **`uiscript/two_rips_verbs.py`** — `compare-rips <folder> <folder>`, the step that asks it of two scripted rips' folders, on a daemon thread. A measurement (info); BLOCKED where a rip left nothing to compare.
 - **`uiscript/dependency_verbs.py`** — a **mixin** on `ScriptRunner` for `open dependencies`: it starts the app's own check off the GUI thread and waits until the check's result is on screen; a result held behind another dialog has not landed (TASKS R195). Split out of `runner.py` with that change. Also the pure judgment of what that check showed, `dependency_findings`, which `expect-installed dependencies` records: every dependency the registry has, named and present at its minimum, Picard (`NOT_USED_BY_A_RUN`) only reported (TASKS R337).
 - **`uiscript/unanswered_dialog_guard.py`** — a **mixin** on `ScriptRunner` that holds two run-wide guarantees (TASKS R195, the owner's word of 2026-11-24): a dialog of the app's left unanswered for 90 s during a scripted run is closed with Cancel and recorded as a FAIL naming it, and windows are shown without taking focus while the run runs (`ui/dialogs/quiet_presentation.py`, restored when the run ends). Called at the top of every runner tick, so no waiting step can hold it off.
 - **`uiscript/open_close_verbs.py`** (2026-12-25, TASKS R432) — a **mixin**, moved out of `runner.py`: `open`, `ok` and `cancel`. `OPENED_WINDOW` names the window each `open` shows, and the `ok` or `cancel` after it closes that window, or fails and leaves the others alone.

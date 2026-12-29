@@ -34,7 +34,7 @@
 <text class="f-ink" x="30" y="457.5" font-size="14" font-weight="bold">Every part this disc fills runs, then the next ask</text>
 <text class="f-muted" x="30" y="474" font-size="12.5">a disc MusicBrainz does not know: Z11, Z12, Z13</text>
 <text class="f-muted" x="30" y="490.5" font-size="12.5">a CD-R you burned: Z19</text>
-<text class="f-muted" x="30" y="507" font-size="12.5">a scratched or damaged disc: Z2, Z3, Z15, Z16, Z4, Z5, Z6, N2, N3, N6, N4, Z18, N5</text>
+<text class="f-muted" x="30" y="507" font-size="12.5">a scratched or damaged disc: Z2, Z3, Z15, Z16, Z22, Z4, Z5, Z6, N2, N3, N6, N4, Z18, N5</text>
 <text class="f-muted" x="30" y="523.5" font-size="12.5">two discs from the same set, one after the other: Z20</text>
 <text class="f-muted" x="30" y="540" font-size="12.5">Some damaged-disc sections run only on this rig's own disc, recognised by its</text>
 <text class="f-muted" x="30" y="556.5" font-size="12.5">MusicBrainz disc ID (if-disc is).</text>

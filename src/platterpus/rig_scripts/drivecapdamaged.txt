@@ -6,11 +6,11 @@
 #             on the pre-built tab, with the DAMAGED disc in (the 18-track
 #             disc of 2026-10-21, 2026-11-29 and 2026-11-30). Run it AFTER
 #             Read-speed cap (drivecap.txt), which needs the reference disc.
-#   Costs:    1 to 6 hours: track 17 ripped twice (paranoia off, then at
-#             the default level with two reads to agree), track 18 ripped
-#             with paranoia off and stalls timed, then stopped 60 s into an
-#             app rip and the wait for it to stop, and three probes that rip
-#             nothing. How long depends on the damage.
+#   Costs:    1 to 6 hours: track 17 ripped four times (paranoia off, then at
+#             the default level with two reads to agree, then twice plainly),
+#             track 18 ripped with paranoia off and stalls timed, then stopped
+#             60 s into an app rip and the wait for it to stop, and three probes
+#             that rip nothing. How long depends on the damage.
 #
 # -----------------------------------------------------------------------------
 # WHY THIS EXISTS (round 44: our lap 2 S24, accepted in the fork's lap 3 S42;
@@ -28,6 +28,11 @@
 #   D3 The fork's W: track 18 with paranoia off and `--stall-secs 2`, so every
 #      read held up two seconds or more is timed (`record-read-stalls`): the
 #      time the drive spends on one bad spot.
+#   D4 The fork's round 49 lap 1 S60: track 17 twice more, each time as an
+#      ordinary rip reads it, and the two files compared frame by frame
+#      (`compare-rips`). From `.43` a frame the reading library gave no sound
+#      for is read once more, alone, and nothing in one rip checks it: a second
+#      rip can say whether the drive gives the same sound twice.
 #   E  HW-22: how long ONE SIGTERM takes to stop a read on a damaged disc, with
 #      the time it was sent in the app log, and the app log in the bundle (the
 #      2026-11-30 run's bundle had none, so the signal's time was not known).
@@ -67,7 +72,7 @@
 # -----------------------------------------------------------------------------
 
 log =============================================================
-log READ-SPEED CAP, DAMAGED DISC - track 17 twice, 18 timed, one SIGTERM on 18
+log READ-SPEED CAP, DAMAGED DISC - track 17 four times, 18 timed, one SIGTERM on 18
 log 1 to 6 hours
 log =============================================================
 
@@ -146,6 +151,25 @@ cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -P 0 -l 18 --stall-secs 2 
 cyanrip-timeout 900
 record-read-stalls dcdamagedstall
 record-accuracy dcdamagedstall dcdamagedstall
+expect-drive-free 60
+
+# --- D4. TRACK 17 TWICE, AS AN ORDINARY RIP READS IT (the fork's S60) --------
+# The default paranoia level and no `-Z`: one read of each part, with paranoia's
+# own re-reads, which is what an ordinary first pass sends. In the runs filed so
+# far a read of this track took two minutes or so. Each log's `Filled in:` line
+# (`.43` and later) says how many frames were read once more, alone, and
+# `compare-rips` says which frames of the two files differ. A measurement: two
+# rips that agree are not proof that they are right. The limit is an hour each;
+# a rip killed at it writes no file whole, and the comparison says so.
+
+log --- D4. track 17 twice at the default level, compared frame by frame ---
+cyanrip-timeout 3600
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 17 -D dcdamagedplain1 (consumer) (diagnostics)
+record-accuracy dcdamagedplain1 dcdamagedplain1
+cyanrip -N -U -W -d (device) -s (offset) -o flac -r 5 -l 17 -D dcdamagedplain2 (consumer) (diagnostics)
+record-accuracy dcdamagedplain2 dcdamagedplain2
+cyanrip-timeout 900
+compare-rips dcdamagedplain1 dcdamagedplain2
 expect-drive-free 60
 
 # --- E. ONE SIGTERM 60 s INTO TRACK 18 (HW-22, HW-3's last case) ------------

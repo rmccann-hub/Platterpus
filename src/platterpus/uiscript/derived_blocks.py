@@ -429,8 +429,9 @@ DERIVED: Final[tuple[Derived, ...]] = (
         (_PICK_STARTED,),
     ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
-    # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16: the next free
-    # letters, run in the file's order, between Z3 and Z4.
+    # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16, and D4 (its round
+    # 49 lap 1 S60) is Z22: the next free letters, run in the file's order, between
+    # Z3 and Z4.
     Derived(
         "damagedtests",
         "drivecapdamaged.txt",
@@ -440,6 +441,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("D", "Z3"),
             Cut("D2", "Z15"),
             Cut("D3", "Z16"),
+            Cut("D4", "Z22"),
             Cut("E", "Z4"),
             Cut("E2", "Z5"),
             Cut("F", "Z6"),
@@ -632,9 +634,9 @@ DERIVED: Final[tuple[Derived, ...]] = (
             ),
         ),
     ),
-    # Read-speed cap, damaged disc's C to F (Z2 to Z6, Z15, Z16 as before R388),
+    # Read-speed cap, damaged disc's C to F (Z2 to Z6, Z15, Z16 and Z22),
     # on the disc the loop gave "damaged". C and F ask nothing of a track, so
-    # they run on any damaged disc; D, D2, D3, E and E2 read tracks 17 and 18 of
+    # they run on any damaged disc; D, D2 to D4, E and E2 read tracks 17 and 18 of
     # the rig's own damaged disc, so they are rig sections too.
     Derived(
         "discdamagedcap",
@@ -645,6 +647,7 @@ DERIVED: Final[tuple[Derived, ...]] = (
             Cut("D", "Z3", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
             Cut("D2", "Z15", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
             Cut("D3", "Z16", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
+            Cut("D4", "Z22", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
             Cut("E", "Z4", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
             Cut("E2", "Z5", (GATE_DAMAGED, RIG_DAMAGED_GATE)),
             Cut("F", "Z6", (GATE_DAMAGED,)),

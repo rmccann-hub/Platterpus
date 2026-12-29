@@ -601,11 +601,12 @@ def test_the_real_loop_declines_every_part_on_a_disc_that_fills_nothing(
         for r in ran
         if not r.source.split("] ", 1)[-1].startswith(("log", "run-size"))
     ][:5]
-    # Each of the 18 part sections opens with its need's gate, which declines
-    # it; a rig section's second gate is then declined with the rest.
+    # Each of the 19 part sections (Z22 since TASKS R530) opens with its need's
+    # gate, which declines it; a rig section's second gate is then declined with
+    # the rest.
     gates = [r for r in rows if "] if-disc " in r.source]
     first = [r for r in gates if r.outcome is Outcome.INFO]
-    assert len(first) == 18 and len(gates) == 26, (len(first), len(gates))
+    assert len(first) == 19 and len(gates) == 28, (len(first), len(gates))
     skipped = [r for r in rows if r.outcome is Outcome.SKIPPED]
     assert skipped and all(r.declined_by_census for r in skipped)
     assert runner._report.ok, "a disc that fills nothing is declined, never failed"

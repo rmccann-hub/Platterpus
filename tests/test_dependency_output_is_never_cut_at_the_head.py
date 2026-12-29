@@ -206,6 +206,7 @@ _ONE_LINE: Final[str] = "one line its own pattern matched, under a third of the 
 #: keeps the end as well), and an entry whose cut has gone fails too.
 _JUDGED: Final[dict[tuple[str, str, str], str]] = {
     ("rebuilt_track.py", "seconds_text", "seconds[:_NAMED]"): _LIST,
+    ("uiscript/two_rips.py", "_places", "spans[:_RUNS_NAMED]"): _LIST,
     ("adapters/accuraterip_offsets.py", "_load_user_csv", "line[:120]"): _COUNTED,
     ("adapters/ctdb_submit.py", "parse_submit_answer", "raw[:_MAX_ANSWER_BYTES]"): (
         "the bound on how much of an answer is read at all; what is shown of it keeps "

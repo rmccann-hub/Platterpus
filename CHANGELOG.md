@@ -49,6 +49,11 @@ file's *Earlier versions* says. (Design decisions live in
   them too, and until then only AccurateRip and CTDB can show them.
 - **A track read again no longer keeps a note about its first read** (TASKS R527, R528): how many
   frames came back empty is now the kept read's own.
+- **The long test rips one damaged track twice and compares the two** (TASKS R530, asked for by the
+  fork). `.43` reads a frame the drive gave no sound for once more, by itself, and nothing in one
+  rip checks it. A new test step, `compare-rips`, decodes two rips of a track and says how many
+  CD frames differ, and which. It says when two reads agree, and never that they are right. It
+  adds about five minutes, and only where the test's own damaged disc is put in.
 - **A run of blank lines can no longer hold a reader up** (TASKS R111). Five patterns read ffmpeg's,
   Flatpak's and the desktop's own text a line at a time, and each took four times as long for
   every doubling of blank lines: 60,000 of them cost 3.5 seconds each. A test now refuses the

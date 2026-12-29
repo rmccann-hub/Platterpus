@@ -1,0 +1,127 @@
+cyanrip 0.9.4-rc3+platterpus.43 (platterpus-fork-g0f99de9)
+Invoked as:     /usr/local/bin/cyanrip -d /images/basic.cue -N -A -U -s 0 -P 0 -o flac -D /rips/joined -L log -M sheet -F {track} --overwrite-existing
+Handshake:      round 49 lap 1 OPEN, verdict OPEN -- NOT a released build
+                (not declared at build time; whether this commit was published is not checked by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     none (disc image, read by libcdio's CDRWIN driver, revision 2.1.)
+System device:  /images/basic.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    unknown (image)
+C2 errors:      unknown (image)
+Accurate stream: unknown (image)
+Recordable:     unknown (image)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: none
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    not in use (paranoia disabled)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc tracks:    2
+Tracks to rip:  all
+DiscID:         OnpX1oVWL7CypwcIA.ZsRybkaBw-
+CDDB ID:        08000802
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (ONPX)
+AccurateRip ID: 00000384-00000961-08000802
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:08.00
+
+--- output before this log was opened ---
+Checking /images/basic.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 299 undecided
+
+Tracks:
+Track 1 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -8.7 LUFS
+    Threshold: -18.7 LUFS
+
+  Loudness range:
+    LRA:         1.0 LU
+    Threshold: -28.8 LUFS
+    LRA low:    -9.3 LUFS
+    LRA high:   -8.4 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.0 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     unknown (the driver does not report reading ISRC)
+
+  Properties:
+    Duration:    00:04.00
+    Samples:     176400
+    Frames:      300
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.0 dBFS
+    Integrated loudness (R128): -8.7 LUFS
+    Loudness range (R128):      1.0 LU (-9.3 to -8.4 LUFS)
+    Extraction speed:  77.1x
+    Elapsed:            0.05 s
+    Kept read began:    2026-12-29T17:38:20Z
+    Pregap LSN:  0 (duration: 00:02.00)
+    Pregap length: 150 frames
+    Pregap source: lead-in
+    Start LSN:   0
+    End LSN:     299
+
+  EAC CRC32:     77C2791A
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  9B499B5B
+    AccurateRip v2:  6ED38802
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         1
+    TRACKTOTAL:                    2
+    MUSICBRAINZ_DISCID:            OnpX1oVWL7CypwcIA.ZsRybkaBw-
+    CDDB:                          08000802
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.43
+    ALBUM:                         Unknown disc (ONPX)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T17:38:20+00:00
+    REPLAYGAIN_TRACK_GAIN:         -9.30 dB
+    R128_TRACK_GAIN:               -1102
+    REPLAYGAIN_TRACK_RANGE:        0.95 dB
+    REPLAYGAIN_TRACK_PEAK:         1.005757
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          19
+
+  File(s):
+    /rips/joined/1.flac
+
+/rips/joined/2.flac is the file of a track ripped before this one, by a link; the rip stops at this track. Remove the link, or choose another folder with -D.
+Paranoia status counts:
+  READ:          19
+
+Ripping errors: 0
+Encoder errors: none; 1 track encoded
+Final tags:     given to 0 of 1 file
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  no (aborted, 1 of 2 tracks)
+Output folder:  /rips/joined
+Ripping finished at 2026-12-29T17:38:20+00:00
+Log FUN512: rKtYRnTIGoFSqJXckzbz0HCE03PG0_DNTE2V_6jXh1hbb1m6R.50QVJgoawDk6foUbuAmqmDUy4yHJdeJ219WA

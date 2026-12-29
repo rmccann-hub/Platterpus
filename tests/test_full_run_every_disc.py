@@ -107,8 +107,10 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     "disccensus.txt": "34f05c79cb447bf9268cd7a0c7b55105ed3b019d519b91ea1a3684c96f52f2e8",
     # The fork's K1, K2 and W (round 45, 2026-12-14): D's rip gains `(read-c2)`
     # and `compare-c2-positions`; D2 and D3 are new (Z15, Z16). Was 7ddc5f44….
+    # 2026-12-29, TASKS R530 (the fork's round 49 lap 1 S60): D4 is new (Z22), track
+    # 17 ripped twice plainly and the two compared. Was 7c636754….
     "drivecapdamaged.txt": (
-        "7c63675494990118bd223a0bded400faa967ee577347e53c22f346d34e4fd71c"
+        "0fa5896892c925fab59426f1bc2bcd2ad6eea3be76b0580fab3890852b557811"
     ),
     # TASKS R277: the Full acceptance run cuts its E, F and G (Z11 to Z13);
     # never changed by the cut. R270 changed its closing DONE lines (the one
@@ -434,7 +436,7 @@ def test_each_disc_s_parts_run_while_it_is_in_and_each_opens_with_its_gate() -> 
         "Z12",
         "Z13",
         "Z19",
-        *("Z2", "Z3", "Z15", "Z16", "Z4", "Z5", "Z6"),
+        *("Z2", "Z3", "Z15", "Z16", "Z22", "Z4", "Z5", "Z6"),
         *("N2", "N3", "N6", "N4", "Z18", "N5"),
     ], headers
     assert [s.verb for s in run].count("next-disc") == 1
@@ -446,11 +448,12 @@ def test_each_disc_s_parts_run_while_it_is_in_and_each_opens_with_its_gate() -> 
         **dict.fromkeys(("Z11", "Z12", "Z13"), "unknown"),
         "Z19": "cdr",
         **dict.fromkeys(
-            ("Z2", "Z3", "Z15", "Z16", "Z4", "Z5", "Z6", "N2", "N3", "N6"), "damaged"
+            ("Z2", "Z3", "Z15", "Z16", "Z22", "Z4", "Z5", "Z6", "N2", "N3", "N6"),
+            "damaged",
         ),
         **dict.fromkeys(("N4", "Z18", "N5"), "damaged"),
     }
-    rig = {"Z3", "Z15", "Z16", "Z4", "Z5", "N3", "Z18"}
+    rig = {"Z3", "Z15", "Z16", "Z22", "Z4", "Z5", "N3", "Z18"}
     for letter, need in part_of.items():
         body = [s for s in _section_steps(letter) if s.verb != "run-size"]
         assert (body[0].verb, body[0].args[:2]) == ("if-disc", ("fills", need)), letter

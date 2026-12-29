@@ -1059,6 +1059,18 @@ _VERB_LIST: tuple[Verb, ...] = (
         "that step was sent --read-c2 and its record, read, has no track with C2 "
         "pointers",
     ),
+    # The fork's round 49 lap 1 S60 (TASKS R530): one damaged track ripped twice.
+    Verb(
+        "compare-rips",
+        2,
+        2,
+        "compare-rips <folder> <folder> — the tracks that two `cyanrip … -D <folder>` "
+        "steps of this run both wrote, each file decoded and the two compared one CD "
+        "frame at a time: how many frames differ, which, and how many are silence in "
+        "one rip only, beside each log's `Filled in:` numbers (info, a measurement: "
+        "two rips that agree are two reads that agree, never proof that they are "
+        "right). BLOCKED where a rip left no log, or no file that decodes",
+    ),
     # The fork's Q (our round 45 lap 2 S23): a second reader beside a rip.
     Verb(
         "cyanrip-alongside",
