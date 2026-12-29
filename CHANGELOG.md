@@ -68,6 +68,7 @@ file's *Earlier versions* says. (Design decisions live in
 ### Changed
 
 - **The check that a scroll cannot change a setting no longer takes a date for a field** (contributor-facing). `QDateTime` holds a date and is no widget; the check now lists the widgets by their full names, and a test holds both halves.
+- **The list of code that may start a program sees both ways of starting one** (contributor-facing, TASKS R522). It knew `subprocess` and one helper, not the class a cancel can end, so four files that use that class had no entry. Two of them ask the installed `cyanrip` for its version; those two questions now pass the same guard as every rip.
 - **Dates and times in the windows are written the way your system writes them** (TASKS R514): *Fri Jan 8, 2027* and *2:05 PM* on an American system, *08.01.27* and *14:05* on a German one. Logs, reports and file names keep the form that sorts.
 - **The pictures in the guide and the documents, and the drive-speed chart, have new colors, in light and dark** (TASKS R514). Text, arrows and box edges are easier to see; dark-mode text is slightly softer and still far above the limit.
 - **The checks after a rip take about half the time** (TASKS R512). On a test disc of 50 minutes they took 7.5 seconds where they took 17.5, and 15 where they took 32 when the rip differs from CTDB. Several tracks are checked at once, leaving part of the computer free, and the results are the same. The CTDB check uses more memory while it runs, up to about 500 MB in all.

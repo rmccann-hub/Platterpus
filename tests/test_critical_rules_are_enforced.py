@@ -1608,7 +1608,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **529 -> 552** (2026-10-06): `_capture`, head and tail for every version probe's `raw_output`, the last head-only cut the sweep allowed.
     # **552 -> 554** (2026-12-05, TASKS R217: the ffmpeg probe's docstring names the four new encoders)
     # **554 -> 590** (2026-12-17, TASKS R385): Picard is asked of both Flatpak installations, user then system, the installation named, the version read from the `Version:` line only, and absence logged once with both answers.
-    "deps/checks.py": 590,
+    # 590 -> 596 (2026-12-29 (TASKS R522): the one guard on the version question.)
+    "deps/checks.py": 596,
     # 1678 -> 1691 (2026-09-06): the round-15 close. `FORK_PIN` rolled to
     # `978f9b0` and the roll is documented where the constant is, because the
     # post-close step is the one this file has already watched go stale.
@@ -1896,7 +1897,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **688 -> 695** (2026-10-26, the claude-code-skills review of 2026-10-26, item 2.2): a `-dirty` build of the target is not the target installed, so the wizard builds the clean one over it.
     # **695 -> 705** (2026-11-23, TASKS R190): the install note. A Distrobox or podman install that succeeds is recorded (`system_packages_marker`), so the uninstaller offers to remove what we installed and nothing else; the field and the call sit beside the step that installs.
     # **705 -> 742** (2026-12-21, TASKS R404, KDD-53): a failed step records its command whole, argv, exit code, output head and tail and the host's os-release IDs (`FailedCommand`, `_host_line`), through `diagnostics.record_command_failure`, beside the step that ran it.
-    "deps/host_setup.py": 742,
+    # 742 -> 748 (2026-12-29 (TASKS R522): the one guard on the version question.)
+    "deps/host_setup.py": 748,
     # **343 -> 392 (2026-09-21).** The menu-cache rebuild the uninstaller never
     # did, and the comment saying why it is unconditional on the failure path and
     # absent on a dry run. Installing refreshed the caches and uninstalling did

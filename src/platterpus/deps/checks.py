@@ -342,11 +342,17 @@ def check_cyanrip(binary_path: Path) -> ProbeResult:
     # on a 0.9.4 build the `-V` attempt is expected to fail, and logging that as
     # "treating the tool as unavailable" would put a misleading line in every
     # user's log file. Only an all-flags-failed outcome is a real absence.
+    #
+    # Every argv for the ripper passes the one guard, this one too: it lets a
+    # version flag alone through, and refuses anything added to it without `-N`.
+    # Imported here because the backend is heavy and this module is not.
+    from platterpus.adapters.cyanrip_backend import assert_metadata_lookup_disabled
+
     output = ""
     for flag in VERSION_FLAGS:
-        ran, output, _ = _run_version_command(
-            [str(binary_path), flag], log_failure=False
-        )
+        argv = [str(binary_path), flag]
+        assert_metadata_lookup_disabled(argv)
+        ran, output, _ = _run_version_command(argv, log_failure=False)
         if ran:
             version = parse_version(output)
             return ProbeResult(
