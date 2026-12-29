@@ -113,10 +113,13 @@ def test_the_child_of_a_program_ends_with_it(bin_dir: Path) -> None:
 
 
 def test_nothing_more_is_started_and_no_file_is_called_bad(
-    bin_dir: Path, tmp_path: Path
+    bin_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Every check and copy the window starts after a rip, each asked of a closing one."""
     tool = _program(bin_dir, "exit 1")
+    # The decoder is looked up by name, and a machine without `flac` (CI's) would
+    # answer for another reason than the close.
+    monkeypatch.setattr(decode, "_which", lambda _name: str(tool))
     files = [tmp_path / f"{n}.flac" for n in range(1, 4)]
     for path in files:
         path.write_bytes(b"")

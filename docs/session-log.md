@@ -30,6 +30,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **The owner asked what test is best, and the answer was two** (R523): a quarter of an hour for what only a drive can show of a new release, then the long run once. *Force stop* had been a step by hand because *"no script has a verb for it"*; that was a missing verb, not a reason. The rule that reads its result was tried on files our own build of `.42` left after being killed.
 - **Six smaller rows built side by side with the rest** (R88, R165, R176, R198, R336, R338). The tests chosen for each piece passed, and three guards that sweep the whole tree then failed on it: run the sweeping tests before calling a branch done.
 - **A net kept "until hardware proves it" needs someone to read the hardware's answer** (R338). The proof that `cyanrip` writes colons right had been filed since October; nobody had been asked to look.
+- **A whole suite can pass here and fail on GitHub's machines over a tool only this one has** (R522's test met `flac`'s absence before the close it was about). Before a push, the test files a change touches also run with the audio tools hidden, and hiding them from the path is not enough: `tool_paths.find_tool` looks in `/usr/bin` by itself.
 - **A record is not done because its code is** (R448). A track put together from several reads is built and tested, and no drive has made one, so its row stays half open; the fork's parity row names it too.
 
 ## 2026-12-28, afternoon — the fork's lap 9, and `.42` built here
