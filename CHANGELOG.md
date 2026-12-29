@@ -85,6 +85,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **The two projects' shared rules move to version 15, with one form for every lap** (contributor-facing; TASKS R463): `docs/handshake-protocol.md` v15, `docs/seam-rules.md` v13, `docs/seam-commands.md`, and a new shared text, `docs/lap-format.md`, landed as both sides accepted them. A closing lap must name the lap it answers.
 - **A long album name no longer stops a rip before it starts** (TASKS R88). `cyanrip` shortens a folder name that is too long, and Platterpus now knows the shortened name. A very long album or track title is still refused, because files of ours are named after it.
 - **Platterpus no longer rewrites colons in tags after a rip** (TASKS R338). `cyanrip` writes them correctly, as four Full acceptance runs on a real drive showed, so an album with a colon is done with one pass less over its files.
 - **Run tests opens a little wider, so its list has room to grow** (TASKS R523). With one more test it reached the bottom of a 1,100-pixel screen; every line now fits on one row.

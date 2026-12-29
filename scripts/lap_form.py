@@ -21,11 +21,8 @@ _DOCS: Final[Path] = Path(__file__).resolve().parents[1] / "docs"
 #: The first lap of ours held to it. Sent laps are never edited (protocol §4a).
 FORM_FROM: Final[tuple[int, int]] = (48, 6)
 
-#: Where the text is: the shared path, or its draft until both trees hold it.
-_PLACES: Final[tuple[str, ...]] = (
-    "lap-format.md",
-    "handshake/draft-shared-v15/lap-format.md",
-)
+#: Where the text is, under `docs/`: the same bytes in both trees.
+_PLACES: Final[tuple[str, ...]] = ("lap-format.md",)
 
 #: Fewer than these read from the text means the text was not read.
 _FEWEST: Final[dict[str, int]] = {

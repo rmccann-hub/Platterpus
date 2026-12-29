@@ -14,6 +14,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 ## 2026-12-29 — round 48 closed on `.41`
 
 - **Lap 10 sent, and round 48 closed `GO`/`GO` on `.41`** (`178ed48`), on the owner's word *"yes to both, send lap 10 and merge the newer Qt"*. The lap and the roll of `FORK_PIN` are one change, so the pin did not move while the round was open; the change was made and tested on a copy before the word came.
+- **Version 15 of the shared texts landed here after the close, and `docs/lap-format.md` with it**, byte for byte from the draft both sides accepted by hash (R463). The test that holds the shared table to the gate, row by row, failed on the new row the moment the text was copied in, as it was written to do. Our gate had refused a closing lap whose answer is prose, and let one through that said it answered nothing; C54 refuses both, on either side.
 
 ## 2026-12-28, evening — everything that can be built goes in before the one long run
 

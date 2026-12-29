@@ -494,6 +494,11 @@ ROWS: Final[tuple[Row, ...]] = (
         lambda lap: _set(lap, "HANDSHAKE-PIN", "the build under test"),
         "HANDSHAKE-PIN",
     ),
+    *_either(
+        "C54",
+        lambda lap: _set(lap, "HANDSHAKE-PEER-VERDICT-SOURCE", "your closing file"),
+        "your closing file",
+    ),
 )
 
 
@@ -507,7 +512,7 @@ def test_every_binding_row_is_asked_here() -> None:
     """A row the shared table grows, and this file lacks, fails here."""
     text = (_ROOT / "docs" / "handshake-protocol.md").read_text(encoding="utf-8")
     table = set(re.findall(r"^\|\s*(C\d+[a-z]?)\s*\|", text, re.MULTILINE))
-    assert len(table) >= 54, "the table's shape changed, and this no longer reads it"
+    assert len(table) >= 55, "the table's shape changed, and this no longer reads it"
     asked = {row.row for row in ROWS} | _ASKED_BELOW
     assert table == asked, sorted(table ^ asked)
 
@@ -535,7 +540,7 @@ def test_each_rows_case_changes_the_gates_answer(tmp_path: Path) -> None:
         missing += [w for w in row.prints if w not in allowed_said]
         if missing:
             wrong.append(f"{name}: not said: {missing}\n{refused_said}")
-    assert len(ROWS) >= 70, "the list of cases shrank"
+    assert len(ROWS) >= 72, "the list of cases shrank"
     assert not wrong, "\n\n".join(wrong)
 
 
