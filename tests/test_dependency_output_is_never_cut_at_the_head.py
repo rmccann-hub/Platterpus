@@ -341,10 +341,12 @@ _JUDGED: Final[dict[tuple[str, str, str], str]] = {
         "fragment.strip()[:80]",
     ): _FIELD,
     ("uiscript/pregap_grading.py", "_short", "disc_id[:_DISC_ID_SHOWN]"): _FIELD,
+    ("uiscript/read_paths.py", "find_file", "matches[:_NAMES_SHOWN]"): _LIST,
     ("uiscript/script.py", "parse", "lines[:MAX_LINES]"): _LIST,
     ("uiscript/script.py", "parse", "raw[:120]"): (
         "a line of the person's own script, whose line number is beside it"
     ),
+    ("uiscript/section_results.py", "_lines_text", "numbers[:_MOST_LINES]"): _LIST,
     (
         "uiscript/unanswered_dialog_guard.py",
         "_in_answer_to",

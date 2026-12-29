@@ -282,13 +282,16 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # in both, 2 in anydrive.txt); in Full, Z17's words for the two presses. Were
     # e6a368b9…, 1251, 2720 expanded; the one-disc file e156bfd6…, 1239;
     # anydrive.txt 601fd6b1…, 107, 166 expanded.
+    # Re-pinned 2026-12-28 (TASKS R165, R338): comments only, on which rip `rig-check`
+    # grades and on the colon net that came down; every step the same. Were
+    # ef4dd4cc…; the one-disc file f264c81b….
     "fullacceptance.txt": (
-        "ef4dd4cc94a403bccc29f12c594ea6500a42bb96634c15086bb35593e8c68b8d",
+        "8473de0d94ce59e488a733021310c5418c431f6445c735f49d65c6eceb245a32",
         1264,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "f264c81b87259743870dee25a533f97d0d59862eddb3792ccce2dc7ad36a6f06",
+        "ba6da076c71d3121af89eab73182c9baf5191f2fa91292b66892f72844ba4d3c",
         1250,
     ),
     "quickcheck.txt": (
