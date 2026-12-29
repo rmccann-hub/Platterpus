@@ -72,6 +72,14 @@ def test_the_14x_reply_reads_as_a_14x_cap() -> None:
     assert "GET PERFORMANCE 5.7x to 14.0x" in cap.describe()
 
 
+def test_the_most_and_the_present_speed_are_not_mixed_up() -> None:
+    """Both filed replies carry one speed twice, so a swap of the two passed here."""
+    cap = dss.cap_from_record(
+        _record(_PREFIX + "1B9001000FA009A5" + _SUFFIX, 1012, 2469)
+    )
+    assert (cap.max_read_kb, cap.current_read_kb) == (7056, 2469)
+
+
 def test_the_40x_reply_reads_as_a_40x_cap() -> None:
     cap = dss.cap_from_record(_record(REPLY_40X, 2894, 7056))
     assert cap.cap_x() == 40.0

@@ -37,6 +37,12 @@ file's *Earlier versions* says. (Design decisions live in
   Flatpak's and the desktop's own text a line at a time, and each took four times as long for
   every doubling of blank lines: 60,000 of them cost 3.5 seconds each. A test now refuses the
   shape in the app and in its tools.
+- **Three readers' answers are now checked, not only that they answer** (TASKS R330 (1)). Of 381
+  tests on made-up input, 116 checked only that nothing broke; for all but eight of the readers of
+  ripper and drive output in them, another test checks the answer. Each of the eight was given a wrong answer on purpose:
+  five were caught, and the drive's most and present speed, and the order of an undecided
+  pre-gap, have their own test now. The eighth had no user and is gone, with three more
+  functions nothing used.
 
 ## [0.7.144] — 2026-12-29
 

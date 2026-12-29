@@ -746,7 +746,6 @@ def test_the_line_readers_never_raise(line: str) -> None:
     ripper_line_wordings.overwrite_refusal(line)
     ripper_line_wordings.naming_scheme_tag(line)
     notes.read_tray_lock(line)
-    notes.read_output_folder(line)
     notes.read_naming_warning(line)
     is_ripper_error_line(line)
 

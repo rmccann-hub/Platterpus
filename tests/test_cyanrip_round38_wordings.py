@@ -25,6 +25,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Final
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -304,6 +305,18 @@ def test_s8_an_undecided_pregap_is_a_range_and_never_the_first_bound() -> None:
     assert "not determined by the ripper" in eac
     assert "94 or 95 frames, undecided" in eac
     assert "Pre-gap length  0:00:01.25" not in eac  # 94 frames as a length
+
+
+@pytest.mark.parametrize(
+    ("row", "frames"),
+    [("95 or 94", (94, 95)), ("94 or 95", (94, 95)), ("94 or 94", None)],
+)
+def test_s8_the_range_is_in_order_and_two_equal_numbers_are_none(
+    row: str, frames: tuple[int, int] | None
+) -> None:
+    log = _log().replace("94 or 95 frames (undecided)", f"{row} frames (undecided)")
+    three = next(t for t in parse_cyanrip_log(log).tracks if t.number == 3)
+    assert three.pregap_undecided_frames == frames
 
 
 def test_s8_without_the_lsn_row_the_range_still_reads_as_not_determined() -> None:
