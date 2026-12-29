@@ -202,3 +202,110 @@ def test_bytes_on_the_exception_do_not_crash_the_diagnostic(monkeypatch) -> None
     assert "opening drive" in detail, (
         "bytes output was dropped instead of decoded — that is the whole capture"
     )
+
+
+# --- The read never ends: something the child started holds its pipe -------------
+
+#: Starts a process outside its own group, which a kill of the group does not reach
+#: and which keeps the pipe open, says one line and hangs.
+_PIPE_HELD_OPEN = (
+    "import subprocess, sys, time\n"
+    "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(5)'],\n"
+    "                 start_new_session=True)\n"
+    "print('the last thing it said')\n"
+    "sys.stderr.write('and on the other pipe\\n')\n"
+    "time.sleep(60)\n"
+)
+
+
+@pytest.mark.parametrize("live", [False, True], ids=["whole", "line by line"])
+def test_what_was_read_is_kept_when_the_pipe_stays_open(
+    monkeypatch: pytest.MonkeyPatch, live: bool
+) -> None:
+    """The report said "it had written nothing" of a drive that hung after a page of
+    output: the second read timed out too, and what it held was dropped."""
+    from platterpus import killable
+
+    monkeypatch.setattr(killable, "REAP_TIMEOUT_S", 0.5)
+    heard: list[str] = []
+    with pytest.raises(subprocess.TimeoutExpired) as caught:
+        KillableCommand("probe").run(
+            _python(_PIPE_HELD_OPEN),
+            timeout=2.0,
+            on_line=heard.append if live else None,
+        )
+    assert "the last thing it said" in str(caught.value.stdout)
+    assert "and on the other pipe" in str(caught.value.stderr)
+
+
+#: The same, and what holds the pipe goes on printing the time.
+_PIPE_STILL_TALKING = (
+    "import subprocess, sys, time\n"
+    "subprocess.Popen([sys.executable, '-u', '-c',\n"
+    "                  'import time\\n'\n"
+    "                  'for _ in range(100):\\n'\n"
+    "                  '    print(time.monotonic())\\n'\n"
+    "                  '    time.sleep(0.05)'], start_new_session=True)\n"
+    "time.sleep(60)\n"
+)
+
+
+@pytest.mark.parametrize("how", ["whole", "line by line", "bytes"])
+def test_what_comes_between_the_kill_and_giving_up_is_kept_too(
+    monkeypatch: pytest.MonkeyPatch, how: str
+) -> None:
+    """The second wait is part of the reading: what it read is newer, and all of it."""
+    import time
+
+    from platterpus import killable
+
+    monkeypatch.setattr(killable, "REAP_TIMEOUT_S", 1.5)
+    limit_s = 1.5
+    argv = _python(_PIPE_STILL_TALKING)
+    began = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired) as caught:
+        if how == "bytes":
+            KillableCommand("probe").run_bytes(argv, stdin=None, timeout=limit_s)
+        else:
+            KillableCommand("probe").run(
+                argv,
+                timeout=limit_s,
+                on_line=(lambda _line: None) if how == "line by line" else None,
+            )
+    said = caught.value.stdout
+    text = said.decode() if isinstance(said, bytes) else str(said)
+    newest = float(text.strip().splitlines()[-2])  # the last line may be half read
+    assert newest - began > limit_s + 0.7
+
+
+def test_a_question_that_fails_ends_the_child() -> None:
+    """`subprocess.run` kills its child whatever goes wrong; this left it reading."""
+    import os
+    import time
+
+    pids: list[int] = []
+
+    def broken() -> bool:
+        if pids:
+            raise ValueError("a bug in the caller's own question")
+        return False
+
+    with pytest.raises(ValueError, match="own question"):
+        KillableCommand("probe").run(
+            _python("import os, time\nprint(os.getpid())\ntime.sleep(60)"),
+            timeout=30.0,
+            on_line=lambda line: pids.append(int(line)),
+            stop_early=broken,
+        )
+    for _ in range(100):
+        try:
+            os.kill(pids[0], 0)
+        except ProcessLookupError:
+            return
+        # Killed and not yet collected still answers: collect it.
+        try:
+            os.waitpid(pids[0], os.WNOHANG)
+        except ChildProcessError:
+            pass
+        time.sleep(0.05)
+    pytest.fail("the child still runs")

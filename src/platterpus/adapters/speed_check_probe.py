@@ -71,6 +71,10 @@ TOC_TIMEOUT_S: Final[float] = 300.0
 #: One read: about 8 s for the drive to start, :data:`~.speed_check_rule.READ_S`, and
 #: a second for each further track; the rest is room for a drive that struggles.
 READ_TIMEOUT_S: Final[float] = 180.0
+#: Every run looks at the whole disc before it reads, for as long as the track list took
+#: (minutes on a slow drive, issue #738). Longer than this, a read would be killed by
+#: its own limit before it began, up to four times, and leave the drive busy.
+SLOW_LOOK_S: Final[float] = 90.0
 #: The whole check, however its runs share it: what the window says it may take.
 CHECK_TIMEOUT_S: Final[float] = 600.0
 #: Asking for full speed again reads nothing but the track list, and comes after.
@@ -150,6 +154,7 @@ class _Check:
         folder: Path,
         timeout: float,
         on_line: Callable[[str], None] | None = None,
+        foreseen: Callable[[str], bool] | None = None,
     ) -> tuple[int, str]:
         """One cyanrip run: its exit code and output. No run at all is a :class:`_Stop`."""
         # Asked BEFORE each run: a cancel kills the run it finds, and one that lands
@@ -169,6 +174,7 @@ class _Check:
                 cwd=folder,
                 slot="speed",
                 on_line=on_line,
+                foreseen=foreseen,
             )
         except ProbeCancelled:
             raise
@@ -183,18 +189,29 @@ class _Check:
 
     def place(self) -> Place:
         """Where on the disc to read, from the disc's own track list."""
+        began = self._clock()
         with tempfile.TemporaryDirectory(prefix="platterpus-speed-") as folder:
-            code, output = self._run(
-                STEP_TOC,
-                toc_args(self._device, self._tag, every_track=self._every_track),
-                Path(folder),
-                self._within(TOC_TIMEOUT_S),
-            )
+            try:
+                code, output = self._run(
+                    STEP_TOC,
+                    toc_args(self._device, self._tag, every_track=self._every_track),
+                    Path(folder),
+                    self._within(TOC_TIMEOUT_S),
+                    foreseen=None if self._every_track else first_track_is_not_one,
+                )
+            except _Stop as stop:
+                if "timed out" in stop.said:
+                    raise _Stop(speed_answer.WHY_SLOW_LOOK, stop.said) from stop
+                raise
         if not self._every_track and first_track_is_not_one(output):
             self._every_track = True
             return self.place()
         if code != 0:
             raise _exited(code, output)
+        if (took := self._clock() - began) > SLOW_LOOK_S:
+            raise _Stop(
+                speed_answer.WHY_SLOW_LOOK, f"the look at the disc took {took:.0f} s"
+            )
         toc = toc_from_submit_url(parse_cyanrip_info(output).musicbrainz_submit_url)
         if toc is None:
             raise _Stop(speed_answer.WHY_NO_TOC, ripper_failure_words(output))

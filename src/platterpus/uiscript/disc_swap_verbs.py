@@ -42,6 +42,7 @@ from platterpus.uiscript.disc_swap import (
     parse_swap,
 )
 from platterpus.uiscript.report import Outcome
+from platterpus.uiscript.scan_verbs import RESCAN_WAIT_S, scan_running
 from platterpus.uiscript.step_holds import StepHoldsMixin
 
 if TYPE_CHECKING:
@@ -349,7 +350,7 @@ class DiscSwapVerbsMixin(StepHoldsMixin, DiscPutBackMixin):
                 return put_back_over(disc, now)
             if verdict is Verdict.DONE_EMPTY:
                 return over(step, request, verdict, disc, waited, finish)
-            if waited >= limit_s:
+            if waited >= limit_s and not scan_running(self._window):
                 if request.may_end_without_disc:
                     return over(step, request, None, "", waited, finish)
                 self._swap_missing = (
@@ -366,7 +367,8 @@ class DiscSwapVerbsMixin(StepHoldsMixin, DiscPutBackMixin):
                 )
             return False
 
-        self._arm_deadline(step, limit_s + SETTLE_S + _MARGIN_S, landed)
+        # A slow drive may read a disc put in at the last moment for a long time.
+        self._arm_deadline(step, limit_s + RESCAN_WAIT_S + SETTLE_S + _MARGIN_S, landed)
         self._deadline_timeout_detail = (
             f"swap-disc's own check did not answer within {request.limit_text()}"
         )
@@ -413,6 +415,8 @@ class DiscSwapVerbsMixin(StepHoldsMixin, DiscPutBackMixin):
         held = str(getattr(self._window, "_current_release_id", "") or "")
         if held:
             return finish(Outcome.PASS, f"{said}; MusicBrainz release {held}")
+        if scan_running(self._window):
+            state["settle_from"] = now  # its own titles are being read: not waiting yet
         settle_from = state.get("settle_from", now)
         if isinstance(settle_from, float) and now - settle_from >= SETTLE_S:
             return finish(

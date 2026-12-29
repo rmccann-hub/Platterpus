@@ -132,3 +132,41 @@ def test_offer_never_raises_and_has_a_row_per_track(
         assert [t.number for t in offer.tracks] == list(range(1, count + 1))
         assert all(t.title and t.artist_credit for t in offer.tracks)
         assert offer.summary()
+
+
+# --- Only some of the tracks' text was read (issue #738) --------------------------
+
+
+def _one_of(tagged: int, **disc: str) -> CdText:
+    """What a scan's one-track look gives: track 1's block, and the header's count."""
+    return CdText(
+        state=CD_TEXT_PRESENT,
+        disc=CdTextFields(**disc),
+        tracks=((1, CdTextFields(title="First", performer="A Guest")),),
+        claimed_tracks_tagged=tagged,
+    )
+
+
+def test_an_offer_from_one_track_says_so_and_names_the_way_to_the_rest() -> None:
+    """It said "with titles for 1 of 12 tracks", as if the disc had no more."""
+    offer = offer_from_cd_text(_one_of(12, title="An Album"), 12)
+    assert offer is not None and offer.more_unread
+    said = offer.summary()
+    assert "more tracks than were read (1 of 12)" in said and "Rescan disc" in said
+
+
+def test_one_tracks_performer_is_not_the_albums() -> None:
+    """The one track read may be the one with a guest."""
+    offer = offer_from_cd_text(_one_of(12, title="An Album"), 12)
+    assert offer is not None and offer.album_artist == UNKNOWN_ARTIST
+    assert offer.tracks[0].artist_credit == "A Guest"
+    named = offer_from_cd_text(_one_of(12, performer="The Band"), 12)
+    assert named is not None and named.album_artist == "The Band"
+
+
+def test_a_header_that_counts_wrongly_leaves_nothing_to_read() -> None:
+    """Every track was asked, and the header still counts more than were given."""
+    offer = offer_from_cd_text(_one_of(12, title="An Album"), 12, every_track_read=True)
+    assert offer is not None and not offer.more_unread
+    assert "with titles for 1 of 12 tracks" in offer.summary()
+    assert offer.album_artist == "A Guest"

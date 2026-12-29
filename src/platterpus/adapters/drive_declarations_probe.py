@@ -116,7 +116,11 @@ def probe(
     ``RipError``) so the worker stops; a missing binary or a timeout comes back
     as ``error`` with no declarations.
     """
-    from platterpus.adapters.rip_backend import ProbeCancelled
+    from platterpus.adapters.rip_backend import (
+        ProbeCancelled,
+        cancels_of,
+        stop_if_cancelled_since,
+    )
 
     read_at = datetime.now(tz=UTC).isoformat(timespec="seconds")
     with tempfile.TemporaryDirectory(prefix="platterpus-declarations-") as folder:
@@ -135,12 +139,15 @@ def probe(
                 cwd=Path(folder),
                 slot="declarations",
                 moving=StillMoving(SETUP_LOOK),
+                foreseen=None if every_track else first_track_is_not_one,
             )
             return _record_name(args), code, said
 
+        cancels = cancels_of("declarations")
         try:
             name, rc, output = look(False)
             if first_track_is_not_one(output):
+                stop_if_cancelled_since("declarations", cancels)
                 name, rc, output = look(True)
         except ProbeCancelled:
             raise

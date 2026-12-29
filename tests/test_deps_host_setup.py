@@ -784,3 +784,10 @@ def test_an_unknown_distribution_records_its_os_release_ids(tmp_path: Path) -> N
     assert 'os-release ID and ID_LIKE "tinycore busybox"' in items[0].detail
     assert items[0].argv == ()
     diagnostics.clear()
+
+
+def test_the_containers_name_before_the_banner_hides_no_fork(tmp_path: Path) -> None:
+    """The first command after a restart starts the container, which prints its name
+    first. The step was then "not done", and the wizard built the ripper again."""
+    banner = fork_source.WIZARD_TARGET.banner
+    assert _fork_probe(tmp_path, f"ripping\n{banner}\n") is True

@@ -1536,14 +1536,11 @@ class MainWindow(
         self._disc_info_panel.set_disc_info_loading()
         self._start_disc_info(device)
 
-    def _start_disc_info(
-        self, device: str, *, automatic_retry: bool = False, every_track: bool = False
-    ) -> None:
+    def _start_disc_info(self, device: str, *, automatic_retry: bool = False) -> None:
         """Probe the disc on a worker thread. Replaces any in-flight probe
         (a previous probe's result would be stale). Every call but the automatic
         retry's is a new request, with a fresh retry budget (DriveMixin)."""
-        from platterpus.workers import start_worker_thread, stop_thread
-        from platterpus.workers.disc_info_worker import DiscInfoWorker
+        from platterpus.workers import stop_thread
 
         # Set up drive's check is the drive's one reader while it runs (R245).
         if self._disc_read_waits_for_setup_check(device):
@@ -1553,6 +1550,7 @@ class MainWindow(
             self._close_superseded_picker()
             self._close_superseded_unknown_offer()
 
+        self._text_look_for = None  # whatever was read for the last scan is over
         # A new disc scan resets unknown-album mode: it latches True when a disc
         # can't be identified (the auto-offer / Rip → Rip as unknown album…), and if it
         # were never cleared a *later* identified disc would rip through the
@@ -1609,23 +1607,7 @@ class MainWindow(
                 superseded_by="a newer disc probe",
             )
 
-        # A scan can wedge the drive (a stuck in-container TOC reader), so make
-        # Force-stop available for the duration and clear any prior stop flag.
-        self._scan_force_stopped = False
-        self._rip_controls.set_scan_active(True)
-        self._disc_info_worker = DiscInfoWorker(
-            self._backend, device, free_first=free_first, every_track=every_track
-        )
-        self._disc_info_thread = QThread(self)
-        self._disc_info_worker.finished.connect(self._on_disc_info_ready)
-        self._disc_info_worker.failed.connect(self._on_disc_info_failed)
-        self._disc_info_worker.words.connect(self._on_disc_info_words)
-        start_worker_thread(
-            self._disc_info_worker,
-            self._disc_info_thread,
-            self._disc_info_worker.run,
-            also_quit_on=(self._disc_info_worker.failed,),
-        )
+        self._start_disc_worker(device, free_first=free_first)
 
     def _on_disc_info_ready(self, device: str, info: DiscInfo) -> None:
         """Disc probe succeeded — render it and kick off the MB lookup."""
@@ -1634,6 +1616,8 @@ class MainWindow(
         self._disc_info_worker = None
         self._disc_info_thread = None
         self._rip_controls.set_scan_active(False)
+        if self._text_look_ended(device, info):
+            return  # not a scan: every track's own text, for the scan before it
         self._remember_disc_facts(info)  # its CD-TEXT and MCN (R206, R208)
         # The read proves a disc is in. Without this, a retry that succeeded
         # after the poll read "not ready" made the next poll report a phantom
@@ -1687,6 +1671,8 @@ class MainWindow(
         self._disc_info_worker = None
         self._disc_info_thread = None
         self._rip_controls.set_scan_active(False)
+        if self._text_look_ended(device, None, message):
+            return
         if self._scan_force_stopped:
             self._scan_force_stopped = False
             self._disc_info_panel.set_disc_info_error(

@@ -176,6 +176,31 @@ def test_a_disc_musicbrainz_does_not_know_is_offered_ctdbs_albums(
     assert window._rip_controls.is_unknown_mode()
 
 
+def test_ctdbs_album_keeps_what_was_typed_and_which_tracks_are_ticked(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+    ctdb_asked: list[str],
+) -> None:
+    """CTDB can take a while to answer, and the list can be typed in meanwhile."""
+
+    def typed_while_ctdb_was_asked(dialog: UnknownAlbumDialog) -> None:
+        _wait_for_the_answer(dialog)
+        table = dialog.parent()._track_table
+        table._album_title_edit.setText("My own title")
+        table.edit_track_title(1, "My first track")
+        table.set_only_selected([2, 3])
+
+    _answering(monkeypatch, tick_ctdb=True, before=typed_while_ctdb_was_asked)
+    table = _scan_with_no_match(qapp, make_window)._track_table
+
+    album = table.album_metadata()
+    assert (album.artist, album.title) == ("The Police", "My own title")
+    titles = [t.title for t in table.tracks()]
+    assert titles[:2] == ["My first track", "Can't Stand Losing You"]
+    assert table.selected_track_numbers() == [2, 3]
+
+
 def test_ctdbs_box_is_unticked_by_default_so_the_placeholders_stay(
     qapp: QApplication,
     make_window: Callable[..., Any],

@@ -626,6 +626,9 @@ class TrackTable(QWidget):
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        #: What the app last put in the cells (:meth:`_remember_fill`).
+        self._filled_album: AlbumMetadata = AlbumMetadata()
+        self._filled_rows: dict[int, tuple[str, str]] = {}
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -849,6 +852,7 @@ class TrackTable(QWidget):
         self._album_title_edit.setText(detail.summary.title)
         self._album_year_edit.setText(detail.summary.date)
         self._model.set_tracks(detail.tracks)
+        self._remember_fill(self.album_metadata(), detail.tracks)
         self._apply_column_widths()
 
     def restore_edits(
@@ -873,6 +877,50 @@ class TrackTable(QWidget):
         self._model.set_only_selected(selected)
         self._apply_column_widths()
 
+    def fill_keeping_typed(
+        self, album: AlbumMetadata, tracks: Sequence[TrackSummary]
+    ) -> None:
+        """Fill the list from an offer the person accepted, but for what they typed.
+
+        A cell counts as typed when it no longer holds what the last fill put in it. The
+        disc's own titles can take minutes to read (issue #738), and what was typed
+        meanwhile was overwritten by the offer that followed. The ticks are kept too.
+        """
+        if self._refuses_rewrite("fill the track list from an offer"):
+            return
+        now, was = self.album_metadata(), self._filled_album
+        here = {track.number: track for track in self.tracks()}
+
+        def cell(offered: str, shown: str, filled: str) -> str:
+            return offered if shown == filled else shown
+
+        rows = []
+        for row in tracks:
+            shown, filled = here.get(row.number), self._filled_rows.get(row.number)
+            if shown is not None and filled is not None:
+                row = replace(
+                    row,
+                    title=cell(row.title, shown.title, filled[0]),
+                    artist_credit=cell(
+                        row.artist_credit, shown.artist_credit, filled[1]
+                    ),
+                )
+            rows.append(row)
+        kept = AlbumMetadata(
+            artist=cell(album.artist, now.artist, was.artist),
+            title=cell(album.title, now.title, was.title),
+            year=cell(album.year, now.year, was.year),
+        )
+        self.restore_edits(kept, rows, self.selected_track_numbers())
+        self._remember_fill(album, tracks)
+
+    def _remember_fill(
+        self, album: AlbumMetadata, tracks: Sequence[TrackSummary]
+    ) -> None:
+        """What the app put in the cells, so :meth:`fill_keeping_typed` can tell."""
+        self._filled_album = album
+        self._filled_rows = {t.number: (t.title, t.artist_credit) for t in tracks}
+
     def set_placeholder_tracks(self, count: int) -> None:
         """Pre-fill placeholder metadata for a disc MusicBrainz can't ID.
 
@@ -892,6 +940,7 @@ class TrackTable(QWidget):
         self._album_artist_edit.setText("Unknown Artist")
         self._album_title_edit.setText("Unknown Album")
         self._album_year_edit.clear()
+        self._remember_fill(self.album_metadata(), [])
         if count <= 0:
             self._model.set_tracks([])
             self._apply_column_widths()
@@ -905,6 +954,7 @@ class TrackTable(QWidget):
             for n in range(1, count + 1)
         ]
         self._model.set_tracks(rows)
+        self._remember_fill(self.album_metadata(), rows)
         self._apply_column_widths()
 
     def set_locked(self, locked: bool) -> None:
@@ -977,6 +1027,7 @@ class TrackTable(QWidget):
         self._album_title_edit.clear()
         self._album_year_edit.clear()
         self._model.set_tracks([])
+        self._remember_fill(AlbumMetadata(), [])
 
     def _propagate_album_artist(self) -> None:
         """Push the album-artist field into every track row's Artist cell."""

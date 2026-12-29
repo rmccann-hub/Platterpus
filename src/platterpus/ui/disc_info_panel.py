@@ -63,6 +63,7 @@ from platterpus.disc_mcn import MCN_READ, DiscMcn
 from platterpus.parsers.cd_info import DiscInfo
 from platterpus.parsers.drive_list import DriveDescriptor
 from platterpus.parsers.rip_log import track_accuraterip_verified
+from platterpus.still_moving import READING_DISC
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.ui.accessibility import announce
 from platterpus.ui.album_menu import build_album_menu, popup_album_menu
@@ -482,7 +483,7 @@ class DiscInfoPanel(QWidget):
         self._mb_id_value.setText("…")
         self._cddb_id_value.setText("…")
         self._show_catalogue_number(None)
-        self._mb_match_value.setText("reading disc…")
+        self._mb_match_value.setText(READING_DISC)
 
     def set_disc_info_words(self, words: str) -> None:
         """What a read that takes long is doing (``still_moving.py``, TASKS R532).

@@ -538,8 +538,12 @@ def check_ripper_identity(manifest: Manifest, binary: str) -> str:
     except (OSError, subprocess.SubprocessError) as exc:
         manifest.add(Result(FAIL, "ripper/version", f"could not run: {exc!r}"))
         return ""
-    banner = ((proc.stdout or "") + (proc.stderr or "")).strip().splitlines()
-    first = banner[0] if banner else ""
+    from platterpus.ripper_identity import banner_line, identify_from_banner
+
+    said = ((proc.stdout or "") + (proc.stderr or "")).strip()
+    banner = said.splitlines()
+    # Not the first line: starting the stopped container prints its name (TASKS R533).
+    first = banner_line(said)
     art = manifest.write_artifact("ripper-version.txt", "\n".join(banner))
     if not first:
         manifest.add(Result(FAIL, "ripper/version", "no version banner", art))
@@ -556,8 +560,6 @@ def check_ripper_identity(manifest: Manifest, binary: str) -> str:
     )
 
     manifest.add(Result(INFO, "ripper/pin", pin_line()))
-
-    from platterpus.ripper_identity import identify_from_banner
 
     return identify_from_banner(first).build_tag
 

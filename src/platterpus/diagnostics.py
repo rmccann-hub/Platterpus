@@ -148,6 +148,7 @@ KNOWN_CODES: Final[frozenset[str]] = frozenset(
         "deps.command_cancelled",
         # NOT a failure: a timeout kill its caller declared was the test (X4, R390).
         "deps.command_killed_as_planned",
+        "deps.command_refused_as_foreseen",
         "setup.step_failed",
         # Qt could not use XWayland, so the app runs as a native Wayland program,
         # where its windows take the keyboard (`window_system.py`, TASKS R346).

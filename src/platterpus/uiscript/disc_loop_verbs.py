@@ -200,9 +200,8 @@ class DiscLoopVerbsMixin(DiscPutBackMixin):
         A picker is answered with the release the disc before it was, if it is
         offered (so two discs of one set are tagged from one release), or else
         with its first row, as ``pick-release 1`` would; the unknown-album offer
-        is accepted, as ``answer-dialog ok`` would. Then the parts can rip
-        whatever this disc turns out to be. Neither within two minutes: the
-        disc is still taken, and MusicBrainz's answer is "not determined".
+        is accepted, as ``answer-dialog ok`` would. Neither within two minutes of
+        its last read: the disc is taken, MusicBrainz's answer "not determined".
         """
         from platterpus.uiscript.runner import (
             _accept_release_row,
@@ -211,7 +210,7 @@ class DiscLoopVerbsMixin(DiscPutBackMixin):
             _release_picker,
             _unknown_album_dialog,
         )
-        from platterpus.uiscript.scan_verbs import superseded_picker
+        from platterpus.uiscript.scan_verbs import scan_running, superseded_picker
 
         said = self._new_disc_said(disc, "", now - started).split("; ")[0]
         picked = state.get("picked")
@@ -258,6 +257,8 @@ class DiscLoopVerbsMixin(DiscPutBackMixin):
             if held and tracks:
                 self._loop_musicbrainz = MB_KNOWN
                 return finish(Outcome.PASS, f"{said}; MusicBrainz release {held}")
+        if scan_running(self._window):
+            state["settle_from"] = now  # its own titles are being read
         settle_from = state.get("settle_from", now)
         if isinstance(settle_from, float) and now - settle_from >= SETTLE_S:
             return finish(

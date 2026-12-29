@@ -129,20 +129,38 @@ def test_a_check_with_no_answer_puts_the_speed_back(
 
 
 def test_the_whole_check_has_one_time_limit(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A drive that takes 150 s to start each time: the last read gets what is left of
+    """A drive that takes 150 s to start each read: the last one gets what is left of
     ten minutes, and the put-back after it a minute of its own."""
-    drive = PretendDrive(start_s=150.0)
+    drive = PretendDrive(start_s=speed_check_probe.SLOW_LOOK_S)
     limits: list[float] = []
 
     def run_capture(*args: object, **kwargs: object) -> tuple[int, str]:
         limits.append(float(str(kwargs["timeout"])))
+        drive.start_s = 150.0 if len(limits) > 1 else drive.start_s
         return drive.run_capture(*args, **kwargs)  # type: ignore[arg-type]  # as is
 
     monkeypatch.setattr(speed_check_probe, "run_capture", run_capture)
     got = speed_check_probe.check("/x/cyanrip", "/dev/sr0", TAG, clock=drive.clock)
     assert got.answer.why == speed_answer.WHY_RIPPER
     assert "timed out" in got.said
-    assert limits == [300.0, 180.0, 180.0, pytest.approx(105, abs=8), 60.0]
+    assert limits == [300.0, 180.0, 180.0, pytest.approx(165, abs=8), 60.0]
+
+
+@pytest.mark.parametrize("start_s", [speed_check_probe.SLOW_LOOK_S + 1, 299.0, 400.0])
+def test_a_drive_slow_to_look_at_a_disc_is_not_read_for_the_check(
+    monkeypatch: pytest.MonkeyPatch, start_s: float
+) -> None:
+    """Issue #738's drive takes minutes to look at a disc, and every run looks before it
+    reads. Each read was killed at 180 s before it began, and up to four were tried."""
+    drive = PretendDrive(start_s=start_s)
+    got = _check(monkeypatch, drive)
+    assert (got.answer.state, got.answer.why) == (
+        NOT_DETERMINED,
+        speed_answer.WHY_SLOW_LOOK,
+    )
+    assert len(drive.argvs) == 1, "it was read all the same"
+    assert speed_answer.drive_obeys(got.answer, "") is None
+    assert got.said
 
 
 def test_a_drive_that_dies_partway_is_not_determined_and_says_why(

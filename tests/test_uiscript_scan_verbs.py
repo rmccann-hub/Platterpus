@@ -186,7 +186,8 @@ def test_rip_with_no_scan_in_flight_decides_at_once(qapp, process_until) -> None
 
 def test_a_script_scan_wait_outlasts_one_probe_and_its_retry() -> None:
     """The relation, not either number: a script waiting on a scan must outlast the
-    longest the app lets one go on, and three that a stuck drive ended (TASKS R532).
+    longest the app lets one go on with the look for every track's own text after it,
+    and three that a stuck drive ended (TASKS R532).
 
     At 120 s against a 120 s probe, ``rescan`` failed the owner's Run A
     (2026-11-05 22:24 UTC) while the app's automatic re-read was still coming.
@@ -195,7 +196,7 @@ def test_a_script_scan_wait_outlasts_one_probe_and_its_retry() -> None:
     from platterpus.still_moving import DISC_SCAN
 
     between_s = 64.0  # the retry's delay, and the wait for the drive to be freed
-    assert scan_verbs.RESCAN_WAIT_S > DISC_SCAN.whole_run_s + between_s
+    assert scan_verbs.RESCAN_WAIT_S > 2 * DISC_SCAN.whole_run_s + between_s
     assert scan_verbs.RESCAN_WAIT_S > (1 + AUTO_RETRY_LIMIT) * (
         DISC_SCAN.one_request_s + between_s
     )

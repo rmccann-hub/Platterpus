@@ -39,7 +39,7 @@ from platterpus.ctdb_metadata_offer import CtdbAlbumChoice, CtdbMetadataOffer
 #: The box's words: what it does, and that nothing is final.
 USE_CTDB_ALBUM: str = (
     "Fill the track list from the CTDB album chosen above instead of placeholders "
-    "(you can still edit every tag before ripping)"
+    "(what you typed stays, and every tag can still be edited before ripping)"
 )
 
 

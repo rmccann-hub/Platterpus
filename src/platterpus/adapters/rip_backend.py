@@ -20,7 +20,6 @@ import logging
 import os
 import signal
 import subprocess
-import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -158,12 +157,27 @@ def _slot(which: ProbeSlot) -> KillableCommand:
     return RIPPER_VERSION_PROBE if which == "version" else INFO_PROBE
 
 
+def stop_if_cancelled_since(slot: ProbeSlot, cancels: int) -> None:
+    """Raise :class:`ProbeCancelled` when ``slot`` was cancelled since ``cancels``.
+
+    Asked between the two looks of one job (``disc_look.py``): the cancel that landed
+    there found no child to kill, and covers no later run (``killable.cancels``).
+    """
+    if _slot(slot).cancels() != cancels:
+        raise ProbeCancelled("cyanrip was stopped by Platterpus before it answered", "")
+
+
+def cancels_of(slot: ProbeSlot) -> int:
+    """How many cancels ``slot`` has had, for :func:`stop_if_cancelled_since`."""
+    return _slot(slot).cancels()
+
+
 def cancel_info_probe() -> None:
     """Stop every in-flight disc probe (:data:`INFO_PROBE`). Thread-safe, non-blocking.
 
     Exposed so a worker's ``cancel()`` can be real. `DiscInfoWorker` blocks inside
-    `run_capture` for up to 120 s on a cold container, where `QThread.quit()`
-    cannot reach it — so without this, cancelling was a flag nothing read.
+    `run_capture` for minutes on a slow drive (``still_moving.DISC_SCAN``), where
+    `QThread.quit()` cannot reach it — so without this, cancelling was a flag nothing read.
 
     It does NOT reach a version probe: that is :func:`cancel_ripper_version_probe`, so a
     superseded disc probe can never take a rip's build-tag read down with it.
@@ -229,6 +243,7 @@ def run_capture(
     kill_is_planned: bool = False,
     on_line: Callable[[str], None] | None = None,
     moving: StillMoving | None = None,
+    foreseen: Callable[[str], bool] | None = None,
 ) -> tuple[int, str]:
     """Run a one-shot ripper subprocess; return (returncode, combined output).
 
@@ -278,10 +293,13 @@ def run_capture(
     ``moving`` (in place of ``on_line``) judges the run by whether the drive still
     answers, not by its length, and ``timeout`` is then only the last bound
     (:mod:`platterpus.still_moving`, TASKS R532). The error says which limit it met.
+
+    ``foreseen`` is asked of the output of a run that exited non-zero: True means the
+    caller knows this refusal and has an answer to it, so it is recorded as ``info`` and
+    not as a problem of the session's (a disc with no track 1, ``disc_look.py``).
     """
     argv: list[str] = [binary, *args]
     log.debug("%s: %s (cwd=%s)", tool_name, " ".join(argv), cwd or "inherited")
-    began = time.monotonic()
     try:
         proc = _slot(slot).run(
             argv,
@@ -339,7 +357,7 @@ def run_capture(
         gave_up = f"{tool_name} timed out after {timeout:.0f}s"
         if moving is not None:
             gave_up = (
-                f"{tool_name} timed out after {time.monotonic() - began:.0f}s: "
+                f"{tool_name} timed out after {moving.gone_s():.0f}s: "
                 f"{moving.why or STILL_WORKING}"
             )
         if kill_is_planned:
@@ -386,7 +404,18 @@ def run_capture(
             where="adapters.rip_backend.run_capture",
         )
         raise ProbeCancelled(message, output)
-    if proc.returncode != 0:
+    if proc.returncode != 0 and foreseen is not None and foreseen(output):
+        diagnostics.info(
+            "deps.command_refused_as_foreseen",
+            f"{tool_name} exited {proc.returncode}, a refusal Platterpus has an answer "
+            f"to: {ripper_sentence(output) or 'see the detail'}",
+            tool=tool_name,
+            argv=argv,
+            exit_code=proc.returncode,
+            detail=diagnostics.bounded_output(output),
+            where="adapters.rip_backend.run_capture",
+        )
+    elif proc.returncode != 0:
         # A non-zero probe is NOT necessarily a failure — some callers classify the
         # output themselves (the offset find reads a non-zero exit as a real answer),
         # which is why this is a warning rather than an error and why the raise is

@@ -50,7 +50,7 @@ class DiscInfoWorker(QObject):
         self._backend = backend
         self._device = device
         #: Ask for each track's own text too: slow, so only when it is needed
-        #: (``DiscFactsMixin._read_all_disc_text_first``).
+        #: (``DiscTextMixin._read_all_disc_text_first``).
         self._every_track: bool = every_track
         # The drive a SUPERSEDED probe was reading, freed before this one reads,
         # or "" when nothing was superseded (or the window judged a free unsafe,

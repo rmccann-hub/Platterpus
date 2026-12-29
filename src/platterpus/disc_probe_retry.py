@@ -36,7 +36,7 @@ from typing import Final
 
 from platterpus.drive_media import EMPTY, OPEN
 from platterpus.help_content import REPORT_NEXT_STEP
-from platterpus.still_moving import STILL_WORKING
+from platterpus.still_moving import ONE_SEARCH, STILL_WORKING, WENT_QUIET
 
 #: Automatic retries after a failed disc read, per request (a drive change, a
 #: Rescan, an insertion). Two: each failure mode above clears on the first retry
@@ -75,10 +75,12 @@ PANEL_OWNED_ELSEWHERE: Final[frozenset[str]] = frozenset(
 )
 
 #: The failures no retry can change: the ripper binary is not there (its remedy is the
-#: dependency subsystem's, Critical rule #6), and a scan still at work after an hour
-#: (``still_moving.py``), which two more would make three.
+#: dependency subsystem's, Critical rule #6), and a scan stopped after a quarter of an
+#: hour or more (``still_moving.py``), which two more would make three times as long.
 _PERMANENT_FAILURE_MARKERS: Final[tuple[str, ...]] = (
     "binary not found",
+    ONE_SEARCH,
+    WENT_QUIET,
     STILL_WORKING,
 )
 
@@ -133,7 +135,7 @@ class RetryDecision:
 
 
 def failure_is_retryable(message: str) -> bool:
-    """False only for a failure no retry can change (the ripper is missing)."""
+    """False only for a failure no retry can change (see the markers above)."""
     return not any(marker in message for marker in _PERMANENT_FAILURE_MARKERS)
 
 

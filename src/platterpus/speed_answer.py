@@ -71,6 +71,8 @@ WHY_NOT_BACK: Final[str] = "did_not_come_back"
 WHY_IMPLAUSIBLE: Final[str] = "implausible"
 WHY_NOT_ASKED: Final[str] = "not_known_to_be_asked"
 WHY_NO_TOC: Final[str] = "no_track_list"
+#: cyanrip took too long to look at the disc before it reads, which every read repeats.
+WHY_SLOW_LOOK: Final[str] = "slow_to_look_at_a_disc"
 WHY_RIPPER: Final[str] = "ripper_failed"
 WHY_OLD_RIPPER: Final[str] = "ripper_cannot_stop_a_track"
 WHY_NO_FILE: Final[str] = "no_temporary_file"
@@ -95,6 +97,7 @@ WHY_WORDS: Final[dict[str, str]] = {
     WHY_IMPLAUSIBLE: "the speeds measured are not ones a drive reads at",
     WHY_NOT_ASKED: "cyanrip did not say that it asked the drive for a speed",
     WHY_NO_TOC: "the disc's track list could not be read",
+    WHY_SLOW_LOOK: "the drive takes too long to look at a disc for the check",
     WHY_RIPPER: "cyanrip stopped before the check was done",
     WHY_OLD_RIPPER: "this cyanrip build cannot stop reading a track partway",
     WHY_NO_FILE: "no temporary file could be made for the check",

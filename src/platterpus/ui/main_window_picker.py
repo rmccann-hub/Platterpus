@@ -45,7 +45,7 @@ from PySide6.QtWidgets import QDialog
 
 from platterpus.adapters.musicbrainz_client import ReleaseSummary
 from platterpus.ui.hold_for_user import hold_until_free
-from platterpus.ui.main_window_ctdb_cover import CtdbCoverMixin
+from platterpus.ui.main_window_disc_text import DiscTextMixin
 from platterpus.ui.release_picker import ReleasePickerDialog
 from platterpus.ui.unknown_album import UnknownAlbumDialog
 from platterpus.ui.window_modality import run_window_modal
@@ -53,7 +53,7 @@ from platterpus.ui.window_modality import run_window_modal
 log = logging.getLogger(__name__)
 
 
-class ReleasePickerMixin(CtdbCoverMixin):
+class ReleasePickerMixin(DiscTextMixin):
     """Open the release picker when the main window is free, and act on its answer.
 
     Built on :class:`CtdbCoverMixin` (on :class:`CtdbMetadataMixin`, on
@@ -112,7 +112,7 @@ class ReleasePickerMixin(CtdbCoverMixin):
             # of it is applied: the disc in the drive now is the newer scan's.
             log.info(
                 "unknown-album offer for scan %d closed unanswered after %.1fs: a "
-                "newer disc scan superseded it and asks again",
+                "newer disc scan superseded it, or its disc was taken out",
                 dialog.scan_request,
                 time.monotonic() - waited_from,
             )
@@ -309,7 +309,7 @@ class ReleasePickerMixin(CtdbCoverMixin):
         if dialog.superseded:
             log.info(
                 "release picker for disc %r closed unanswered after %.1fs: a "
-                "newer disc scan superseded it and asks again",
+                "newer disc scan superseded it, or its disc was taken out",
                 context,
                 waited,
             )
@@ -340,8 +340,8 @@ class ReleasePickerMixin(CtdbCoverMixin):
             )
 
     def _close_superseded_picker(self) -> None:
-        """A new disc scan was asked for: close a release picker an older scan
-        left open, unanswered.
+        """A new disc scan was asked for, or the disc was taken out: close a release
+        picker an older scan left open, unanswered.
 
         Its question belongs to a scan nobody is waiting for, and while it is
         open the new scan's own candidates are declined for the same disc (the
@@ -354,16 +354,16 @@ class ReleasePickerMixin(CtdbCoverMixin):
         if dialog is None or not dialog.isVisible():
             return
         log.info(
-            "closing the release picker for disc %r unanswered: a new disc scan "
-            "supersedes it",
+            "closing the release picker for disc %r unanswered: a new disc scan, or "
+            "the disc being taken out, supersedes it",
             self._mb_picker_open_for,
         )
         dialog.superseded = True
         dialog.reject()
 
     def _close_superseded_unknown_offer(self) -> None:
-        """A new disc scan was asked for: close the "Rip as unknown album" offer
-        an older scan left open, unanswered (TASKS R400).
+        """A new disc scan was asked for, or the disc was taken out: close the "Rip as
+        unknown album" offer an older scan left open, unanswered (TASKS R400).
 
         The picker's sibling, closed at the same point for the same reason. The
         offer is about the disc the older scan read. Left open, a Yes given after
@@ -382,7 +382,7 @@ class ReleasePickerMixin(CtdbCoverMixin):
             return
         log.info(
             "closing the unknown-album offer for scan %d unanswered: a new disc "
-            "scan supersedes it",
+            "scan, or the disc being taken out, supersedes it",
             dialog.scan_request,
         )
         dialog.superseded = True

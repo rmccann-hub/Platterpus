@@ -855,3 +855,75 @@ def test_extra_window_width_goes_to_title(qapp: QApplication) -> None:
         assert wide[col] == narrow[col], (
             f"column {col} changed width when the window grew: {narrow} -> {wide}"
         )
+
+
+# --- An accepted offer keeps what was typed (issue #738) --------------------------
+
+_OFFERED = AlbumMetadata(artist="Offered Artist", title="Offered Album", year="1999")
+_OFFERED_ROWS = [_track(n, f"Offered {n}", "Offered Artist") for n in (1, 2, 3)]
+
+
+def _placeholders(qapp: QApplication) -> TrackTable:
+    widget = TrackTable()
+    widget.set_placeholder_tracks(3)
+    return widget
+
+
+def test_an_offer_fills_every_cell_nobody_typed_in(qapp: QApplication) -> None:
+    widget = _placeholders(qapp)
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata() == _OFFERED
+    assert [t.title for t in widget.tracks()] == ["Offered 1", "Offered 2", "Offered 3"]
+
+
+def test_an_offer_leaves_each_typed_cell_and_the_ticks(qapp: QApplication) -> None:
+    widget = _placeholders(qapp)
+    widget._album_title_edit.setText("Mine")
+    widget._album_year_edit.setText("2001")
+    widget.edit_track_title(2, "My second")
+    widget.set_only_selected([1, 3])
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata() == AlbumMetadata("Offered Artist", "Mine", "2001")
+    assert [t.title for t in widget.tracks()] == ["Offered 1", "My second", "Offered 3"]
+    assert widget.selected_track_numbers() == [1, 3]
+
+
+def test_an_album_artist_typed_for_every_row_is_kept_on_every_row(
+    qapp: QApplication,
+) -> None:
+    """The album's artist is pushed into the rows as it is typed: that is typing too."""
+    widget = _placeholders(qapp)
+    widget._album_artist_edit.setText("Me")
+    widget._album_artist_edit.textEdited.emit("Me")
+    widget._propagate_album_artist()
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata().artist == "Me"
+    assert {t.artist_credit for t in widget.tracks()} == {"Me"}
+
+
+def test_a_second_offer_replaces_what_the_first_one_filled(qapp: QApplication) -> None:
+    """The disc's own text, then CTDB's album: the first was the app's fill, and what
+    was typed before either stays."""
+    widget = _placeholders(qapp)
+    widget.edit_track_title(3, "Typed")
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    second = [_track(n, f"Second {n}", "Second Artist") for n in (1, 2, 3)]
+    widget.fill_keeping_typed(AlbumMetadata("Second Artist", "Second", ""), second)
+    assert [t.title for t in widget.tracks()] == ["Second 1", "Second 2", "Typed"]
+    assert widget.album_metadata().title == "Second"
+
+
+def test_a_cleared_list_remembers_no_old_fill(qapp: QApplication) -> None:
+    widget = _placeholders(qapp)
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    widget.clear()
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata() == _OFFERED
+    assert len(widget.tracks()) == 3
+
+
+def test_an_offer_is_refused_while_a_rip_runs(qapp: QApplication) -> None:
+    widget = _placeholders(qapp)
+    widget.set_locked(True)
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata().title == "Unknown Album"
