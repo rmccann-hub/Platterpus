@@ -2476,7 +2476,7 @@ def test_no_narrow_row_id_pattern_survives_anywhere_in_this_file() -> None:
 # --- v10 (§18): the gate implements 10 and still reads 9 -----------------------------
 
 
-def test_the_gate_implements_14_and_still_reads_the_laps_that_declare_13_to_9(
+def test_the_gate_implements_15_and_still_reads_the_laps_that_declare_14_to_9(
     hs: ModuleType,
 ) -> None:
     """v10 §18: neither gate implements 10 until the shared file is byte-identical
@@ -2500,13 +2500,17 @@ def test_the_gate_implements_14_and_still_reads_the_laps_that_declare_13_to_9(
     # v14 §22 (2026-12-27, round 48): the file is byte-identical in both trees (the
     # fork's `14753562`), C52 and C53 are built (`two_builds_problem`), and the fork's
     # lap 1 S2 says their gate implements it, so ours does; 13 to 9 stay readable, and
-    # 15, which the fork's tree does not hold yet, is refused.
-    assert hs.PROTOCOL_VERSION == 14
-    for version in (9, 10, 11, 12, 13, 14):
+    # 15, which the fork's tree did not hold until 2026-12-29, was refused.
+    # v15 §23 (2026-12-29, after round 48): the file is byte-identical in both trees
+    # (the fork's `df5318a2`), C54 is built (`_unplaced_source`), and their gate
+    # implements it, so ours does; 14 to 9 stay readable, and 16, which no shared file
+    # defines, is refused.
+    assert hs.PROTOCOL_VERSION == 15
+    for version in (9, 10, 11, 12, 13, 14, 15):
         assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": str(version)})) is (
             None
         ), version
-    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "15"})) is not None
+    assert hs.protocol_refusal(_header(**{"HANDSHAKE-PROTOCOL": "16"})) is not None
     # The shared file is v11 from 2026-11-30 (`31057b3c…`, landed from the fork's
     # `ed95bf2d`, their round 43 lap 5 S3), and the gate stays at 10 until round 44
     # by v11 §19: round 43 closes under v10. It was v10, `a8496960…`, until then.
@@ -2525,8 +2529,9 @@ def test_the_gate_implements_14_and_still_reads_the_laps_that_declare_13_to_9(
     # lap 1. C52 and C53 had been refused for every round from 47 meanwhile.
     # The shared file is v15 from 2026-12-29 (`abcbc105…`, landed byte for byte from
     # the draft both sides accepted by hash, our round 48 lap 8 S14 and their lap 9),
-    # after round 48 closed, and the gate stays at 14 by v15 §23 and §8's own words
-    # until the fork's tree holds it too. C54 is asked of a lap that declares 15.
+    # after round 48 closed, and the gate stayed at 14 by v15 §23 and §8's own words
+    # until the fork's tree held it too, later that day. C54 is asked of a lap that
+    # declares 15.
     assert hashlib.sha256(shared).hexdigest().startswith("abcbc105")
     # The fork's opening lap of round 42, as filed, passes the gate's version check
     # and declares 9, and stays readable. Since the fork's lap 3 declared 10 and

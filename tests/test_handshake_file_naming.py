@@ -829,9 +829,19 @@ def _round_dirs(base: Path) -> tuple[Path, Path, Path]:
 
 
 def _closing(
-    hs: ModuleType, sender: str, round_: int, lap: int, *, pin: str = "abc1234"
+    hs: ModuleType,
+    sender: str,
+    round_: int,
+    lap: int,
+    *,
+    pin: str = "abc1234",
+    answers: int | None = None,
 ) -> str:
     """A file that WOULD close a round, so a test can prove what stops it.
+
+    ``answers`` is the lap of the other side it names as answered, by default the one
+    before it. From v15 a closing lap that names none closes nothing (row C54), so a
+    stand-in naming none would make every refusal below pass for that reason alone.
 
     Takes ``HANDSHAKE-PROTOCOL`` from the module rather than hard-coding ``2``: a
     fixture that keeps declaring the old version once the spec bumps would be refused
@@ -851,11 +861,14 @@ def _closing(
         # verdict came from (row C41), and a lap read for its verdict must be
         # released (§5c, row C38) — the round-8 grandfather covers our own gate's
         # release rule, not §5b's, which demands an explicit `yes`. These tests are
-        # about naming and ordering, so the stand-in names no specific peer lap and
-        # lets §5b resolve from the newest enumerated one; C39/C40 are exercised
-        # directly in `tests/test_handshake_conformance.py`.
+        # about naming and ordering, so the stand-in names the lap it answers and §5b
+        # resolves from the newest enumerated one; C39/C40 are exercised
+        # directly in `tests/test_handshake_conformance.py`. **It named none until
+        # 2026-12-29**, when the gate came to implement v15 and its row C54.
         "HANDSHAKE-PEER-VERDICT-SOURCE": (
-            "none — this stand-in names no peer lap; §5b resolves the newest one"
+            f"round-{round_:02d}-lap-{answers or lap - 1:02d}.md"
+            if answers or lap > 1
+            else "none — the round opens here"
         ),
         "HANDSHAKE-READY-TO-READ": "yes — released (test stand-in)",
         # WHAT THE LAP HOLDS, AND THE LEDGER (2026-09-25). Every real lap from round 9
@@ -1025,7 +1038,7 @@ def test_a_file_declaring_a_round_it_is_not_filed_under_is_REFUSED_by_the_GATE(
     )
     crossed = verified / "round-08-lap-09.md"
     crossed.write_text(
-        _closing(hs, "platterpus", 8, 9).replace(
+        _closing(hs, "platterpus", 8, 9, answers=2).replace(
             "HANDSHAKE-ROUND: 8\n", "HANDSHAKE-ROUND: 9\n"
         ),
         encoding="utf-8",
@@ -1459,10 +1472,10 @@ def test_a_same_lap_collision_across_directories_still_CLOSES(hs: ModuleType) ->
         )
         # THE COLLISION: both sides' newest file declares lap 25.
         (inbound / "round-08-lap-25.md").write_text(
-            _closing(hs, "cyanrip-fork", 8, 25), encoding="utf-8"
+            _closing(hs, "cyanrip-fork", 8, 25, answers=1), encoding="utf-8"
         )
         (verified / "round-08-lap-25.md").write_text(
-            _closing(hs, "platterpus", 8, 25), encoding="utf-8"
+            _closing(hs, "platterpus", 8, 25, answers=25), encoding="utf-8"
         )
         lines = hs.round_status(root=base)
     assert any(line.endswith("CLOSED") for line in lines), lines
@@ -1483,7 +1496,7 @@ def test_a_same_lap_collision_cannot_hide_the_peers_HOLD(hs: ModuleType) -> None
             encoding="utf-8",
         )
         (verified / "round-08-lap-25.md").write_text(
-            _closing(hs, "platterpus", 8, 25), encoding="utf-8"
+            _closing(hs, "platterpus", 8, 25, answers=25), encoding="utf-8"
         )
         lines = hs.round_status(root=base)
     assert any(line.endswith("OPEN") for line in lines), lines
@@ -1585,6 +1598,10 @@ def _peer_opened_round(hs: ModuleType, base: Path, *, their_newest: str) -> list
     """
     outbound, inbound, verified = _round_dirs(base)
     # NOTHING in outbound/ -- that is the whole point.
+    # Our lap 8, the one their lap 9 answers, is a verification like every lap of ours.
+    (verified / "round-09-lap-08.md").write_text(
+        _closing(hs, "platterpus", 9, 8), encoding="utf-8"
+    )
     (inbound / "round-09-lap-09.md").write_text(
         _closing(hs, "cyanrip-fork", 9, 9).replace(
             "HANDSHAKE-VERDICT: GO", f"HANDSHAKE-VERDICT: {their_newest}"
@@ -1693,8 +1710,12 @@ def test_our_verdict_is_read_from_our_newest_lap_in_EITHER_directory(
     (outbound / "round-12-lap-04.md").write_text(
         _closing(hs, "platterpus", 12, 4), encoding="utf-8"
     )
+    # Their lap 3 quotes the verdict it answered, our lap 2's HOLD, as a real one does.
     (inbound / "round-12-lap-03.md").write_text(
-        _closing(hs, "cyanrip-fork", 12, 3), encoding="utf-8"
+        _closing(hs, "cyanrip-fork", 12, 3).replace(
+            "HANDSHAKE-PEER-VERDICT: GO", "HANDSHAKE-PEER-VERDICT: HOLD"
+        ),
+        encoding="utf-8",
     )
 
     lines = hs.round_status(root=tmp_path)
@@ -1738,8 +1759,9 @@ def test_a_superseded_verdict_of_OURS_in_the_other_directory_cannot_close_a_roun
         ),
         encoding="utf-8",
     )
+    # It answers our lap 2, which it quotes rightly: nothing but our HOLD holds this open.
     (inbound / "round-12-lap-04.md").write_text(
-        _closing(hs, "cyanrip-fork", 12, 4), encoding="utf-8"
+        _closing(hs, "cyanrip-fork", 12, 4, answers=2), encoding="utf-8"
     )
     lines = hs.round_status(root=tmp_path)
     assert any(line.endswith("OPEN") for line in lines), lines

@@ -639,11 +639,19 @@ def test_C51_a_source_that_names_no_lap_is_said_and_not_refused_by_step_five(
 
     Our gate still leaves this round OPEN, for its own reason: it reads their lap as a
     closing file too, and one whose source cannot be placed cannot be audited. The
-    fork's gate closes it, which their round 48 lap 1 S3 invited us to look for; our
-    lap 2 of that round asks for one answer in the shared text.
+    fork's gate closed it, which their round 48 lap 1 S3 invited us to look for; our
+    lap 2 of that round asked for one answer in the shared text, which is v15's row
+    C54. So C51 is what a lap declaring 14 is told, and one declaring 15 is refused,
+    each said once: both sides' readings find it.
     """
     hs = _load()
     world = _closing(hs)
+    _set(3, "HANDSHAKE-PEER-VERDICT-SOURCE", "your closing file")(hs, world)
+    _state, said = _answer(hs, tmp_path / "v15", world)
+    assert said.count("row C54") == 1 and "row C51" not in said, said
+    world = _closing(hs)
+    for lap in world.laps.values():
+        lap["HANDSHAKE-PROTOCOL"] = "14"
     _set(3, "HANDSHAKE-PEER-VERDICT-SOURCE", "your closing file")(hs, world)
     _state, said = _answer(hs, tmp_path / "unplaced", world)
     assert "was not checked" in said and "row C51" in said, said
