@@ -40,7 +40,9 @@ something else.
 from __future__ import annotations
 
 import ast
+import os
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -287,3 +289,65 @@ def test_every_alias_is_needed_and_declared() -> None:
     for dist, alias in IMPORT_NAME_ALIASES.items():
         assert alias != dist.replace("-", "_"), f"{dist} -> {alias} is the hyphen rule"
         assert dist in declared, f"{dist} is aliased but not declared in pyproject.toml"
+
+
+def test_the_app_never_leans_on_the_file_a_qt_tidy_up_deletes() -> None:
+    """The app takes Qt's modules from `PySide6`, and nothing from the package itself.
+
+    Until 0.7.143 we installed the whole `PySide6`; since then only `PySide6_Essentials`
+    (TASKS R516). pip leaves the old packages beside the new one and warns about them.
+    Someone who takes that hint and removes `PySide6_Addons` also removes
+    `PySide6/__init__.py`, which both packages own, and `from PySide6 import __version__`
+    in the About window's module then stopped the main window from opening (measured
+    2026-12-29, pip 26.2). The Qt modules themselves load without that file.
+    """
+    taken: dict[str, set[str]] = {}
+    seen = 0
+    for path in sorted((REPO_ROOT / "src").rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(node, ast.ImportFrom) or node.module is None:
+                continue
+            seen += node.module.split(".")[0] == "PySide6"
+            if node.module == "PySide6":
+                names = {
+                    alias.name
+                    for alias in node.names
+                    if not alias.name.startswith("Qt")
+                }
+                if names:
+                    taken[str(path.relative_to(REPO_ROOT))] = names
+    assert seen > 100, (
+        f"only {seen} imports from PySide6 were found; the sweep is blind"
+    )
+    assert not taken, (
+        f"these need PySide6/__init__.py, which a tidy-up can delete: {taken}"
+    )
+
+
+def test_the_main_window_loads_without_that_file() -> None:
+    """The same, done: `PySide6` as a bare folder of modules, and the window's import."""
+    # What Python makes of a package folder with no `__init__.py`. A bare
+    # `types.ModuleType` is not enough: with no spec, PySide6's own C code crashes.
+    code = """
+import importlib.machinery, importlib.util, sys
+found = importlib.util.find_spec("PySide6")  # finds the folder, imports nothing
+spec = importlib.machinery.ModuleSpec("PySide6", None, is_package=True)
+spec.submodule_search_locations = list(found.submodule_search_locations)
+sys.modules["PySide6"] = importlib.util.module_from_spec(spec)
+import platterpus.ui.main_window
+print("loaded")
+"""
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        env={
+            **os.environ,
+            "QT_QPA_PLATFORM": "offscreen",
+            "PYTHONPATH": str(REPO_ROOT / "src"),
+        },
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+        check=False,
+    )
+    assert done.stdout.strip() == "loaded", (done.returncode, done.stderr[-1500:])

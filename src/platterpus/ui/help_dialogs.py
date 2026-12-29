@@ -12,7 +12,6 @@ from __future__ import annotations
 import platform
 from collections.abc import Callable
 
-from PySide6 import __version__ as PYSIDE_VERSION
 from PySide6.QtCore import Qt, qVersion
 from PySide6.QtGui import QShortcut
 from PySide6.QtWidgets import (
@@ -307,7 +306,7 @@ class AboutDialog(CenteredDialog):
             f"- Build: {lit(inventory['build'])}\n"
             f"- Python: {lit(inventory['python'] or platform.python_version())}\n"
             f"- Qt: {lit(inventory['qt'] or qVersion())}\n"
-            f"- PySide6: {lit(inventory['pyside6'] or PYSIDE_VERSION)}\n"
+            f"- PySide6: {lit(inventory['pyside6'] or 'not determined')}\n"
             f"- Platform: {lit(inventory['platform'] or platform.platform())}\n\n"
             + AboutDialog._standing_markdown(standing_rows or [])
             + AboutDialog._components_markdown(inventory, unchecked_note)

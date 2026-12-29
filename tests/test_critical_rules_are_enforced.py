@@ -2361,7 +2361,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # the fit can measure. One job still: the two Help viewers; the measuring view lives in `ui/dialogs/fit_scroll_area.py`.
     # 2026-12-24 (TASKS R426, About writes the home folder as `~`): +10.
     # 382 -> 384 (2026-12-28, TASKS R508: where the app's logs and their copies are, asked of `log_copies` or said in its one place.)
-    "ui/help_dialogs.py": 384,  # 2026-12-27 (TASKS R462): +2, About names the problem log.  # 2026-12-14 (merge of 0.7.137's cover and tags work): both, the real count after the merge. 2026-12-14: 314 -> 331, R291: the Guide opens with its contents list and find box (the logic is ui/guide_navigation.py). 2026-12-14 (R348): 344 -> 353, About re-reads its Setup lines while open (`refresh_setup`). 2026-12-14 (R348): 318 -> 344, About's Setup section carries Setup & Updates' status lines. 2026-12-14 (R306): +4, a build's record is a Details line under it. 2026-12-10: +3, why About is 720 px wide.
+    # 384 -> 383 (2026-12-29 (TASKS R516): -1, About takes no version from the bare Qt package.)
+    "ui/help_dialogs.py": 383,  # 2026-12-27 (TASKS R462): +2, About names the problem log.  # 2026-12-14 (merge of 0.7.137's cover and tags work): both, the real count after the merge. 2026-12-14: 314 -> 331, R291: the Guide opens with its contents list and find box (the logic is ui/guide_navigation.py). 2026-12-14 (R348): 344 -> 353, About re-reads its Setup lines while open (`refresh_setup`). 2026-12-14 (R348): 318 -> 344, About's Setup section carries Setup & Updates' status lines. 2026-12-14 (R306): +4, a build's record is a Details line under it. 2026-12-10: +3, why About is 720 px wide.
     # 315 -> 359 (2026-09-06): path_escape_reasons, the ONE decision the
     # Settings validator and the argv chokepoint now share. Placed here because
     # settings_validation already imports naming and the question is about a
