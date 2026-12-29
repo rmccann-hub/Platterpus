@@ -64,6 +64,9 @@ file's *Earlier versions* says. (Design decisions live in
   five were caught, and the drive's most and present speed, and the order of an undecided
   pre-gap, have their own test now. The eighth had no user and is gone, with three more
   functions nothing used.
+- **The round check knows round 49 is open.** Its own round number, kept by hand, still said 48
+  after the fork's first file of round 49 was filed. A round above that number with no files yet
+  would have gone unseen; the test that compares the two caught it.
 - **One refused request no longer fails a check on GitHub.** On 2026-12-29 GitHub refused one
   check's own copy of the code with an error 403, and `main` turned red with nothing checked. The
   five steps that fetch by themselves now ask three times before they give up.
