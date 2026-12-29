@@ -19,61 +19,43 @@ their audit trail intact.
 
 ## What the next session is for
 
-**The short test is done, and it answered both of its questions** (the owner ran it on
-2026-12-28, in 21 minutes; `docs/rig-scripts/round48short.txt`,
-[about it](rig-scripts/README.md#a-rounds-short-test-round48shorttxt)). A gap that a
-search left two sectors undecided in was read again raw and decided, and a rip whose tray
-the drive's own button opened ended at that read, with cyanrip saying why. Its reading is
-the README of `docs/handshake/artifactsround48short1228` on the `evidence` branch, at
-`2e065e04`. One part of it was not run, a checked rip on the first disc after the button:
-our request did not say to keep that disc in, and now does (TASKS R470).
+**Nothing is asked for now. The next run is the whole Full acceptance run, once, in
+round 49, and it comes last** (the owner, 2026-12-28): when everything either side can
+build is in and released, the work on speed first. Its pair is the fork's build after
+`.42` and the release of ours that reads it; this sheet will name both. Before them come
+`.42` and Platterpus 0.7.144, each on the owner's word, and neither asks for this run.
+Round 49 opens with the fork's lap 1. 0.8.1 needs this run and one more like it
+([`docs/testing.md`](testing.md) §5B).
 
-- **It is not the Full acceptance run**, and it counts toward no version: 0.8.1 still
-  needs the whole one.
-- **It and the one-disc run of 2026-12-27 are the runs round 48 closes on**, both sides
-  agreed (the fork's lap 7 S4, and our lap 8). No run of `.41` is left to do.
+To get the pair, once both are out: update Platterpus, then **Settings → Change cyanrip
+build…**, where the build the run needs is already selected, and **Install**.
 
-**Next, as soon as the fork's `.42` and our 0.7.144 are both out: the short test** (TASKS
-R523). Put in any audio CD of 4 tracks or more that MusicBrainz knows, open **Tools →
-Run tests…**, choose **New release, short test** and press **Run**. Stay for the first five
-minutes: it asks you to press the drive's own eject button once. Then it runs alone, about a
-quarter of an hour in all, and opens and closes the tray by itself once. Send the one file
-it names. What it is for: whether the finished tracks of a rip outlive a *Force stop*, and
-whether the drive reads slower when asked. It counts toward no version.
+**Three things that run needs from a person:**
 
-**The next whole Full acceptance run comes once, at the end** (the owner, 2026-12-28): when
-everything either side can build is in and released, the work on speed first, however many
-releases that takes. Its pair is the fork's build after `.42` and the release of ours that
-reads it; this sheet will name both. The three things below hold for that run too.
-
-**Round 48's Full acceptance run, as the round was opened; it was not needed.** Round 48 opened on
-2026-12-27 and reviews the fork's `.41` (`cyanrip@178ed48`). It closes on one Full
-acceptance run of `.41` with the Platterpus release that reads `.41`'s lines (0.7.143,
-released 2026-12-27). `.41` was published the same day, on the fork's stable channel and
-its beta one, on the owner's word. To get the pair: update Platterpus, then **Settings →
-Change cyanrip build…**, where the build this run needs is already selected, and
-**Install**. It is marked not approved yet; this run is what approves it.
-
-**Three things that run needs from a person** (the fork's round 48 lap 1 S36, agreed in
-our lap 2):
-
-1. **The CD-R of disc ID `PKt4tUZ9zkm_5aEh6ButPQLlNs0-` among its discs**, for the disc
-   MusicBrainz does not know. Its track 2 left two sectors of a gap undecided in two
-   rips, and `.41` is the first build that reads such a stretch again.
-2. **Somebody at the drive for steps X8 and X7**, to press the drive's own button once
+1. **Somebody at the drive for steps X8 and X7**, to press the drive's own button once
    while cyanrip searches for the offset (X8, new, for `.42`), and once while a rip holds
    the tray (X7). They come one after the other in the run's first one to two hours, and
-   each prompt says when.
+   each prompt says when. Leave the same disc in unless the window says otherwise.
+2. **The CD-R of disc ID `PKt4tUZ9zkm_5aEh6ButPQLlNs0-` among its discs**, for the disc
+   MusicBrainz does not know. Its track 2 is where a search leaves two sectors of a gap
+   undecided, and `.41` and later read such a stretch again.
 3. **The run left to its end, and its folder left where it is until then.** The run of
    2026-12-25 lost its folder to the Trash in the night, and all ten of its faults were
    that.
 
-Round 47's run is done: it
-closed on 2026-12-26 and approved the fork's `.40` (`cyanrip@9559c6f`), on the owner's
-Full acceptance run of `.40` with 0.7.141, from 2026-12-25T15:36Z to its last step at
-2026-12-26T10:16Z over five discs (our evidence `aef5d48c`). What a round asks of the
-rig is in its newest laps under [`docs/handshake/`](handshake/); `python3 scripts/handshake.py --status` says which
-round is open and what blocks its close.
+**Round 48's two runs are done.** Round 48 closed on 2026-12-29 and approved the fork's
+`.41` (`cyanrip@178ed48`), on two runs of it with 0.7.143, both the owner's: a one-disc
+run on 2026-12-27 (1,095 steps passed, none failed; evidence `7454c96f`) and a short test
+on 2026-12-28, 21 minutes long (evidence `2e065e04`; `docs/rig-scripts/round48short.txt`,
+[about it](rig-scripts/README.md#a-rounds-short-test-round48shorttxt)). The short test
+showed `.41`'s two changes that no run had: a gap that a search left two sectors undecided
+in was read again raw and decided, and a rip whose tray the drive's own button opened ended
+at that read, with cyanrip saying why. The round was opened to close on a Full acceptance
+run; both sides agreed to take these two for it (our lap 6 S15, the fork's lap 7 S4). They
+count toward no version.
+
+What a round asks of the rig is in its newest laps under [`docs/handshake/`](handshake/);
+`python3 scripts/handshake.py --status` says which round is open and what blocks its close.
 
 The steps a Full acceptance run leaves to a person afterwards are the User Guide's
 *By hand, during and after a Full acceptance run* (**Help → User Guide**): **Close the

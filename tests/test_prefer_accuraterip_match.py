@@ -210,7 +210,7 @@ def test_only_27_to_41_are_listed() -> None:
     # review from 2026-12-23; `.39`, the pin before it, still runs on rigs 0.7.140
     # to 0.7.142 installed, `.38` on 0.7.137 to 0.7.139, and `.37` on 0.7.134 to
     # 0.7.136: all three keep the flag.
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_40
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_41
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_41
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_35)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)
