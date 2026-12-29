@@ -1596,7 +1596,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # one pattern wrapped by the formatter.
     # **1264 -> 1301** (2026-10-26, runs A and D of the 0.7.112 Full runs): `ExpectedCue.disc_isrcs` and `_check_isrcs` expecting the disc's own ISRC under `--prefer-disc-isrc`, with a difference from MusicBrainz a note naming both; the ISRC check's own home.
     # **1301 -> 1313** (2026-11-04, TASKS R122): the parser reads a track's `FLAGS` line into `CueTrack.flags`. Only the reading lives here; the FLAGS PRE rule, which needs the argv and cyanrip's pre-emphasis reading, is `cue_emphasis.py`.
-    "cue_validate.py": 1312,
+    # 1312 -> 1244 (2026-12-29: code nothing used, removed)
+    "cue_validate.py": 1244,
     # **327 -> 426** (2026-09-28, `-Z` that `-r` cannot satisfy): `DEFAULT_MAX_RETRIES`, `retries_flag_value` and `secure_reread_problem`, the convergence rule read from the fork's source. It is a fact about cyanrip's command line that three layers need (the argv chokepoint, the settings validator, the rip worker), which is what this module is for; most of the growth is the mechanism and its citation.
     # **426 -> 429** (2026-09-28, the argv chokepoint half): the mechanism's hardware citation names the committed round-27 log the new test reads, instead of an uncommitted bundle.
     "cyanrip_cli.py": 429,
@@ -3591,7 +3592,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **324 -> 327** (2026-12-03, R206, round 44): `PostRipRecord.tags_from_cd_text`, frozen at Start: an unknown rip's tags from the disc's CD-TEXT, said in the report.
     # **327 -> 330** (2026-12-05, TASKS R207): `PostRipRecord.release_found_by`, frozen at Start.
     # 344 -> 348 (R524: the pattern a rip was started with, and whether its disc is listed)
-    "ui/post_rip_record.py": 348,  # 2026-12-28 (TASKS R477): +2, whether the person was told that a repair will not be made.  # 2026-12-16: +5, the log's disc TOC kept for its re-render when CTDB answers (R369).  # R254 (2026-12-14): +7, the album's `kernel_link` check, and the EAC-layout render that passes it on.
+    # 348 -> 334 (2026-12-29: code nothing used, removed)
+    "ui/post_rip_record.py": 334,  # 2026-12-28 (TASKS R477): +2, whether the person was told that a repair will not be made.  # 2026-12-16: +5, the log's disc TOC kept for its re-render when CTDB answers (R369).  # R254 (2026-12-14): +7, the album's `kernel_link` check, and the EAC-layout render that passes it on.
     # **1658 -> 1659** (2026-09-24, the sweep that retired the old ripper's name): comments now name the old ripper by its role rather than its name, which reflowed a few lines.
     # **1659 -> 1667** (2026-09-28, the 2026-09-28 Full run's five 2-of-14 rips that said "not in CTDB"): the Details-tab line for a partial rip shows the verdict's own "not run" sentence and can never fall through to "this disc isn't in the database".
     # **1667 -> 1681** (2026-10-05, every label given its text by `setText` states its format, tests/test_labels_given_text_later_state_their_format.py): the eight labels given a value later (status, stall notice, verdict banner, read effort, comparison, CTDB, reconciliation, loudness) state PlainText; the status line's comment says it shows cyanrip's own fatal sentence.
