@@ -150,6 +150,7 @@ from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
 from platterpus.uiscript.timing_verbs import TimingVerbsMixin
 from platterpus.uiscript.transcript_so_far import TRANSCRIPT_NAME, TranscriptSoFarMixin
+from platterpus.uiscript.two_rips_verbs import TwoRipsVerbsMixin
 from platterpus.uiscript.unanswered_dialog_guard import UnansweredDialogGuardMixin
 from platterpus.uiscript.unknown_disc_verbs import UnknownDiscVerbsMixin
 from platterpus.uiscript.verbs import VERBS
@@ -535,6 +536,7 @@ class ScriptRunner(
     LockedEjectVerbsMixin,
     SearchEjectVerbsMixin,
     ForceStopVerbsMixin,
+    TwoRipsVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
     BurstVerbsMixin,

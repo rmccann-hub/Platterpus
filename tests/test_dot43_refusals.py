@@ -99,6 +99,20 @@ def test_a_file_that_is_anothers_by_a_link_has_its_own_advice(
     assert not any("by a link" in str(u) for u in log.unrecognised_lines)
 
 
+def test_a_real_log_of_the_link_refusal_keeps_its_first_track() -> None:
+    """Our own build of `cyanrip@0f99de9d`, its own test's two files joined by a hard
+    link: track 1 is whole, and the refusal is a line we know."""
+    text = (
+        Path(__file__).parent / "fixtures" / "cyanrip_fork_dot43_linked_name.log"
+    ).read_text(encoding="utf-8")
+    said = [line for line in text.splitlines() if is_linked_name_refusal(line)]
+    assert len(said) == 1 and said[0].startswith("/rips/joined/2.flac is the file")
+    log = parse_cyanrip_log(text)
+    assert [track.number for track in log.tracks] == [1]
+    assert log.tracks[0].copy_crc == "77C2791A"
+    assert not log.unrecognised_lines
+
+
 def test_the_sentence_needs_both_the_class_and_the_line() -> None:
     def said(code: int, *, shared: bool) -> str:
         return explain_failed_exit(

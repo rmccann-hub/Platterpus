@@ -49,6 +49,11 @@ file's *Earlier versions* says. (Design decisions live in
   them too, and until then only AccurateRip and CTDB can show them.
 - **A track read again no longer keeps a note about its first read** (TASKS R527, R528): how many
   frames came back empty is now the kept read's own.
+- **The long test rips one damaged track twice and compares the two** (TASKS R530, asked for by the
+  fork). `.43` reads a frame the drive gave no sound for once more, by itself, and nothing in one
+  rip checks it. A new test step, `compare-rips`, decodes two rips of a track and says how many
+  CD frames differ, and which. It says when two reads agree, and never that they are right. It
+  adds about five minutes, and only where the test's own damaged disc is put in.
 - **A run of blank lines can no longer hold a reader up** (TASKS R111). Five patterns read ffmpeg's,
   Flatpak's and the desktop's own text a line at a time, and each took four times as long for
   every doubling of blank lines: 60,000 of them cost 3.5 seconds each. A test now refuses the
@@ -59,6 +64,9 @@ file's *Earlier versions* says. (Design decisions live in
   five were caught, and the drive's most and present speed, and the order of an undecided
   pre-gap, have their own test now. The eighth had no user and is gone, with three more
   functions nothing used.
+- **The round check knows round 49 is open.** Its own round number, kept by hand, still said 48
+  after the fork's first file of round 49 was filed. A round above that number with no files yet
+  would have gone unseen; the test that compares the two caught it.
 - **One refused request no longer fails a check on GitHub.** On 2026-12-29 GitHub refused one
   check's own copy of the code with an error 403, and `main` turned red with nothing checked. The
   five steps that fetch by themselves now ask three times before they give up.

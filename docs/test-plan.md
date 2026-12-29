@@ -1040,7 +1040,7 @@ has happened here:
    the drive tests on its tracks 3 and 5, which this drive reads oddly (R1, R2,
    R4, P6, W1 to W3, Y1 to Y8, X3, X4: the fork's open drive rows); on this
    rig's damaged disc (`zxtbw2JgJ.kZBiyIcKOQvn2ZTUM-`, disc 1 of a four-disc
-   set, 18 tracks), tracks 17 and 18 (Z3, Z15, Z16, Z4, Z5, Z18) and the re-read
+   set, 18 tracks), tracks 17 and 18 (Z3, Z15, Z16, Z22, Z4, Z5, Z18) and the re-read
    of tracks 1 to 17 (N3); any other damaged disc gets N6, every track.
 
    **Disc changes, with the owner's discs** (their start disc, one burned CD-R and

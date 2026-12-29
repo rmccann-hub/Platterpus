@@ -108,6 +108,9 @@ VERB_COST_S: Final[dict[str, float]] = {
     # tracks decoded. The first five filed runs replace them.
     "force-stop-rip": 20.0,
     "record-kept-tracks": 25.0,
+    # Not measured: no run has carried it (TASKS R530). Two files of a four-minute track
+    # decoded and compared.
+    "compare-rips": 3.0,
 }
 
 #: A ``cyanrip`` probe that finds the drive's offset (``-f``), the same mean of the

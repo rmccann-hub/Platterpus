@@ -49,8 +49,8 @@ FULL_SEVERITY: Final[Mapping[str, str]] = {
     ),
     **dict.fromkeys(
         "D D2 I1 I2 I3 J3 K4 M P5 P6 S U U2 U3 V Q W1 W2 W3 T3 T4 T5 T6 Y1 Y2 Y3 Y4 "
-        "Y5 Y6 Y7 X1 X2 X3 X4 X5 X6 X7 Y8 R1 R2 R3 R4 Z2 Z3 Z15 Z16 Z4 Z6 N2 N3 N6 "
-        "N4 Z18 N5 Z7 Z8 Z19 Z14 Z17 Z21 Z9 X8".split(),
+        "Y5 Y6 Y7 X1 X2 X3 X4 X5 X6 X7 Y8 R1 R2 R3 R4 Z2 Z3 Z15 Z16 Z22 Z4 Z6 N2 N3 "
+        "N6 N4 Z18 N5 Z7 Z8 Z19 Z14 Z17 Z21 Z9 X8".split(),
         UX,
     ),
 }
