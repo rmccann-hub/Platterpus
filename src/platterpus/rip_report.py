@@ -1128,6 +1128,12 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `ctdb.submission` and `accuraterip_submission`, `read_chosen_by_a_database`
 #      and `read_choice_not_determined` (`read_choice.py`, KDD-55). A rip that had
 #      such a read was `eligible: true` until now.
+#      Also v61, unreleased (TASKS R457): `settings.drive_setup.speed_check`, whether
+#      this drive reads slower when asked, as drive setup measured it before the rip
+#      (`speed_answer.report_block`; null with no drive selected). `answer` is `obeys`,
+#      `ignores`, `not_determined`, `not_checked`, or `firmware_changed` where the
+#      answer is another firmware's; the ladder acts on the first two alone, and
+#      `read_speed.speed_lock_reason` says it where `ignores` kept it from asking.
 #      Also v61, unreleased (TASKS R468, KDD-55): `verified_read_chase.outcome` can
 #      be `skipped_repair_confirmed` (the track was not read again, because a CTDB
 #      repair puts it right and AccurateRip confirms the result), and the block can
@@ -1135,6 +1141,15 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      the seconds it took, and per track the checksum the repair leaves and
 #      AccurateRip's confidence in it. Absent where the rip did not ask. The repair
 #      itself is `ctdb.repair`, as before.
+#      Also v61, unreleased (TASKS R448): `verified_read_chase.outcome` can be
+#      `kept_rebuilt_track` (no read matched whole, and the file is the one mix of
+#      their seconds AccurateRip confirms), with `kept_attempt` the attempt after
+#      which the reads made it (0: the reads before the chase did); the block's
+#      `rebuild` says how many reads and mixes, where each disputed second came
+#      from, or why there is none; and a track's `record.kind` can be
+#      `rebuilt_from_reads`.
+#      Also v61, unreleased, an addition (TASKS R165): `ui_script.section_results`, a
+#      test run's results by section, each with the severity `docs/testing.md` fixed.
 REPORT_SCHEMA_VERSION: int = 61
 
 

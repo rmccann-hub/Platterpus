@@ -102,6 +102,62 @@ def test_the_helpers_never_hold_the_program_open() -> None:
     assert daemons == [True]
 
 
+def test_steps_beside_each_other_share_one_allowance_of_helpers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two steps at once: each its own thread, and the helpers between them.
+
+    With four files at once allowed there are three helpers in the program, so two
+    steps have at most five files in hand, where a set of helpers each made eight.
+    """
+    monkeypatch.setattr(at_once, "files_at_once", lambda: 4)
+    lock = threading.Lock()
+    running, most = 0, 0
+
+    def work(item: int) -> int:
+        nonlocal running, most
+        with lock:
+            running += 1
+            most = max(most, running)
+        threading.Event().wait(0.01)
+        with lock:
+            running -= 1
+        return item
+
+    answers: dict[int, list[int | None]] = {}
+    steps = [
+        threading.Thread(
+            target=lambda n=n: answers.update({n: run_at_once(work, range(30))})
+        )
+        for n in (1, 2)
+    ]
+    for step in steps:
+        step.start()
+    for step in steps:
+        step.join(30)
+    assert answers == {1: list(range(30)), 2: list(range(30))}
+    assert 2 < most <= 5
+
+
+def test_a_step_alone_has_every_helper_and_gives_every_turn_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Four files in hand together, twice over, and once more after a failure."""
+    monkeypatch.setattr(at_once, "files_at_once", lambda: 4)
+    for _ in range(2):
+        together = threading.Barrier(4, timeout=10)
+        assert len(run_at_once(lambda _item, b=together: b.wait(), range(8))) == 8
+
+        def fails(item: int) -> None:
+            raise OSError(f"file {item}")
+
+        with pytest.raises(OSError, match="file 0"):
+            run_at_once(fails, range(8))
+    assert threading.active_count() == 1 or not [
+        t for t in threading.enumerate() if t.name.startswith("platterpus-file")
+    ]
+
+
 @pytest.mark.parametrize(
     ("usable", "expected"), [(1, 1), (2, 1), (4, 3), (5, 4), (64, MOST_AT_ONCE)]
 )

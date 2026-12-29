@@ -176,7 +176,7 @@ the consensus (item 1).
 | Overread lead-in/out | No | No: the offset needs 2 frames past the edge, and they are filled with silence, not read (`Overread mode: fill with silence in lead-in/lead-out`) | ✅ same | closed: EAC also fills with silence when overread is off; tracks 1 and 14 match EAC and AccurateRip |
 | **Pre-gap markers in cue** (`INDEX 00`) | Yes: 9 in the cue (its log lists 10 pre-gaps, counting track 1's lead-in) | **Yes on the fork**: every pregap EAC finds, to the hundredth of a second | ✅ fork / ❌ stock 0.9.3 | closed on the fork (§Pregaps; the 2026-10-07 cue, `docs/handshake/artifactsround31/round31fullwholedisc.cue`) |
 | FLAC **file bytes** | flac.exe `-8` | libavcodec | ❌ differ | **No** (encoder-determined) — and unnecessary |
-| Tag **values** | EAC set | cyanrip set + colon-restore | ✅ matchable | minor work if needed |
+| Tag **values** | EAC set | cyanrip set, a colon in them included | ✅ matchable | minor work if needed |
 | Tag/file **byte layout** | EAC | FFmpeg | ❌ differ | **No** — unnecessary |
 | `.log` / `.cue` format | EAC | cyanrip, plus our EAC-layout log | ⚠️ partly | Log: our EAC-layout companion has a byte-identical TOC table (`tests/test_eac_layout_parity.py`). Cue: on the fork the FILE/TRACK/INDEX lines equal EAC's (2026-10-07); REM, tag and file-name lines differ |
 | Single-file disc image+cue | optional | **built since 2026-12-03** (R201; *unsupported* when this table was written) | ✅ | off by default, three cue styles |
@@ -1875,7 +1875,9 @@ first only because it is nearly done (the localiser exists) and it also fixes tr
    both match (and the CTDB track CRC where present), cap and record the number tried.
    **Shown to work on filed data, 2026-12-26** (TASKS R448, which reopens it): 12 reads of
    track 3, all wrong, make 16 mixes of their seconds, and exactly one has the confirmed
-   CRC, while a majority vote picks a wrong one. Not built.
+   CRC, while a majority vote picks a wrong one. **Built 2026-12-28 for 0.7.144**: the
+   verified-read chase asks for it after each read it cannot keep, on whole seconds and
+   not on votes, and v1 and v2 must both match. No rip on a drive has made one yet.
 3. **The drive's PureRead mode** (the owner, on Windows 11 on the same machine; TASKS
    R135), measured with `rig_scripts/drivemode.txt`: twelve rips of tracks 5 and 3,
    early and late in a session, run once per condition. **Not determined, and kept

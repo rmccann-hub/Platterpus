@@ -70,6 +70,7 @@ import logging
 from dataclasses import dataclass
 from typing import Final
 
+from platterpus import setup_runs
 from platterpus.build_info import self_invocation
 from platterpus.deps import fork_source
 from platterpus.deps.ripper_manifest import (
@@ -97,6 +98,10 @@ log = logging.getLogger(__name__)
 #: current" when the honest answer is "I could not tell" is the failure this project
 #: keeps naming — a check satisfied by finding nothing.
 OFFER_NOT_DETERMINED: Final[str] = "not_determined"
+
+#: The last paragraph of :func:`install_question` begins with this, and
+#: ``update_reply`` ends the question there where nothing is asked.
+TAKES: Final[str] = f"\n\nIt takes {setup_runs.HOW_LONG}."
 OFFER_UP_TO_DATE: Final[str] = "up_to_date"
 OFFER_AVAILABLE: Final[str] = "available"
 
@@ -277,7 +282,7 @@ def install_question(offer: object, *, needs_consent: bool) -> str:
     decided by :func:`evaluate_offer` and passed in, never re-derived here.
     ``offer`` is typed ``object`` because the window holds it that way.
     """
-    later = "\n\nIt takes a few minutes. More detail is under Show Details."
+    later = f"{TAKES} More detail is under Show Details."
     if needs_consent:
         return (
             "A ripper build that is still being tested is available. Until its "
@@ -440,8 +445,8 @@ def _mismatch_offer(
             "its rip report. The audio is unaffected and still bit-perfect if its own "
             "checks pass — what changes is whether the record can say the ripper "
             "was jointly verified.\n\n"
-            "Platterpus can install the expected build for you. It takes a few "
-            f"minutes and needs no commit typed in.{unsure}"
+            f"Platterpus can install the expected build for you. It takes "
+            f"{setup_runs.HOW_LONG} and needs no commit typed in.{unsure}"
         ),
     )
 
@@ -480,7 +485,7 @@ def _dirty_build_offer(channel: str, installed: str) -> RipperOffer:
     else:
         offer_line = (
             f"Platterpus can install {_expected_build_sentence()} from a clean "
-            "checkout. It takes a few minutes and needs no commit typed in."
+            f"checkout. It takes {setup_runs.HOW_LONG} and needs no commit typed in."
         )
     return RipperOffer(
         verdict=OFFER_MISMATCHED,
@@ -785,7 +790,7 @@ def evaluate_offer(
             f"\n\nThis is the build our record approves for Platterpus {our_version} "
             f"(handshake round {our_round}), so taking it is what makes your rips "
             "report their ripper as verified. Platterpus can install it for you — it "
-            "takes a few minutes and needs no commit typed in."
+            f"takes {setup_runs.HOW_LONG} and needs no commit typed in."
         )
     else:
         consequence = (

@@ -47,12 +47,15 @@ so a hard kill costs nothing and is the only thing that reliably returns the dri
 A child that *does* have state to flush — the rip itself — deliberately does not
 use this module; it uses `RipHandle`, which escalates properly on a worker thread.
 
-The one writer routed through here is the CTDB repair (:class:`KillableJob`,
-2026-11-05), and a hard kill is safe for it by construction: every ``flac`` and
-``metaflac`` that writes, writes only to a hidden candidate file beside the
-original (``ctdb/repair_commit.candidate_path``), which the repair deletes on
-any failure. The original is touched only by the commit, a link and a rename in
-Python, with no child process to kill.
+Three kinds of job routed through here do write, each a :class:`KillableJob`, and a hard kill
+is safe for each because none writes to a file anybody keeps. The CTDB repair
+(2026-11-05) writes to a hidden candidate beside the original
+(``ctdb/repair_commit.candidate_path``) and commits by a link and a rename in Python.
+The programs that make an album's copies after a rip (``after_rip_programs``, TASKS
+R522) write to a ``.transcode.tmp`` or ``.replaygain.tmp`` of their own, which their
+caller removes, or the next rip into that folder does. The uninstaller's commands
+(``deps/uninstall_runner.py``) are the tools' own removals and write no file of ours.
+``metaflac`` writing tags into a finished FLAC is let finish on purpose.
 """
 
 from __future__ import annotations
@@ -62,7 +65,8 @@ import os
 import signal
 import subprocess
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from platterpus.container_gate import FIRST_ENTRY
@@ -242,7 +246,12 @@ class KillableCommand:
         if proc.poll() is not None:
             return  # already exited; nothing to signal
         try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            group = os.getpgid(proc.pid)
+            if group == os.getpgrp():
+                # Not started in a session of its own (`watching`'s caller must): a
+                # signal to the group would end this program.
+                raise PermissionError("the child is in our own process group")
+            os.killpg(group, signal.SIGKILL)
         except (ProcessLookupError, PermissionError, OSError):
             # The group may be gone, or getpgid may race with exit. Falling back to
             # the single process is strictly better than giving up: it at least
@@ -260,6 +269,7 @@ class KillableCommand:
         stdin_devnull: bool = True,
         cwd: Path | None = None,
         on_line: Callable[[str], None] | None = None,
+        merge_stderr: bool = False,
     ) -> subprocess.CompletedProcess[str]:
         """Run `argv` to completion, capturing text output. Cancellable.
 
@@ -284,6 +294,9 @@ class KillableCommand:
         thread, for a caller that must know how far the child has got before it
         ends (:class:`~platterpus.live_read.LiveRead`). It must be quick and must not raise. The result
         is the same either way.
+
+        `merge_stderr` puts both of the child's streams in `stdout`, in the order it
+        wrote them, and leaves `stderr` None (``adapters/tool_run.py``).
         """
         # Claim a sequence number BEFORE spawning, so a cancel racing this call
         # can tell "the run that is starting" from "a run that starts later".
@@ -305,6 +318,7 @@ class KillableCommand:
                 stdin_devnull=stdin_devnull,
                 cwd=cwd,
                 on_line=on_line,
+                merge_stderr=merge_stderr,
             )
         finally:
             if first:
@@ -375,6 +389,24 @@ class KillableCommand:
             if self._live.get(seq) is proc:
                 del self._live[seq]
             return self._covered_locked(seq) and proc.returncode == -signal.SIGKILL
+
+    @contextmanager
+    def watching(self, proc: subprocess.Popen[bytes]) -> Iterator[None]:
+        """Let a cancel reach a child the caller started, while the block runs.
+
+        For a caller that reads its child's output as it comes and so cannot hand the
+        whole run over (``adapters/derived_verify.py``). It must have started the child
+        with ``start_new_session=True``. A cancel that is already in force kills it now.
+        """
+        with self._lock:
+            self._issued += 1
+            seq = self._issued
+        if self._register(proc, seq):
+            self._kill_group(proc)
+        try:
+            yield
+        finally:
+            self._deregister(proc, seq)
 
     def run_bytes(
         self, argv: list[str], *, stdin: bytes | None, timeout: float
@@ -459,6 +491,7 @@ class KillableCommand:
         stdin_devnull: bool,
         cwd: Path | None,
         on_line: Callable[[str], None] | None = None,
+        merge_stderr: bool = False,
     ) -> subprocess.CompletedProcess[str]:
         """Spawn run ``seq`` and wait for it; the body of :meth:`run`."""
         proc = subprocess.Popen(  # noqa: S603 — callers pass a resolved binary
@@ -466,7 +499,7 @@ class KillableCommand:
             cwd=cwd,
             stdin=subprocess.DEVNULL if stdin_devnull else None,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=subprocess.STDOUT if merge_stderr else subprocess.PIPE,
             text=True,
             encoding="utf-8",
             errors="replace",
@@ -594,6 +627,7 @@ class KillableJob(KillableCommand):
         stdin_devnull: bool = True,
         cwd: Path | None = None,
         on_line: Callable[[str], None] | None = None,
+        merge_stderr: bool = False,
     ) -> subprocess.CompletedProcess[str]:
         """:meth:`KillableCommand.run`, or a cancelled result once the job is cancelled."""
         if self._job_cancelled.is_set():
@@ -607,6 +641,7 @@ class KillableJob(KillableCommand):
             stdin_devnull=stdin_devnull,
             cwd=cwd,
             on_line=on_line,
+            merge_stderr=merge_stderr,
         )
 
     def run_bytes(

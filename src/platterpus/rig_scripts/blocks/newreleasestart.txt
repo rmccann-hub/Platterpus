@@ -1,0 +1,38 @@
+# =============================================================================
+# NEW RELEASE, SHORT TEST: what only a drive can show, before the long run
+# =============================================================================
+#
+#   How to run it:  Tools -> Run tests..., and choose New release, short test,
+#                   with any audio CD of 4 tracks or more in the drive that
+#                   MusicBrainz knows. Set the drive up once first (Settings ->
+#                   Set up drive...), so it has a read offset.
+#   What it costs:  Run tests works it out for your drive before you start:
+#                   about a quarter of an hour. Be there for the first five
+#                   minutes, to press the drive's own eject button once. After
+#                   that it runs alone. IT OPENS AND CLOSES THE TRAY BY ITSELF
+#                   once: leave room in front of it.
+#   Where it lives: joined from its blocks (uiscript/prebuilt.py, NEW_RELEASE).
+#
+# WHY IT EXISTS (TASKS R523; the owner, 2026-12-28: "when will we be ready to
+# update and test [again]? what test is best? can we improve it?"). The whole
+# Full acceptance run took 18 hours 40 minutes on 2026-12-26. A fault in what a
+# release has just changed should be found before that, in minutes. So this runs
+# the few things that no test without a drive can settle, and one ordinary rip:
+#   1. the eject button pressed while cyanrip searches (X8, Read-speed cap G3);
+#   2. a Force stop in the third track: are the first two still whole? (TASKS
+#      R513: until cyanrip .42 every file of such a rip could be empty);
+#   3. an ordinary rip straight after it, with every check;
+#   4. whether the drive reads slower when asked (TASKS R457).
+#
+# WHAT IS A FAIL, DECLARED BEFORE ANY RUN: the setup refusals; X8's two, as its
+# own section says; a Force stop that does not end the rip, or a finished track
+# lost on a build that promises to keep it; and part 3, graded as any rip is.
+# The drive's speed is a measurement: INFO, never red.
+#
+# IT IS NOT THE FULL ACCEPTANCE RUN, and counts toward no version.
+log =============================================================
+log NEW RELEASE, SHORT TEST - what only a drive can show
+log first, stay: it asks you to press the drive's eject button, once
+log then it runs alone, and opens and closes the tray by itself once
+log =============================================================
+

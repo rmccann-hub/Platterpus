@@ -34,6 +34,7 @@ or an odd file is reported as a result, never an exception into the GUI.
 
 from __future__ import annotations
 
+import enum
 import hashlib
 import logging
 import subprocess
@@ -43,6 +44,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from platterpus import after_rip_programs
+from platterpus.adapters.at_once import run_at_once
 from platterpus.adapters.transcode import LOSSLESS_FORMATS
 from platterpus.tool_paths import resolve_tool
 
@@ -75,6 +78,14 @@ class _Digest(Protocol):
 # Decode a file to a PCM digest, or None if it couldn't be decoded. Injectable
 # so tests never invoke a real ffmpeg.
 PcmHasher = Callable[[Path], "str | None"]
+
+
+class _Proof(enum.Enum):
+    """What came of one derived file."""
+
+    HELD = enum.auto()
+    FAILED = enum.auto()  # it, or its master, could not be decoded
+    DIFFERS = enum.auto()  # lossless, and not the master's audio
 
 
 @dataclass(frozen=True)
@@ -167,12 +178,16 @@ def _default_hasher(
         "-",  # write the raw PCM to stdout
     ]
     digest = digest if digest is not None else hashlib.sha256()
+    job = after_rip_programs.job()
+    if job.cancelled:
+        return None  # the window is closing: no more is started (TASKS R522)
     try:
         proc = subprocess.Popen(  # noqa: S603 — a list argv built here: the decoder and our own file path, no shell
             argv,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             stdin=subprocess.DEVNULL,
+            start_new_session=True,  # `job.watching` signals its whole group
         )
     except (FileNotFoundError, OSError) as exc:
         log.warning("derived-verify: could not launch %s: %s", binary, exc)
@@ -196,14 +211,15 @@ def _default_hasher(
     watchdog = threading.Timer(_DECODE_TIMEOUT_S, _on_deadline)
     watchdog.start()
     try:
-        while True:
-            chunk = proc.stdout.read(_PCM_CHUNK)
-            if not chunk:
-                break
-            digest.update(chunk)
-        # The read loop has ended (real EOF, or the watchdog closed the pipe), so
-        # the process is exiting; this wait just reaps it and shouldn't linger.
-        rc = proc.wait(timeout=_DECODE_TIMEOUT_S)
+        with job.watching(proc):
+            while True:
+                chunk = proc.stdout.read(_PCM_CHUNK)
+                if not chunk:
+                    break
+                digest.update(chunk)
+            # The read loop has ended (real EOF, or the watchdog closed the pipe), so
+            # the process is exiting; this wait just reaps it and shouldn't linger.
+            rc = proc.wait(timeout=_DECODE_TIMEOUT_S)
     except subprocess.TimeoutExpired:
         log.warning("derived-verify: decode timed out on %s", path)
         _kill_and_reap(proc)
@@ -221,6 +237,9 @@ def _default_hasher(
         # partial digest.
         log.warning("derived-verify: decode exceeded deadline on %s", path)
         _kill_and_reap(proc)
+        return None
+    if rc != 0 and job.cancelled:
+        log.info("derived-verify: %s was not read to the end: we are closing", path)
         return None
     if rc != 0:
         # Don't swallow the failure silently. (stderr is left at DEVNULL rather
@@ -268,6 +287,7 @@ def verify_derived_files(
     Lossless formats (WAV/WavPack) require the derived PCM to equal the master's
     (proof of bit-identity); MP3 only requires the derived file to decode
     cleanly (proof of decodability, since a lossy file can't match the master).
+    A few pairs at a time, so ``hasher`` is called from several threads.
     Never raises — a decode that can't run marks the file, never throws.
     """
     lossless = fmt in _LOSSLESS_FORMATS
@@ -281,37 +301,34 @@ def verify_derived_files(
             error=f"no {fmt} files found to verify",
         )
 
-    failures: list[Path] = []
-    mismatches: list[Path] = []
-    checked = 0
-    for derived, master in pairs:
+    def hashed(path: Path) -> str | None:
         try:
-            derived_hash = hash_fn(derived)
+            return hash_fn(path)
         except Exception:  # noqa: BLE001 — a verifier must never crash the GUI
-            log.exception("derived-verify: hashing %s crashed", derived)
-            derived_hash = None
-        if derived_hash is None:
-            # Couldn't decode the derived file at all → failed verification.
-            failures.append(derived)
-            continue
+            log.exception("derived-verify: hashing %s crashed", path)
+            return None
+
+    def check(pair: tuple[Path, Path]) -> _Proof:
+        derived, master = pair
+        made = hashed(derived)
+        if made is None:
+            return _Proof.FAILED  # the derived file does not decode at all
         if not lossless:
             # MP3 (lossy): a clean full decode is all we can honestly assert.
-            checked += 1
-            continue
+            return _Proof.HELD
         # Lossless: prove bit-identity against the master's PCM.
-        try:
-            master_hash = hash_fn(master)
-        except Exception:  # noqa: BLE001 — never crash the GUI
-            log.exception("derived-verify: hashing master %s crashed", master)
-            master_hash = None
-        if master_hash is None:
-            # Can't compare if the master won't decode — report as a failure to
-            # verify (not a mismatch: we don't know the derived is wrong).
-            failures.append(derived)
-            continue
-        checked += 1
-        if derived_hash != master_hash:
-            mismatches.append(derived)
+        original = hashed(master)
+        if original is None:
+            # Can't compare if the master won't decode: a failure to verify, not a
+            # mismatch, because we don't know that the derived file is wrong.
+            return _Proof.FAILED
+        return _Proof.HELD if made == original else _Proof.DIFFERS
+
+    # A few at a time (TASKS R512), the answers in the files' order.
+    proofs = list(zip(pairs, run_at_once(check, pairs), strict=True))
+    failures = [pair[0] for pair, proof in proofs if proof is _Proof.FAILED]
+    mismatches = [pair[0] for pair, proof in proofs if proof is _Proof.DIFFERS]
+    checked = len(pairs) - len(failures)
     return DerivedVerifyResult(
         fmt=fmt,
         lossless=lossless,

@@ -778,6 +778,7 @@ class MainWindow(
         # newer rip abandon a superseded move. See main_window_rip.
         self._pending_library_move: tuple[Path, Path, int] | None = None
         self._library_move_thread: threading.Thread | None = None
+        self._library_move_stop: threading.Event = threading.Event()  # set at close
         # Post-rip steps whose answer has not landed yet, counted by step.
         self._post_rip_landing: dict[str, int] = {}
         self._library_move_timer: QTimer = QTimer(self)
@@ -1257,7 +1258,7 @@ class MainWindow(
         # A cover asked for again: ended, and what it did recorded, before the
         # flush below for the same reason (TASKS R427).
         self._stop_cover_again(deadline)
-        self._tell_files_cut_short()  # its copies, if they were being made
+        self._tell_files_cut_short(deadline)  # its copies, if they were being made
         # Now it is safe to disarm: the reader has been dealt with synchronously
         # above, so the timer has nothing left to rescue and must not fire into a
         # torn-down window.

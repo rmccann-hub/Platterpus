@@ -147,12 +147,19 @@ def test_two_disks_are_a_copy_and_a_delete(
 ) -> None:
     old, new = _old_folder(tmp_path), tmp_path / "logs"
 
-    def across_disks(_source: object, _target: object) -> None:
-        raise OSError(errno.EXDEV, "Invalid cross-device link")
+    held = {path.name: path.read_bytes() for path in old.iterdir()}
+    rename = os.rename
+
+    def across_disks(source: Path, target: Path) -> None:
+        # Only between the two: on the new disk a rename works, as it does on a real one.
+        if Path(source).is_relative_to(old):
+            raise OSError(errno.EXDEV, "Invalid cross-device link")
+        rename(source, target)
 
     monkeypatch.setattr(os, "rename", across_disks)
     done = old_places.bring_old_logs(old, new, tmp_path / "note.txt")
     assert done.moved == 3 and not old.exists()
+    assert {path.name: path.read_bytes() for path in new.iterdir()} == held
 
 
 def test_a_move_that_fails_is_said_and_never_raised(
@@ -166,7 +173,7 @@ def test_a_move_that_fails_is_said_and_never_raised(
     monkeypatch.setattr(os, "rename", refused)
     done = old_places.bring_old_logs(old, tmp_path / "logs", tmp_path / "note.txt")
     assert done.moved == 0 and len(done.left) == 3
-    assert "Permission denied" in done.line(old, tmp_path / "logs")
+    assert "is not allowed to write there" in done.line(old, tmp_path / "logs")
     assert (old / "log.txt").exists()
 
 

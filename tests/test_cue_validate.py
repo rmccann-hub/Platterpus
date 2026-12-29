@@ -534,12 +534,11 @@ def test_the_finding_levels_are_identical_to_the_auditors() -> None:
     assert len({m for m, _ in pairs}) == 3, "the three levels must be distinct"
 
 
-def test_the_colon_substitute_is_the_one_the_backend_actually_sends() -> None:
-    """If these ever diverge, the check silently stops finding the artefact it
-    exists for — the failure mode that looks exactly like success."""
-    from platterpus.adapters.cyanrip_backend import _COLON_SUBSTITUTE
-
-    assert COLON_SUBSTITUTE == _COLON_SUBSTITUTE == "∶"
+def test_the_colon_substitute_is_the_character_old_rips_carry() -> None:
+    """If this ever changes, the check silently stops finding the artefact it
+    exists for — the failure mode that looks exactly like success. U+2236 is what
+    we sent for ``:`` until 2026-08-06, so it is a fact about files on disk now."""
+    assert COLON_SUBSTITUTE == "\u2236"
 
 
 def test_every_track_of_a_real_disc_is_named_never_elided() -> None:

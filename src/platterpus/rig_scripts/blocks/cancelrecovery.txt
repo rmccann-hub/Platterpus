@@ -7,7 +7,7 @@
 # collision would add a dialog that has nothing to do with what is being tested.
 #
 # The `rig-check` after it is taken HERE and not later, because `rig-check` reads
-# the NEWEST rip and section J is about to make a newer one. `parser/interrupted`
+# the LAST rip made here and section J is about to make another. `parser/interrupted`
 # reports cyanrip's own `Interrupted at:` line — the field the fork added at our
 # round-12 ask, which we parsed for a round and never put in an artifact anyone
 # sends. It is an INFO row, not a pass/fail: a cancel that lands between tracks

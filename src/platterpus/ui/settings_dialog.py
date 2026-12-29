@@ -510,8 +510,8 @@ class SettingsDialog(CenteredDialog):
         form.addRow("Playlist:", self._m3u_playlist_check)
 
         # --- EAC bit-perfect parity gaps (KDD-13) ---
-        # Cover art: "" = don't fetch. With cyanrip the GUI fetches the front
-        # cover from the Cover Art Archive after the rip and embeds it.
+        # Cover art: "" = don't fetch. The GUI fetches the front cover from the
+        # Cover Art Archive while the disc is read, and embeds it after the rip.
         self._cover_art_combo: QComboBox = QComboBox(self)
         for label, value in (
             ("Don't fetch — no cover art at all", ""),

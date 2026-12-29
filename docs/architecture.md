@@ -458,6 +458,7 @@ Worker mechanics, all demonstrated in `workers/`:
 - **`worker.finished → thread.quit` is a QUEUED connection to the GUI thread.** Once `app.exec()` has returned it is never delivered, so a worker that finished *cleanly* still leaves its thread spinning. Never rely on it as the only stop mechanism.
 - **Shutdown order is: `cancel()` every worker, THEN `quit()`, THEN wait.**
 - **Bound the whole shutdown, not each worker.** A per-worker timeout long enough to cover a cold container exec (measured at 3.45 s) multiplies by the number of workers — six of them at 10 s each is a 60-second frozen window. Share one `ShutdownDeadline`; workers that run out of budget are abandoned, which is safe once exit bypasses teardown. Never hand `QThread.wait()` a negative number: Qt reads it as *wait forever*.
+- **Work that runs on a plain thread after a rip needs its programs ended too** (TASKS R522). The process takes its daemon threads with it, and not the `ffmpeg` one of them started: it worked on for a minute and left a half-made file beside the music. Every such program runs under the one job in `after_rip_programs.py`; the close ends that job (`MainWindow._end_after_rip_programs`) and gives the thread a moment to remove what was half written. `tests/test_ripper_spawn_sites_are_enumerated.py` lists every module that may start a program, by either of the two ways of starting one.
 - **Only the GUI thread touches widgets.** Workers communicate via signals.
 - **Every `QThread` slot the window declares must be stopped in `closeEvent`.** `tests/test_harness_fidelity.py` enforces this, and enforces that the *test harness* never cleans up a thread production leaves running — a fixture that tidies up for the product hides the bug (it hid one for five releases).
 - **That applies to EVERY class that creates a thread, not just the window** — and it is swept, not trusted: `tests/test_qthread_ownership.py` derives every `self.x = QThread(...)` owner from the source, resolves responsibility through the MRO (a mixin's thread is the concrete class's job), and requires the stop to be *reachable* from a teardown hook. It also forces a flag-only `cancel()` to be justified in an allowlist, and ratchets the workers that have no `cancel()` at all — **five when the rule was written (2026-07-29), three today** — and that list may shrink, never grow. Read the live count from `tests/test_qthread_ownership.py::_WORKERS_WITHOUT_CANCEL` rather than this sentence; a number written here decays one fix later. The rule existed and was enforced for one class out of nine; the dialog with no teardown at all was found by a person reading code (see `docs/testing.md` §5.o — enforce a rule across the codebase, not at the place it was learned).
@@ -617,6 +618,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Pure helpers (string-safety, fidelity verdict) | `main_window_helpers.py` |
 | Self-update (check / download / install / restart) | `main_window_update.py` (`UpdateMixin`) |
 | Rip lifecycle, force-stop, eject, cover art | `main_window_rip.py` (`RipMixin`) |
+| Asking for a rip's pictures while its disc is read, and letting go of them when the rip is cancelled or fails (TASKS R512; the asking is `adapters/cover_ahead.py`). `CoverAgainMixin` builds on it, so the class list has no line for it | `main_window_cover_ahead.py` (`CoverAheadMixin`) |
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
 | Drive setup / offset / access diagnosis; the bounded retry of a failed disc read (policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
 | Reading the disc without a click: the media poll. The question to the drive is asked on a daemon thread, because its open and its ioctl can wait inside Linux with no time limit (`tray_reading.py`, TASKS R428), and every condition is read again where the answer lands | `main_window_tray_poll.py` (`TrayPollMixin`) |
@@ -637,6 +639,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
 | A repair the rip counted on (TASKS R468: the check during the rip is `workers/repair_first_check.py`, asked by `workers/chase_passes.py`): asking before a new rip costs it, and saying once that it was not made (R476, R477). `CtdbRepairMixin` builds on it | `main_window_promised_repair.py` (`PromisedRepairMixin`) |
+| Whether the selected drive reads slower when asked: measured once by *Set up drive*, saved in its profile with its firmware, shown in *Disc details* and in the drive report, and given to each rip and its report (TASKS R457). `DriveMixin` builds on it | `main_window_drive_speed.py` (`DriveSpeedMixin`) |
 | Which drive is selected, by who it is and not only its path, and whether it is still the one a window is about (TASKS R499). `DriveMixin` builds on it | `main_window_selected_drive.py` (`SelectedDriveMixin`) |
 | What closing the window would stop (TASKS R489, R495 to R497, R500 to R502, R505), and the one way the three questions that end in a close ask it. Under `CtdbRepairMixin`, over `PromisedRepairMixin` | `main_window_closing.py` (`ClosingMixin`) |
 | Start's door (TASKS R487): one Start at a time, the *Rip on insert* countdown ended by it, and a last look at the rip, the drive and the disc after Start's last question. `RipMixin` builds on it | `main_window_one_start.py` (`OneStartMixin`) |
@@ -1607,7 +1610,9 @@ run sat 3m29s on a *Dependency check complete* box raised by the script's own
 `open dependencies`, whose `cancel` had closed a release picker instead. So every
 scripted run carries two guarantees that do not depend on the caller: a dialog of
 the app's left unanswered for 90 s is closed with **Cancel** and recorded as a
-**FAIL** naming it (`uiscript/unanswered_dialog_guard.py`; Cancel because it is
+**FAIL** naming it (`uiscript/unanswered_dialog_guard.py`, which looks from the
+run's tick and from a timer of its own: a box that a step opens with `exec()` holds
+the tick, and Qt does not fire a timer again while its slot runs, TASKS R338; Cancel because it is
 the answer that changes nothing, FAIL because a silent click would hide the
 defect; a question the app asked in answer to a request from outside the run,
 such as a person closing the window, carries `message_boxes.IN_ANSWER_TO_PROPERTY`
@@ -1655,7 +1660,10 @@ Two corollaries, both cheap:
   scheduled.** A delay long enough to be useful is long enough for the world to
   change — the automatic check stands down if a rip started in the meantime,
   because the user came to rip a disc and the install it offers would replace the
-  binary doing the ripping.
+  binary doing the ripping. **Stand down is not the same as skip** (TASKS R336,
+  2026-12-28): the check now waits (`hold_until_free`) and runs once the rip has
+  ended. Skipped, it was not asked again before the next launch, so a person who
+  always starts a rip at once was never told that the wrong build is installed.
 
   **This paragraph was written before the code did it, which is the whole lesson.**
   The three conditions were checked in `_maybe_check_ripper_updates` — the *arming*
@@ -1993,7 +2001,8 @@ shared verdict, and the CTDB result. `_on_rip_finished` writes it first
 (AccurateRip); then each async post-rip check (CTDB, FLAC-verify, transcode,
 derived-verify, checksums) re-writes it with its result as it
 finishes — the re-writes coalesce onto a debounce timer
-(`_schedule_rip_report_write`), and each write passes *all* accumulated results
+(`_schedule_rip_report_write`), written at once when the last of them has landed
+(`_on_post_rip_step_landed`), and each write passes *all* accumulated results
 so a coalesced write is never lossy. QA / re-verification / repair tooling
 consume the JSON; humans read the log.
 
@@ -2128,6 +2137,13 @@ under the time the checks after it wait for the post-rip thread
 (`_SETTLE_TIMEOUT_S`): once that is up they read the FLACs whatever is being
 written to them. Record how often you asked.
 
+If the answer is known to be wanted when the rip begins, ask then, not after it
+(TASKS R512, `adapters/cover_ahead.py`): the reading takes minutes in which nothing
+else needs the connection, and everything after a rip waits for this step. Move only
+the asking. The step after the rip stays the one that decides, writes and reports, and
+asks for whatever has no answer; what was asked for is dropped, not awaited, when the
+rip is cancelled or fails or the window closes.
+
 ### Add a menu action
 - **One home, in KDE's menu order** (TASKS R348, the owner's layout of
   2026-12-12): *File* (the files Platterpus made, Quit), *Rip* (the disc in
@@ -2155,6 +2171,22 @@ written to them. Record how often you asked.
   letters of every menu, submenu and album menu, and
   `tests/test_accessibility_standards.py` the shortcuts of the same set — one
   walk, `tests/conftest.py::window_menus`, so the two agree on what exists.
+
+### Show a date or a time
+(TASKS R514.) First ask who reads it.
+
+- **A person, in a window:** `ui/local_time.py` (`day`, `clock`, `day_and_clock`), which
+  writes it the way their own system does, *Fri Jan 8, 2027* and *2:05 PM* on a US one.
+  It gives `""` for a moment it cannot read, so say in your own words what is not known.
+  A Qt-free module that words the sentence takes the writer as an argument
+  (`install_health.drive_setup_line(facts, day)`), and its default is the record's form.
+- **A machine, or a person comparing two records:** UTC, year first, written where the
+  record is written. That is every log, report, JSON file, file name and handshake lap,
+  and a window that shows a record word for word (the diagnostics, the drive report, an
+  old rip's findings), because what is read there is compared with the file.
+
+`tests/test_local_time.py` lists the windows that use the helper and the places in `ui/`
+that write a record's time, so a new one of either is a decision somebody makes.
 
 ### Add a picture
 (TASKS R314 to R316, the owner's word of 2026-12-09: *"use them if needed. not
@@ -2188,7 +2220,10 @@ by our own code**, never drawn by hand and never with a new dependency
   order both.
 - **Colours are roles, never hex** (`colour_tokens.PICTURE_ROLES`, a light and a
   dark value each, measured by `tests/test_svg_pictures.py`), and status is never
-  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it.
+  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it. The values are the owner's
+  one look for all their public projects (TASKS R514; its name and release are
+  beside them), and `test_the_pictures_use_the_owners_one_look` holds the two
+  together. The fonts are ours, chosen for what Qt draws and a Linux desktop has.
 - **Both themes in one file, and why the app swaps them.** A picture carries
   `STYLE_AUTO`: the light values, and the dark ones under
   `prefers-color-scheme`, which a browser (GitHub) reads. Qt's SVG renderer
@@ -2282,9 +2317,14 @@ several gotchas found the hard way:
 - The bundled manylinux CPython has **no CA certificates**, so HTTPS
   (MusicBrainz) fails until `entrypoint.sh` points `SSL_CERT_FILE` /
   `SSL_CERT_DIR` at the host bundle.
-- FUSE-less hosts (CI) need `APPIMAGE_EXTRACT_AND_RUN=1`; rate-limited
-  base-image downloads need an authenticated `GITHUB_TOKEN` or a pre-staged
-  base image.
+- FUSE-less hosts (CI) need `APPIMAGE_EXTRACT_AND_RUN=1`.
+- `python-appimage` finds its CPython base image by asking GitHub **without signing
+  in**, never reads `GITHUB_TOKEN`, and runs what it downloads unchecked. So
+  `build/base_image.py` fetches it instead: signed in when `GITHUB_TOKEN` is set, and
+  checked against the sha256 GitHub publishes (TASKS R91; the limit for callers who are
+  not signed in failed `main`'s build on 2026-12-28). It takes the newest patch of our
+  pinned minor and is not held to one file, because upstream replaces the file with
+  each patch. `PLATTERPUS_BASE_IMAGE` names one you downloaded yourself.
 - **Every install the build and the publishing jobs do is a hashed lock**
   (2026-10-27, the review's follow-up to items 2.1 and 2.3).
   `build/lock-requirements.sh` resolves pyproject's (and `requirements.txt`'s)

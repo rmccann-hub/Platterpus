@@ -1007,5 +1007,5 @@ def test_the_start_of_every_run_is_logged(
         assert process_until(lambda: dialog._thread is None, timeout=5.0)
     started = [r.getMessage() for r in caplog.records if "starting" in r.getMessage()]
     assert started == [
-        "drive setup on /dev/sr0: starting (cache check no, offset search yes, pressed)"
+        "drive setup on /dev/sr0: starting (cache check no, offset search yes, speed check no, pressed)"
     ]

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import os
 import shlex
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -317,7 +317,10 @@ def check_drive_facts(facts: DriveSetupFacts | None) -> list[Finding]:
     return found
 
 
-def drive_setup_line(facts: DriveSetupFacts | None) -> str:
+def drive_setup_line(
+    facts: DriveSetupFacts | None,
+    day: Callable[[str], str] = lambda stamp: stamp[:10],
+) -> str:
     """About's Setup line: is there anything for drive setup to do?
 
     **Why (the owner, 2026-11-25, after reinstalling):** *"let users know if the
@@ -326,7 +329,7 @@ def drive_setup_line(facts: DriveSetupFacts | None) -> str:
     owner's rule of 2026-11-12), so on the same drive and firmware there is
     nothing to redo; the line says so, checked against the drive connected now.
     The button stays for anyone who wants to run it anyway. Marked ✓, ⚠ or ⓘ,
-    never colour alone.
+    never colour alone. ``day`` writes a date; About's is ``ui/local_time.py``'s.
     """
     if facts is None:
         return "ⓘ Drive setup: no drive is selected, so there is nothing to check."
@@ -338,13 +341,9 @@ def drive_setup_line(facts: DriveSetupFacts | None) -> str:
     failed = [f.text for f in found if f.ok is False]
     if not failed:
         firmware = f", firmware {facts.firmware_now}" if facts.firmware_now else ""
-        when = facts.offset_saved_at[:10]
+        when, review = day(facts.offset_saved_at), day(facts.last_review_at)
         on = f" on {when}" if when else ""
-        reviewed = (
-            f" Its last drive review ran on {facts.last_review_at[:10]}."
-            if facts.last_review_at
-            else ""
-        )
+        reviewed = f" Its last drive review ran on {review}." if review else ""
         return (
             f"✓ Drive setup was done for {facts.label}{firmware}{on}. This is the "
             f"same drive and firmware, so there is nothing to redo.{reviewed}"

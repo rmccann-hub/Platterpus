@@ -185,6 +185,10 @@ class UpdateMixin(MainWindowShared):
     # Replaced whole, never mutated, so the shared class default stays empty.
     _updates_reply_actions: dict[QAbstractButton, str] = {}
 
+    if TYPE_CHECKING:
+
+        def _note_newest_release(self, info: object) -> None: ...  # RunTestsMixin
+
     def _offer_ripper_rebuild(self, rip_log: object) -> None:
         """After a rip: offer to rebuild an approved cyanrip built without the
         release option (`handshake_approval.rebuild_offer`). Once per launch, a
@@ -233,19 +237,27 @@ class UpdateMixin(MainWindowShared):
         if self._updates_check is not None:  # a check is already running
             return
         self._updates_check = PendingChecks()
-        if self._update_thread is None:
-            from platterpus.workers import start_worker_thread
-            from platterpus.workers.update_worker import UpdateCheckWorker
-
-            # The channel is read HERE, on the GUI thread, and handed to the
-            # worker as a plain string: the worker must not touch the config.
-            self._update_worker = UpdateCheckWorker(channel=self._update_channel())
-            self._update_thread = QThread(self)
-            self._update_worker.finished.connect(self._on_update_result)
-            start_worker_thread(
-                self._update_worker, self._update_thread, self._update_worker.run
-            )
+        self._start_app_update_check()
         self._on_check_ripper_updates()
+
+    def _start_app_update_check(self) -> None:
+        """Ask GitHub, on a worker thread, for our newest release; once at a time.
+
+        Asked by *Check for updates…* and by the Run tests screen (TASKS R165).
+        """
+        if self._update_thread is not None:  # already being asked
+            return
+        from platterpus.workers import start_worker_thread
+        from platterpus.workers.update_worker import UpdateCheckWorker
+
+        # The channel is read HERE, on the GUI thread, and handed to the
+        # worker as a plain string: the worker must not touch the config.
+        self._update_worker = UpdateCheckWorker(channel=self._update_channel())
+        self._update_thread = QThread(self)
+        self._update_worker.finished.connect(self._on_update_result)
+        start_worker_thread(
+            self._update_worker, self._update_thread, self._update_worker.run
+        )
 
     # --- The RIPPER's updates, which are a different question ----------------
     #
@@ -335,14 +347,12 @@ class UpdateMixin(MainWindowShared):
 
         It is silent when there is nothing to do, and it never blocks the window.
 
-        **It does not run during a rip.** A rip can start within the delay — the
-        user came to rip a disc — and the one-click offer ends in a modal. Popping
-        one over a running rip would steal focus from a progress view somebody is
-        watching, and the install it offers replaces the very binary doing the
-        ripping. Skipping is free: the check runs at the next launch, or from the
-        Help menu whenever they want it.
+        **During a rip it waits, and runs once the rip has ended**: the offer's install
+        replaces the very binary doing the ripping. Until 2026-12-28 it was skipped
+        there until the next launch (TASKS R336), so a user who always starts a rip at
+        once was never told that the wrong build is installed.
 
-        **Nor when the window is not on screen.** The timer was armed at launch and
+        **It does not run when the window is not on screen.** The timer was armed at launch and
         fires seconds later; by then the window may have been closed, or never shown.
         An offer's whole premise is somebody looking at the app, so `isVisible()` is
         the third of the three conditions this check is subject to — *a person is
@@ -355,12 +365,23 @@ class UpdateMixin(MainWindowShared):
         # **A dialog or another window in use does not skip it (TASKS R96).**
         # Its answer, if it has one to offer, waits for the main window
         # (`_hold_automatic_ripper_offer`); so only the reasons that make the
-        # check itself wrong skip it: nobody is there, or a rip is running.
-        blocker = self._no_one_to_ask() or self._rip_blocker()
-        if blocker:
-            log.info("skipping the automatic cyanrip check — %s", blocker)
+        # check itself wrong stop it: nobody is there (skip), a rip is running (wait).
+        absent = self._no_one_to_ask()
+        if absent:
+            log.info("skipping the automatic cyanrip check — %s", absent)
             return
-        self._on_check_ripper_updates(automatic=True)
+        if not self._rip_blocker():
+            self._on_check_ripper_updates(automatic=True)
+            return
+        from platterpus.ui.hold_for_user import hold_until_free
+
+        hold_until_free(
+            self,
+            lambda: self._on_check_ripper_updates(automatic=True),
+            still_wanted=lambda: not self._no_one_to_ask(),
+            what="automatic cyanrip check",
+            also_busy=self._rip_blocker,
+        )
 
     def _interruption_blocker(self) -> str:
         """Why we must **not** raise a dialog *right now*, or ``""`` if we may.
@@ -935,12 +956,13 @@ class UpdateMixin(MainWindowShared):
 
     def _on_update_result(self, info: object) -> None:
         """The app check's answer (``None`` when GitHub could not be reached):
-        kept for the one reply Check for updates gives (TASKS R262)."""
+        kept for the one reply Check for updates gives (TASKS R262), and told to
+        the Run tests screen, which may be the one that asked (TASKS R165)."""
         self._update_worker = None
         self._update_thread = None
+        self._note_newest_release(info)
         pending = self._updates_check
         if pending is None:
-            log.info("app update check answered with nobody waiting; dropped")
             return
         pending.app = info
         pending.app_landed = True

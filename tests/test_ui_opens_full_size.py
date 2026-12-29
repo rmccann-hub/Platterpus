@@ -335,8 +335,19 @@ def test_run_tests_shows_every_pre_built_row_whole_with_no_sideways_scroll(
 ) -> None:
     """Gap G11 (TASKS R284): the Full acceptance and Damaged disc rows were cut
     off behind a sideways scroll (852 px of text in a 716 px list). Every row now
-    wraps at the list's width, and the list is as tall as its rows."""
+    wraps at the list's width, and the list is as tall as its rows. Since TASKS
+    R523 the window opens wide enough for one line each, so it is asked at the
+    width it opens at and again made narrow, where the long rows must wrap."""
     dialog = _run_tests_on(QSize(1920, 1100), shown, tmp_path)
+    assert _rows_wrapped_and_whole(dialog) == 0, "a row wraps at the opening width"
+    dialog.resize(600, dialog.height())
+    QApplication.processEvents()
+    # The premise: some rows are wider than the list now, so they really wrapped.
+    assert _rows_wrapped_and_whole(dialog) >= 1, "nothing wrapped: nothing measured"
+
+
+def _rows_wrapped_and_whole(dialog: RunTestsDialog) -> int:
+    """How many rows are wider than the list; every row must be shown whole."""
     rows = dialog._prebuilt_list
     viewport = rows.viewport().rect()
     assert rows.count() >= 10, "floor: the pre-built tests were listed"
@@ -351,8 +362,7 @@ def test_run_tests_shows_every_pre_built_row_whole_with_no_sideways_scroll(
         one_line = rows.fontMetrics().horizontalAdvance(item.text())
         wrapped += one_line > viewport.width()
     assert not cut, "rows not shown whole:\n" + "\n".join(cut)
-    # The premise: some rows are wider than the list, so they really wrapped.
-    assert wrapped >= 1, "no row needed wrapping, so this measured nothing"
+    return wrapped
 
 
 def test_run_tests_gives_a_shorter_tabs_space_to_the_description_not_the_page(

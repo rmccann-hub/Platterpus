@@ -205,6 +205,7 @@ _ONE_LINE: Final[str] = "one line its own pattern matched, under a third of the 
 #: A two-way list, like :data:`_ALLOWED`: a new cut fails until it is judged here (or
 #: keeps the end as well), and an entry whose cut has gone fails too.
 _JUDGED: Final[dict[tuple[str, str, str], str]] = {
+    ("rebuilt_track.py", "seconds_text", "seconds[:_NAMED]"): _LIST,
     ("adapters/accuraterip_offsets.py", "_load_user_csv", "line[:120]"): _COUNTED,
     ("adapters/ctdb_submit.py", "parse_submit_answer", "raw[:_MAX_ANSWER_BYTES]"): (
         "the bound on how much of an answer is read at all; what is shown of it keeps "
@@ -341,10 +342,12 @@ _JUDGED: Final[dict[tuple[str, str, str], str]] = {
         "fragment.strip()[:80]",
     ): _FIELD,
     ("uiscript/pregap_grading.py", "_short", "disc_id[:_DISC_ID_SHOWN]"): _FIELD,
+    ("uiscript/read_paths.py", "find_file", "matches[:_NAMES_SHOWN]"): _LIST,
     ("uiscript/script.py", "parse", "lines[:MAX_LINES]"): _LIST,
     ("uiscript/script.py", "parse", "raw[:120]"): (
         "a line of the person's own script, whose line number is beside it"
     ),
+    ("uiscript/section_results.py", "_lines_text", "numbers[:_MOST_LINES]"): _LIST,
     (
         "uiscript/unanswered_dialog_guard.py",
         "_in_answer_to",

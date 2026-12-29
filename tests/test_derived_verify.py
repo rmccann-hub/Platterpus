@@ -7,11 +7,14 @@ decode-clean) deterministically and prove the never-raises contract.
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from platterpus.adapters import at_once
 from platterpus.adapters.derived_verify import (
     DerivedVerifyResult,
     _default_hasher,
@@ -26,6 +29,42 @@ def _hasher_from(mapping: dict[Path, str | None]):
         return mapping.get(path)
 
     return hasher
+
+
+@pytest.mark.parametrize("fmt", ["wavpack", "mp3"])
+def test_several_at_once_give_the_one_at_a_time_answer(
+    monkeypatch: pytest.MonkeyPatch, fmt: str
+) -> None:
+    """Every outcome in one set, and the first pair ending last (TASKS R512)."""
+    pairs = [(Path(f"{n}.copy"), Path(f"{n}.flac")) for n in range(1, 9)]
+    digests: dict[Path, str | None] = {
+        path: pair[0].stem for pair in pairs for path in pair
+    }
+    digests[Path("1.copy")] = "other audio"
+    digests[Path("3.copy")] = None  # this copy does not decode
+    digests[Path("5.flac")] = None  # this master does not
+    digests[Path("7.copy")] = "other audio"
+    answers: list[DerivedVerifyResult] = []
+    for at_a_time in (1, 4):
+        monkeypatch.setattr(at_once, "files_at_once", lambda n=at_a_time: n)
+        last_begun = threading.Event()
+        if at_a_time == 1:
+            last_begun.set()
+
+        def hasher(path: Path, begun: threading.Event = last_begun) -> str | None:
+            if path == Path("8.copy"):
+                begun.set()
+            if path == Path("1.copy"):
+                assert begun.wait(10)
+            return digests[path]
+
+        answers.append(verify_derived_files(pairs, fmt=fmt, hasher=hasher))
+    assert answers[0] == answers[1]
+    lossless = fmt == "wavpack"
+    bad = [Path("3.copy"), Path("5.copy")] if lossless else [Path("3.copy")]
+    assert list(answers[1].failures) == bad
+    wrong = [Path("1.copy"), Path("7.copy")] if lossless else []
+    assert list(answers[1].mismatches) == wrong
 
 
 # --- Lossless (WAV / WavPack): bit-identity vs the master --------------------

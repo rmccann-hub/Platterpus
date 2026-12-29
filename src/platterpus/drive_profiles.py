@@ -47,6 +47,7 @@ from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_review import DriveReview
 from platterpus.drive_setup_stamp import SetupStamp
 from platterpus.read_rate import ReadRate
+from platterpus.speed_answer import SpeedAnswer
 
 log = logging.getLogger(__name__)
 
@@ -329,6 +330,9 @@ class DriveProfile:
     # What the drive did when a drive test asked it for C2 pointers (R322), beside
     # what it declares in `declared`. None: never asked, which is not "no".
     c2_result: C2Result | None = None
+    # Whether the drive reads slower when asked to, measured by drive setup (R457).
+    # None: never checked. It carries its own firmware, as the cache verdict does.
+    speed_answer: SpeedAnswer | None = None
 
 
 def offset_measured_on_disc(profile: DriveProfile) -> bool:
@@ -347,6 +351,7 @@ def has_measurements(profile: DriveProfile | None) -> bool:
     return (
         profile.declared is not None
         or profile.cache_defeat is not None
+        or profile.speed_answer is not None
         or offset_measured_on_disc(profile)
     )
 

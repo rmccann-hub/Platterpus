@@ -122,6 +122,15 @@ def _one_line(text: str) -> str:
     )
 
 
+def _listed_name(location: str) -> str:
+    """``location``, with ``./`` before a name that begins with ``#``.
+
+    In M3U a line that begins with ``#`` is a comment, so a player left out a track
+    named ``#1 Crush.flac`` and said nothing (TASKS R521).
+    """
+    return f"./{location}" if location.startswith("#") else location
+
+
 def entry_for(master: Path, location: str) -> PlaylistEntry:
     """What the playlist says about ``master``'s track, filed at ``location``."""
     samples = flac_total_samples(master)
@@ -138,7 +147,7 @@ def playlist_text(entries: Sequence[PlaylistEntry]) -> str:
     lines = ["#EXTM3U"]
     for entry in entries:
         lines.append(f"#EXTINF:{entry.seconds},{entry.display}")
-        lines.append(entry.location)
+        lines.append(_listed_name(entry.location))
     return "\n".join(lines) + "\n"
 
 

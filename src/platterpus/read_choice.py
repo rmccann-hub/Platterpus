@@ -46,6 +46,7 @@ from platterpus.track_record import (
     RECORD_FIRST_READ,
     RECORD_KEPT_AT_LIMIT,
     RECORD_NOT_VERIFIED,
+    RECORD_REBUILT,
     RECORD_REPAIRED,
     RECORD_REREAD,
 )
@@ -54,7 +55,7 @@ from platterpus.verdict import REREAD_KEPT_FOR_ACCURATERIP
 
 #: The kinds of record that say a database's match chose the read.
 CHOSEN_BY_A_DATABASE: Final[frozenset[str]] = frozenset(
-    {RECORD_KEPT_AT_LIMIT, RECORD_AR_GUIDED, RECORD_CHASE}
+    {RECORD_KEPT_AT_LIMIT, RECORD_AR_GUIDED, RECORD_CHASE, RECORD_REBUILT}
 )
 
 #: The kinds that say it did not. ``reread`` is here with two conditions, below;

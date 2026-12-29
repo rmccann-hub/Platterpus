@@ -34,6 +34,7 @@ from platterpus import cover_again
 from platterpus.adapters.cover_art import CoverArtResult
 from platterpus.copies_made import COVER
 from platterpus.cover_again_job import CoverAgainJob
+from platterpus.ui.main_window_cover_ahead import CoverAheadMixin
 from platterpus.ui.main_window_remake import FLAC_WITH_COVER, RemakeMixin
 
 if TYPE_CHECKING:
@@ -56,7 +57,7 @@ class CoverAgainSignals(QObject):
     done = Signal(int, object)  # tuple[int, cover_again.Outcome]
 
 
-class CoverAgainMixin(RemakeMixin):
+class CoverAgainMixin(CoverAheadMixin, RemakeMixin):
     """Offer the cover again and land what came of it (see the module docstring)."""
 
     # Class defaults, so `MainWindow.__init__` (at its size cap) needs no line.

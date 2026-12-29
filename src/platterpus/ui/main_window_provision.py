@@ -37,12 +37,13 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QMessageBox
 
 from platterpus import __version__, session_marker
-from platterpus.ui import message_boxes
+from platterpus.ui import local_time, message_boxes
 from platterpus.ui.dialogs.front_events import front_events_text
 from platterpus.ui.dialogs.quiet_presentation import bring_to_front
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.window_modality import run_window_modal
 from platterpus.uiscript.chosen_test import run_words
+from platterpus.uiscript.section_results import summary_of
 
 if TYPE_CHECKING:  # import only for type hints — runtime import stays lazy
     from collections.abc import Callable
@@ -648,6 +649,7 @@ class ProvisioningMixin(MainWindowShared):
         from platterpus.ui.dependency_check_status import dependency_summary_line
 
         report = getattr(self, "_last_dependency_report", None)
+        drive = self._selected_drive_setup_facts()
         return [
             ("Dependencies", dependency_summary_line(report)),
             (
@@ -657,10 +659,7 @@ class ProvisioningMixin(MainWindowShared):
                     install_health.check_tools(Path(tool_paths.exported_tools_dir())),
                 ),
             ),
-            (
-                "Drive",
-                install_health.drive_setup_line(self._selected_drive_setup_facts()),
-            ),
+            ("Drive", install_health.drive_setup_line(drive, local_time.day)),
         ]
 
     def open_script_console(self, *, autorun: bool = False) -> ScriptConsoleDialog:
@@ -1602,6 +1601,7 @@ class ProvisioningMixin(MainWindowShared):
                 f"{name} {value}" for name, value in tally.items()
             ),
             "run ended": ended,
+            "run by section": summary_of(report) or "no section with a severity",
         }
 
     def _acceptance_run_headline(self, report: object) -> str:
@@ -1694,7 +1694,7 @@ class ProvisioningMixin(MainWindowShared):
             return (
                 f"⚠ The run finished with {failures} FAILURE(S) — {passed} of "
                 f"{total} step(s) passed. Send the file anyway: the failures are "
-                "the point."
+                f"the point. {summary_of(report)}".rstrip()
             )
         if unreachable:
             # `ok`, so not a failure, and not a ✓ either: these steps were not

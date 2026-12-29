@@ -85,7 +85,13 @@ from platterpus.read_speed_ladder import (
     unstable_tracks,
 )
 from platterpus.read_speed_lock import OPEN as SPEED_LOCK_OPEN
-from platterpus.read_speed_lock import SpeedLock, clean_track_speeds, judge_speed_lock
+from platterpus.read_speed_lock import (
+    SpeedLock,
+    clean_track_speeds,
+    judge_speed_lock,
+    lock_at_start,
+)
+from platterpus.rebuilt_track import rebuilt_of, rebuilt_words
 from platterpus.record_embed import (
     DESCRIBES_ALBUM,
     DESCRIBES_SECURING,
@@ -144,7 +150,9 @@ from platterpus.workers.chase_passes import (
     chase_tracks,
     keep_chase_logs,
 )
+from platterpus.workers.rebuild_tools import TrackRebuilder
 from platterpus.workers.repair_first_check import RepairFirstCheck
+from platterpus.workers.track_rebuild import rebuilds_for
 from platterpus.workers.verified_read_run import SingleRead
 
 log = logging.getLogger(__name__)
@@ -193,6 +201,9 @@ class RipParameters:
     # user's config values (auto_ladder by default) explicitly.
     read_speed_mode: str = "fixed"
     read_speed: int = 0
+    # Whether this drive reads slower when asked, as drive setup found it (TASKS R457):
+    # False, the ladder asks for no speed; None, it finds out from its passes.
+    drive_obeys_speed: bool | None = None
     # When set, applied as the read offset for the rip (cyanrip's `-s`).
     read_offset_override: int | None = None
     # How many tracks the DISC's TOC reports. Handed to the backend so it can
@@ -833,12 +844,16 @@ class RipWorker(QObject):
         parent: QObject | None = None,
         *,
         repair_first: RepairFirstCheck | None = None,
+        rebuilder: TrackRebuilder | None = None,
     ) -> None:
         super().__init__(parent)
         self._backend: RipBackend = backend
         #: Asks, before the long single re-reads, whether a CTDB repair would do
         #: (KDD-55). None: this rip reads again without asking.
         self._repair_first: RepairFirstCheck | None = repair_first
+        #: Puts a track together from its wrong reads as it is read again (TASKS
+        #: R448). None: this rip only keeps a read that is right in every second.
+        self._rebuilder: TrackRebuilder | None = rebuilder
         #: The ripper's verdict on its own log. None until the verification step
         #: runs — a third state, not a failure (see `ripper_log_verification`).
         self._ripper_log_verification: LogVerification | None = None
@@ -2010,6 +2025,7 @@ class RipWorker(QObject):
             max_retries=self._params.max_retries,
             read_speed_mode=self._params.read_speed_mode,
             read_speed=self._params.read_speed,
+            drive_obeys_speed=self._params.drive_obeys_speed,
             force_overread=self._params.force_overread,
             prefer_disc_isrc=self._params.prefer_disc_isrc,
             read_offset_override=self._params.read_offset_override,
@@ -2061,6 +2077,8 @@ class RipWorker(QObject):
         self._rip_started_at = time.time()
 
         auto_ladder = self._params.read_speed_mode == "auto_ladder"
+        if auto_ladder:
+            self._speed_lock = lock_at_start(self._params.drive_obeys_speed)
         # Dynamic secure-rerip: rip the FIRST pass fast (no `-Z`) and secure only
         # the tracks that don't match AccurateRip afterwards (below). Only active
         # when the user both enabled it AND set a `-Z` level to use for the
@@ -2176,6 +2194,7 @@ class RipWorker(QObject):
                     asked_speed=speed,
                     before=speeds_before,
                     asked_before=speed_before,
+                    drive_obeys=self._params.drive_obeys_speed,
                 )
                 slowed = self._speed_lock.slowed
             speeds_now = clean_track_speeds(parsed_log)
@@ -3684,6 +3703,7 @@ class RipWorker(QObject):
                 first_pass_tracks or {},
                 swapped,
                 album_log_path,
+                securing_folder=tmp_root,
             ):
                 if number not in fixed:
                     fixed.append(number)
@@ -3764,11 +3784,14 @@ class RipWorker(QObject):
         swapped: list[SupersededTrack],
         album_log_path: str,
         after: str = CHASE_AFTER_SECURING_PASS,
+        securing_folder: Path | None = None,
     ) -> list[int]:
         """Run the verified-read chase over the securing pass's tracks (TASKS R7).
 
         ``after`` is :data:`CHASE_AFTER_ALBUM_PASS` when ``rerip_log`` is
         Archival Exact's album pass itself (``_chase_after_album_pass``).
+        ``securing_folder`` still holds the securing pass's files, so a read it did
+        not keep is one more read a track can be rebuilt from.
 
         A track a stop on request ended is not chased: the person gave up on it
         (TASKS R49, EAC's way), and its reads stop again at once if read.
@@ -3795,6 +3818,16 @@ class RipWorker(QObject):
             status=self.status.emit,
             after=after,
             repair_check=self._repair_check_for(album_log_path),
+            rebuild_for=rebuilds_for(
+                self._rebuilder,
+                entries,
+                read_album_log=lambda: self._parse_log(album_log_path),
+                album_folder=Path(self._params.output_dir),
+                securing_log=rerip_log,
+                securing_folder=securing_folder,
+                disc_tracks=self._params.disc_track_total,
+                status=self.status.emit,
+            ),
         )
         for number, track in kept.items():
             self._swapped_track_records[number] = track
@@ -4227,6 +4260,8 @@ class RipWorker(QObject):
                 if reason == REREAD_KEPT_FOR_ACCURATERIP
                 else "did not converge"
             )
+        elif (rebuilt := rebuilt_of(track)) is not None:
+            reread = rebuilt_words(rebuilt)
         elif reason == REREAD_KEPT_FOR_ACCURATERIP:
             # The verified-read chase's single read (TASKS R7): no -Z ran on it.
             reread = (
@@ -4502,6 +4537,8 @@ class RipWorker(QObject):
         self._cancelled = True
         if self._repair_first is not None:
             self._repair_first.cancel()  # kills the `flac` it may be waiting for
+        if self._rebuilder is not None:
+            self._rebuilder.cancel()  # the same, for a rebuild
         self._signal_stop("user cancel")
 
     def _signal_stop(self, why: str) -> None:

@@ -653,27 +653,67 @@ def test_a_scripted_run_never_arms_the_automatic_check() -> None:
     )
 
 
-def test_the_automatic_check_stands_down_during_a_rip(qapp) -> None:
-    """A rip can start inside the delay — the user came to rip a disc.
+def test_the_automatic_check_waits_for_a_rip_to_end(qapp, monkeypatch) -> None:
+    """A rip can start inside the delay: the user came to rip a disc.
 
-    The offer ends in a modal, and the install it offers replaces the binary doing
-    the ripping. So the automatic check skips entirely; the menu item is unaffected.
+    The install the offer leads to replaces the binary doing the ripping, so
+    nothing starts during the rip. **It starts once the rip has ended** (TASKS
+    R336): before, it was skipped until the next launch, so somebody who always
+    starts a rip at once was never told that the wrong build is installed.
     """
+    import time
+
+    from platterpus.ui import hold_for_user
     from platterpus.ui.main_window_update import UpdateMixin
 
+    monkeypatch.setattr(hold_for_user, "RETRY_MS", 5)
+    asked: list[bool] = []
     window = _stub_window(object())
+    window._on_check_ripper_updates = lambda *, automatic: asked.append(automatic)
     # SHOWN, deliberately. The check also stands down for a window that is not on
-    # screen, so an unshown stub would make this pass for the wrong reason — it
+    # screen, so an unshown stub would make this pass for the wrong reason: it
     # would still pass with the rip guard deleted.
     window.show()
     qapp.processEvents()
     assert window.isVisible(), "the fixture must clear the visibility guard first"
-    window._rip_thread = object()  # pretend a rip is running
+
+    def let_it_try(seconds: float) -> None:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end and not asked:
+            qapp.processEvents()
+
+    try:
+        window._rip_thread = object()  # pretend a rip is running
+        UpdateMixin._maybe_check_ripper_updates(window)
+        let_it_try(0.2)
+        assert not asked, "the automatic check started while a rip was running"
+        window._rip_thread = None
+        let_it_try(5.0)
+        assert asked == [True], "the check never ran after the rip ended"
+    finally:
+        window.close()
+        window.deleteLater()
+
+
+def test_a_waiting_check_is_dropped_when_nobody_is_there(qapp, monkeypatch) -> None:
+    """The window closed while the rip ran: the check must not start afterwards."""
+    from platterpus.ui import hold_for_user
+    from platterpus.ui.main_window_update import UpdateMixin
+
+    monkeypatch.setattr(hold_for_user, "RETRY_MS", 0)
+    asked: list[bool] = []
+    window = _stub_window(object())
+    window._on_check_ripper_updates = lambda *, automatic: asked.append(automatic)
+    window.show()
+    qapp.processEvents()
+    window._rip_thread = object()
     UpdateMixin._maybe_check_ripper_updates(window)
-    assert window._ripper_update_worker is None, (
-        "the automatic check started a worker while a rip was running"
-    )
-    assert window._ripper_update_thread is None
+    window.hide()
+    window._rip_thread = None
+    for _ in range(20):
+        qapp.processEvents()
+    assert not asked
+    window.deleteLater()
 
 
 def test_the_install_offer_is_never_shown_with_exec() -> None:

@@ -93,6 +93,7 @@ from platterpus.parsers.cyanrip_run_notes import LockAtExit, TrayLock
 from platterpus.parsers.pregap_peak import PregapPeak
 from platterpus.pregap_reread import PregapReread
 from platterpus.pregap_search import PregapSearch
+from platterpus.rebuilt_track import RebuiltFrom
 from platterpus.reread_ar_overrule import AccurateRipOverrule
 from platterpus.reread_limit import TIME_LIMIT_NOT_PRESENT, RereadLimitStop
 from platterpus.ripper_track_notes import RipperCoverArt, TrackFilter
@@ -452,6 +453,11 @@ class TrackResult:
     # Needed because "the reads the record describes" and "the read the file
     # holds" are two facts that only coincide when the later read was kept.
     kept_read_pass: str = ""
+    # The reads this track was put together from, when no one read of it matched
+    # AccurateRip and a mix of them did (TASKS R448, `rebuilt_track.py`). Written
+    # only by the rebuild, never by a parser: no log of the ripper's describes the
+    # file. None for every track that is one read.
+    rebuilt: RebuiltFrom | None = None
     # ReplayGain / loudness tags cyanrip computed and wrote into the FLAC (a
     # dict of the raw "REPLAYGAIN_*"/"R128_TRACK_GAIN" values, as strings). The
     # JSON report is the only machine-readable record of what was tagged without

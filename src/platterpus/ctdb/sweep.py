@@ -37,8 +37,8 @@ entry is :mod:`platterpus.ctdb.matching`'s question.
 bytes" (zlib's ``crc32_combine`` algebra, :func:`calibrate.combine_operator`). A
 window keeps its length as it slides, so each window needs ONE operator, and each
 offset then costs two prefix values and four table lookups. The prefix values are
-read off one running CRC as the tracks stream past, one track's PCM resident at a
-time: the memory rule (#39) that ``verify.py`` already keeps.
+read off one running CRC as the tracks stream past, never the whole disc's PCM at
+once: the memory rule (#39) that ``verify.py`` keeps (``decode_ahead.py``).
 
 Pure and total: no Qt, no I/O, never raises on any integers or bytes. Heavy
 enough (one pass over ~600 MB of PCM) that it must run off the GUI thread, which
@@ -223,8 +223,8 @@ def sweep(
 ) -> SweepResult:
     """Measure the whole-disc CRC over ``±disc_range`` and every track's over ``±track_range``.
 
-    ``chunks`` is the disc's PCM in order (a generator decoding one track at a
-    time keeps one track resident); ``track_starts`` and ``total_frames`` come
+    ``chunks`` is the disc's PCM in order (a generator, so the whole disc is
+    never held); ``track_starts`` and ``total_frames`` come
     from the disc's TOC, so the windows are the ones CTDB keyed, not ones read
     off however much audio the decoder produced. A decoder error raised by the
     generator propagates to the caller, which turns it into a verdict.

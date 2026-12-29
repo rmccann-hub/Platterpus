@@ -85,17 +85,21 @@ produces a lossless **FLAC** master; you can also have **WavPack**, **MP3**,
 5. Click **Start rip** (or **Rip → Start rip**, or **Ctrl+R**). One progress
    bar shows the whole rip and its time left, such as "About 25 min left (finishes
    about 9:40 PM)" (before the rip starts, a range, such as "About 2–3 h left
-   (finishes about 9:40–10:40 PM)"), the status line
-   the current step, and the track list follows the rip row by row. The
-   ripper's own output is on the **Live log** tab, one click away.
+   (finishes about 9:40–10:40 PM)"), the status line the current step and its time,
+   and the track list follows the rip row by row. The time is written the way your
+   system writes it. The ripper's own output is on the **Live log** tab.
 6. When it finishes, the status line reports a fidelity verdict, the verification
    banner appears (see below), and the track list gains a **Verified** column
    with each track's result. Files land under your output folder (see
    Settings).
 
-The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and the
-drive's cache-defeat verdict are folded into **Disc details** above the album
-fields (Alt+A opens it); a **⚠** on it means one of those rows holds a warning.
+The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and what
+was measured about the drive (its audio cache, and whether it reads slower when
+asked) are folded into **Disc details** above the album fields (Alt+A opens it);
+a **⚠** on it means one of those rows holds a warning.
+Some discs also carry a **catalogue number**, 13 digits stored on the disc itself
+and usually the barcode on its case. When yours has one, it is there too; most
+discs have none, and then there is no such row.
 
 **The front cover** shows at the right of that panel as soon as the release
 loads. The **Cover art** line says where it came from (the Cover Art Archive and
@@ -381,13 +385,13 @@ nearest goal, for example "Output format differs from Fast verified".
   "… (2)" — nothing is ever overwritten. Leave empty to keep rips in the
   output folder.
 - **Cover art** — off, embedded, or saved as a file. The app fetches the front
-  cover from the Cover Art Archive after the rip and embeds/saves it. Tick
-  **Also save back cover and booklet images** to pull down the extra artwork
-  the Cover Art Archive holds for the release and save it beside the album.
-  If the connection fails after the rip, the app asks up to three times over a
-  few seconds; the log line and the rip report say how often it asked. If it
-  still could not be reached, a line under the finished rip says so, with a
-  **Get the cover** button that asks again: use it before you start another rip.
+  cover from the Cover Art Archive while the disc is read, and embeds/saves
+  it after the rip. Tick **Also save back cover and booklet images** to pull
+  down the extra artwork the Archive holds for the release and save it beside
+  the album. If the connection fails, the app asks up to three times over a few
+  seconds, and again after the rip; the log line and the rip report say how
+  often. If there was still no answer, a line under the finished rip says so,
+  with a **Get the cover** button: use it before you start another rip.
   If the cover cannot be fetched or added, none of your files is changed.
   When the Archive has nothing for a release, or has the wrong sleeve,
   right-click the disc details above the track list and choose
@@ -427,8 +431,9 @@ nearest goal, for example "Output format differs from Fast verified".
   reads at full speed and only slows down for a disc that needs it; you can
   instead set a **Fixed speed** cap. A slower read sometimes helps a scratched
   disc, at the cost of time. (Some drives — including the Pioneer BDR-209D —
-  report their speed as unchangeable and simply ignore a fixed cap; that's
-  harmless, and Platterpus never forces it on such a drive.)
+  take the request and read on as fast as before; that's harmless. *Set up
+  drive* finds out once whether yours is one of them, and the ladder then goes
+  straight to stricter re-reads instead: see *Drive setup* below.)
 - **Overread** — read the disc's very first/last samples from the
   lead-in/lead-out instead of writing them as silence (they sit there once the
   read offset is applied). **Off by default** — that matches how this app's
@@ -503,6 +508,11 @@ nearest goal, for example "Output format differs from Fast verified".
   not read. That repair is made a minute or two after the rip, so if you start
   another disc before then, Platterpus asks first. If it cannot be made, you are
   told which track it was.
+- A track read again and again is also put together from its reads, when no
+  one read of it is right all through. A scratch can spoil a different second each
+  time, so between them the reads often hold every second right once. Platterpus
+  keeps the result only when AccurateRip confirms that exact audio by both of its
+  checksums; the log then says how many reads it took and which seconds they gave.
 - **Send verified rips to CTDB** — **off, and greyed out in this version.** It
   will send each whole-disc rip that AccurateRip verified on every track, with no
   read errors and nothing repaired from CTDB, to the CUETools database, as EAC's
@@ -762,6 +772,18 @@ give a clear answer it stays "not measured" — Platterpus never claims a result
 didn't measure. (This uses `cd-paranoia`, installed for you by *Set up Platterpus*;
 without it, ripping is unaffected — only this verdict stays unmeasured.)
 
+It then checks, also by itself and once per drive, whether the drive **reads
+slower when it is asked to**. Slower re-reads help with a scratched disc, but some
+drives take the request and read on as fast as before. The check reads about
+twenty seconds of the CD at the drive's own speed and again at 4×, and compares;
+it takes about two minutes, writes nothing to your music folder, and works with
+any full-length audio CD. **Skip check** stops it and **Check speed** runs it
+again. The answer is saved for the drive and shown in the disc panel's **Slower
+when asked** line. A rip then goes by it: a drive that does not slow down is not
+asked to, which saves a whole read of a damaged disc, and one that does is asked
+down to 2× even for a disc it already reads slowly. When the check cannot be sure
+it says so and why, and each rip finds out for itself.
+
 **After a change, the drive is checked again.** Each drive's saved
 measurements remember what they were taken with: the Platterpus version, the
 cyanrip build, the ripping container, the drive's firmware and the Linux
@@ -770,7 +792,8 @@ different cyanrip build, a container rebuilt by setup, a firmware or kernel
 update), the main window says so once at the bottom, and the *Drive* line in
 *Help → About Platterpus* says the same. The next time an audio CD is in and nothing else is reading
 the drive, **Set up drive** opens by itself and checks everything again: what
-the drive declares, the audio cache, and the read offset against the CD. Your
+the drive declares, the audio cache, whether it reads slower when asked, and the
+read offset against the CD. Your
 saved offset is kept: if the CD shows a different one, both are shown side by
 side and you decide whether to save the other. **Later** (or closing the
 window) puts it off until Platterpus next starts. When it finishes, a short
@@ -859,7 +882,8 @@ Three steps, in this order:
 
 ## Running the full acceptance test
 
-**Tools → Run tests…** is the whole thing in one click. Choose a test
+**Tools → Run tests…** is the whole thing in one click. If a newer Platterpus is
+out, the screen says so before you start (it asks GitHub when it opens). Choose a test
 and press **Run**: Platterpus makes a session folder, holds off sleep, idle and
 lid-suspend for the duration, runs the test, drops the sleep lock again, and
 packs everything into **one** `.tar.gz`, the **test bundle**. It goes to the one
@@ -875,7 +899,8 @@ to run afterwards; send that one file. **Where to send it:** open a new issue at
 https://github.com/rmccann-hub/Platterpus/issues/new, say what you ran, and
 attach the file. If GitHub says the file is too large to attach, put it on any
 file-sharing service and paste its link in the issue instead. The box at the end
-of the run says the same.
+of the run says the same. If steps failed, it names their sections in two
+groups: the ones a release must pass, and the ones that are only recorded.
 
 **If a test is cut short** by a closed window, a crash or a power cut, start
 Platterpus again: it packs what the test had, with the logs and every step up to
@@ -937,7 +962,10 @@ that moment, and a line at the bottom of the window says when the file is there.
   rips one track before a Full acceptance run; **Repeat
   rips ×5** rips the whole disc five times and checks every track verified in
   every run with the same CRC each time; the **Drive setup check** reads the
-  drive's offset and cache once. The other tests, the **Over-read probe** among
+  drive's offset, cache and speed once; the **New release, short test** is for
+  the first minutes after an update: it asks for one press of the drive's eject
+  button, stops a rip by force, checks that the finished tracks still hold their
+  music, and rips once more. It opens and closes the tray by itself. The other tests, the **Over-read probe** among
   them, are the ones we may ask you to run.
 - **Combination** runs the built-in tests you tick, in a fixed order, and adds
   the setup they need (the ripper, the drive's offset, an identified disc) once.

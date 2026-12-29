@@ -63,6 +63,7 @@ class AutoCacheCheckMixin(_DialogBase):
     _run_is_review: bool
     _run_cache: bool
     _run_offset: bool | None
+    _run_speed: bool
     _cache_verdict: str | None
     _audio_disc_present: bool
     _drive_busy: bool
@@ -87,6 +88,7 @@ class AutoCacheCheckMixin(_DialogBase):
     if TYPE_CHECKING:
         # Defined on DriveSetupDialog.
         def _start_calibration(self) -> None: ...
+        def _speed_due(self) -> bool: ...  # drive_setup_speed.SpeedCheckMixin
         def _apply_content_derived_minimum_size(self, root: QVBoxLayout) -> None: ...
 
     def _init_auto_check(
@@ -155,6 +157,7 @@ class AutoCacheCheckMixin(_DialogBase):
             already_attempted=self._auto_check_attempted,
             offset_due=self._offset_due(),
             declarations_due=self._declarations_due,
+            speed_due=self._speed_due(),
             review_reasons=self._review_reasons,
         )
 
@@ -211,7 +214,8 @@ class AutoCacheCheckMixin(_DialogBase):
             self._auto_check_attempted = True
             # The run that re-measures everything for a review (R310).
             self._run_is_review = bool(self._review_reasons)
-            # Exactly what the note just promised: the cache, the offset, or both.
+            # Exactly what the note just promised, the speed check with them (R457).
+            self._run_speed = self._speed_due()
             self._run_cache, self._run_offset = cache_check_plan.auto_parts(
                 can_analyze=self._can_analyze,
                 verdict=self._cache_verdict,

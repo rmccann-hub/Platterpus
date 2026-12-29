@@ -18,9 +18,11 @@ from typing import Any
 
 import pytest
 from conftest import stop_window_threads
+from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import QApplication, QLabel, QStatusBar, QWidget
 from test_ui_main_window import _make_window
 
+from platterpus.ui import local_time
 from platterpus.ui.main_window_cache_check import _new_cache_check_note
 from platterpus.ui.main_window_deps import _new_dependency_status_label
 from platterpus.ui.main_window_drive_review import _new_drive_review_note
@@ -48,6 +50,19 @@ _REBUILD = (
     "ⓘ This cyanrip was built without the release option the approved build "
     "asks for. Rebuild cyanrip to build it the way it was approved."
 )
+
+
+def test_the_tool_checks_clock_is_in_the_persons_own_form(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R514: ``2:05:09 PM · …`` on an American system, with the seconds kept."""
+    for system, form in (
+        ("en_US", r"1?\d:\d\d:\d\d [AP]M · ⓘ probe sentence"),
+        ("de_DE", r"\d\d:\d\d:\d\d · ⓘ probe sentence"),
+    ):
+        monkeypatch.setattr(local_time, "_system", lambda name=system: QLocale(name))
+        window._show_dependency_status("ⓘ probe sentence")
+        assert re.fullmatch(form, window._dep_status_label.text()), system
 
 
 def _settle(qapp: QApplication, rounds: int = 30) -> None:

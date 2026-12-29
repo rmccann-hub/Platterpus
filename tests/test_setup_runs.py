@@ -11,8 +11,10 @@ records when a run ends, and that the verb says it as INFO.
 
 from __future__ import annotations
 
+import ast
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from hypothesis import given
@@ -82,7 +84,6 @@ def test_the_setup_window_records_a_run_when_it_ends(
     qapp: object, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """The window's own clock, kept: what it logged is now what a run can read."""
-    from types import SimpleNamespace
 
     import platterpus.ui.host_setup_dialog as hsd
     from platterpus.ui.host_setup_dialog import HostSetupDialog
@@ -176,3 +177,51 @@ def test_every_acceptance_size_reads_setups_time_in_section_s() -> None:
         section = text[text.index("log --- S. the installation") :]
         section = section[: section.index("\nlog --- ", 1)]
         assert "\nexpect-installed setup\n" in section, name
+
+
+# --- one wording for how long it takes (TASKS R518) -------------------------------
+
+
+def test_every_place_that_says_how_long_setup_takes_says_the_same() -> None:
+    """Four sentences said "a few minutes" for the wait two others called twenty."""
+    from platterpus import handshake_approval, setup_runs
+    from platterpus.deps import ripper_offer
+    from platterpus.ui import host_setup_dialog, setup_needed_notice
+
+    for module in (
+        handshake_approval,
+        ripper_offer,
+        host_setup_dialog,
+        setup_needed_notice,
+    ):
+        source = Path(str(module.__file__)).read_text(encoding="utf-8")
+        said = [
+            str(node.value)
+            for node in ast.walk(ast.parse(source))
+            if isinstance(node, ast.Constant) and "minutes" in str(node.value)
+        ]
+        spoken = [text for text in said if "\n\n    " not in text]  # not a docstring
+        assert not [text for text in spoken if "few minutes" in text], module.__name__
+        assert "HOW_LONG" in source, f"{module.__name__} says it in words of its own"
+    guide = Path(str(setup_runs.__file__)).parent / "guide" / "getting-started.md"
+    assert setup_runs.HOW_LONG in " ".join(guide.read_text("utf-8").split())
+    assert setup_runs.HOW_LONG in setup_needed_notice.NOTICE_TEXT
+    # Written out there: that field is markup, which stays a plain literal of ours.
+    assert setup_runs.HOW_LONG in host_setup_dialog.SetupCopy().intro
+
+
+def test_the_update_line_ends_before_how_long_it_takes() -> None:
+    """``update_reply`` cuts the question there; a reworded paragraph would stay."""
+    from platterpus import update_reply
+    from platterpus.deps.ripper_offer import install_question
+
+    for consent in (True, False):
+        offer = SimpleNamespace(
+            install_commit="abc1234",
+            installable_with_consent=consent,
+            auto_installable=not consent,
+        )
+        assert "minutes" in install_question(offer, needs_consent=consent)
+        said = update_reply._ripper_part(offer)[0]
+        assert "cyanrip" in said or "ripper" in said, said
+        assert "minutes" not in said and "Show Details" not in said, said

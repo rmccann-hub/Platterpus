@@ -409,10 +409,15 @@ _ROW_FLOOR_PX: Final[int] = 24
 #: A width no row is longer than, at which a wrapped list's rows are one line.
 _UNWRAPPED_PX: Final[int] = 100_000
 
-#: The width a wrapped list asks for before its layout gives it one. Wide enough
-#: that a test's title and length fit on two lines, narrow enough that a window
-#: never has to widen for the list (TASKS R284).
-_LIST_PREFERRED_WIDTH_PX: Final[int] = 480
+#: The width a wrapped list asks for before its layout gives it one. A window is
+#: first measured at this width, so it decides how many lines of text its height is
+#: worked out for: at 480 (TASKS R284) Run tests' 25th row put it at a 1,100 px
+#: screen's cap; at 800 every row and most of the text beside it needs fewer lines
+#: (TASKS R523). A window that opens narrower still wraps, as before.
+_LIST_PREFERRED_WIDTH_PX: Final[int] = 800
+
+#: The narrowest a wrapped list may be made, on a small screen or by hand.
+_LIST_MINIMUM_WIDTH_PX: Final[int] = 240
 
 
 class RowsWrappedList(QListWidget):
@@ -484,7 +489,7 @@ class RowsWrappedList(QListWidget):
         # at the list's own width instead, it was asked before the layout had
         # given one (Qt's 100 px default), so every row wrapped many times and
         # Run tests opened at the screen's cap with 25 px to spare (R284).
-        return QSize(_LIST_PREFERRED_WIDTH_PX // 2, self.heightForWidth(_UNWRAPPED_PX))
+        return QSize(_LIST_MINIMUM_WIDTH_PX, self.heightForWidth(_UNWRAPPED_PX))
 
     def fit_rows(self) -> None:
         """Give every row the height its text needs at the list's width now."""

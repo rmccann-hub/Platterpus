@@ -151,13 +151,25 @@ class FetchRecord:
     stopped: str = ""
 
 
+@dataclass(frozen=True)
+class Early:
+    """What was heard about one file before it was wanted (``cover_ahead``, R512)."""
+
+    #: The requests that failed, before the one ``answer`` is about, oldest first.
+    errors: tuple[str, ...]
+    #: The newest request's body, or what it raised; waits for one still under way.
+    #: None when it failed and is worth making again.
+    answer: Callable[[], bytes] | None
+
+
 @dataclass
 class CoverRetry:
     """Makes the requests for one rip's pictures, and keeps what each one took.
 
     One per rip, so the front cover, the back cover and the booklet share one budget.
-    Not for sharing between threads: it belongs to the thread that fetches. Only
-    ``stop`` is set from elsewhere, and an ``Event`` is made for that.
+    (The requests made while the disc is read have one of their own: nothing waits
+    for those.) Not for sharing between threads: it belongs to the thread that
+    fetches. Only ``stop`` is set from elsewhere, and an ``Event`` is made for that.
     """
 
     #: Set when the wait should end and no further request be made.
@@ -165,6 +177,8 @@ class CoverRetry:
     clock: Callable[[], float] = time.monotonic
     #: Waits up to that many seconds; True if told to stop. None: on ``stop``.
     wait: Callable[[float], bool] | None = None
+    #: What is already known about an address, asked before its first request.
+    early: Callable[[str], Early | None] | None = None
     records: list[FetchRecord] = field(default_factory=list)
     _spent_s: float = 0.0
 
@@ -172,15 +186,22 @@ class CoverRetry:
         """``request(url, limit)``, made again while that is worth it.
 
         Raises what the last request raised, unchanged, so a caller tells "no art"
-        from "no answer" exactly as it would without this.
+        from "no answer" exactly as it would without this. A request made early
+        stands in for the first one here; the ones before it go on the record.
         """
+        early = self.early(url) if self.early is not None else None
+        before = early.errors if early is not None else ()
+        answer = early.answer if early is not None else None
         errors: list[str] = []
         while True:
             started = self.clock()
             # Only a repeat is held to what is left; see "The numbers" above.
             limit_s = RETRY_BUDGET_S - self._spent_s if errors else None
             try:
-                data = request(url, limit_s)
+                first, answer = answer, None
+                data = request(url, limit_s) if first is None else first()
+                if first is not None:
+                    log.info("cover art: %s was asked for beside the reading", url)
             except FETCH_ERRORS as exc:
                 if errors:  # a repeat: its time comes out of the budget
                     self._spent_s += self.clock() - started
@@ -188,14 +209,16 @@ class CoverRetry:
                 stopped = self._wait_for_next_try(exc, len(errors), url)
                 if stopped is None:
                     continue
+                failed = (*before, *errors)
                 self.records.append(
-                    FetchRecord(url, len(errors), tuple(errors), False, stopped)
+                    FetchRecord(url, len(failed), failed, False, stopped)
                 )
                 raise
             if errors:
                 self._spent_s += self.clock() - started
                 log.info("cover art: %s answered on try %d", url, len(errors) + 1)
-            self.records.append(FetchRecord(url, len(errors) + 1, tuple(errors), True))
+            failed = (*before, *errors)
+            self.records.append(FetchRecord(url, len(failed) + 1, failed, True))
             return data
 
     def _wait_for_next_try(self, exc: Exception, tries: int, url: str) -> str | None:

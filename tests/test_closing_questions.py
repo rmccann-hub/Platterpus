@@ -33,6 +33,7 @@ from platterpus.cover_again import CoverPlan, Outcome
 from platterpus.derived_extras import ExtrasResult
 from platterpus.offset_config import OffsetSource
 from platterpus.ui import main_window_remake, main_window_rip, message_boxes
+from platterpus.workers import ShutdownDeadline
 
 _YES = QMessageBox.StandardButton.Yes
 _NO = QMessageBox.StandardButton.No
@@ -85,7 +86,9 @@ def _a_cover_asked_for_again(of: _Rip) -> None:
 
 
 def _a_move(of: _Rip) -> None:
-    of.window._library_move_thread = SimpleNamespace(is_alive=lambda: True)
+    of.window._library_move_thread = SimpleNamespace(
+        is_alive=lambda: True, join=lambda *_a: None
+    )
     of.window._post_rip_step_rip = {"_library_move_thread": of.generation}
 
 
@@ -412,7 +415,7 @@ def test_what_helps_after_a_close_is_something_that_can_help(
     )
     window._post_rip_thread = SimpleNamespace(is_alive=lambda: True)
     try:
-        window._tell_files_cut_short()
+        window._tell_files_cut_short(ShutdownDeadline())
     finally:
         window._post_rip_thread = None
     [told] = [line for line in rip.said if "closed while it was making" in line]
@@ -455,7 +458,8 @@ def test_a_close_in_the_middle_of_a_move_to_the_library_is_said(
     finally:
         rip.window._library_move_thread = None
     [told] = [line for line in rip.said if "closed while it was moving" in line]
-    assert "keep the whole one" in told
+    assert "that copy is whole" in told and "the output folder has all of it" in told
+    assert rip.window._library_move_stop.is_set(), "the copy was told to stop"
     assert rip.recorded.count("library.move_cut_short") == 1
 
 

@@ -237,14 +237,31 @@ def known_album_folders(
     then, and on such a tie it returned the literal prediction, a folder that did
     not exist, so the prompt stood down. A caller must look at every path here.
 
-    When nothing on disk matches, the literal prediction comes back alone, which
-    is the right answer for an album that has not been ripped yet. Never empty: a
+    **Two predictions when the ripper's build matters** (2026-12-28, TASKS R88).
+    From `.28` cyanrip changes some names it did not before: one over 255 bytes is
+    cut, and an album called ``CON`` is the folder ``CON_``. Which build is
+    installed is not asked here, because the folder may be from a rip made with the
+    other kind, and looking in one folder too many costs a question at most.
+
+    When nothing on disk matches, only the literal predictions come back, which is
+    the right answer for an album that has not been ripped yet. Empty only when the
+    name cannot exist on any disk, which is refused before a rip starts: a
     track template with no folder part rips into cyanrip's default folder, which is
     predicted too (``cyanrip_backend.DEFAULT_FOLDER_FOR_OUR_RIP``). Some paths here
     may not exist; the caller decides on the ones that do.
     """
-    folder = cyanrip_backend.predicted_album_folder(track_template, metadata)
-    return resolve_sanitised_paths(output_root, Path(folder))
+    folders: list[Path] = []
+    for name_rules in (True, False):
+        folder = cyanrip_backend.predicted_album_folder(
+            track_template, metadata, name_rules=name_rules
+        )
+        # A name no file system can hold is not a folder that could be there, and
+        # asking the disk about one is an error, not a no.
+        if all(
+            naming.name_bytes_on_disk(p) <= _NAME_MAX_BYTES for p in folder.split("/")
+        ):
+            folders += resolve_sanitised_paths(output_root, Path(folder))
+    return tuple(dict.fromkeys(folders))
 
 
 def suffix_album_folder_template(template: str, n: int) -> str:

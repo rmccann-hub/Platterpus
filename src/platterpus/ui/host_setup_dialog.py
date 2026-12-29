@@ -36,7 +36,7 @@ from platterpus.deps.host_setup import HostSetup
 from platterpus.deps.setup_failure_text import explain_setup_failure
 from platterpus.deps.step_engine import StepResult, StepStatus
 from platterpus.paths import LOG_PATH
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.external_open import OpenUrlFn, open_path_externally
 from platterpus.ui.plain_text import plain_tooltip
@@ -81,10 +81,12 @@ class SetupCopy:
     #: Line breaks are `<br>`, because markup reads a `\n` as a space: until
     #: 2026-10-05 they were `\n`, and the list below showed as one paragraph.
     intro: str = (
+        # Not "never touches your system", which stood above a list that begins by
+        # installing two programs on it (TASKS R519).
         "Platterpus rips through the <b>cyanrip</b> tool, which runs in a "
-        "small Linux container so it never touches your system. This sets "
+        "small Linux container, apart from the rest of your system. This sets "
         "that up for you — no terminal needed:<br><br>"
-        "• installs Distrobox + a container runtime (if missing)<br>"
+        "• installs Distrobox and a container runtime on your system, if missing<br>"
         "• creates the 'ripping' container and installs cyanrip + flac into it<br>"
         "• makes the ripping tools available to this app<br><br>"
         # ONE estimate, in the README's own words (*Easiest*, step 3). This
@@ -130,7 +132,7 @@ def ripper_update_copy(pin: str) -> SetupCopy:
         intro=(
             f"Installing cyanrip build <b>{html.escape(pin)}</b>.<br><br>"
             "Platterpus builds the ripper from source inside its container, "
-            "so this can take up to twenty minutes. Everything already in place is "
+            f"so this can take {html.escape(setup_runs.HOW_LONG)}. Everything already in place is "
             "skipped — the rows below say which.<br><br>"
             "The build is verified before anything is installed: if the "
             "binary does not identify as the build we asked for, nothing is "
@@ -221,6 +223,8 @@ class HostSetupDialog(CenteredDialog):
         root.addWidget(self._intro)
 
         self._setup_button: QPushButton = QPushButton(self._copy.action_label, self)
+        # It installs programs: a commit, so 44 px (TASKS R307, R520).
+        self._setup_button.setMinimumHeight(COMMIT_HEIGHT_PX)
         self._setup_button.clicked.connect(self._on_setup_clicked)
         root.addWidget(self._setup_button)
 
@@ -317,7 +321,7 @@ class HostSetupDialog(CenteredDialog):
         self._results.clear()
         self._progress.setVisible(True)
         self._status_label.setText(
-            "Setting up… the first time this takes a few minutes."
+            f"Setting up… the first time this takes {setup_runs.HOW_LONG}."
         )
         # A re-run starts clean: the last run's failure details no longer
         # describe anything.

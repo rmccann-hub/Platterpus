@@ -32,13 +32,14 @@ target and a template's own literal text already warns about it
 (``settings_validation`` portability hazards).
 
 **Name length, closed by the owner's interim (2026-10-26).** A value that made a
-folder or file name longer than 255 UTF-8 bytes reached cyanrip, which does not
-shorten it (no ``NAME_MAX`` handling in ``cyanrip@eca33dc:src/naming.c``), so the
-rip read the track and then failed to create its file. It is now refused before
+folder or file name longer than 255 UTF-8 bytes reached cyanrip, which before its
+build ``.28`` does not shorten it (``cyanrip@eca33dc:src/naming.c``), so the
+rip read the track and then failed to create its file. It is refused before
 Start, by the track table and at the argv chokepoint, through one function
 (``adapters.cyanrip_name_lengths``), naming the track, the byte count and what to
-shorten. That forces the TAG shorter too; the fork shortening only the file name
-is the long-term fix, to be asked for in a lap (TASKS R88).
+shorten. That forces the TAG shorter too. The tests here are of that refusal, for a
+ripper that cuts nothing; a later build cuts the name, and what is refused then is in
+``test_ripper_path_names.py`` (TASKS R88).
 """
 
 from __future__ import annotations

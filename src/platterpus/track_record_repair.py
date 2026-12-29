@@ -15,6 +15,7 @@ Pure; no Qt, no I/O; reads with ``getattr``; never raises.
 from __future__ import annotations
 
 from platterpus.ctdb.repair_wording import accuraterip_after_repair
+from platterpus.rebuilt_track import rebuilt_of
 from platterpus.track_record_reads import album_pass_read_path
 from platterpus.track_record_sources import RepairFacts, upper_hex
 from platterpus.verified_read_chase import KEPT_FIRST_READ
@@ -91,6 +92,8 @@ def repair_source(
     copy_crc = upper_hex(getattr(track, "copy_crc", None))
     if facts.crc_before and copy_crc and copy_crc != facts.crc_before:
         return f"which read is not determined: the record's Copy CRC is {copy_crc}"
+    if rebuilt_of(track) is not None:
+        return "a track put together from several reads"
     if chased:
         return (
             f"chase attempt {chase_attempt}, a single read"

@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
 
 from platterpus import drive_review, drive_setup_stamp
 from platterpus.drive_profiles import DriveProfile, has_measurements
+from platterpus.ui import local_time
 from platterpus.ui.accessibility import announce
 from platterpus.ui.main_window_shared import MainWindowShared
 from platterpus.ui.status_notes import add_to_status_area
@@ -168,11 +169,12 @@ class DriveReviewMixin(MainWindowShared):
                     "(%s); the rip goes ahead and its report says so",
                     "; ".join(staleness.reasons()),
                 )
-            return drive_review.report_block(
+            block = drive_review.report_block(
                 staleness,
                 profile.measured_with if profile is not None else None,
                 profile.last_review if profile is not None else None,
             )
+            return {**block, "speed_check": self._speed_answer_report()}
         except Exception:  # noqa: BLE001 — a report field must never stop a rip
             log.warning("could not record the drive's setup state", exc_info=True)
             return None
@@ -324,6 +326,7 @@ class DriveReviewMixin(MainWindowShared):
             offset_found=getattr(result, "offset", None),
             offset_error=str(getattr(result, "offset_error", "") or ""),
             offset_asked=self._backend.supports_offset_detection(),
+            more=self._speed_review_items(before, result),  # R457
         )
         profile = self._drive_profiles.get(fingerprint) or DriveProfile(
             fingerprint=fingerprint,
@@ -338,11 +341,11 @@ class DriveReviewMixin(MainWindowShared):
             )
         )
         self._drive_profiles.save()
-        lines = review.lines()
-        for line in lines:
+        for line in review.lines():
             (log.warning if review.changed else log.info)("drive review: %s", line)
         if self._drive_setup_dialog is not None:
-            self._drive_setup_dialog.show_offset_outcome("\n".join(lines))
+            shown = review.lines(local_time.day_and_clock(review.reviewed_at))
+            self._drive_setup_dialog.show_offset_outcome("\n".join(shown))
         self._drive_review_reasons = ()
         self._drive_review_before = None
         self._drive_stale_announced = None

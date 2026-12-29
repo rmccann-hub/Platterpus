@@ -216,7 +216,7 @@
         },
         {
           "name": "platterpus:pin-enforced-in",
-          "value": "build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable)"
+          "value": "build/build_appimage.sh (PLATTERPUS_PYTHON_VERSION, overridable), build/base_image.py (checked against GitHub's sha256)"
         }
       ]
     },
@@ -342,7 +342,7 @@
         },
         {
           "name": "platterpus:used-in",
-          "value": "src/platterpus/accuraterip_crc.py, src/platterpus/ctdb/syndromes.py, src/platterpus/ctdb/verify_parity.py, src/platterpus/old_rip/ar_exact.py, src/platterpus/old_rip/ar_sweep.py"
+          "value": "src/platterpus/accuraterip_crc.py, src/platterpus/ctdb/syndromes.py, src/platterpus/ctdb/verify_parity.py, src/platterpus/old_rip/ar_exact.py, src/platterpus/old_rip/ar_sweep.py, src/platterpus/rebuild_from_reads.py, src/platterpus/rebuilt_record.py"
         },
         {
           "name": "platterpus:pin-enforced-in",
@@ -354,7 +354,7 @@
         },
         {
           "name": "platterpus:imported-by",
-          "value": "src/platterpus/accuraterip_crc.py, src/platterpus/ctdb/syndromes.py, src/platterpus/ctdb/verify_parity.py, src/platterpus/old_rip/ar_exact.py, src/platterpus/old_rip/ar_sweep.py"
+          "value": "src/platterpus/accuraterip_crc.py, src/platterpus/ctdb/syndromes.py, src/platterpus/ctdb/verify_parity.py, src/platterpus/old_rip/ar_exact.py, src/platterpus/old_rip/ar_sweep.py, src/platterpus/rebuild_from_reads.py, src/platterpus/rebuilt_record.py"
         },
         {
           "name": "platterpus:appimage-constraint",

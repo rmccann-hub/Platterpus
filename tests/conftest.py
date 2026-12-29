@@ -57,7 +57,7 @@ with open(
         f'XDG_DOWNLOAD_DIR="{os.environ["PLATTERPUS_TEST_HOME"]}/Downloads"\n'
     )
 
-from platterpus import hard_exit  # noqa: E402 — after the file `paths` reads
+from platterpus import after_rip_programs, hard_exit  # noqa: E402 — after the file `paths` reads
 from platterpus.ui import message_boxes  # noqa: E402 — the same
 
 #: The per-process folder standing in for the user's config and data homes.
@@ -699,6 +699,25 @@ def lrclib_requests(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     monkeypatch.setattr(lrclib, "_default_fetcher", _offline)
     monkeypatch.setattr(lrclib, "DELAY_BETWEEN_REQUESTS_S", 0.0)
+    return asked
+
+
+@pytest.fixture(autouse=True)
+def app_release_checks(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Record, never send, every "is a newer Platterpus out?" a window asks.
+
+    TASKS R165: the Run tests screen asks GitHub as it opens, so any test that
+    opens it would otherwise reach the internet. Autouse for
+    `accuraterip_requests`' reason. The answer is ``None``, what a machine with no
+    network gets; a test that wants a release patches the same name after this.
+    Returns the channels asked about.
+    """
+    asked: list[str] = []
+
+    def _offline(channel: str) -> None:
+        asked.append(channel)
+
+    monkeypatch.setattr("platterpus.workers.update_worker.latest_release", _offline)
     return asked
 
 
@@ -1563,6 +1582,14 @@ def _cyclic_gc_paused_during_each_test():
         # worker. The full, all-generations sweep happens once, in
         # `tests/test_qt_teardown_fitness.py`, which is also the detector.
         gc.collect(0)
+
+
+@pytest.fixture(autouse=True)
+def _programs_may_start_again() -> None:
+    """A test closes its window, and that ends every later after-rip program.
+
+    In the app nothing comes after a close; here the next test does."""
+    after_rip_programs.begin_again()
 
 
 @pytest.fixture(autouse=True)

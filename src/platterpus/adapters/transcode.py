@@ -461,6 +461,7 @@ class _Made:
     dest: Path | None = None
     failure: TranscodeFailure | None = None
     not_started: str = ""
+    level: int = logging.ERROR
 
 
 def _make_copy(
@@ -472,11 +473,12 @@ def _make_copy(
     other files: its own temporary name, its own ffmpeg, its own answer.
     """
     run = run_cmd(argv)
-    if not run.started:
-        # `started`, not `ran`: a timeout means ffmpeg works and wedged on this
-        # input, which is this file's failure and is handled below.
+    if run.ends_the_pass:
+        # Not `ran`: a timeout means ffmpeg works and wedged on this input, which is
+        # this file's failure and is handled below. Not `started`: a wrapper that
+        # found no ffmpeg did start, and exits 127, which is no fault of any file.
         _safe_unlink(tmp)
-        return _Made(not_started=run.error or "ffmpeg could not run")
+        return _Made(not_started=run.summary, level=run.failure_level)
     if not run.ok or not tmp.exists():
         # Two DIFFERENT failures that must read differently:
         #  * not ok — ffmpeg said it failed (or wedged). `run` carries its exit
@@ -564,9 +566,11 @@ def transcode_files(
     written = [made.dest for made in done if made.dest is not None]
     details = [made.failure for made in done if made.failure is not None]
     failures = [failure.path for failure in details]
-    not_started = next((made.not_started for made in done if made.not_started), "")
-    if not_started:
-        log.error(
+    stopped = next((made for made in done if made.not_started), None)
+    if stopped is not None:
+        not_started = stopped.not_started
+        log.log(
+            stopped.level,
             "ffmpeg could not run (%s) — aborting the transcode to %s after %d file(s)",
             not_started,
             fmt,
@@ -734,7 +738,7 @@ def _write_derived(
     if not run.ok or not tmp.exists():
         _safe_unlink(tmp)
         error = run.summary if not run.ok else "ffmpeg reported success, wrote nothing"
-        log.error("could not write %s: %s", dest.name, error)
+        log.log(run.failure_level, "could not write %s: %s", dest.name, error)
         return DerivedFile(path=dest, run=run, error=error)
     try:
         os.replace(tmp, dest)

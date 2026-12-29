@@ -23,6 +23,11 @@ first such read ends the chase:
   AccurateRip's reason, the one rule for "which read is better";
 * the file copies into the album atomically (``swap_in``).
 
+**Or the reads together make the track** (TASKS R448, ``track_rebuild``): after each
+read AccurateRip did not match, the reads so far are asked whether some mix of their
+seconds is one it confirms by both checksums. That mix then replaces the album's file
+through the same rule and the same swap, and ends the chase.
+
 Otherwise the album keeps the file it had and the record says why. Never raises.
 """
 
@@ -35,6 +40,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
 
 from platterpus.chase_record import (
     CHASE_AFTER_SECURING_PASS,
@@ -47,10 +53,12 @@ from platterpus.chase_record import (
 )
 from platterpus.report_types import (
     ChaseAttemptBlock,
+    RebuildBlock,
     VerifiedReadChaseBlock,
 )
 from platterpus.verdict import REREAD_KEPT_FOR_ACCURATERIP, reread_supersedes
 from platterpus.verified_read_chase import (
+    CHASE_KEPT_REBUILT,
     CHASE_KEPT_VERIFIED,
     CHASE_NONE_VERIFIED,
     CHASE_STOPPED,
@@ -69,6 +77,17 @@ class SingleRead:
     log_path: str
     exit_code: int | None
     argv: tuple[str, ...] = ()
+
+
+class RebuildFromReads(Protocol):
+    """What the loop asks of ``track_rebuild.TrackRebuild``, whose promises hold."""
+
+    @property
+    def block(self) -> RebuildBlock: ...
+
+    def offer(self, name: str, track: object, path: Path) -> None: ...
+
+    def build(self, folder: Path) -> object | None: ...
 
 
 @dataclass(frozen=True)
@@ -123,6 +142,7 @@ def run_chase(
     cancelled: Callable[[], bool],
     after: str = CHASE_AFTER_SECURING_PASS,
     clock: Callable[[], float] = time.monotonic,
+    rebuild: RebuildFromReads | None = None,
 ) -> ChaseRun:
     """Read ``number`` alone, up to ``decision.attempt_limit`` times. Never raises.
 
@@ -137,6 +157,10 @@ def run_chase(
     read in progress is never stopped, so the first read always runs, as the
     fork's ``--reread-time-limit`` does between ``-Z`` reads. ``clock`` is a
     monotonic clock, injected so the rule is tested without waiting.
+
+    ``rebuild`` has the reads made before the chase already (``begin``). They are
+    asked first: when they make the track, the drive reads nothing more. None: no
+    rebuild is tried.
     """
     attempts: list[ChaseAttemptBlock] = []
     sections: list[str] = []
@@ -146,8 +170,28 @@ def run_chase(
     kept_attempt: int | None = None
     budget = decision.budget.time_budget_seconds if decision.budget else None
     started = clock()
+
+    def rebuilt_into(folder: Path) -> object | None:
+        """The track the reads so far make, swapped into the album; or None."""
+        made = rebuild.build(folder) if rebuild is not None else None
+        if (
+            made is not None
+            and not cancelled()
+            and reread_supersedes(kept, made) == REREAD_KEPT_FOR_ACCURATERIP
+            and swap_in(made, folder)
+        ):
+            return made
+        return None
+
     try:
+        if rebuild is not None and not cancelled():
+            with tempfile.TemporaryDirectory(prefix="platterpus-rebuild-") as made_in:
+                kept_track = rebuilt_into(Path(made_in))
+        if kept_track is not None:
+            outcome, kept_attempt, stopped = CHASE_KEPT_REBUILT, 0, None
         for attempt in range(1, decision.attempt_limit + 1):
+            if kept_track is not None:
+                break
             if cancelled():
                 outcome, stopped = CHASE_STOPPED, STOPPED_CANCELLED
                 break
@@ -202,6 +246,16 @@ def run_chase(
                 if cancelled():
                     outcome, stopped = CHASE_STOPPED, STOPPED_CANCELLED
                     break
+                if rebuild is not None and run.success and track is not None:
+                    name = str(getattr(track, "filename", "") or "")
+                    rebuild.offer(f"single read {attempt}", track, folder / name)
+                    kept_track = rebuilt_into(folder)
+                    if kept_track is not None:
+                        outcome, kept_attempt, stopped = (
+                            CHASE_KEPT_REBUILT,
+                            attempt,
+                            None,
+                        )
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
     except Exception:  # noqa: BLE001 — a chase must never crash the rip
@@ -217,27 +271,13 @@ def run_chase(
         elapsed=clock() - started,
         stopped_reason=stopped,
     )
+    if rebuild is not None:
+        block["rebuild"] = {
+            **rebuild.block,
+            # What was made is not always what the album holds: a stop, or a swap
+            # that failed, leaves the old file, and the record says what is there.
+            "found": outcome == CHASE_KEPT_REBUILT,
+        }
+        if rebuild.block["found"] and outcome != CHASE_KEPT_REBUILT:
+            block["rebuild"]["reason"] = "it was made, and could not replace the file"
     return ChaseRun(block=block, kept_track=kept_track, sections=sections)
-
-
-def chase_sentence(number: int, block: VerifiedReadChaseBlock) -> str:
-    """The log pane's one line about a track's chase. Never raises."""
-    tried = len(block.get("attempts") or [])
-    limit = block.get("attempt_limit", 0)
-    outcome = block.get("outcome", "")
-    if outcome == CHASE_KEPT_VERIFIED:
-        return (
-            f"[verified read] track {number}: single read {block.get('kept_attempt')} "
-            f"of up to {limit} matches AccurateRip; kept it in place of a read "
-            "AccurateRip did not verify."
-        )
-    said = {
-        CHASE_NONE_VERIFIED: f"none of {tried} single read(s) matched AccurateRip",
-        CHASE_STOPPED: f"stopped after {tried} single read(s)",
-    }.get(outcome, f"not re-read singly ({outcome})")
-    if block.get("stopped_reason") == STOPPED_TIME_BUDGET:
-        said += (
-            f", within its time budget of {block.get('time_budget_seconds')} s "
-            f"(up to {limit} reads)"
-        )
-    return f"[verified read] track {number}: {said}; the album keeps the read it had."

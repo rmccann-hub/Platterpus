@@ -13,7 +13,8 @@ strongest differs from track to track, so the log has to say which:
 
 * **AccurateRip**, v1 and/or v2, at a confidence;
 * **a verified re-read**: a single re-read AccurateRip verifies, kept by the
-  verified-read chase in place of a read it did not verify (TASKS R7);
+  verified-read chase in place of a read it did not verify (TASKS R7), or a track
+  put together from several reads that it verifies (TASKS R448);
 * **CTDB per track**, where AccurateRip has no entry and CTDB's per-track entry
   agrees and is not outvoted (TASKS R34, R43);
 * **reads agreed**, with no database behind them: the drive read the track the
@@ -37,6 +38,7 @@ from typing import Final
 
 from platterpus.data_tracks import is_data_track
 from platterpus.parsers.rip_log import accuraterip_is_match
+from platterpus.rebuilt_track import rebuilt_of
 from platterpus.verdict import (
     AR_CONTRADICTION_WRONG,
     accuraterip_db_max_confidence,
@@ -209,6 +211,13 @@ def track_proof(
                 contradiction_sentence(track, contradiction) + _ctdb_clause(ctdb_track),
             )
         matches = accuraterip_matches(track)
+        rebuilt = rebuilt_of(track)
+        if matches and rebuilt is not None:
+            return TrackProof(
+                PROOF_VERIFIED_REREAD,
+                f"put together from {rebuilt.reads} reads, none of which matched, and "
+                f"verified by AccurateRip ({matches}); see Record below",
+            )
         if matches and verified_reread:
             return TrackProof(
                 PROOF_VERIFIED_REREAD,

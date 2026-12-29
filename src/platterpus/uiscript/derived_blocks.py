@@ -419,6 +419,15 @@ DERIVED: Final[tuple[Derived, ...]] = (
         ),
         (_PICK_STARTED,),
     ),
+    # The New release, short test's own (TASKS R523): X8 without X7, whose rip is
+    # eight minutes for a lock that no release is likely to have touched.
+    Derived(
+        "searchpress",
+        "drivecap.txt",
+        "Read-speed cap",
+        (Cut("G3", "X8", _SEARCH_PRESS_READY),),
+        (_PICK_STARTED,),
+    ),
     # Read-speed cap, damaged disc: C to F, after the swap to that disc (Z1).
     # D2 and D3 (the fork's K2 and W, round 45) are Z15 and Z16: the next free
     # letters, run in the file's order, between Z3 and Z4.

@@ -11,7 +11,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
-from platterpus.ui.accessibility import announce
+from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.status_colours import apply_status_style
 
 
@@ -30,6 +30,8 @@ class CoverAgainRow(QWidget):
         self._label.setAccessibleName("This rip's cover")
         # Alt+G: every other letter of these words is another control's.
         self._button: QPushButton = QPushButton("&Get the cover", self)
+        # It writes the cover into the album's files: a commit (TASKS R307, R520).
+        self._button.setMinimumHeight(COMMIT_HEIGHT_PX)
         self._button.setAccessibleName("Get this rip's cover again")
         self._button.clicked.connect(self.asked)
         row = QHBoxLayout(self)

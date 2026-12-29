@@ -2772,44 +2772,6 @@ def test_checksums_skipped_when_post_rip_work_never_settles(
     assert window._post_rip_record().checksums is None  # and recorded nothing
 
 
-def test_metadata_contains_colon_checks_every_cyanrip_field() -> None:
-    """Regression (#29): colon-restore must fire for a ':' in ANY value fed to
-    cyanrip — not just album/track title+artist. A ':' in year, genre, ISRC, or
-    the release id (musicbrainz_albumid) has to trigger it too, or the U+2236
-    lookalike stays in the written tag forever."""
-    from dataclasses import replace
-
-    from platterpus.adapters.rip_backend import RipMetadata, TrackTag
-    from platterpus.ui.main_window_rip import _metadata_contains_colon
-
-    clean = RipMetadata(
-        album_artist="A",
-        album_title="B",
-        year="1999",
-        genre="Rock",
-        tracks=(TrackTag(number=1, title="T", artist="A", isrc="X"),),
-    )
-    assert _metadata_contains_colon(clean, "mbid-no-colon") is False
-
-    # Each previously-unchecked field, in isolation, now triggers restore.
-    assert _metadata_contains_colon(replace(clean, year="1999: Remaster"), "m") is True
-    assert _metadata_contains_colon(replace(clean, genre="Jazz: Fusion"), "m") is True
-    assert (
-        _metadata_contains_colon(
-            replace(clean, tracks=(TrackTag(number=1, title="T", isrc="US:12"),)), "m"
-        )
-        is True
-    )
-    assert _metadata_contains_colon(clean, "urn:mbid") is True  # release id
-    # …and the fields that were already covered still trigger it.
-    assert _metadata_contains_colon(replace(clean, album_title="X: Y"), "m") is True
-    # The classical work tags are escaped too (TASKS R213).
-    from platterpus.classical_tags import ClassicalTags
-
-    work = TrackTag(number=1, title="T", classical=ClassicalTags(work="Op. 47: No. 1"))
-    assert _metadata_contains_colon(replace(clean, tracks=(work,)), "m") is True
-
-
 def test_unknown_rip_tagging_runs_off_the_gui_thread(
     teardown_threads, tmp_path: Path
 ) -> None:
@@ -5772,38 +5734,6 @@ def test_host_setup_finished_refreshes_drives_on_first_setup(
     window._on_host_setup_finished(True)
 
     assert refreshed == [True]  # no drive yet → first-time setup refreshes
-
-
-def _colon_params(**meta_fields: object):
-    """A RipParameters carrying a RipMetadata built from `meta_fields` — the
-    source _metadata_has_colon now reads (the tags actually fed to cyanrip)."""
-    from platterpus.adapters.rip_backend import RipMetadata
-    from platterpus.workers.rip_worker import RipParameters
-
-    return RipParameters(
-        drive="/dev/sr0",
-        release_id="mbid",
-        output_dir=Path("/tmp/x"),
-        track_template="t",
-        metadata=RipMetadata(**meta_fields),  # type: ignore[arg-type]
-    )
-
-
-def test_metadata_has_colon_detects_album_colon(teardown_threads) -> None:
-    """The cyanrip colon-restore only fires when a value fed to cyanrip has ':'."""
-    window = teardown_threads()
-    window._active_rip_params = _colon_params(
-        album_title="Every Breath You Take: The Classics"
-    )
-    assert window._metadata_has_colon() is True
-
-
-def test_metadata_has_colon_false_for_clean_names(teardown_threads) -> None:
-    window = teardown_threads()
-    window._active_rip_params = _colon_params(
-        album_title="Synchronicity", album_artist="The Police"
-    )
-    assert window._metadata_has_colon() is False
 
 
 def test_repaint_belt_timer_idle_until_rip(teardown_threads) -> None:
@@ -10260,28 +10190,6 @@ def _run_post_rip(window, album: Path, log_file: Path, **kwargs) -> None:
     assert not window._post_rip_thread.is_alive()
 
 
-def test_colon_restore_skips_a_previous_rips_leftovers(
-    teardown_threads, tmp_path: Path, monkeypatch
-) -> None:
-    """Regression: the KDD-22 colon-restore metaflac pass rewrites tags, so it
-    must be scoped to this rip's files like every other mutating step."""
-    from platterpus.adapters import cyanrip_backend
-
-    album, log_file = _album_with_leftovers(tmp_path)
-    seen: list[list[Path]] = []
-    monkeypatch.setattr(
-        cyanrip_backend,
-        "restore_substituted_colons",
-        lambda mf, files: (seen.append(list(files)), 0)[1],
-    )
-    window = teardown_threads()
-
-    _run_post_rip(window, album, log_file, restore_colons=True)
-
-    assert seen, "the colon-restore step never ran"
-    assert sorted(p.name for p in seen[0]) == sorted(_THIS_RIP)
-
-
 def test_transcode_skips_a_previous_rips_leftovers(
     teardown_threads, tmp_path: Path, monkeypatch, qapp
 ) -> None:
@@ -10625,7 +10533,7 @@ def test_library_move_announces_a_crashed_post_rip_check(
     monkeypatch.setattr(
         _lm,
         "move_album_folder",
-        lambda src, dst: moved.append((src, dst)) or SimpleNamespace(ok=True),
+        lambda src, dst, *, stop: moved.append((src, dst)) or SimpleNamespace(ok=True),
     )
     window._record_post_rip_failure("_ctdb_thread", "RuntimeError: boom")
     window._pending_library_move = (album, library, window._rip_generation)
@@ -10651,7 +10559,7 @@ def test_library_move_says_nothing_extra_when_every_check_passed(
     album = tmp_path / "Artist" / "Album"
     album.mkdir(parents=True)
     monkeypatch.setattr(
-        _lm, "move_album_folder", lambda src, dst: SimpleNamespace(ok=True)
+        _lm, "move_album_folder", lambda src, dst, *, stop: SimpleNamespace(ok=True)
     )
     window._pending_library_move = (album, tmp_path / "lib", window._rip_generation)
 
@@ -11564,7 +11472,7 @@ def test_library_move_is_abandoned_when_a_newer_rip_starts(
 
     moved: list[object] = []
     monkeypatch.setattr(
-        _lm, "move_album_folder", lambda src, dst: moved.append((src, dst))
+        _lm, "move_album_folder", lambda src, dst, *, stop: moved.append((src, dst))
     )
     window = teardown_threads()
     album = tmp_path / "Artist" / "Album"
@@ -11589,7 +11497,7 @@ def test_library_move_keeps_polling_while_a_check_is_still_running(
 
     moved: list[object] = []
     monkeypatch.setattr(
-        _lm, "move_album_folder", lambda src, dst: moved.append((src, dst))
+        _lm, "move_album_folder", lambda src, dst, *, stop: moved.append((src, dst))
     )
     window = teardown_threads()
     album = tmp_path / "Artist" / "Album"

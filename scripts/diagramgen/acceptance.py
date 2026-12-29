@@ -21,6 +21,7 @@ from platterpus.uiscript import prebuilt
 #: lists them, each by its name in ``prebuilt.PREBUILT``.
 OTHERWISE: Final[tuple[str, ...]] = (
     "fullonedisc",
+    "newrelease",
     "quick",
     "standard",
     "drivesetup",

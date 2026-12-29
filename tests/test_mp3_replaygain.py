@@ -203,7 +203,7 @@ def test_part_of_an_album_gets_no_album_figures(tmp_path: Path) -> None:
     outcome = apply([a], whole_album=False, binary="ffmpeg", runner=fake)
 
     assert outcome.tracks_tagged == 1 and not outcome.album_tagged
-    assert "not every track" in outcome.reasons[0]
+    assert "tracks with no MP3" in outcome.reasons[0]
     assert not any(
         k.startswith("REPLAYGAIN_ALBUM") for k in _metadata(fake.retags()[0])
     )

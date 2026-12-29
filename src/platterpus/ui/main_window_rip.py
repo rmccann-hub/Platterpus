@@ -66,6 +66,7 @@ from platterpus import (
     derived_extras,
     drive_control,
     exit_work,
+    leftover_temporaries,
     lyrics,
     report_writer,
     rip_addendum,
@@ -132,6 +133,7 @@ from platterpus.report_types import ArtifactsBlock, DebugBlock, TimingBlock
 from platterpus.rip_addendum import read_log_with_addendum
 from platterpus.rip_pass_exit import PassExits, securing_fact
 from platterpus.ripper_ending import status_suffix
+from platterpus.ripper_path_names import cuts_long_names
 from platterpus.securing_time_limit import toc_track_seconds
 from platterpus.sibling_names import eac_log_name
 from platterpus.tag_preview import track_of_each_file, unknown_album_metadata
@@ -171,6 +173,7 @@ from platterpus.workers.derived_verify_worker import (
     verify_rip_dir as verify_derived_dir,
 )
 from platterpus.workers.flac_verify_worker import verify_rip_dir as verify_flac_dir
+from platterpus.workers.rebuild_tools import TrackRebuilder
 from platterpus.workers.repair_first_check import RepairFirstCheck
 from platterpus.workers.rip_worker import RipParameters, RipWorker
 
@@ -285,7 +288,7 @@ class TaggingResult:
 def _rip_master_paths(rip_dir: Path, rip_log: object | None) -> list[Path]:
     """The FLAC masters **this rip** wrote, for a step that is about to change them.
 
-    Every post-rip step below (tagging, colon-restore, transcode, and the FLAC
+    Every post-rip step below (tagging, transcode, and the FLAC
     re-compress removed on 2026-10-07) used to answer this with
     ``rip_dir.rglob("*.flac")``. Unlike the verification steps — which only
     *read* — these **mutate or derive from** whatever they find, and "the FLACs
@@ -313,43 +316,6 @@ def _rip_master_paths(rip_dir: Path, rip_log: object | None) -> list[Path]:
             rip_dir,
         )
     return list(file_set.files)
-
-
-def _metadata_contains_colon(metadata: RipMetadata | None, release_id: str) -> bool:
-    """Whether any tag value handed to cyanrip carries a literal ``:``.
-
-    Drives the post-rip colon-restore (KDD-22). Since round 7 lap 31 such a value
-    is fed **backslash-escaped** rather than substituted, so what this arms is a
-    net rather than a repair — see :meth:`_metadata_has_colon` for why it is still
-    armed and what would retire it. This must cover EVERY field the
-    backend's ``_escape_meta_value`` touches — album artist/title, year, genre,
-    the ``musicbrainz_albumid`` (``release_id``), and each track's title, artist,
-    and ISRC. It previously checked only album/track title+artist, so a colon in
-    year/genre/isrc/albumid kept its U+2236 in the tag forever (#29). Pure and
-    testable; reads the assembled ``RipMetadata`` so it can't drift from what was
-    actually sent.
-    """
-    if ":" in (release_id or ""):
-        return True
-    if metadata is None:
-        return False
-    for value in (
-        metadata.album_artist,
-        metadata.album_title,
-        metadata.year,
-        metadata.genre,
-    ):
-        if ":" in (value or ""):
-            return True
-    return any(
-        ":" in (track.title or "")
-        or ":" in (track.artist or "")
-        or ":" in (track.isrc or "")
-        # The classical tags are escaped too (TASKS R213); a work title holds a
-        # colon more often than not.
-        or any(":" in value for _key, value in track.classical.tag_pairs())
-        for track in metadata.tracks
-    )
 
 
 # Field-preserving merge below: one type parameter, `T`, so the "keep what we
@@ -531,6 +497,8 @@ def _merge_shipped_track(
             # four was 061D2412 (the fork's round 41 lap 5 S18).
             other_reads=shipped.other_reads,
             other_reads_not_kept=shipped.other_reads_not_kept,
+            # And whether it is one read at all (TASKS R448).
+            rebuilt=shipped.rebuilt,
         )
     if single_read and shipped is not None:
         return replace(
@@ -793,6 +761,8 @@ class RipMixin(OneStartMixin):
         )
         # The drive's measured reading speed, for the up-front time estimate.
         params = replace(params, read_rate=self._read_rate_for_current_drive())
+        # Whether it reads slower when asked, for the slower passes (TASKS R457).
+        params = replace(params, drive_obeys_speed=self._drive_obeys_speed())
         # WHICH DISC THE TAGS BELONG TO, snapshotted now: the disc ID the scan read
         # and the MusicBrainz lookup used. Compared with the rip log's own disc ID
         # when the rip ends (`disc_identity`), because a swap the poller missed
@@ -810,9 +780,10 @@ class RipMixin(OneStartMixin):
         if params.unknown:
             # Names from Settings and the track table, in a folder of its own.
             params = self._as_unknown_params(params)
-        # With the names the rip will need (TASKS R88): a folder, log or track
-        # file name over 255 bytes is refused HERE, before any read time is
-        # spent, rather than by cyanrip after it has read the track. An unknown
+        # With the names the rip will need (TASKS R88): a log or track file name
+        # too long for what we add to it, or a folder name over 255 bytes that the
+        # installed ripper does not cut, is refused HERE, before any read time is
+        # spent, rather than after cyanrip has read the track. An unknown
         # disc is checked too since its typed titles name its files (R430); its
         # blanks are not faults, because each stands as its placeholder.
         ok, message = self._track_table.validate(
@@ -981,6 +952,7 @@ class RipMixin(OneStartMixin):
         self._force_stop_record = ""
 
         self._start_rip_worker(params)
+        self._ask_for_cover_ahead()  # beside the reading, not after it (R512)
 
     def _confirm_known_overwrite(self, params: RipParameters) -> RipParameters | None:
         """Guard a known-disc rip against silently overwriting an existing rip.
@@ -1220,7 +1192,8 @@ class RipMixin(OneStartMixin):
         same track selection (`_only_tracks_for_rip`) and the disc's own track
         count, so the names it checks are the names the argv will produce. The
         derived format's extension is included because the transcoder writes that
-        file beside each FLAC under the same name.
+        file beside each FLAC under the same name, and whether the installed ripper
+        cuts a long folder name because then such a name is no reason to refuse.
         """
         output_format = str(getattr(self._config, "output_format", "flac"))
         derived = (
@@ -1234,6 +1207,7 @@ class RipMixin(OneStartMixin):
             disc_track_total=params.disc_track_total,
             only_tracks=self._only_tracks_for_rip(),
             derived_extension=derived,
+            ripper_cuts_names=cuts_long_names(self._installed_ripper_banner()),
         )
 
     def _start_rip_worker(self, params: RipParameters) -> None:
@@ -1272,6 +1246,7 @@ class RipMixin(OneStartMixin):
                 if why_not is None
                 else None
             ),
+            rebuilder=TrackRebuilder(AccurateRipHttpImpl()),
         )
         self._rip_thread = QThread(self)
 
@@ -1424,6 +1399,7 @@ class RipMixin(OneStartMixin):
             _FORCE_STOP_COUNTDOWN_MS // 1000,
         )
         self._rip_cancelled = True
+        self._drop_cover_ahead()
         self._force_stop_done = False
         self._note_cancelled_rips_record()
         # Capture the device NOW, not when the timer fires. Prefer the drive this
@@ -1452,18 +1428,23 @@ class RipMixin(OneStartMixin):
         self._rip_controls.set_force_stop_keeps(self._ripper_keeps_finished())
         self._rip_controls.set_cancel_requested(True)
 
-    def _ripper_keeps_finished(self) -> bool:
-        """Does the ripper in use keep the finished tracks of a killed rip (R513)?
+    def _installed_ripper_banner(self) -> str:
+        """The installed ripper's version line, or "" when no check has read one.
 
         The banner the newest dependency check captured, as Help → About shows it: held
-        in memory, so nothing waits. No check yet, or no banner: False, the greater cost.
+        in memory, so nothing waits.
         """
         from platterpus.deps import build_notes
         from platterpus.deps import manager as dep_manager
 
-        report = dep_manager.latest_report()
-        banner = build_notes.ripper_banner(report) if report is not None else None
-        return keeps_finished_tracks(banner or "")
+        return build_notes.ripper_banner(dep_manager.latest_report()) or ""
+
+    def _ripper_keeps_finished(self) -> bool:
+        """Does the ripper in use keep the finished tracks of a killed rip (R513)?
+
+        No check yet, or no banner: False, the greater cost.
+        """
+        return keeps_finished_tracks(self._installed_ripper_banner())
 
     def _auto_force_stop(self) -> None:
         """Countdown elapsed after Cancel — free the DEVICE, and never eject.
@@ -2137,6 +2118,7 @@ class RipMixin(OneStartMixin):
             # manifest whose UI said "all 1 tracks ripped cleanly" (rig,
             # 2026-08-19). Arming only snapshots values; the build happens later.
             self._arm_evidence_bundle(success, log_path)
+            self._drop_cover_ahead()  # still here: no after-rip work took it
             self._rip_worker = None
             self._rip_thread = None
             self._active_rip_params = None
@@ -2690,7 +2672,7 @@ class RipMixin(OneStartMixin):
         # **No log means no known album folder, and there is NO safe fallback.** This
         # used to fall back to `params.output_dir`, which is the configured output
         # ROOT — the whole music library. Every step below walks `rip_dir`
-        # recursively, so that pointed tagging, colon-restore, the (since removed)
+        # recursively, so that pointed tagging, the (since removed)
         # FLAC re-compress, transcode and the checksum manifest at every album the
         # user had ever ripped: MP3s derived from the entire library, and a report
         # that hashed it. The library-move step already refused this case, which
@@ -2773,12 +2755,6 @@ class RipMixin(OneStartMixin):
                 and (self._current_release_id or "").strip()
             ):
                 save_file = True
-            # cyanrip can't take a literal ':' in its tag args, so we fed it the
-            # ∶ lookalike; restore the real ':' in the written tags afterward
-            # (KDD-22 colon handling). Only on the cyanrip path, and only when
-            # the metadata actually contains a colon — so a colon-free album
-            # (the common case) doesn't spin up the post-rip thread for nothing.
-            restore_colons = self._metadata_has_colon()
             # Lyrics (TASKS R352): only with Settings' Lyrics on and a disc
             # MusicBrainz identified, decided here on the GUI thread. An
             # unknown-album rip sends no release (as the tag view says).
@@ -2796,7 +2772,6 @@ class RipMixin(OneStartMixin):
                 or embed
                 or save_file
                 or transcode_fmt
-                or restore_colons
                 or local_cover
                 or extras_plan.any
                 or fetch_lyrics
@@ -2813,7 +2788,6 @@ class RipMixin(OneStartMixin):
                     opus_bitrate_kbps=self._config.opus_bitrate_kbps,
                     vorbis_quality=self._config.vorbis_quality,
                     aac_bitrate_kbps=self._config.aac_bitrate_kbps,
-                    restore_colons=restore_colons,
                     fetch_lyrics=fetch_lyrics,
                     album_metadata=album_snapshot,
                     track_rows=tracks_snapshot,
@@ -3025,35 +2999,6 @@ class RipMixin(OneStartMixin):
             failures=failures,
         )
 
-    def _metadata_has_colon(self) -> bool:
-        """True if any metadata value fed to cyanrip contains a ``:``.
-
-        Drives the cyanrip colon-restore (KDD-22). **Since round 7 lap 31 this
-        gates a safety net rather than a repair**: values now go out
-        backslash-escaped (``\\:``) instead of substituted, so in a correct build
-        there is no U+2236 left in the tags and the pass finds nothing to fix.
-
-        It is deliberately still armed. Our side can prove we *emit* the escape
-        and that both cyanrip source trees parse it; only a real rip can prove it
-        survives all the way into the written tags. Dropping the escape and the
-        net in one unverified release is the "each fix introduces the next"
-        pattern this project has paid for three times — so the net stays until a
-        rig rip says otherwise, at which point this becomes dead code and should
-        go. We
-        check the assembled ``RipMetadata`` that was actually sent (album fields,
-        year, genre, the release id, and every track's title/artist/isrc) rather
-        than re-deriving from the track table — the table exposes only
-        title/artist, so a colon in year/genre/isrc/albumid used to be missed and
-        left un-restored (#29). Falls back to the current release id if no rip
-        params are recorded (e.g. exercised directly in a test).
-        """
-        params = self._active_rip_params
-        metadata = params.metadata if params is not None else None
-        release_id = (
-            params.release_id if params is not None else self._current_release_id
-        )
-        return _metadata_contains_colon(metadata, release_id)
-
     # --- Post-rip processing: tagging + cover art (one off-GUI thread) -------
 
     def _start_post_rip_processing(
@@ -3070,7 +3015,6 @@ class RipMixin(OneStartMixin):
         opus_bitrate_kbps: int = 160,
         vorbis_quality: int = 6,
         aac_bitrate_kbps: int = 256,
-        restore_colons: bool = False,
         fetch_lyrics: bool = False,
         album_metadata: AlbumMetadata | None = None,
         track_rows: Sequence[TrackSummary] | None = None,
@@ -3130,6 +3074,9 @@ class RipMixin(OneStartMixin):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The pictures asked for while the disc was read (R512). A cover of the
+        # person's own is used instead of them, and then they are dropped.
+        ahead = None if local_cover_path else self._take_cover_ahead()
         # The embedded cover's size limit (R210), read here on the GUI thread so
         # a Settings save during the post-rip work cannot change it halfway.
         max_embed_px = self._config.cover_art_max_px
@@ -3179,24 +3126,9 @@ class RipMixin(OneStartMixin):
                 pass
 
         def work() -> None:
-            # 0) Safety net: restore the real ':' in cyanrip's tags if any ∶
-            #    lookalike is still there. Since lap 31 we escape the colon
-            #    instead of substituting it, so this should now find nothing —
-            #    it is kept armed until a rig rip confirms the escape survives
-            #    into the written tags (see `_metadata_has_colon`). Runs FIRST so
-            #    cover-art and the transcode see corrected tags either way.
-            #    Never raises; a no-op for colon-free albums.
-            if restore_colons:
-                from platterpus.adapters.cyanrip_backend import (
-                    restore_substituted_colons,
-                )
-
-                fixed = restore_substituted_colons(
-                    self._metaflac, _rip_master_paths(rip_dir, rip_log)
-                )
-                if fixed:
-                    log.info("colon-restore: fixed tags in %d file(s)", fixed)
-            # 1) Tagging next. run_unknown_post_processing is the synchronous
+            # Half-made files an earlier run was killed over (TASKS R522).
+            leftover_temporaries.remove_beside(_rip_master_paths(rip_dir, rip_log))
+            # 1) Tagging first. run_unknown_post_processing is the synchronous
             #    worker body (tests call it directly); we just invoke it here,
             #    off the GUI thread, instead of inline in _on_rip_finished.
             if tag:
@@ -3224,8 +3156,10 @@ class RipMixin(OneStartMixin):
             #    two never touch a FLAC at the same time.
             if embed or save_file:
                 # A dropped connection is asked again, within one allowance for all
-                # of this rip's pictures (R425).
-                cover_retry = CoverRetry(self._cover_fetch_stop)
+                # of this rip's pictures (R425). What was heard early is not.
+                cover_retry = CoverRetry(
+                    self._cover_fetch_stop, early=ahead.early if ahead else None
+                )
                 try:
                     if local_cover_path:
                         # User-chosen image wins over the archive fetch.
@@ -3648,6 +3582,13 @@ class RipMixin(OneStartMixin):
         )
         if step == "_ctdb_thread" and not left:
             self._give_up_without_an_answer()  # a repair it counted on (R477)
+        # The report's write waits a moment, for the answers of other steps to go in
+        # with it. The last one has landed: written now (TASKS R512).
+        if self._rip_report_timer.isActive() and not (
+            getattr(self, "_ctdb_repair_busy", False)
+            or any(self._post_rip_step_busy(name) for name in _POST_RIP_STEPS)
+        ):
+            self._flush_rip_report()
 
     def _post_rip_step_busy(self, step: str) -> bool:
         """True while a step's thread runs or its answer has not landed."""
@@ -4485,7 +4426,7 @@ class RipMixin(OneStartMixin):
             # The move already has its own generation check, at the timer that
             # schedules it, so it ignores the predicate.
             compute=lambda _still_current: library_move.move_album_folder(
-                rip_dir, library
+                rip_dir, library, stop=self._library_move_stop.is_set
             ),
             signal=self.library_move_done,
             thread_attr="_library_move_thread",
@@ -4528,6 +4469,11 @@ class RipMixin(OneStartMixin):
             self._last_rip_log_file = new_log
             self._rip_progress.set_log_path(new_log)
         self._rip_progress.append_log_line(f"✓ Rip filed in your library: {new_dir}")
+        if left := str(getattr(result, "left", "")):
+            self._rip_progress.append_log_line(
+                f"⚠ The copy in your library is whole, and part of the original is "
+                f"still in the output folder: {left}."
+            )
         log.info("library move complete: %s", new_dir)
 
     def _build_rip_timing(self) -> TimingBlock | None:

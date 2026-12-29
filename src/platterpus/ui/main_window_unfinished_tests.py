@@ -14,13 +14,12 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Final
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QStatusBar, QWidget
 
-from platterpus.ui import status_notes
+from platterpus.ui import local_time, status_notes
 from platterpus.ui.main_window_shared import MainWindowShared
 
 if TYPE_CHECKING:
@@ -62,20 +61,24 @@ _TOOLS_WAIT_S: Final[float] = 60.0
 
 
 def packed_text(packed: tuple[Unfinished, ...]) -> str:
-    """What the note says. Pure."""
-    days = [
-        datetime.fromtimestamp(run.note.started, UTC).astimezone().strftime("%Y-%m-%d")
-        for run in packed
-    ]
+    """What the note says. The days are parted by semicolons: an American date holds
+    a comma of its own."""
+    days = [_day_of(run) for run in packed]
     if len(packed) == 1:
         return (
             f"ⓘ The test of {days[0]} stopped before its file to send was made. That "
             "file is there now."
         )
     return (
-        f"ⓘ {len(packed)} tests ({', '.join(days)}) stopped before their files to send "
+        f"ⓘ {len(packed)} tests ({'; '.join(days)}) stopped before their files to send "
         "were made. Those files are there now, one for each."
     )
+
+
+def _day_of(run: Unfinished) -> str:
+    """The day the test began. A note that does not say holds 0, which is 1970."""
+    began = run.note.started
+    return (local_time.day(began) if began > 0 else "") or "an unknown date"
 
 
 def _pack_all(music: tuple[str, str]) -> tuple[Unfinished, ...]:

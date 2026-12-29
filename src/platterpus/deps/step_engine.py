@@ -138,6 +138,18 @@ def _bounded_output(output: str) -> str:
     )
 
 
+def _said_before_the_timeout(exc: subprocess.TimeoutExpired) -> str:
+    """What a command that ran out of time had printed, both streams, or ``""``.
+
+    On POSIX Python hands it over as bytes even when text was asked for.
+    """
+    return "".join(
+        part.decode("utf-8", errors="replace") if isinstance(part, bytes) else part
+        for part in (exc.stdout, exc.stderr)
+        if part
+    ).rstrip("\n")
+
+
 class StepStatus(Enum):
     """Outcome of one bootstrap step."""
 
@@ -211,37 +223,33 @@ class SubprocessRunner:
         except FileNotFoundError as exc:
             log.error("host-setup: %s — command not found", argv[0])
             return 127, f"command not found: {argv[0]} ({exc})"
-        except subprocess.TimeoutExpired:
-            # One line here too. A timeout is precisely when the operator reads
-            # this line, and a multi-line `sh -c` script would bury it.
+        except subprocess.TimeoutExpired as exc:
+            # Where it was stuck ("Receiving objects: 12%"); one line for the argv,
+            # as a multi-line `sh -c` script would bury the sentence.
+            said = _said_before_the_timeout(exc)
             log.error(
-                "host-setup: timed out after %.0fs: %s",
+                "host-setup: timed out after %.0fs: %s\n%s",
                 _STEP_TIMEOUT_S,
                 one_line_argv(argv),
+                _bounded_output(said),
                 extra=console_summary(
                     f"host-setup: timed out after {_STEP_TIMEOUT_S:.0f}s: "
                     f"{console_argv(argv)}"
                 ),
             )
-            return (
-                124,
-                f"timed out after {_STEP_TIMEOUT_S:.0f}s: {one_line_argv(argv)}",
-            )
+            # The short command, not the whole: the setup window's row and
+            # `--install-ripper` print this sentence as it is, and the build step's
+            # command is a 10,000-character script (TASKS R336). The sentence is the
+            # LAST line because the last line is what the row shows.
+            sentence = f"timed out after {_STEP_TIMEOUT_S:.0f}s: {console_argv(argv)}"
+            return 124, f"{said}\n{sentence}" if said else sentence
         output = (proc.stdout or "") + (proc.stderr or "")
-        # LOG THE OUTPUT, NOT ONLY THE ARGV.
-        #
-        # This logged the command and threw away everything the command said. The
-        # caller (`HostSetup._run_commands`) then reduced that output to its LAST
-        # LINE for the UI — so a failed `meson`/`ninja`/`git` inside the container
-        # left exactly one line of evidence anywhere in the system, and the log file
-        # a user is asked to attach to a bug report contained none of it.
-        #
-        # Found while trying to diagnose a real report (2026-08-04): the fork build
-        # step failed with "installed cyanrip does not identify as the pinned fork
-        # build", every command had exited 0 up to the verify, and there was no way
-        # to see what git checked out or what ninja did. The facts existed and were
-        # discarded — which CLAUDE.md calls out as worse than never having them,
-        # because the report still looks complete.
+        # LOG THE OUTPUT, NOT ONLY THE ARGV. The caller (`HostSetup._run_commands`)
+        # keeps only its LAST LINE for the UI, so without this a failed `meson`,
+        # `ninja` or `git` inside the container left one line of evidence anywhere.
+        # Found 2026-08-04 on a real report: a fork build failed its verify with every
+        # command before it at exit 0, and nothing said what git checked out or ninja
+        # did. A report that discards its facts still looks complete.
         #
         # Failure logs at ERROR with the exit code and the output; success logs the
         # output at DEBUG so a normal run stays readable but `debug_logging` captures

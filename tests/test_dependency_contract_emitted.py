@@ -147,6 +147,11 @@ _INVOCATION_SHAPES: dict[str, tuple[str, str]] = {
         "cyanrip_backend.offset_search_args, run by CyanripImpl.find_offset (TASKS "
         "R150); MISSING from §3 until 2026-12-03",
     ),
+    "drive setup's speed check": (
+        "-K",
+        "speed_check_read.read_args, run by CyanripImpl.check_read_speed (TASKS "
+        "R457); no rip sends -K, whose ReplayGain nothing here wants",
+    ),
     "the rip's consent to replace (.37)": (
         "--overwrite-existing",
         "drive_flags_args.overwrite_existing_args, on a Replace or our own re-read "

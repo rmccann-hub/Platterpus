@@ -187,27 +187,22 @@ def test_the_read_count_the_script_states_is_the_count_it_makes() -> None:
 
 
 def _run_wait(tmp_path: Path, *, running_for: int, limit: int) -> int:
-    """Run `wait_app_closed` against a fake `pgrep` that reports the app running
-    for its first `running_for` calls. `sleep` is a no-op, so this is instant."""
+    """Run `wait_app_closed` against a `platterpus_pids` that names a process for
+    its first `running_for` calls (the real one: `test_rig_scripts_find_the_app.py`).
+    `sleep` is a no-op, so this is instant."""
     counter = tmp_path / "calls"
     counter.write_text("0", encoding="utf-8")
-    fake = tmp_path / "pgrep"
-    fake.write_text(
-        "#!/usr/bin/env bash\n"
-        f'n=$(cat "{counter}"); echo $((n + 1)) > "{counter}"\n'
-        f'[ "$n" -lt {running_for} ]\n',
-        encoding="utf-8",
-    )
-    fake.chmod(0o755)
     program = (
-        "say() { :; }\nsleep() { :; }\n"
-        + _function("wait_app_closed")
-        + "wait_app_closed\n"
+        "set -euo pipefail\nsay() { :; }\nsleep() { :; }\n"
+        "platterpus_pids() {\n"
+        f'  local n; n=$(cat "{counter}"); echo $((n + 1)) > "{counter}"\n'
+        f'  if [ "$n" -lt {running_for} ]; then echo 4711; fi\n'
+        "}\n" + _function("wait_app_closed") + "wait_app_closed\n"
     )
     result = subprocess.run(
         ["bash", "-c", program],
         env={
-            "PATH": f"{tmp_path}:/usr/bin:/bin",
+            "PATH": "/usr/bin:/bin",
             "DRIVETEST_APP_CLOSE_WAIT": str(limit),
         },
         capture_output=True,

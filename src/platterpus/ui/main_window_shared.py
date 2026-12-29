@@ -96,6 +96,7 @@ if TYPE_CHECKING:
 
     from platterpus.adapters import cover_art
     from platterpus.adapters.accuraterip_offsets import OffsetDatabase
+    from platterpus.adapters.cover_ahead import CoverAhead
     from platterpus.adapters.ctdb_client import CTDBClient
     from platterpus.adapters.metaflac import MetaflacAdapter
     from platterpus.adapters.musicbrainz_client import (
@@ -115,7 +116,8 @@ if TYPE_CHECKING:
     from platterpus.drive_media import MediaWatcher
     from platterpus.drive_presence import DrivePresence
     from platterpus.drive_profile_store import DriveProfileStore
-    from platterpus.drive_profiles import OffsetSource
+    from platterpus.drive_profiles import DriveProfile, OffsetSource
+    from platterpus.drive_review import ReviewItem
     from platterpus.drive_watch import DriveWatch
     from platterpus.install_health import DriveSetupFacts
     from platterpus.offset_config import DriveOffset
@@ -355,6 +357,7 @@ class MainWindowShared(_SeamBase):
     _checksums_thread: threading.Thread | None
     _comparison_thread: threading.Thread | None
     _library_move_thread: threading.Thread | None
+    _library_move_stop: threading.Event
     #: Post-rip steps whose answer has not landed yet, counted by step.
     _post_rip_landing: dict[str, int]
 
@@ -627,6 +630,11 @@ class MainWindowShared(_SeamBase):
 
         _cover_again_running: tuple[int, CoverAgainJob] | None
 
+        # CoverAheadMixin (main_window_cover_ahead.py, TASKS R512), likewise:
+        def _ask_for_cover_ahead(self) -> None: ...
+        def _take_cover_ahead(self) -> CoverAhead | None: ...
+        def _drop_cover_ahead(self) -> None: ...
+
         # Defined in ClosingMixin (main_window_closing.py), what a close stops:
         def _say_cut_short(self, generation: int, files: tuple[str, ...]) -> None: ...
 
@@ -689,6 +697,11 @@ class MainWindowShared(_SeamBase):
         # Defined in DriveReviewMixin (main_window_drive_review.py), TASKS R310:
         def _refresh_drive_staleness(self) -> None: ...
         def _drive_setup_report_block(self) -> dict[str, object] | None: ...
+        def _speed_answer_report(self) -> dict[str, object] | None: ...
+        def _drive_obeys_speed(self) -> bool | None: ...
+        def _speed_review_items(
+            self, before: DriveProfile | None, result: object
+        ) -> tuple[ReviewItem, ...]: ...
         def _drive_review_reasons_now(self) -> tuple[str, ...]: ...
         def _maybe_start_drive_review(self, device: str, num_tracks: int) -> bool: ...
         def _begin_drive_review(self, reasons: tuple[str, ...]) -> None: ...

@@ -137,10 +137,11 @@ The first time it opens, Platterpus may offer to add itself to your applications
 menu. Accept if you want it there.
 
 It then asks **Install the ripping tools and set up your drive?**, one question for
-both. The ripping tool, cyanrip, runs in a small container so that it never touches
-the rest of your system, and Platterpus installs it for you. Answer **Yes**. The first
-time it takes up to twenty minutes and may ask for your password once. When it is
-done, **Set up drive** opens by itself (section 3), with no second question. Nothing
+both. The ripping tool, cyanrip, runs in a small container, apart from the
+rest of your system, and Platterpus installs it for you. Answer **Yes**. The first
+time it takes up to twenty minutes. If your system has no Distrobox or container
+runtime yet, setup installs those two on it, and asks for your password once. When it
+is done, **Set up drive** opens by itself (section 3), with no second question. Nothing
 here needs a terminal.
 
 ![How Platterpus reaches its ripping tool. Platterpus, the window you use, hands the rip to cyanrip, which runs in a small container called ripping so it never touches the rest of your system, and reads your CD drive. Platterpus looks the disc up on MusicBrainz, the Cover Art Archive and CTDB itself, and the rip goes into your music folder, one folder per album.](src/platterpus/guide/diagrams/how-it-reaches-cyanrip.svg)
@@ -329,7 +330,7 @@ Mapped directly to the settings the *Archival-Grade Extraction* master guide cal
 | **C2 error info — leave UNCHECKED** (disable, even if supported) | We don't use C2 → **exactly what the guide prescribes** | ✅ |
 | **Read sample offset correction** | applied via cyanrip `-s`, value from the bundled AccurateRip drive DB (by model, e.g. `+667`), found from a disc AccurateRip knows (cyanrip's `-f`, in *Set up drive* since 2026-11-25), or typed by hand. Beyond EAC's one-shot "Key Disc" probe, **every rip that matches the AccurateRip consensus re-confirms the offset on your own drive** and promotes its trust line to *confirmed* (KDD-31) — the same corrected result, continuously re-proven | ✅ |
 | **Overread into Lead-In/Lead-Out** — off unless firmware-verified | off by default, as the guide says: the few samples the read offset pushes past the disc's edge are filled with silence, which is what EAC does with overread off (tracks 1 and 14 match EAC and AccurateRip). **Settings → Configure Platterpus… → Overread** reads the real outermost samples (cyanrip `-O`) for a drive that supports it; the BDR-209D does not (above) | ✅ |
-| **Allow speed reduction** on scratches | From 0.7.144, Platterpus's adaptive read-speed ladder reads a disc with read errors again a rung slower each time (8×, 4×, 2×, through cyanrip `-S`), then more strictly. A drive that refuses the slower speed, or takes it and reads as fast as before, like the BDR-209D, is found out after one such pass and re-read more strictly instead. Not yet proven on a drive that obeys (TASKS R456). EAC slows the drive during its own read; how, its *Extraction Technology* page does not say | ⚠️ |
+| **Allow speed reduction** on scratches | From 0.7.144, Platterpus's adaptive read-speed ladder reads a disc with read errors again a rung slower each time (8×, 4×, 2×, through cyanrip `-S`), then more strictly. A drive that refuses the slower speed, or takes it and reads as fast as before, like the BDR-209D, is found out after one such pass and re-read more strictly instead; *Set up drive* also measures once per drive whether it slows down when asked, and then not even that pass is spent on a drive that does not (TASKS R457). Not yet proven on a drive that obeys (TASKS R456). EAC slows the drive during its own read; how, its *Extraction Technology* page does not say | ⚠️ |
 | **Gap/Index — Detection Method A, Secure** | the Platterpus fork reads each pregap from the sub-channel (PR #115's reader, carried) and finds every pregap EAC finds on the reference disc, to the hundredth of a second; they are written into the cue as `INDEX 00`. **Track 9 is one frame from EAC's:** the fork's `.40`, the approved build since 2026-12-26, reads its pregap as 95 frames in every rip, in the log and the cue alike, where EAC reads 94 and EAC's own page allows its gap lengths to be 2 to 3 sectors out (`docs/eac-parity.md` Part F, F3 row 21) | ✅ |
 | **AccurateRip** verify | v1 + v2 (+ offset-variant) | ✅ |
 | **CTDB** verify | present — CRC hardware-validated (KDD-16) | ✅ |
@@ -546,17 +547,20 @@ it runs, and packs everything into one file to send, in `~/Downloads/output-plat
 These are the tests most people need; the screen lists every one, and the User Guide's
 *What each test is for* gives each one's purpose and when to run it (both read from
 `uiscript/prebuilt.py`). *Full acceptance* is the one selected when the screen opens.
+The screen asks GitHub as it opens whether a newer Platterpus is out, and says so above
+**Run**: the tests come with the app, so an old one runs its own old tests.
 
 | Test | What it does | When to run it |
 |---|---|---|
 | **Full acceptance** (selected first) | First, for an hour or two, it asks for your other discs in any order and says what it still wants; then every test runs on the disc you started with | Before a release or a handshake close, when you can stay for its first hour or two |
+| **New release, short test** | What only a drive can show of what changed: the eject button during a search, a *Force stop*, a rip after it, and the drive's speed | After updating Platterpus or cyanrip, before a Full acceptance run; stay for the first five minutes |
 | **Quick check** | One track, graded like the Full acceptance run's rips | Just before a Full acceptance run |
 | **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in under ten minutes |
 | **Standard acceptance** | The Full acceptance run's sections that say whether a normal rip is right | After a change to how a rip is made, with an hour or two to spare |
 | **Full acceptance, one disc** | Every test on the disc you start with, with no disc to change | Overnight when nobody can swap discs; it is not evidence |
 | **Unknown-disc acceptance** | The unknown-album path, on a disc MusicBrainz does not know | With such a disc, for example a CD-R of your own |
 | **Any drive** | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared | With a drive that is not the test rig's |
-| **Drive setup check** | The drive's read offset, cyanrip's own offset finder, its cache | Once for each new drive, and again after its firmware changes |
+| **Drive setup check** | The drive's read offset, cyanrip's own offset finder, its cache, and whether it reads slower when asked | Once for each new drive, and again after its firmware changes |
 
 Only the whole Full acceptance run counts as evidence toward a version or a handshake
 close; every other test says so at the top of its transcript.
@@ -1362,7 +1366,7 @@ Your music at `~/Music/rips/` (or wherever Settings points) is never touched by 
 | `~/.local/share/platterpus/`, `~/platterpus-rig/` | Leftovers from older versions, if present: the log and the tests were there up to and including 0.7.142. The log moves by itself; *Clean up old files…* clears the rest. |
 | `~/Music/rips/` *(default)* | Where rips land, under `Artist/Album/`. Configurable in Settings. |
 | `…/Artist/Album/` | The rip itself: the FLAC tracks **plus** the sidecars — cyanrip's own `.log` and `.cue`, Platterpus's `<Album>.platterpus.json` report, the optional `<Album> (EAC-compatible).log`, `<Album>.platterpus-securing-pass.txt` and `<log stem>.platterpus-addendum.txt` when a re-read ran, and any saved `cover.<ext>` / `back.<ext>` / `booklet-NN.<ext>` artwork. |
-| `~/.config/platterpus/drive_profiles.json` | The per-drive trust ledger (KDD-23): your drive's fingerprint, its read offset and where that value came from, and the measured cache-defeat verdict. |
+| `~/.config/platterpus/drive_profiles.json` | The per-drive trust ledger (KDD-23): your drive's fingerprint, its read offset and where that value came from, the measured cache-defeat verdict, and whether the drive reads slower when asked. |
 | `~/.local/bin/` | The four host-exported wrappers — `cyanrip`, `metaflac`, `flac`, `cd-paranoia` — each of which transparently enters the `ripping` container. |
 
 ---

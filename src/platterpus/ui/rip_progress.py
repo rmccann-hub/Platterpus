@@ -77,6 +77,7 @@ from platterpus.parsers.rip_log import RipLog, tracks_needing_heavy_reread
 from platterpus.reconciled_verdict import reconcile_verdict, repaired_tracks
 from platterpus.time_left import Pacer, TimeLeft, line, system_clock_is_24h
 from platterpus.track_proof import contradicted_tracks_sentence
+from platterpus.ui import local_time
 from platterpus.ui.accessibility import announce
 from platterpus.ui.cover_again_row import CoverAgainRow
 from platterpus.ui.dialogs.current_page_tabs import CurrentPageTabWidget
@@ -1140,15 +1141,14 @@ class RipProgress(QWidget):
         del task  # said by the status line; see the docstring
 
     def set_status(self, text: str) -> None:
-        """Set the status label, prefixed with the wall-clock time it was set.
+        """Set the status label, prefixed with the time it was set.
 
-        The timestamp (maintainer's ask: "if you're going to have a status,
-        put a timestamp in as well") gives every phase a visible "when" — so a
-        screenshot or a glance at a long rip shows the moment the current state
-        was reached, and a status that stops advancing shows a time that stops
-        advancing. Format ``HH:MM:SS · <text>``.
+        ``<time> · <text>`` (maintainer's ask: "if you're going to have a status,
+        put a timestamp in as well"), so a glance or a screenshot shows when the
+        state was reached. In the person's own form (``ui/local_time.py``), with
+        seconds: a status that stops advancing shows a time that stops too.
         """
-        stamp = self._now().strftime("%H:%M:%S")
+        stamp = local_time.clock(self._now(), seconds=True)
         self._status_label.setText(f"{stamp} · {text}")
         # Focus-safe live announcement (gap #4): speak the phase to a screen
         # reader WITHOUT touching focus — but only when the phase actually

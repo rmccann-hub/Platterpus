@@ -202,7 +202,8 @@ reads the reference disc by name, and Drive mode and Drive speed read its tracks
 and 5. *Any drive*, in **Tools → Run tests…**, asks for any disc MusicBrainz and
 AccurateRip know, and the drive set up once. With nobody there it reads what the
 drive declares (the Full acceptance run's U, U3 and U2), checks its offset with
-cyanrip's own finder and measures its cache (the Drive setup check), reads track 1
+cyanrip's own finder, measures its cache and whether it reads slower when asked (the
+Drive setup check), reads track 1
 with no speed set, at 4x, at 24x and with none again (a drive that refuses a set
 speed is a finding, not a fault), and rips the whole disc three times: every track
 verified in every rip, each CRC the same in all three. Run tests gives its length for
@@ -244,6 +245,19 @@ upload each time. It does not replace a `.txt` script: it runs `drivemode` and
 `drivespeed` through `--run-script` and does the shell-only steps (the drive readings,
 the track 9 reads, packing) a script verb cannot, because they happen outside a rip and
 between app launches.
+
+## Is Platterpus open? One rule for every script
+
+A script that needs the drive to itself has to know whether a window is open. Copy
+`platterpus_pids()` from `drivetest.sh` and ask that; it prints one number for each open
+copy, and nothing when there is none (TASKS R198). **Do not search for the AppImage's
+name.** The program does not carry it: an AppImage starts its own Python, so the window is
+`/tmp/.mount_platteXXXXXX/opt/python3.14/bin/python3.14 -m platterpus`, however it was
+opened. On 2026-11-24 the round 42 wrapper searched for `platterpus.*AppImage`, found
+nothing, and began a run of many hours beside a window left open since the evening before.
+`tests/test_rig_scripts_find_the_app.py` runs the rule over lists of processes read from
+an AppImage started from a terminal, by a script, after an update, without FUSE and under
+another name, and refuses a script here that asks in any other way.
 
 ## Which collector gathers what
 

@@ -358,6 +358,21 @@ def test_a_run_that_never_started_aborts_the_pass(tmp_path: Path) -> None:
     assert "could not run" in result.error
 
 
+def test_a_wrapper_that_finds_no_ffmpeg_blames_no_file(tmp_path: Path) -> None:
+    """REGRESSION (2026-12-28): it did start, and exits 127, so each track read as
+    one that could not be converted."""
+    masters = [_make_flac(tmp_path / f"{n:02d}.flac") for n in range(1, 4)]
+
+    def runner(argv: list[str]) -> ToolRun:
+        return ToolRun(
+            exit_code=127, output="ffmpeg: not found", argv=tuple(argv), started=True
+        )
+
+    result = transcode_files(masters, fmt="mp3", runner=runner)
+    assert not result.ran and result.failures == ()
+    assert "ffmpeg: not found" in result.error
+
+
 def test_failed_atomic_move_marks_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -43,10 +43,12 @@ _OUTCOMES: Final[frozenset[str]] = frozenset({SAME, CHANGED, NEW, NOT_MEASURED})
 PART_DECLARATIONS: Final[str] = "declarations"
 PART_CACHE: Final[str] = "cache"
 PART_OFFSET: Final[str] = "offset"
+PART_SPEED: Final[str] = "speed"
 _PART_LABELS: Final[dict[str, str]] = {
     PART_DECLARATIONS: "What the drive declares",
     PART_CACHE: "Audio cache",
     PART_OFFSET: "Read offset",
+    PART_SPEED: "Slower when asked",
 }
 
 #: Caps on what a stored review may hold, so a hand-edited file cannot grow it.
@@ -97,13 +99,13 @@ class DriveReview:
     because: tuple[str, ...] = ()
     items: tuple[ReviewItem, ...] = ()
 
-    def lines(self) -> list[str]:
-        """The review for the log and the window, one fact a line."""
-        head = f"Drive review of {self.reviewed_at[:16].replace('T', ' ')} UTC"
+    def lines(self, when: str = "") -> list[str]:
+        """One fact a line. ``when``: its time as a window writes it; the log's is UTC."""
+        utc = f"{self.reviewed_at[:16].replace('T', ' ')} UTC"
+        head = f"Drive review of {when or utc}"
         why = "; ".join(self.because)
-        out = [f"{head}, because {why}." if why else f"{head}."]
-        out.extend(item.line() for item in self.items)
-        return out
+        first = f"{head}, because {why}." if why else f"{head}."
+        return [first, *(item.line() for item in self.items)]
 
     def summary(self) -> str:
         """One short line: how many parts changed, stayed or went unmeasured."""
@@ -195,11 +197,13 @@ def build_review(
     offset_found: int | None,
     offset_error: str = "",
     offset_asked: bool = True,
+    more: Sequence[ReviewItem] = (),
 ) -> DriveReview:
     """The review of one re-check from what was saved and what came back. Pure.
 
     A part that was not asked for (its backend cannot measure it) is left out,
-    so the review lists only what drive setup re-ran.
+    so the review lists only what drive setup re-ran. ``more``: parts built by their
+    own module (``drive_review_speed``), listed last.
     """
     items: list[ReviewItem] = []
     if declarations_asked:
@@ -212,6 +216,7 @@ def build_review(
         items.append(_cache_item(cache_before, cache_after, cache_error))
     if offset_asked:
         items.append(_offset_item(offset_saved, offset_found, offset_error))
+    items.extend(more)
     return DriveReview(
         reviewed_at=clean_field(reviewed_at),
         because=tuple(clean_field(b) for b in because if clean_field(b)),

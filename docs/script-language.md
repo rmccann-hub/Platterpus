@@ -76,6 +76,8 @@ text is taken verbatim as one value.
 | `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first |
 | `wait-for-rip` | 1–2 | ready | wait-for-rip <seconds> [overnight] — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone (TASKS R356); no pre-built test asks for it since the damaged disc's re-read rips tracks 1 to 17 (TASKS R360) |
 | `cancel-rip` | 0 | ready | cancel-rip — cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too |
+| `force-stop-rip` | 0 | ready | force-stop-rip — on the rip this script's last `rip` step started: press Cancel, then the Force stop button that a cancel brings up. It kills the reader and opens the drive's tray; the step ends when the rip has, and fails if it has not within five minutes |
+| `record-kept-tracks` | 0 | ready | record-kept-tracks — after force-stop-rip: close the tray, wait for the disc, and say which of the tracks the log finished still hold the sound their log says, each file decoded and its checksum compared. Fails only where the installed build is the fork's `.42` or later, which promises to keep them, and one was lost; on an older build it is a measurement (info) |
 | `stop-track` | 0–1 | ready | stop-track [seconds] — press Stop this track for the rip this script's last `rip` step started, then wait up to <seconds> (600 by default, at most 1800) for cyanrip to say what the stop did: the read it kept, or the track not read whole. BLOCKED, with the rip cancelled, on a ripper build without --stop-track-file; FAIL, with the rip cancelled, if cyanrip does not say it stopped in time |
 | `expect-stopped-on-request` | 1 | ready | expect-stopped-on-request <track> — the finished rip's own log, read from disk, says a stop on request ended that track's reads: not read whole, or its -Z re-reads stopped with a read kept (cyanrip .39; TASKS R49) |
 | `expect-status` | 1+ (rest of line) | ready | expect-status <text> — assert the rip status line (the one under the Overall progress bar) contains text, case-insensitively |
@@ -103,6 +105,7 @@ text is taken verbatim as one value.
 | `expect-newest-pair` | 0 | ready | expect-newest-pair — the build this app reviews is the fork's newest release and this app is our newest release; a pair that cannot be shown newest fails too (D3; `expect-ripper-under-test` checks the installed ripper is that build) |
 | `expect-found-offset` | 0 | ready | expect-found-offset — the previous `cyanrip -f` found the offset set-drive-offset set for this drive |
 | `cache-probe` | 0 | ready | cache-probe — run cd-paranoia -A on the selected drive and record what it measures (info; its output is saved beside the transcript) |
+| `speed-check` | 0 | ready | speed-check — run Set up drive's reading-speed check on the selected drive: a few short timed reads at its own speed and at 4x, and whether it read slower when asked (info, up to about two minutes; writes no music and saves nothing with the drive) |
 | `expect-secure-rerip` | 0 | ready | expect-secure-rerip — assert the secure re-read actually RAN on this rip (at least one track block carries cyanrip's Scope: line), the graded form of rig-check's 'genuinely exercised' row |
 | `expect-identified` | 0 | ready | expect-identified — assert the disc was identified against MusicBrainz (a well-formed release MBID is held), not merely that the track table has rows, which placeholder rows also satisfy |
 | `expect-unidentified` | 0 | ready | expect-unidentified — assert the disc was NOT identified and will rip as an unknown album: no release id, placeholder rows loaded, the 'Rip as unknown album' confirmation accepted, Picard not set to launch |
@@ -161,12 +164,12 @@ text is taken verbatim as one value.
 | `compare-conditions` | 3–17 | ready | compare-conditions <track> <label> <label>… — per condition (the label without its trailing digits: pair1 and pair2 are `pair`), right in N of M rips of that track, its CRC32s, FIXUP_ATOM and cache probe per rip (info, a measurement; refused as not determined when a log names no build, the rips came from more than one build, a rip lacks the track, only one condition is named, or AccurateRip gave no answer) |
 | `run-block` | 4 | ready | run-block <name> ×<N> as <label> — run the built-in block <name> N times (1 to 20), the runs labelled <label>1 to <label>N; expanded when the run starts, so the estimate counts every step (xN is accepted for ×N) |
 | `expect-repeats` | 2–5 | ready | expect-repeats <label> same-crc|verified|at-least K of N — across the runs of <label>: every track's CRC32 the same, every track verified in every run, or verified in at least K of the N; a fail names the run and the track, and a run with no record is not determined |
-| `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
+| `cyanrip` | 1+ (rest of line) | ready | cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. A file it is to read (--verify-log, --cover) that is not there as typed is looked for by the same name with other spaces, punctuation or case; with none, or more than one, the ripper is not run. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing |
 | `cyanrip-timeout` | 1–2 | ready | cyanrip-timeout <seconds> [planned] — how long each later `cyanrip` step in this run may take before it is killed (default 300; over the rip cap of 36000 is clamped to it and said); for a scripted rip, not a probe. `planned` says the next `cyanrip` step's kill IS the test (X4): it is recorded as info, naming the ripper's own record, where an unplanned timeout is an error |
 | `expect-cyanrip` | 1+ (rest of line) | ready | expect-cyanrip <text> — assert the last cyanrip output contains text |
 | `expect-exit` | 1 | ready | expect-exit <code|refused> — assert the last cyanrip exit code; `refused` is the build's own code for refusing to start (1, or 64 from .25) |
 | `expect-deemphasis-pair` | 2 | ready | expect-deemphasis-pair <forced-folder> <disabled-folder> — read this run's cyanrip log in each -D folder (de-emphasis forced first): pass when every EAC CRC32 agrees and the integrated loudness differs by at least 0.3 LU; fail when either does not hold; blocked (not determined) when a log or value is missing or the build measures loudness before the filter or cannot be placed; a build our record lacks is placed by the fork's manifest an earlier expect-newest-pair read |
-| `rig-check` | 0+ (rest of line) | ready | rig-check [album-folder] — run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only |
+| `rig-check` | 0+ (rest of line) | ready | rig-check [album-folder] — run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only. With no folder it grades the rip this script made, and FAILs when that rip left no log; in a script that made none, the newest rip on the computer |
 
 A verb marked **NOT IMPLEMENTED** is listed on purpose rather than
 omitted: a documented capability that is not a capability fails at *run*
@@ -682,6 +685,22 @@ found nothing wrong*.
       "help": "cancel-rip \u2014 cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too"
     },
     {
+      "name": "force-stop-rip",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "force-stop-rip \u2014 on the rip this script's last `rip` step started: press Cancel, then the Force stop button that a cancel brings up. It kills the reader and opens the drive's tray; the step ends when the rip has, and fails if it has not within five minutes"
+    },
+    {
+      "name": "record-kept-tracks",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-kept-tracks \u2014 after force-stop-rip: close the tray, wait for the disc, and say which of the tracks the log finished still hold the sound their log says, each file decoded and its checksum compared. Fails only where the installed build is the fork's `.42` or later, which promises to keep them, and one was lost; on an older build it is a measurement (info)"
+    },
+    {
       "name": "stop-track",
       "min_args": 0,
       "max_args": 1,
@@ -896,6 +915,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "cache-probe \u2014 run cd-paranoia -A on the selected drive and record what it measures (info; its output is saved beside the transcript)"
+    },
+    {
+      "name": "speed-check",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "speed-check \u2014 run Set up drive's reading-speed check on the selected drive: a few short timed reads at its own speed and at 4x, and whether it read slower when asked (info, up to about two minutes; writes no music and saves nothing with the drive)"
     },
     {
       "name": "expect-secure-rerip",
@@ -1367,7 +1394,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": true,
       "implemented": true,
-      "help": "cyanrip <args\u2026> \u2014 run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing"
+      "help": "cyanrip <args\u2026> \u2014 run the host-exported ripper for real, IN THE RIPS FOLDER (the output directory; an acceptance session's own rips folder), so a relative -D lands beside the app's rips; capture its exit code, exact argv, that folder and complete output. A file it is to read (--verify-log, --cover) that is not there as typed is looked for by the same name with other spaces, punctuation or case; with none, or more than one, the ripper is not run. (offset) expands to the drive's read offset, (device) to the selected drive (as -d, refused when none is selected), (lasttrack) to the loaded disc's last track number; (consumer) and (diagnostics) to the --consumer and --diagnostics words an app rip sends; (lock-tray), (read-c2) and (measure-accurate-stream) to --lock-tray, --read-c2 and --measure-accurate-stream for a build whose contract lists each (read-c2 only beside a --diagnostics record), else to nothing"
     },
     {
       "name": "cyanrip-timeout",
@@ -1407,7 +1434,7 @@ found nothing wrong*.
       "max_args": null,
       "takes_paths": true,
       "implemented": true,
-      "help": "rig-check [album-folder] \u2014 run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only"
+      "help": "rig-check [album-folder] \u2014 run the seam check the cyanrip fork asked for: compose a real rip's argv, read it back out of the ripper's own -j record, classify the build, and parse the album's log. Read-only. With no folder it grades the rip this script made, and FAILs when that rip left no log; in a script that made none, the newest rip on the computer"
     }
   ],
   "openable_dialogs": [
