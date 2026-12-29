@@ -24,8 +24,8 @@ import lap_form  # noqa: E402
 _HANDSHAKE: Final[Path] = _REPO_ROOT / "docs" / "handshake"
 _LAP: Final[str] = (_HANDSHAKE / "inbound" / "round-48-lap-05.md").read_text("utf-8")
 #: The form as the fork's round 48 lap 5 S9 proposes it, and `seam-rules.md` v13 with
-#: the one paragraph our lap 6 adds to S-21.
-_DRAFTS: Final[dict[str, str]] = {
+#: the one paragraph our lap 6 adds to S-21, as both sides agreed them by hash.
+_AGREED: Final[dict[str, str]] = {
     "lap-format.md": "ac5c627a938ed3f05c21f62585605c9d65b62827823d38cbbf663e2b39146cf5",
     "seam-rules.md": "79fe6003994a72e611fe091a7571a779d3b3841ca75e3d0e50da31987f0216d2",
 }
@@ -56,14 +56,13 @@ def _without(section: str) -> str:
     return f"{before}## {rest.partition('## ')[2]}"
 
 
-def test_the_drafts_are_the_ones_the_two_sides_named_byte_for_byte() -> None:
+def test_the_texts_are_the_ones_the_two_sides_named_byte_for_byte() -> None:
     """A shared file is the same on both sides or it is not shared."""
-    folder = _HANDSHAKE / "draft-shared-v15"
     held = {
-        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in folder.iterdir()
+        name: hashlib.sha256((_REPO_ROOT / "docs" / name).read_bytes()).hexdigest()
+        for name in _AGREED
     }
-    assert held == _DRAFTS
+    assert held == _AGREED
 
 
 def test_everything_the_text_lists_is_read_from_it() -> None:
@@ -93,7 +92,7 @@ def test_a_text_that_cannot_be_read_whole_passes_no_lap(text: str) -> None:
 
 @pytest.mark.parametrize("heading", ["| Field | When |", "| Heading | When |"])
 def test_a_table_of_the_text_that_is_gone_is_noticed(heading: str) -> None:
-    path = _HANDSHAKE / "draft-shared-v15" / "lap-format.md"
+    path = _REPO_ROOT / "docs" / "lap-format.md"
     text = path.read_text(encoding="utf-8")
     assert heading in text and lap_form.read_format(text) is not None
     assert lap_form.read_format(text.replace(heading, "| Other | x |")) is None

@@ -159,6 +159,7 @@ _EXEMPT_SHARED_FILES: frozenset[str] = frozenset(
         "docs/seam-rules.md",
         "docs/seam-commands.md",
         "docs/OWNERSHIP.md",
+        "docs/lap-format.md",
     }
 )
 

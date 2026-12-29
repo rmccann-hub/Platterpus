@@ -42,7 +42,7 @@ import importlib.util
 import re
 import subprocess
 import sys
-from collections.abc import Iterable, Sequence
+from collections.abc import Container, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -3711,6 +3711,35 @@ class PeerVerdictResolution:
 #: for missing them"*).
 STEP_FIVE_FROM_PROTOCOL: Final[int] = 12
 
+#: The protocol from which a closing lap that names no lap it answers closes nothing
+#: (v15, row C54), read from that lap's own declared version for the same reason.
+SOURCE_PLACED_FROM_PROTOCOL: Final[int] = 15
+
+
+def _unplaced_source(lap: Path, held: Container[int]) -> str | None:
+    """Row C54: why ``lap`` closes nothing, or None where the row does not refuse it.
+
+    ``held`` is every lap of the other side this gate can place for the round. A
+    closing lap that answers none of them cannot be audited, whether its source is
+    missing, says ``none``, is prose, or names a lap that is not in the record.
+    """
+    text = _safe_read(lap)
+    if (declared_protocol(text) or 0) < SOURCE_PLACED_FROM_PROTOCOL:
+        return None
+    if wire_verdict(text) != AFFIRMATIVE:
+        return None  # not a closing lap, and it holds the round open by its verdict
+    value = wire_fields(text).get(PEER_VERDICT_SOURCE_FIELD)
+    if value is not None and value != AMBIGUOUS:
+        named = parse_source(value).lap
+        if named is not None and named in held:
+            return None
+    shown = "is absent" if value is None else f"says {value[:80]!r}"
+    return (
+        f"{lap.parent.name}/{lap.name} closes nothing: its "
+        f"{PEER_VERDICT_SOURCE_FIELD} {shown}, which names no lap of the other "
+        "side's that this gate can place (§5b step 5, row C54)"
+    )
+
 
 def _step_five(
     candidate: Path,
@@ -3724,7 +3753,8 @@ def _step_five(
     Returns ``(blocker, note)``. The blocker is set on a mismatch (row C50), naming
     both values and both files; the note when the candidate's source names no lap
     of the closing side this gate can place, which leaves the step unchecked and
-    is said so (row C51). Both ``None`` when the transcription agrees. The lap is
+    is said so (row C51), or refused where the candidate declares v15 (row C54).
+    Both ``None`` when the transcription agrees. The lap is
     identified as step 2 identifies one: an enumerated lap of the closing side,
     for this round, whose ``HANDSHAKE-LAP`` is the lap the source names.
     """
@@ -3737,22 +3767,23 @@ def _step_five(
         f"{PEER_VERDICT_SOURCE_FIELD} names no lap of {own_from}'s this gate can "
         "place (§5b step 5, row C51)"
     )
-    source_value = cand_fields.get(PEER_VERDICT_SOURCE_FIELD)
-    if source_value is None or source_value == AMBIGUOUS:
-        return None, unchecked
-    source = parse_source(source_value)
-    if source.lap is None:
-        return None, unchecked
-    named: Path | None = None
+    ours: dict[int, Path] = {}
     for path in own_files:
         text = _safe_read(path)
         if not counts_as_one_lap(text):
             continue
         if wire_fields(text).get("HANDSHAKE-FROM") != own_from:
             continue
-        if declared_round(text) != round_num or _lap_of(path) != source.lap:
-            continue
-        named = path
+        if declared_round(text) == round_num:
+            ours[_lap_of(path)] = path
+    unplaced = _unplaced_source(candidate, ours)
+    if unplaced is not None:
+        return unplaced, None
+    source_value = cand_fields.get(PEER_VERDICT_SOURCE_FIELD)
+    if source_value is None or source_value == AMBIGUOUS:
+        return None, unchecked
+    lap = parse_source(source_value).lap
+    named = None if lap is None else ours.get(lap)
     if named is None:
         return None, unchecked
     raw = cand_fields.get("HANDSHAKE-PEER-VERDICT") or ""
@@ -3856,6 +3887,9 @@ def resolve_peer_verdict(
         )
     cand_verdict = wire_verdict(cand_text)
     cand_lap = _lap_of(candidate)
+    unplaced = _unplaced_source(closing, {_lap_of(path) for path in enumerated})
+    if unplaced is not None:
+        return refuse(unplaced)
     source_value = fields.get(PEER_VERDICT_SOURCE_FIELD)
     if source_value is None or source_value == AMBIGUOUS:
         return refuse(

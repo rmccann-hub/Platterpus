@@ -1,4 +1,4 @@
-# Handshake protocol v14
+# Handshake protocol v15
 
 **This file is the shared language. Both projects implement it; neither owns
 it.** cyanrip and Platterpus each have a gate that reads round files and decides
@@ -21,7 +21,7 @@ already differ:
 
 | | cyanrip | Platterpus |
 |---|---|---|
-| stores rounds in | `docs/handshake/round-N[-lapM].md` | `outbound/`, `inbound/`, `verified/` |
+| stores rounds in | `docs/handshake/round-NN-lap-LL.md`, the peer's under `inbound/` | `docs/handshake/outbound/round-NN-lap-LL.md`, the peer's under `inbound/` |
 | gate | `tools/release-gate.py` | `scripts/handshake.py` |
 
 **Neither layout is wrong and neither needs to change.** A gate reads whichever
@@ -182,6 +182,18 @@ HANDSHAKE-PIN: <sha>
 | `HANDSHAKE-APP-VERSION` | `platterpus <semver>` | the consumer build this file's results were produced with. |
 | `HANDSHAKE-RIPPER-VERSION` | `cyanrip <version> (<build tag>)` | the ripper banner, **verbatim**, that produced them. |
 | `HANDSHAKE-PIN` | short SHA | the commit this file concerns. |
+
+**Five more that say where a declared value came from (v15).** Both sides write
+them, and until v15 no shared text said what they mean. Each is prose, no gate
+grades one, and a lap without one is not refused for it.
+
+| field | what it says |
+|---|---|
+| `HANDSHAKE-VERDICT-SOURCE` | the statement of this lap that argues its verdict, and what that rests on |
+| `HANDSHAKE-PEER-PIN-SOURCE` | the lap, tag or file, at a commit, that `HANDSHAKE-PEER-PIN` was read from |
+| `HANDSHAKE-PIN-POLICY` | which release `HANDSHAKE-PIN` is, and the build under test beside it where that is another. It never stands in for `HANDSHAKE-PIN`, which is the one field a close compares (§5, C52) |
+| `HANDSHAKE-BREAKING` | what a reader of the sender's output has to change before taking the build this lap is about, quoted from the derived contract's own difference; or `none` |
+| `HANDSHAKE-SHARED-HASHES` | the sha256 of each shared document in the sender's tree at the lap's commit, as `protocol(vN)=`, `seam-rules=`, `seam-commands=`, `ownership=` and `lap-format=`; `HANDSHAKE-SHARED-HASHES-SOURCE` says how they were taken and at which commit of the peer's they were compared |
 
 **Required from round 8 on.** Rounds up to and including 7 are exempt, because
 neither project could comply with a spec written during round 7. A gate must pin
@@ -525,6 +537,8 @@ verbatim rather than renamed.
    record under its step 2, and without this step the other gate closes it under
    step 3. A source that names no lap of the gate's own side that it can place
    leaves this step unchecked, and the gate prints that it was not checked.
+   **From v15 such a lap closes nothing (C54)**: the transcription is there to
+   be audited, and one that does not say what it answered cannot be.
 
 **What this does not do.** It does not let a gate infer a verdict from prose,
 from silence, or from tone. *Transcribed, not judged* is unchanged and now
@@ -753,7 +767,7 @@ indistinguishable from a matching one, which is the failure again.
 
 ## 6a-bis. Convergence — a round must be able to end (v3)
 
-**Round 7 ran 37 laps, 10 trial builds and 8 pre-releases without producing a
+**Round 7 ran 39 laps, 10 trial builds and 8 pre-releases without producing a
 release. Nothing in it was bad work.** The round failed because it had no
 closing condition that could not be extended, and the properties that made the
 work good — thoroughness, adversarial reading, finding one more thing — are
@@ -1037,8 +1051,7 @@ Proposed by cyanrip in round 7 lap 6. Carried as an **optional** field on
 purpose: v2 gates ignore unknown fields, so it costs the other side nothing
 before they implement it. **`HANDSHAKE-PROTOCOL` is deliberately not bumped for
 this** — a bump would make every v2 gate refuse the file that proposes it, which
-is the opposite of what a proposal needs. It becomes v3 only once both sides
-implement it.
+is the opposite of what a proposal needs. Both gates read it now.
 
 ## 6c. The status block (v7, D6)
 
@@ -1162,7 +1175,7 @@ Consumer:       platterpus/0.6.3
   commit was published is not checked by cyanrip)`, or `(declared at build
   time, withdrawn: git reported changes in the tree)`. The arms themselves
   are unchanged.
-- **`Consumer:`** is whatever the caller passed to `--consumer` (`-u`), recorded
+- **`Consumer:`** is whatever the caller passed to `--consumer`, recorded
   verbatim. **cyanrip cannot verify it**, and the line says so rather than
   implying a check happened. Absent the flag it reads
   `not identified (no --consumer given)` — a field that answers the question
@@ -1238,7 +1251,7 @@ human to remember it is a deferral that rots.
 | C35 | a lap whose declared digest includes itself | refuse; a digest over exact bytes cannot cover the file carrying it |
 | C36 | verifying a peer's digest by excluding **your own** newest lap rather than **theirs** | refuse; the exclusion is of the lap in flight, and getting this backwards makes the two sides disagree forever |
 
-That last row matters as much as the others. Assert it, or a gate that refuses
+Row C16 matters as much as the others. Assert it, or a gate that refuses
 everything passes every other test in the table.
 
 ### Rows added in v5 — required once both gates implement 5
@@ -1307,6 +1320,21 @@ A gate implementing 13 must not be failed for missing them; a gate implementing
 |---|---|---|
 | C52 | both sides' closing laps declare `GO`, and their `HANDSHAKE-PIN` values name two builds, neither hash beginning with the other | refuse, naming both builds and both files (§5) |
 | C53 | both sides' closing laps declare `GO`, and either lap's `HANDSHAKE-PIN` is absent, declared twice or not a hash, so the two cannot be compared | refuse, naming the lap (§5) |
+
+### Rows added in v15 — required once both gates implement 15
+
+A gate implementing 14 must not be failed for missing it; a gate implementing
+15 must have it.
+
+| ID | case | expected |
+|---|---|---|
+| C54 | a closing lap, of either side, whose `HANDSHAKE-PEER-VERDICT-SOURCE` names no lap of the other side that the gate can place | refuse, naming the lap and the value it gave (§5b step 5). C51 says only that step 5 does not refuse such a lap; this row does |
+
+**Every row about one file is asked of both sides' files (v15).** A gate reads
+its own closing lap and the peer's by different code, so a row that holds for
+one says nothing of the other. Round 48 found it on both sides: cyanrip's gate
+closed a round on a peer's lap that §8 refuses in eighteen rows, and
+Platterpus's closed one that C29 refuses.
 
 ## 9. Grandfathering
 
@@ -2158,3 +2186,46 @@ round 48's laps declare 14 once both gates implement it.
   §10 to §21.
 - It does not reopen round 46, whose two texts approve one build.
 - It compares `HANDSHAKE-PIN` and no other field of the two closing laps.
+
+## 23. Changes in v15
+
+**v15 defines five fields both sides already write, refuses a closing lap that
+does not say what it answered, and retires what was deferred and never taken.**
+
+- **Five fields defined** (§3): `HANDSHAKE-VERDICT-SOURCE`,
+  `HANDSHAKE-PEER-PIN-SOURCE`, `HANDSHAKE-PIN-POLICY`, `HANDSHAKE-BREAKING` and
+  `HANDSHAKE-SHARED-HASHES` with its `-SOURCE`. Deferred in v6 and carried by v7
+  and v8. None becomes required. cyanrip's round 48 lap 1 S33 proposed it and
+  Platterpus's lap 2 S31 accepted it.
+- **C54** (§5b step 5, §8). Platterpus's round 48 lap 2 S7: C51 left the answer
+  open, Platterpus's gate refused such a lap and cyanrip's closed on it.
+- **Every row about one file is asked of both sides' files** (§8). Platterpus's
+  round 48 lap 2 S5 and S6; cyanrip's gate holds a peer's closing lap to its own
+  checks from round 48.
+- **Retired from the deferred lists of §14 and §15**: `HANDSHAKE-CONCURRENT-WITH`,
+  which one lap carried, Platterpus's round 7 lap 35, and cyanrip's lap 36
+  answered; the `SEAM-COMMANDS: audited @ N` close field, which none did;
+  `HANDSHAKE-NEXT-LAP`'s crossing tiebreak, since a number is claimed when a lap
+  is released (§4a); the semantic-change marker, since a contract change is
+  derived and quoted (§6a-bis R8 point 1); and C13a's effect on a release, since
+  a close authorises none (§6b). Nothing is deferred to a later version.
+- **Five sentences that were no longer so**, from Platterpus's round 48 lap 2
+  S32: §1's table of where each side stores rounds, round 7's lap count
+  (`seam-rules.md` S-13 counts 39), §6b's last sentence, `--consumer`'s retired
+  short form in §7, and §8's *That last row*, which had come to follow C36 and
+  means C16.
+
+**The versions v15 names**: `seam-rules.md` v13, `OWNERSHIP.md` v5, unchanged,
+and `seam-commands.md` as both trees hold it when this file lands, which declares
+no version and is named by its hash in the lap that lands it.
+
+**Declaring 15.** As for 14: neither side declares 15 until both have said, in a
+lap, that their gate implements it, and neither gate implements it until this
+file is byte-identical in both trees. It lands after round 48 closes, and round
+48 closes under v14; round 49's laps declare 15 once both gates implement it.
+
+### What v15 does not do
+
+- It requires no field that was not required, and edits no file already sent and
+  no word of §10 to §22.
+- It does not reopen a round: C54 is keyed on the version a lap declares.

@@ -1125,7 +1125,7 @@ invisible. `tests/test_no_stale_version_claims.py` parses the table, so the row 
 not decoration — it is what a future version bump is allowed to claim.
 
 **The reading of a run is the `README.md` of the folder it is filed in**, from the next
-run we read, the same on both sides (`docs/handshake/draft-shared-v15/lap-format.md` §6). It opens with
+run we read, the same on both sides (`docs/lap-format.md` §6). It opens with
 the pair and both commits, the bundle's SHA-256 and size, when the run began and ended in
 UTC, and whether the pair was the newest at both. Then three headings, by these words:
 *What it establishes*, each close condition and each item that waited for a drive, with
