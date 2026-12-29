@@ -1119,7 +1119,9 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      exit:` line as printed, and the info issue `drive_speed_not_put_back`.
 #      Also v61, unreleased (TASKS R515): `rip.final_tags`, `.42`'s count of the
 #      files given the tags only a rip's end knows and the files that failed, the
-#      issue `album_replaygain_missing`, and `final_tag_writes_failed`.
+#      issue `album_replaygain_missing`, and `final_tag_writes_failed`. For `.42` as
+#      built again (TASKS R525) it also has `cannot_hold`, `left_as_they_were` and
+#      `left_as_they_were_total`.
 #      Also v61, unreleased (TASKS R473): an `artifacts` text over 512 KB keeps its
 #      start AND its end, a line between them counting the bytes left out; it kept
 #      the first 512 KB alone until now. `truncated`, `bytes` and `sha256` mean what

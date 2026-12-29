@@ -5,7 +5,7 @@
 ``%A/%d/%n``, two tracks called *Intro* have one name. cyanrip prints a warning (*"tracks
 1 and 2 resolve to the same file … one will overwrite the other!"*), reads both tracks,
 writes the second over the first, and ends ``Rip completed:  yes (2 of 2 tracks)`` at exit
-0 (``cyanrip@458667a0:src/cyanrip_main.c:6252-6274``; measured on a disc image with
+0 (``cyanrip@132256ae:src/cyanrip_main.c:6283-6305``; measured on a disc image with
 ``.42``'s source). Platterpus did not read the warning, so a disc missing a track was
 called complete.
 

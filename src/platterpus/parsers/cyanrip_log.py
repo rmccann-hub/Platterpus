@@ -2853,6 +2853,12 @@ def _take_final_tags(disc: _Disc, match: re.Match[str]) -> bool:
     return True
 
 
+def _take_final_tags_left(disc: _Disc, match: re.Match[str]) -> bool:
+    """A file `.42` left as it was, since its owner moved or changed it."""
+    disc.final_tags = _final_tags.read_final_tags_left(match.string, disc.final_tags)
+    return True
+
+
 def _take_final_tags_failure(disc: _Disc, match: re.Match[str]) -> bool:
     """A file `.42` could not write again with its final tags, by name."""
     disc.final_tags = _final_tags.read_final_tags_failure(match.string, disc.final_tags)
@@ -3419,6 +3425,12 @@ def _take_not_written_whole(disc: _Disc, match: re.Match[str]) -> bool:
     return True
 
 
+def _take_not_written_whole_at_once(disc: _Disc, match: re.Match[str]) -> bool:
+    """`.42`'s column-0 line of the same file, printed as it happens (`written_whole`)."""
+    disc.not_written_whole.add_at_once(match.group("path"))
+    return True
+
+
 def _take_secure_rereads(disc: _Disc, match: re.Match[str]) -> bool:
     """`.29`'s `Secure re-reads:` (their round 38 lap 1 S5), read in its module."""
     disc.secure_rereads = secure_rereads_footer.read_value(match.group("value"))
@@ -3671,6 +3683,14 @@ _RULES_AFTER_TRACKS: tuple[_LineRule, ...] = (
         "final_tags_not_written",
         ripper_line_wordings.FINAL_TAGS_NOT_WRITTEN,
         _take_final_tags_failure,
+    ),
+    _LineRule(
+        "final_tags_left", _final_tags.FINAL_TAGS_LEFT_LINE, _take_final_tags_left
+    ),
+    _LineRule(
+        "not_written_whole_at_once",
+        ripper_line_wordings.NOT_WRITTEN_WHOLE_AT_ONCE,
+        _take_not_written_whole_at_once,
     ),
     # What a disc that leaves mid-rip makes cyanrip and libcdio print (R439).
     *(
@@ -5436,6 +5456,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         ripper_error_lines_total=error_total,
         not_written_whole=disc.not_written_whole.paths(),
         not_written_whole_total=disc.not_written_whole.total,
+        emptied_for_room=tuple(disc.not_written_whole.emptied),
         secure_rereads=disc.secure_rereads,
         unrecognised_lines=unclaimed.sample(),
         unrecognised_lines_total=unclaimed.counted(),

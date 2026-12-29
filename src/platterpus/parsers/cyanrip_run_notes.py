@@ -75,7 +75,7 @@ LOCK_AT_EXIT_LINE: Final[re.Pattern[str]] = re.compile(
 )
 #: ``Speed at exit:`` (``.42``) and its value, read the same way: what came of asking
 #: the drive for its best speed again after a rip sent ``-S`` (the fork's US-91;
-#: `cyanrip@94c041a0:src/cyanrip_log.c:1990`, both values in `src/drive_caps.c:182-186`).
+#: `cyanrip@132256ae:src/cyanrip_log.c:2028`, both values in `src/drive_caps.c:182-186`).
 SPEED_AT_EXIT_LINE: Final[re.Pattern[str]] = re.compile(
     r"^Speed at exit:[ \t]+(?P<value>\S[^\n]{0,500})$"
 )

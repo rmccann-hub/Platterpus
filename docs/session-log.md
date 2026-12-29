@@ -37,6 +37,12 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Two renderers held to each other by a property test find what neither's own tests do** (R524): the preview and the prediction for the overwrite question differed over a sign typed in the pattern, and each had a test that said it was right.
 - **A record is not done because its code is** (R448). A track put together from several reads is built and tested, and no drive has made one, so its row stays half open; the fork's parity row names it too.
 
+## 2026-12-28, night — `.42` a sixth time
+
+- **The fork withdrew three builds of `.42` in one day, none of them published, and the held lap follows the one that stands** (`cyanrip@132256ae`). A second reader of theirs found each fault. It was built here from its source again and its own tests of the last step run on our build; what they wrote is what our tests read (R525).
+- **"Our parser reads the new lines" was their check, and it was true in the narrow sense**: nothing broke, and four things were left unread. Read over 73 logs, the reader's own list of unread lines named them all in one pass; that list is the check to ask for.
+- **A line printed where a fault happens is worth more than the same line at the end**, because a log can stop between the two. So a file named at once and never again counts as damaged too.
+
 ## 2026-12-28, afternoon — the fork's lap 9, and `.42` built here
 
 - **The fork accepts the one condition we kept the round open for** (its lap 9 S4): `.42` writes each track when it is done, and again at the end with the album's ReplayGain. The owner: *"lap 9 is out, read it and write the closing lap"*, and *"merge, do all you can, test all. make january 4th easy"*.

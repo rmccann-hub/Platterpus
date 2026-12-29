@@ -98,13 +98,21 @@ FORCE_QUIT_NOTICES: Final[tuple[str, ...]] = (
 
 
 #: `.42`'s two lines of a failed last step, by file (the fork's round 48 lap 9 S7):
-#: `cyanrip@1cac8a8a:src/cyanrip_encode.c`, `Unable to write F again with its final
+#: `cyanrip@132256ae:src/cyanrip_encode.c:1830-1834`, `Unable to write F again with its final
 #: tags: E; it is whole without them`, or `; it may not be whole`, which only a name
 #: that is a link or a device can give, since that one is written over in place.
 FINAL_TAGS_NOT_WRITTEN: Final[re.Pattern[str]] = re.compile(
     r"^Unable to write (?P<path>[^\n]{1,4096}) again with its final tags: "
     r"(?P<reason>[^\n;]{1,300}); "
     r"(?P<whole>it is whole without them|it may not be whole)\s*$"
+)
+
+#: `.42` names a file whose own write failed as it happens, at column 0, above the block
+#: of the next track to end (`cyanrip@132256ae:src/cyanrip_encode.c:1562`), so a log that
+#: stops there names it too. The closing block's `    not written whole:` is as it was.
+#: What an emptied file's path is followed by is `written_whole.EMPTIED_MARK`.
+NOT_WRITTEN_WHOLE_AT_ONCE: Final[re.Pattern[str]] = re.compile(
+    r"^Not written whole: (?P<path>\S[^\n]{0,8190})$"
 )
 
 
@@ -336,6 +344,13 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
     # end knows, failed. The rip exits 1 for it, so it is that exit's diagnosis; its
     # own ending says whether the audio is whole.
     Wording("final_tags_not_written", KIND_DIAGNOSTIC, "new", FINAL_TAGS_NOT_WRITTEN),
+    # `.42` as built again: a file damaged by its own write, named when it happens.
+    Wording(
+        "not_written_whole_at_once",
+        KIND_DIAGNOSTIC,
+        "new",
+        NOT_WRITTEN_WHOLE_AT_ONCE,
+    ),
 )
 
 

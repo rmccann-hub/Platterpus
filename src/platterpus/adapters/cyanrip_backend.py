@@ -2052,7 +2052,7 @@ def _path_schemes(
 
     **A track number has two digits on every disc** (TASKS R524). cyanrip writes
     ``01`` only when the disc has more than nine tracks
-    (``cyanrip@458667a0:src/naming.c:269-278``), so a shorter disc's files were
+    (``cyanrip@132256ae:src/naming.c:269-278``), so a shorter disc's files were
     ``1 - Title.flac`` while the presets, the help and the README promise
     ``01 - Title``, as EAC names them. So we write the ``0`` ourselves there. The
     count is cyanrip's own (``Disc tracks:``, which its padding also reads, since we

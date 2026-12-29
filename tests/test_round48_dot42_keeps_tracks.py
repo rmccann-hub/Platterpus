@@ -8,8 +8,10 @@ ReplayGain. Until `.42` every file was written at the end, so a kill emptied the
 The three logs under `fixtures/` are from **our own build** of `cyanrip@1cac8a8a`, made
 on 2026-12-28 from the fork's test disc image and its shims, with only the folder names
 made neutral: `killed` (SIGKILL in track 3 of 3), `laststep` (one file could not be
-written again) and `discgone` (the disc left in track 3). No drive has printed any of
-these lines. Text only; no audio (Critical rule 8).
+written again) and `discgone` (the disc left in track 3). `moved` is the same from the
+build that took its place, `cyanrip@132256ae` (built here on 2026-12-29 at `bd23ae1b`,
+whose sources are the same): track 2's file was renamed during the rip (TASKS R525). No
+drive has printed any of these lines. Text only; no audio (Critical rule 8).
 """
 
 from __future__ import annotations
@@ -86,8 +88,8 @@ def test_the_rule_never_raises(banner: str) -> None:
 # --- what the log says ------------------------------------------------------
 
 
-def test_every_line_of_the_three_logs_is_read() -> None:
-    for name in ("killed", "laststep", "discgone"):
+def test_every_line_of_the_logs_is_read() -> None:
+    for name in ("killed", "laststep", "discgone", "moved"):
         parsed = parse_cyanrip_log(_log(name))
         assert parsed.unrecognised_lines == (), name
         assert keeps_finished_tracks(parsed.log_creator), name
@@ -129,6 +131,53 @@ def test_a_failed_last_step_names_its_file_and_is_not_the_drive_s_fault() -> Non
             "whole": True,
         }
     ]
+
+
+def test_a_file_moved_during_the_rip_is_named_and_is_no_error() -> None:
+    parsed = parse_cyanrip_log(_log("moved"))
+    tags = parsed.final_tags
+    assert tags is not None
+    assert (tags.given, tags.files, tags.cannot_hold) == (2, 3, 3)
+    assert tags.left == (
+        notes.FinalTagsLeft("/rips/disc/FLAC/2.flac", "no longer there"),
+    )
+    assert parsed.ripping_errors == 0 and parsed.ripper_error_lines == ()
+    (issue,) = _gain_issues(parsed)
+    assert issue["severity"] == "info" and "1 of the 3 files" in issue["message"]
+    assert "2.flac was left as it was: moved, renamed or deleted" in issue["message"]
+    block = build_report(parsed)["rip"]["final_tags"]
+    assert block["cannot_hold"] == 3 and block["left_as_they_were_total"] == 1
+    assert block["left_as_they_were"] == [
+        {"file": "/rips/disc/FLAC/2.flac", "reason": "no longer there"}
+    ]
+
+
+@pytest.mark.parametrize(
+    ("reason", "words"),
+    [
+        ("changed since it was written", "changed during the rip"),
+        ("a reason of a later build", "a reason of a later build"),
+    ],
+)
+def test_the_other_reason_and_an_unknown_one_are_said(reason: str, words: str) -> None:
+    text = _log("moved").replace("(no longer there)", f"({reason})")
+    (issue,) = _gain_issues(parse_cyanrip_log(text))
+    assert f"was left as it was: {words}." in issue["message"]
+
+
+@pytest.mark.parametrize(
+    ("value", "read"),
+    [
+        ("given to 14 of 14 files", (14, 14, None)),
+        ("given to 1 of 1 file (1 more cannot hold them)", (1, 1, 1)),
+        ("given to 2 of 2 files (2 more cannot hold them)", (2, 2, 2)),
+        ("given to 2 of 2 files (some cannot hold them)", (None, None, None)),
+    ],
+)
+def test_the_row_s_two_forms(value: str, read: tuple[int | None, ...]) -> None:
+    tags = notes.read_final_tags(value)
+    assert (tags.given, tags.files, tags.cannot_hold) == read and tags.text == value
+    assert notes.final_tags_findings(tags) == []
 
 
 def test_a_disc_that_left_leaves_files_without_the_album_s_gain() -> None:
@@ -181,14 +230,23 @@ def test_many_failures_are_counted_and_the_kept_ones_bounded() -> None:
     tags = None
     for _ in range(notes.MAX_FINAL_TAG_FAILURES + 5):
         tags = notes.read_final_tags_failure(f"{_FAILED}it is whole without them", tags)
+        line = "Not written again with its final tags: /a/1 (x).flac (no longer there)"
+        tags = notes.read_final_tags_left(line, tags)
     assert tags is not None
-    assert len(tags.failures) == notes.MAX_FINAL_TAG_FAILURES
+    assert len(tags.failures) == len(tags.left) == notes.MAX_FINAL_TAG_FAILURES
     assert tags.failures_total == notes.MAX_FINAL_TAG_FAILURES + 5
+    assert tags.left_total == notes.MAX_FINAL_TAG_FAILURES + 5
+    assert tags.left[0] == notes.FinalTagsLeft("/a/1 (x).flac", "no longer there")
 
 
 @given(st.one_of(st.text(max_size=900), st.none(), st.integers(), st.binary()))
 def test_the_readers_never_raise(value: object) -> None:
-    for tags in (notes.read_final_tags(value), notes.read_final_tags_failure(value)):
+    readers = (
+        notes.read_final_tags,
+        notes.read_final_tags_failure,
+        notes.read_final_tags_left,
+    )
+    for tags in [read(value) for read in readers]:
         assert isinstance(notes.final_tags_findings(tags), list)
         assert notes.final_tags_block(tags) is not None
     assert notes.final_tags_block(value) is None

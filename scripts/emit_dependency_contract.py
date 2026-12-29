@@ -254,15 +254,19 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         # pass-through reader, and `cyanrip@b40c1f0` has no such line.
         "media_no_disc",
         # `.42`'s row for the drive's speed put back (the fork's US-91; TASKS R475),
-        # `cyanrip@94c041a0:src/cyanrip_log.c:1990`, read before any release printed
+        # `cyanrip@132256ae:src/cyanrip_log.c:2028`, read before any release printed
         # it. Fork-only: upstream sets a speed and never puts it back.
         "speed_at_exit",
         # `.42`'s count of the files given the tags only a rip's end knows, and a file
         # whose second writing failed (the fork's US-102, its round 48 lap 9 S7; TASKS
-        # R515), `cyanrip@1cac8a8a:src/cyanrip_log.c:566-587` and
-        # `src/cyanrip_encode.c`. Fork-only: upstream writes each file once.
+        # R515), `cyanrip@132256ae:src/cyanrip_log.c:567-593` and
+        # `src/cyanrip_encode.c`. Fork-only: upstream writes each file once. So are a
+        # file it left as it was, `src/cyanrip_encode.c:1825`, and one not written
+        # whole, named as it happens, `:1562` (TASKS R525).
         "final_tags",
+        "final_tags_left",
         "final_tags_not_written",
+        "not_written_whole_at_once",
         # Declared 2026-12-27 (TASKS R454), when the marks were first held against
         # upstream's source itself (`tests/fixtures/upstream_cyanrip_log_lines.tsv`)
         # and not a sample of logs: none of these is in `cyanrip@b40c1f0`, each is in
