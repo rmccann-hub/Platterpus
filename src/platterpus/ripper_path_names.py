@@ -176,9 +176,16 @@ def _cells(scheme: str, tags: Mapping[str, str], rules: bool) -> list[_Cell]:
 
 
 def _scheme_cells(text: str) -> list[_Cell]:
-    """The scheme's own text. Its ``:`` is written as typed and counted as the
-    look-alike it becomes, as `naming.name_bytes_on_disk` explains."""
-    return [_Cell(ch, naming.name_bytes_on_disk(ch), _FROM_SCHEME) for ch in text]
+    """The scheme's own text, with rule 2 as a tag has it but for the ``/``, which
+    stays the end of a folder. Its ``:`` was left as typed until 2026-12-29 (R524)."""
+    return [
+        _Cell(
+            ch if ch == "/" else naming._sanitise_value(ch),
+            naming.name_bytes_on_disk(ch),
+            _FROM_SCHEME,
+        )
+        for ch in text
+    ]
 
 
 def _size(cells: list[_Cell]) -> int:

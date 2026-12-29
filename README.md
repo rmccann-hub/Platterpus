@@ -519,7 +519,7 @@ what the project's own rips use. Defaults are read from `config.py`, and ranges 
 | **Move finished rips to** | empty (off) | Once every post-rip check has settled, files the album folder into your library; a name collision lands in a "(2)" sibling, never an overwrite |
 | **After rip** | eject off, notification on | Ejects the disc after a successful rip; shows a desktop notification when a rip finishes |
 | **Picard integration** | off | Whether *open in Picard* starts ticked in the Rip as unknown album window; it launches nothing on its own |
-| **Track template** | the Naming scheme's | Advanced: the folder and file names of a disc MusicBrainz knows; the log and cue go in the same folder, named after the album |
+| **Track template** | the Naming scheme's | Advanced: the folder and file names of a disc MusicBrainz knows; the log and cue go in the same folder, named after the album. Keep `%t`, the track number, in the file name: without it two tracks with the same title would be one file, and such a rip is refused before it starts |
 | **Track template (unknown)** | `%A/%d/%t - %n` | Advanced: the same for a disc nobody has listed, filled from the names you type; a blank becomes *Unknown Artist*, *Unknown Album* or *Track 03* |
 | **metaflac path** | `metaflac` | Advanced: the `metaflac` the app tags with; leave it for the host-exported command |
 | **Overread** | off | Advanced: *Read the disc's outermost samples (overread lead-in/out)*, cyanrip `-O`. Leave it off unless your drive is known to support overreading: on the Pioneer BDR-209D stock cyanrip stalled a rip with it for about 23 minutes, and the fork's bounded read gains nothing there ([above](#overread-on-the-pioneer-bdr-209d)) |

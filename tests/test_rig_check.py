@@ -316,7 +316,9 @@ with open(sys.argv[2], "w") as handle:
             "cyanrip", "/nonexistent.cue", "platterpus-fork-gddf7ac3"
         )
         scheme = argv[argv.index("-F") + 1]
-        assert scheme == "{track} - {title}", (
+        # The `0` is ours: the reference disc has two tracks, and a number has two
+        # digits on every disc (TASKS R524).
+        assert scheme == "0{track} - {title}", (
             f"-F composed as {scheme!r}. cyanrip's token syntax is braces; parens "
             "mean a Platterpus template was passed through the translator twice"
         )

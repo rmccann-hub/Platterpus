@@ -11,7 +11,7 @@
 <text class="f-ink" x="30" y="94" font-size="14" font-weight="bold">CyanripImpl._build_rip_argv</text>
 <text class="f-muted" x="30" y="110.5" font-size="12.5">Builds every rip's arguments from the settings and your tags, -N always. A value the disc or cyanrip</text>
 <text class="f-muted" x="30" y="127" font-size="12.5">cannot take is refused here: _tracks_on_disc, _disc_position, _reject_path_reference_values,</text>
-<text class="f-muted" x="30" y="143.5" font-size="12.5">assert_names_fit.</text>
+<text class="f-muted" x="30" y="143.5" font-size="12.5">assert_names_fit, assert_no_shared_name.</text>
 <line class="s-accent" x1="360" y1="157.5" x2="360" y2="170.5" stroke-width="2" stroke-linecap="round"/>
 <polygon class="f-accent" points="360,179.5 355.1,170.5 364.9,170.5"/>
 <rect class="f-panel s-accent" x="20" y="179.5" width="680" height="104" rx="6" stroke-width="1"/>

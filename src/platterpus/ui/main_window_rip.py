@@ -1221,6 +1221,12 @@ class RipMixin(OneStartMixin):
         started = self._post_rip_record()
         if started is not None:  # the tags it was handed, kept with its record
             started.metadata = params.metadata
+            started.track_template = params.track_template
+            started.chosen_template = (
+                self._config.track_template_unknown
+                if params.unknown
+                else self._config.track_template
+            )
             started.tags_from_cd_text = self._tags_came_from_cd_text(params.unknown)
             started.release_found_by = self._release_found_by_now(
                 params.unknown, params.release_id

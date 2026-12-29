@@ -41,6 +41,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from platterpus import naming
 from platterpus.adapters.drive_flags_args import (
     assert_no_measure_accurate_stream,
     assert_no_read_c2,
@@ -407,7 +408,9 @@ class CyanripImpl(RipBackend):
         # checks before a rip is the `-D` computed here, by the same code, rather
         # than a second prediction that could drift from it (it did, twice: it
         # read the disc template, since removed, and it assumed disc 1 of 1).
-        folder_scheme, file_scheme = _path_schemes(track_template, metadata, position)
+        folder_scheme, file_scheme = _path_schemes(
+            track_template, metadata, position, disc_track_total
+        )
         if folder_scheme is not None:
             argv += ["-D", folder_scheme]
         if file_scheme is not None:
@@ -421,6 +424,7 @@ class CyanripImpl(RipBackend):
         from platterpus.adapters.cyanrip_name_lengths import (
             assert_names_fit,  # imports this module, so it is imported here
         )
+        from platterpus.adapters.cyanrip_shared_names import assert_no_shared_name
 
         assert_names_fit(
             track_template,
@@ -428,6 +432,14 @@ class CyanripImpl(RipBackend):
             disc_track_total=disc_track_total,
             only_tracks=only_tracks,
             ripper_cuts_names=ripper_cuts_names,
+        )
+        # And a rip that would put two tracks in one file: cyanrip says so in a
+        # warning, overwrites one with the other, and ends "yes (2 of 2 tracks)".
+        assert_no_shared_name(
+            track_template,
+            metadata,
+            disc_track_total=disc_track_total,
+            only_tracks=only_tracks,
         )
         # `-G` UNCONDITIONALLY. It used to be `if not cover_art`, which read as
         # "let the ripper embed art when the user wants art" — but nothing else in
@@ -1408,8 +1420,6 @@ def assert_output_paths_stay_put(argv: list[str]) -> None:
     cause (S-12). A dangling ``-D`` with no value after it is a *different*
     malformation and deliberately not this function's finding.
     """
-    from platterpus import naming
-
     for flag, value in zip(argv, argv[1:], strict=False):
         if flag not in ("-D", "-F"):
             continue
@@ -1936,7 +1946,12 @@ def _year_token(raw: str) -> str:
 
 
 def scheme_from_template(
-    template: str, *, year: str = "", disc: str = "", discs: str = ""
+    template: str,
+    *,
+    year: str = "",
+    disc: str = "",
+    discs: str = "",
+    track_zero: str = "",
 ) -> str:
     """Translate a Platterpus %-token path template into a cyanrip -D/-F scheme.
 
@@ -1957,6 +1972,9 @@ def scheme_from_template(
     when that position was unusable (the token then drops out, as ``%Y`` does on a
     dateless disc). cyanrip's own ``{disc}`` is not used because a missing key
     renders as the word "disc".
+
+    ``track_zero`` is the ``0`` to write before ``%t``, or "": see
+    :func:`_path_schemes`, which knows how many tracks the disc has.
     """
     out: list[str] = []
     i = 0
@@ -1988,7 +2006,7 @@ def scheme_from_template(
                 continue
             mapped = _TOKEN_MAP.get(token)
             if mapped is not None:
-                out.append(mapped)
+                out.append(track_zero + mapped if token == "%t" else mapped)
                 i += 2
                 continue
             log.warning("no cyanrip mapping for template token %r — kept", token)
@@ -2014,6 +2032,7 @@ def _path_schemes(
     track_template: str,
     metadata: RipMetadata | None,
     position: tuple[int, int] | None,
+    disc_track_total: int | None = None,
 ) -> tuple[str | None, str | None]:
     """``(-D, -F)``: the cyanrip schemes a rip of ``track_template`` sends.
 
@@ -2030,8 +2049,19 @@ def _path_schemes(
     value falls back to its own NAME (``cyanrip@221a1df:src/naming.c:253`` and
     ``:398``, same at ``df91ae7``), so a disc whose ``-c`` was dropped would get
     a folder called "disc".
+
+    **A track number has two digits on every disc** (TASKS R524). cyanrip writes
+    ``01`` only when the disc has more than nine tracks
+    (``cyanrip@458667a0:src/naming.c:269-278``), so a shorter disc's files were
+    ``1 - Title.flac`` while the presets, the help and the README promise
+    ``01 - Title``, as EAC names them. So we write the ``0`` ourselves there. The
+    count is cyanrip's own (``Disc tracks:``, which its padding also reads, since we
+    never send ``-p N=track``); not known, nothing is added, because a ``0`` in front
+    of a number cyanrip had padded too would be ``001``. The file name only: a
+    folder has no track to number.
     """
     year = _year_token(metadata.year if metadata else "")
+    zero = "0" if 0 < (disc_track_total or 0) <= 9 else ""
     disc, discs = (str(position[0]), str(position[1])) if position else ("", "")
     dir_part, _, file_part = track_template.rpartition("/")
     folder = (
@@ -2040,7 +2070,9 @@ def _path_schemes(
         else None
     )
     file = (
-        scheme_from_template(file_part, year=year, disc=disc, discs=discs)
+        scheme_from_template(
+            file_part, year=year, disc=disc, discs=discs, track_zero=zero
+        )
         if file_part
         else None
     )
@@ -2068,8 +2100,12 @@ def _album_level_tags(meta: RipMetadata) -> dict[str, str]:
     cyanrip renders the FOLDER from the album's metadata, not a track's
     (``process_cond(ctx, &buf, ctx->meta, …, folder_name_scheme)``,
     ``cyanrip@f8ebf48:src/naming.c:392``, read in the fork repository's
-    ``master``). So ``{title}`` and ``{track}`` have no value there and render as
-    their names. ``{artist}`` has one: we never send an album-level ``artist``,
+    ``master``). So ``{track}`` has no value there and renders as its name, and
+    ``{title}`` is always the placeholder every build sets for the album
+    (``cyanrip@9559c6fd:src/cyanrip_main.c:5526``). This said ``title`` until
+    2026-12-28, so a pattern with ``%n`` in a folder was looked for in a folder
+    that is never made, and the question before an overwrite was not asked (TASKS
+    R524). ``{artist}`` has a value: we never send an album-level ``artist``,
     and cyanrip fills an absent one from ``album_artist``
     (``cyanrip@f8ebf48:src/cyanrip_main.c:1724``). A value we would not send
     (``_metadata_args`` skips an empty field) is left out, so it renders as its
@@ -2080,6 +2116,7 @@ def _album_level_tags(meta: RipMetadata) -> dict[str, str]:
         "artist": meta.album_artist,
         "album": meta.album_title,
         "date": meta.year,
+        "title": naming.FOLDER_TITLE,
     }
     return {key: value for key, value in tags.items() if value}
 

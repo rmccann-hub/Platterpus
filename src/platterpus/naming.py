@@ -130,6 +130,13 @@ SUBSTITUTION_SOURCES: frozenset[str] = frozenset('<>:"/\\|?*') | frozenset(
 )
 
 
+#: What cyanrip writes for a track's number and its title in a FOLDER's name, where
+#: there is no track: the key itself, and the album's own placeholder title
+#: (``cyanrip@9559c6fd:src/cyanrip_main.c:5526``).
+FOLDER_TRACK: Final[str] = "track"
+FOLDER_TITLE: Final[str] = "Unknown track"
+
+
 @dataclass(frozen=True)
 class SampleTrack:
     """A representative track for rendering a naming preview."""
@@ -169,7 +176,9 @@ class SampleTrack:
             # year before the template reaches cyanrip (see cyanrip_backend).
             raw = self.date[:4]
         elif token == "t":
-            # cyanrip zero-pads the track number to the disc's width (min 2).
+            # Two digits at least, on every disc. cyanrip pads by the disc's track
+            # count and the backend adds the 0 it leaves off a disc of nine or
+            # fewer (`cyanrip_backend._path_schemes`).
             width = max(2, len(str(self.track_total)))
             raw = str(self.track).zfill(width)
         elif token == "N":
@@ -179,7 +188,20 @@ class SampleTrack:
             raw = str(self.disc_total)
         else:
             return ""
-        return _sanitise_value(raw)
+        return _sanitise_value(raw.strip())
+
+    def folder_value_for(self, token: str) -> str:
+        """The sample value for a ``%X`` token in a FOLDER's name.
+
+        A folder holds the whole disc, so cyanrip has no track there: its number is
+        the word ``track``, its title the placeholder ``Unknown track``, and its
+        artist the album's (``cyanrip_backend._album_level_tags``).
+        """
+        if token == "t":
+            return FOLDER_TRACK
+        if token == "n":
+            return FOLDER_TITLE
+        return self.value_for("A" if token == "a" else token)
 
 
 def _sanitise_value(value: str) -> str:
@@ -286,18 +308,34 @@ def preset_for_template(track_template: str) -> NamingPreset | None:
 _LITERAL_BRACES: dict[str, str] = {"{": "(", "}": ")"}
 
 
+def template_tokens(template: str) -> list[str]:
+    """The letter of every ``%X`` in ``template``, in order, repeats included.
+
+    ``%%`` is a literal percent and a trailing bare ``%`` is no token.
+    """
+    tokens: list[str] = []
+    i = template.find("%")
+    while 0 <= i < len(template) - 1:
+        if template[i + 1] != "%":
+            tokens.append(template[i + 1])
+        i = template.find("%", i + 2)
+    return tokens
+
+
 def render_preview(template: str, sample: SampleTrack) -> str:
     """Render `template` with `sample`'s values — a faithful filename preview.
 
     Mirrors cyanrip: ``%X`` tokens are substituted with sanitised tag values,
     a literal ``%%`` becomes ``%``, the template's own ``/`` stay as path
-    separators, and ``.flac`` is appended to the final segment so the user sees
-    a real filename. NEVER raises (it backs the live preview as the user types):
+    separators, the spaces at both ends of a tag and of a name go
+    (`ripper_path_names`, rules 1 and 3), and ``.flac`` is appended to the final
+    segment so the user sees a real filename. NEVER raises (it backs the live preview as the user types):
     an unknown ``%X`` and a trailing bare ``%`` are passed through verbatim.
     """
     out: list[str] = []
     i = 0
     n = len(template)
+    file_starts = template.rfind("/")
     while i < n:
         ch = template[i]
         if ch != "%":
@@ -305,7 +343,11 @@ def render_preview(template: str, sample: SampleTrack) -> str:
             # `{...}` is cyanrip's own substitution syntax
             # (`cyanrip_backend.scheme_from_template`). The preview used to show
             # the brace the real file never gets.
-            out.append(_LITERAL_BRACES.get(ch, ch))
+            # And a character a name cannot hold becomes its look-alike here too, as
+            # it does in a tag: only the "/" differs, which stays a folder's end.
+            out.append(
+                ch if ch == "/" else _sanitise_value(_LITERAL_BRACES.get(ch, ch))
+            )
             i += 1
             continue
         # A "%" at the very end has no token — keep it literally.
@@ -316,12 +358,16 @@ def render_preview(template: str, sample: SampleTrack) -> str:
         if token == "%":
             out.append("%")
         else:
-            value = sample.value_for(token)
+            in_folder = i < file_starts
+            value = (
+                sample.folder_value_for(token) if in_folder else sample.value_for(token)
+            )
             # Unknown token (value "") → pass through verbatim so a typo is
             # visible in the preview rather than silently vanishing.
-            out.append(value if value else "%" + _LITERAL_BRACES.get(token, token))
+            typed = "%" + _LITERAL_BRACES.get(token, token)
+            out.append(value or (typed if token == "/" else _sanitise_value(typed)))
         i += 2
-    return "".join(out) + ".flac"
+    return "/".join(name.strip(" \t") for name in "".join(out).split("/")) + ".flac"
 
 
 #: A ``{key}`` in a cyanrip naming scheme. The schemes we build hold no other
