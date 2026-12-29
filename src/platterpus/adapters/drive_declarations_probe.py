@@ -13,13 +13,14 @@ the output and the record.
 
 **The argv, and why each word.** ``-N`` keeps cyanrip's own MusicBrainz lookup
 off (Critical rule #5, checked by ``assert_metadata_lookup_disabled`` rather
-than assumed); ``-I`` prints the disc header and rips nothing; ``-d`` names the
-drive. On a build that takes ``--diagnostics`` (the fork, gated by
+than assumed); ``-I`` prints the disc header and rips nothing, and ``-l 1`` keeps it
+to one track's block, since the header is all this reads (``disc_look.py``); ``-d``
+names the drive. On a build that takes ``--diagnostics`` (the fork, gated by
 ``diagnostics_args_for_build`` exactly as a rip is) it also sends
 ``--read-vendor-settings`` (the fork's ``.30``: one read-only vendor query, and
 only to a drive whose INQUIRY names the vendor, ``cyanrip@ce0be45:src/cyanrip_main.c:677-686``),
 ``--consumer`` and ``--diagnostics <name>``; the fork refuses the vendor read
-without the record (``:4436-4439``). A stock build gets ``-N -I -d`` alone and
+without the record (``:4436-4439``). A stock build gets ``-I -N -l 1 -d`` alone and
 the two printed lines are all that come back.
 
 **Where the record goes.** cyanrip writes ``--diagnostics``'s record relative to
@@ -50,20 +51,21 @@ from platterpus.adapters.cyanrip_backend import (
     consumer_args_for_build,
     diagnostics_args_for_build,
 )
+from platterpus.adapters.disc_look import first_track_is_not_one, look_args
 from platterpus.adapters.rip_backend import (
     RipError,
+    first_own_line,
     ripper_failure_words,
     run_capture,
 )
 from platterpus.diagnostics import bounded_chars
 from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
+from platterpus.still_moving import SETUP_LOOK, StillMoving
 
 log = logging.getLogger(__name__)
 
 #: The vendor read's flag, spelled once (the fork's ``.30``).
 READ_VENDOR_SETTINGS_FLAG: Final[str] = "--read-vendor-settings"
-#: As long as a disc probe may take on a cold container (the disc probe's bound).
-PROBE_TIMEOUT_S: Final[float] = 300.0
 #: A record bigger than this is not one cyanrip wrote (replies are capped at 8 KiB).
 _MAX_RECORD_BYTES: Final[int] = 4 * 1024 * 1024
 #: The most of cyanrip's own words in an error: its sentence, and the step under it.
@@ -71,15 +73,13 @@ _SAID_HEAD: Final[int] = 300
 _SAID_TAIL: Final[int] = 300
 
 
-def probe_args(device: str, build_tag: str) -> list[str]:
+def probe_args(device: str, build_tag: str, *, every_track: bool = False) -> list[str]:
     """The probe's argv after the binary, for ``build_tag``'s build. Pure.
 
     Public so the generated consumer contract lists every flag this route sends
     (``scripts/emit_dependency_contract.py``).
     """
-    args = ["-N", "-I"]
-    if device:
-        args += ["-d", device]
+    args = look_args(device, every_track=every_track)
     diagnostics = diagnostics_args_for_build(build_tag)
     if diagnostics:
         args += [READ_VENDOR_SETTINGS_FLAG, *consumer_args_for_build(build_tag)]
@@ -118,30 +118,39 @@ def probe(
     """
     from platterpus.adapters.rip_backend import ProbeCancelled
 
-    args = probe_args(device, build_tag)
-    # The chokepoint rule holds for this route too (Critical rule #12): `-N` is
-    # in the argv, checked rather than assumed.
-    assert_metadata_lookup_disabled(["cyanrip", *args])
-    name = _record_name(args)
-    words = (
-        drive_declarations.PROBE_WORDS if name else drive_declarations.PROBE_WORDS_PLAIN
-    )
     read_at = datetime.now(tz=UTC).isoformat(timespec="seconds")
     with tempfile.TemporaryDirectory(prefix="platterpus-declarations-") as folder:
-        try:
-            rc, output = run_capture(
+
+        def look(every_track: bool) -> tuple[str, int, str]:
+            args = probe_args(device, build_tag, every_track=every_track)
+            # The chokepoint rule holds for this route too (Critical rule #12): `-N`
+            # is in the argv, checked rather than assumed.
+            assert_metadata_lookup_disabled(["cyanrip", *args])
+            code, said = run_capture(
                 "cyanrip",
                 binary,
                 args,
-                timeout=PROBE_TIMEOUT_S,
+                timeout=SETUP_LOOK.whole_run_s,
                 stdin_devnull=True,
                 cwd=Path(folder),
                 slot="declarations",
+                moving=StillMoving(SETUP_LOOK),
             )
+            return _record_name(args), code, said
+
+        try:
+            name, rc, output = look(False)
+            if first_track_is_not_one(output):
+                name, rc, output = look(True)
         except ProbeCancelled:
             raise
         except RipError as exc:
             return drive_declarations.DeclarationsReading(error=str(exc))
+        words = (
+            drive_declarations.PROBE_WORDS
+            if name
+            else drive_declarations.PROBE_WORDS_PLAIN
+        )
         record, why = (None, "") if not name else _read_record(Path(folder) / name)
         if name:
             # Kept BEFORE the folder goes: the drive's own answers, named by the
@@ -176,7 +185,7 @@ def probe(
     if not answered or (
         rc != 0 and not drive_declarations.printed_lines_read(declared)
     ):
-        said = ripper_failure_words(output) or (output.strip().splitlines() or [""])[0]
+        said = ripper_failure_words(output) or first_own_line(output)
         outcome = (
             "before it could read a disc; the drive did answer what it is, and that "
             "is kept with the logs"

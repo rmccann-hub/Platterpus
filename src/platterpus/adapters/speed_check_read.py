@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Final
 
 from platterpus.adapters.cyanrip_backend import consumer_args_for_build
+from platterpus.adapters.disc_look import look_args
 from platterpus.adapters.stop_track_file_args import stop_track_file_args_for_build
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.speed_check_place import Place
@@ -48,9 +49,11 @@ _PROGRESS_ERRORS: Final[re.Pattern[str]] = re.compile(r", errors - (?P<count>\d{
 _ASKED: Final[re.Pattern[str]] = re.compile(r"(?P<speed>\d{1,4})x\b")
 
 
-def toc_args(device: str, build_tag: str, speed: int = 0) -> list[str]:
+def toc_args(
+    device: str, build_tag: str, speed: int = 0, *, every_track: bool = False
+) -> list[str]:
     """The track-list run's argv after the binary; with ``speed``, the put-back's."""
-    args = ["-N", "-I", *(["-d", device] if device else [])]
+    args = look_args(device, every_track=every_track)
     if speed > 0:
         args += ["-S", str(speed)]
     return args + consumer_args_for_build(build_tag)

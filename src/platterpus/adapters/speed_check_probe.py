@@ -40,6 +40,7 @@ from typing import Final
 
 from platterpus import speed_answer, speed_check_place, speed_check_rule
 from platterpus.adapters.cyanrip_backend import assert_metadata_lookup_disabled
+from platterpus.adapters.disc_look import first_track_is_not_one
 from platterpus.adapters.rip_backend import (
     ProbeCancelled,
     RipError,
@@ -136,6 +137,9 @@ class _Check:
         self._should_stop: Callable[[], bool] = should_stop
         self._clock: Callable[[], float] = clock
         self._ends_at: float = clock() + CHECK_TIMEOUT_S
+        #: The disc's first track is not number 1, so a look asks for every track
+        #: (``disc_look.py``).
+        self._every_track: bool = False
         #: The drive was told 4x and has not been told otherwise since.
         self.left_slow: bool = False
 
@@ -182,10 +186,13 @@ class _Check:
         with tempfile.TemporaryDirectory(prefix="platterpus-speed-") as folder:
             code, output = self._run(
                 STEP_TOC,
-                toc_args(self._device, self._tag),
+                toc_args(self._device, self._tag, every_track=self._every_track),
                 Path(folder),
                 self._within(TOC_TIMEOUT_S),
             )
+        if not self._every_track and first_track_is_not_one(output):
+            self._every_track = True
+            return self.place()
         if code != 0:
             raise _exited(code, output)
         toc = toc_from_submit_url(parse_cyanrip_info(output).musicbrainz_submit_url)
@@ -272,7 +279,12 @@ class _Check:
             with tempfile.TemporaryDirectory(prefix="platterpus-speed-") as folder:
                 self._run(
                     STEP_PUT_BACK,
-                    toc_args(self._device, self._tag, READ_SPEED_MAX),
+                    toc_args(
+                        self._device,
+                        self._tag,
+                        READ_SPEED_MAX,
+                        every_track=self._every_track,
+                    ),
                     Path(folder),
                     _PUT_BACK_TIMEOUT_S,
                 )

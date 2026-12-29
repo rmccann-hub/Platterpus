@@ -13,6 +13,7 @@ import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from pretend_speed_drive import PretendDrive, info_output
@@ -35,6 +36,26 @@ def _check(
 def _speeds_asked(drive: PretendDrive) -> list[int]:
     """The ``-S`` of each run, 0 where none was sent, in order."""
     return [int(a[a.index("-S") + 1]) if "-S" in a else 0 for a in drive.argvs]
+
+
+def test_a_disc_with_no_track_1_is_checked_all_the_same(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The track list is asked for with ``-l 1``, which cyanrip refuses on a disc whose
+    first track is not number 1; it is asked again in full, once (TASKS R532)."""
+    drive = PretendDrive(own_x=40.0)
+    refused: list[list[str]] = []
+
+    def run(tool: str, binary: str, args: list[str], **kw: Any) -> tuple[int, str]:
+        if "-I" in args and "-l" in args:
+            refused.append(list(args))
+            return 64, "Invalid rip index 1, list has 14 tracks!\n"
+        return drive.run_capture(tool, binary, args, **kw)
+
+    monkeypatch.setattr(speed_check_probe, "run_capture", run)
+    got = speed_check_probe.check("/x/cyanrip", "/dev/sr0", TAG, clock=drive.clock)
+    assert got.answer.state == OBEYS, got
+    assert len(refused) == 1, "the put-back asked for a track the disc does not have"
 
 
 def test_a_drive_that_obeys_is_found_out(monkeypatch: pytest.MonkeyPatch) -> None:

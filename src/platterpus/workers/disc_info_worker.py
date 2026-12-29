@@ -15,6 +15,7 @@ drives while a probe was in flight) is easy to recognise.
 Signals:
   finished(str, object) — (device, DiscInfo)
   failed(str, str)      — (device, human-readable error message)
+  words(str, str)       — (device, a sentence to show while a read takes long)
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ class DiscInfoWorker(QObject):
 
     finished = Signal(str, object)  # (device, DiscInfo)
     failed = Signal(str, str)  # (device, message)
+    words = Signal(str, str)  # (device, what to show while it reads, TASKS R532)
 
     def __init__(
         self,
@@ -42,10 +44,14 @@ class DiscInfoWorker(QObject):
         parent: QObject | None = None,
         *,
         free_first: str = "",
+        every_track: bool = False,
     ) -> None:
         super().__init__(parent)
         self._backend = backend
         self._device = device
+        #: Ask for each track's own text too: slow, so only when it is needed
+        #: (``DiscFactsMixin._read_all_disc_text_first``).
+        self._every_track: bool = every_track
         # The drive a SUPERSEDED probe was reading, freed before this one reads,
         # or "" when nothing was superseded (or the window judged a free unsafe,
         # `MainWindow._superseded_probe_device`). Why: cancelling the superseded
@@ -67,8 +73,8 @@ class DiscInfoWorker(QObject):
     def cancel(self) -> None:
         """Kill the in-flight disc-info probe. Thread-safe, non-blocking.
 
-        This worker blocks inside a container exec (`cyanrip -I`) for up to 120 s on
-        a cold container, and `QThread.quit()` cannot reach a thread that is not in
+        This worker blocks inside a container exec (`cyanrip -I`) for minutes on a cold
+        container or a slow drive, and `QThread.quit()` cannot reach a thread that is not in
         its event loop. So a flag alone would be a false promise (CLAUDE.md rule 9):
         the kill is the part that makes closing the window prompt instead of waiting
         out the shutdown budget and abandoning this thread.
@@ -93,7 +99,11 @@ class DiscInfoWorker(QObject):
             log.info("disc_info cancelled for %s before it started", self._device)
             return
         try:
-            info = self._backend.disc_info(self._device)
+            info = self._backend.disc_info(
+                self._device,
+                every_track=self._every_track,
+                on_words=lambda words: self.words.emit(self._device, words),
+            )
         except RipError as exc:
             if self._cancelled:
                 # We killed it. Not a failure worth telling the user about.

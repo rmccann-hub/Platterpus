@@ -1460,7 +1460,7 @@ def test_a_drive_name_and_path_that_look_like_markup_are_shown_as_written(
         def list_drives(self):  # type: ignore[override]
             return []
 
-        def disc_info(self, drive):  # type: ignore[override]
+        def disc_info(self, drive, **_asked: object):  # type: ignore[override]
             raise NotImplementedError
 
         def rip(self, *a, **kw):  # type: ignore[override]

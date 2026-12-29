@@ -71,6 +71,23 @@ file's *Earlier versions* says. (Design decisions live in
   check's own copy of the code with an error 403, and `main` turned red with nothing checked. The
   five steps that fetch by themselves now ask three times before they give up.
 
+### Fixed
+
+- **A slow drive can finish reading its disc** (TASKS R532, issue #738). A disc scan was stopped
+  after five minutes whatever it was doing. With a healthy but slow USB drive and a 19-track
+  disc that was always too early, so the disc could not be ripped at all, however often it was
+  tried, and the message blamed the first start of the container. A scan now ends when the drive
+  stops answering, not at a set time, and it says how long it has taken so far. It also asks the
+  drive for much less: the disc's own list of tracks and not each track's hidden codes, which
+  nothing used. Where MusicBrainz does not know the disc, and the disc carries its own titles,
+  they are read then. When a scan does fail, the advice fits the reason: a drive that has stopped
+  answering, a container that did not start, or neither. Drive setup's look at the drive and its
+  search for the read offset follow the same rule. No drive as slow as that one has tried it yet.
+- **The ripper's version is known when its container had to be started first** (TASKS R533, the same
+  report). Starting the container prints its name ahead of the ripper's own words, and that name,
+  `ripping`, was taken for the version: Setup & Updates and the report said the build "could not
+  be determined", and a rip started then went without the options that only our build has.
+
 ## [0.7.144] — 2026-12-29
 
 ### Added

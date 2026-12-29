@@ -33,6 +33,14 @@ MusicBrainz's order.
 conditions (:meth:`DiscFactsMixin._mb_submit_url`), and only for an address
 that passes ``parsers.cd_info.submittable_url``.
 
+**Every track's text is read only when it is needed (TASKS R532).** A scan asks
+cyanrip for one track's block, because on a slow drive each further one costs 15 to 25
+seconds (``adapters/disc_look.py``). The disc's header still says how many tracks carry
+text. So when MusicBrainz has no release and some of that text was left out,
+:meth:`DiscFactsMixin._read_all_disc_text_first` reads the disc once more, in full,
+before the offer is made. It is asked at most once a scan, and never while a rip or
+another read has the drive; then the offer carries what the header gave.
+
 The offer is shown, never applied unasked: the unknown-album dialog carries it,
 and :meth:`DiscFactsMixin._apply_cd_text_offer` runs only for an accepted dialog
 with its box ticked.
@@ -42,8 +50,11 @@ from __future__ import annotations
 
 import logging
 
+from platterpus import drive_media
+from platterpus.adapters.disc_look import text_was_left_out
 from platterpus.cd_text_offer import CdTextOffer, offer_from_cd_text
 from platterpus.disc_mcn import DiscMcn
+from platterpus.disc_probe_retry import retry_blocker
 from platterpus.parsers.cd_info import DiscInfo, submittable_url
 from platterpus.submit_url_toc import DiscToc, toc_from_submit_url
 from platterpus.ui.main_window_shared import MainWindowShared
@@ -65,6 +76,37 @@ class DiscFactsMixin(MainWindowShared):
     #: choice (:meth:`_apply_cd_text_offer`); None until then. Read by
     #: :meth:`_tags_came_from_cd_text` for the report (`disc.tags_from_cd_text`).
     _cd_text_applied_for: int | None = None
+    #: The scan whose every track's text was asked for; None until then.
+    _all_disc_text_asked_for: int | None = None
+
+    def _on_disc_info_words(self, device: str, words: str) -> None:
+        """A disc read that takes long says how it is going (TASKS R532)."""
+        if self._disc_info_worker is None or self._is_stale_disc_result(device):
+            return  # it has ended since, or is another drive's
+        self._disc_info_panel.set_disc_info_words(words)
+
+    def _read_all_disc_text_first(self) -> bool:
+        """Read every track's text before the no-match offer; True when it is started.
+
+        See the module docstring. The read goes on as this scan's own (an automatic
+        one), so a script or a held offer waiting for the scan waits for it too.
+        """
+        info = self._disc_facts_now()
+        scan = self._disc_retries.request
+        device = self._drive_picker.current_device()
+        if info is None or not device or not text_was_left_out(info.cd_text):
+            return False
+        if self._all_disc_text_asked_for == scan:
+            return False
+        self._all_disc_text_asked_for = scan
+        now = self._disc_retry_conditions(device, scan, drive_media.UNAVAILABLE)
+        if busy := retry_blocker(now):
+            log.info("the disc's text for every track is not read: %s", busy)
+            return False
+        log.info("no MusicBrainz release: reading the disc's own text for every track")
+        self._disc_info_panel.set_disc_info_loading()
+        self._start_disc_info(device, automatic_retry=True, every_track=True)
+        return True
 
     def _remember_disc_facts(self, info: DiscInfo) -> None:
         """Keep ``info`` for this scan, so the offers can read it (R206)."""

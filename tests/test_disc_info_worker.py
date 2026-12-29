@@ -37,7 +37,7 @@ class _Backend(RipBackend):
     def list_drives(self) -> list[DriveDescriptor]:
         return []
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
         if self._exc is not None:
             raise self._exc
         return self._info
@@ -96,7 +96,7 @@ def test_the_superseded_probes_drive_is_freed_before_this_probe_reads(
     order: list[str] = []
 
     class _Ordered(_Backend):
-        def disc_info(self, drive: str) -> DiscInfo:
+        def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
             order.append(f"read {drive}, frees so far {drive_frees}")
             return DiscInfo()
 
@@ -122,7 +122,7 @@ def test_a_cancel_during_the_free_means_the_probe_never_starts(
     read: list[str] = []
 
     class _Recording(_Backend):
-        def disc_info(self, drive: str) -> DiscInfo:
+        def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
             read.append(drive)
             return DiscInfo()
 

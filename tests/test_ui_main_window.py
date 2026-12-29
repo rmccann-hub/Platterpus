@@ -82,7 +82,7 @@ class _FakeBackend(RipBackend):
     def list_drives(self) -> list[DriveDescriptor]:
         return self.drives
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
         self.disc_info_calls.append(drive)
         if self.disc_info_raises:
             raise self.disc_info_raises
@@ -8604,7 +8604,7 @@ class _ScriptedDiscBackend(_FakeBackend):
         self._outcomes: list[object] = list(outcomes)
         self._lock = threading.Lock()
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
         with self._lock:
             self.disc_info_calls.append(drive)
             outcome = (

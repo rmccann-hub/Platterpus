@@ -35,7 +35,7 @@ class _Backend(RipBackend):
             raise self._exc
         return self._drives
 
-    def disc_info(self, drive: str) -> Any:  # pragma: no cover
+    def disc_info(self, drive: str, **_asked: object) -> Any:  # pragma: no cover
         raise NotImplementedError
 
     def rip(self, **kwargs: Any) -> RipHandle:  # pragma: no cover

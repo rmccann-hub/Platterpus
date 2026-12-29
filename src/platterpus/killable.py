@@ -65,6 +65,7 @@ import os
 import signal
 import subprocess
 import threading
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -78,6 +79,9 @@ log = logging.getLogger(__name__)
 # on purpose: SIGKILL has already been sent, so anything still alive is stuck in an
 # uninterruptible kernel call (a wedged drive ioctl) where waiting does not help.
 REAP_TIMEOUT_S: float = 5.0
+
+#: How often a run with `stop_early` is asked about, in seconds.
+STOP_EARLY_ASKED_EVERY_S: float = 1.0
 
 
 class CancelledRun(subprocess.CompletedProcess[str]):
@@ -270,6 +274,7 @@ class KillableCommand:
         cwd: Path | None = None,
         on_line: Callable[[str], None] | None = None,
         merge_stderr: bool = False,
+        stop_early: Callable[[], bool] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Run `argv` to completion, capturing text output. Cancellable.
 
@@ -297,6 +302,10 @@ class KillableCommand:
 
         `merge_stderr` puts both of the child's streams in `stdout`, in the order it
         wrote them, and leaves `stderr` None (``adapters/tool_run.py``).
+
+        `stop_early` is asked about once a second while the child runs, on this thread;
+        True ends the run exactly as `timeout` does. For a run whose length says nothing
+        about its health (``still_moving.py``, a disc scan on a slow drive).
         """
         # Claim a sequence number BEFORE spawning, so a cancel racing this call
         # can tell "the run that is starting" from "a run that starts later".
@@ -319,6 +328,7 @@ class KillableCommand:
                 cwd=cwd,
                 on_line=on_line,
                 merge_stderr=merge_stderr,
+                stop_early=stop_early,
             )
         finally:
             if first:
@@ -492,6 +502,7 @@ class KillableCommand:
         cwd: Path | None,
         on_line: Callable[[str], None] | None = None,
         merge_stderr: bool = False,
+        stop_early: Callable[[], bool] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Spawn run ``seq`` and wait for it; the body of :meth:`run`."""
         proc = subprocess.Popen(  # noqa: S603 — callers pass a resolved binary
@@ -508,8 +519,9 @@ class KillableCommand:
         if self._register(proc, seq):
             self._kill_group(proc)
         reader = proc if on_line is None else LiveRead(proc, on_line)
+        began = time.monotonic()
         try:
-            stdout, stderr = reader.communicate(timeout=timeout)
+            stdout, stderr = _communicate(reader, timeout, stop_early)
         except subprocess.TimeoutExpired as timed_out:
             # `subprocess.run` kills on timeout; do the same, group-wide, so a
             # timed-out probe does not keep the drive busy. Then re-raise so
@@ -548,7 +560,7 @@ class KillableCommand:
                         "%s: timed out after %ss; keeping the %d character(s) it "
                         "had already written — see the diagnostic record",
                         self._name,
-                        timeout,
+                        round(time.monotonic() - began),
                         len(late_stdout or "") + len(late_stderr or ""),
                     )
             except subprocess.TimeoutExpired:
@@ -574,6 +586,26 @@ class KillableCommand:
         return subprocess.CompletedProcess(
             args=argv, returncode=proc.returncode, stdout=stdout, stderr=stderr
         )
+
+
+def _communicate(
+    reader: subprocess.Popen[str] | LiveRead,
+    timeout: float,
+    stop_early: Callable[[], bool] | None,
+) -> tuple[str, str]:
+    """The child's whole output, or ``TimeoutExpired`` at ``timeout`` or once
+    ``stop_early`` says so. ``communicate`` may be called again after a timeout and
+    loses nothing (``Popen``'s contract, and :class:`LiveRead`'s)."""
+    if stop_early is None:
+        return reader.communicate(timeout=timeout)
+    ends = time.monotonic() + timeout
+    while True:
+        left = max(0.0, ends - time.monotonic())
+        try:
+            return reader.communicate(timeout=min(STOP_EARLY_ASKED_EVERY_S, left))
+        except subprocess.TimeoutExpired:
+            if left <= STOP_EARLY_ASKED_EVERY_S or stop_early():
+                raise
 
 
 def _tool(argv: list[str]) -> str:
@@ -628,6 +660,7 @@ class KillableJob(KillableCommand):
         cwd: Path | None = None,
         on_line: Callable[[str], None] | None = None,
         merge_stderr: bool = False,
+        stop_early: Callable[[], bool] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """:meth:`KillableCommand.run`, or a cancelled result once the job is cancelled."""
         if self._job_cancelled.is_set():
@@ -642,6 +675,7 @@ class KillableJob(KillableCommand):
             cwd=cwd,
             on_line=on_line,
             merge_stderr=merge_stderr,
+            stop_early=stop_early,
         )
 
     def run_bytes(

@@ -413,7 +413,7 @@ def test_optional_capability_defaults() -> None:
         def list_drives(self):  # type: ignore[no-untyped-def]
             return []
 
-        def disc_info(self, drive: str):  # type: ignore[no-untyped-def]
+        def disc_info(self, drive: str, **_asked: object):  # type: ignore[no-untyped-def]
             raise NotImplementedError
 
         def rip(self, *a: Any, **k: Any) -> Any:

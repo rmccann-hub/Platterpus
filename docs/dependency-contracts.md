@@ -270,8 +270,13 @@ dots/spaces). Hazards inside tag **values** remain out of reach by design — th
 are produced at rip time by cyanrip's own sanitiser — so this paragraph stays
 the honest record of that residual limitation.
 
-**Info / probe flags:** `-I -N` (info-only, computes DiscID/CDDB locally, no
-network — `disc_info`); `-V` then `--version` (version — `cyanrip_cli.VERSION_FLAGS`,
+**Info / probe flags:** `-I -N -l 1` (info-only, computes DiscID/CDDB locally, no
+network — `disc_info`; one track's block, because each block costs the drive a search
+of that track's sub-code for an ISRC which nothing of ours reads, and the header is the
+same without them. In full, without `-l 1`, when the disc has no track 1, which cyanrip
+refuses before its header with `Invalid rip index 1, list has N tracks!` and exit 64, and
+when the disc's text is wanted for every track: `adapters/disc_look.py`, TASKS R532,
+measured with `.42` and `.43` on disc images); `-V` then `--version` (version — `cyanrip_cli.VERSION_FLAGS`,
 and the probe table below says why two); and `--verify-log <log>` after every rip
 (`cyanrip_cli.VERIFY_LOG_FLAG`, run by `adapters/ripper_log_verify.py` off the GUI
 thread), which checks the log's `Log FUN512:` signature and lands in the report as
@@ -593,40 +598,55 @@ config file, a previous disc — it needs a range check against the disc before
 it becomes argv. Being right *usually* is what makes this class of bug rare
 enough to ship.
 
+### When a run that reads the disc is stopped (TASKS R532)
+
+A disc scan, the declarations and the offset search are not stopped at one length: a
+person's healthy but slow USB drive (issue #738) needed longer than the 300 s a scan had,
+and was cut off at track 10 to 14 of 19 every time. `still_moving.py` reads the run's own
+lines and stops it for one of four reasons, which the error names:
+
+| Limit | Seconds | Why that long |
+|---|---|---|
+| nothing printed at all | 300 | a cold container; 120 was too short (2026-11-06) |
+| one request to the drive unanswered | 300 | the fork says so every 10 s: `Still waiting: <what> has not returned after <N>s` and `Still reading track <n> - the read for LSN <l> has not returned after <N>s` (`cyanrip@178ed48:src/stall_watchdog.c`). A build that prints neither is held by the other three |
+| nothing more printed | 600 | before its header cyanrip searches for each track's pregap, up to twice a track, and prints nothing while each search takes under 10 s |
+| the whole run | 3600 | a last bound; no automatic second try after it |
+
 ### Set up drive's probes: the declarations, the offset search and the speed check
 
 All three run on the setup worker's thread (`workers/drive_setup_worker.py`), each in
 its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setup`).
 
 - **The drive's declarations** (TASKS R152, `adapters/drive_declarations_probe.py`):
-  **`cyanrip -N -I -d <dev> --read-vendor-settings --consumer <tag> --diagnostics
+  **`cyanrip -I -N -l 1 -d <dev> --read-vendor-settings --consumer <tag> --diagnostics
   <record>`** on a fork build (gated by `diagnostics_args_for_build`, as a rip is);
-  **`cyanrip -N -I -d <dev>`** alone on a stock build. `-N` is checked by
+  **`cyanrip -I -N -l 1 -d <dev>`** alone on a stock build. `-N` is checked by
   `assert_metadata_lookup_disabled`. The child runs in a fresh temporary folder,
   where `--diagnostics` writes its record; the folder is removed after the read.
   Read from the output: `Accurate stream:` and `C2 errors:` (the rip log's own
   parsers) and `AccurateRip ID:` (the disc's, for the offset record, R250); from
   the record: page 2Ah's read speeds (`drive_speed_state.cap_from_record`) and
   byte 6 bits 0 and 1, *Lock* and *Lock State* (`drive_declarations.lock_bits`).
-  A run that declares nothing is reported with cyanrip's own sentence. Timeout
-  300 s, the disc probe's. These flags are in the generated consumer contract §3.
+  A run that declares nothing is reported with cyanrip's own sentence. Stopped as a disc
+  scan is, below, and after 900 s at the most. These flags are in the generated consumer contract §3.
 - **The offset search** (TASKS R150, `CyanripImpl.find_offset`): **`cyanrip -N
   -d <dev> -f`**, read by `parsers/cyanrip_offset_search.py` (KDD-50, 2026-11-25).
   From `.42` it ends with exit 74 on the three lines a rip stops on when its disc is
   gone (the fork's US-95, `cyanrip@132256ae:src/cyanrip_main.c:2130`; TASKS R475); a
   build before it reads an empty drive until it is stopped or its time runs out. The
-  window then says that the disc left, and nothing is saved.
+  window then says that the disc left, and nothing is saved. Stopped as a disc scan is,
+  below, and after 1200 s at the most.
 - **The speed check** (TASKS R457, `adapters/speed_check_probe.py`; one read's argv is
   `speed_check_read.read_args`): does this drive
-  read slower when it is asked to? First **`cyanrip -N -I -d <dev>`**, for the disc's
+  read slower when it is asked to? First **`cyanrip -I -N -l 1 -d <dev>`**, for the disc's
   track list (from its `MusicBrainz URL:`). Then the same tracks near the disc's end,
   read for 20 s each time: **`cyanrip -N -A -U -G -W -K -P 0 -d <dev> -s 0 -o flac -l
   <tracks> [-S 4] --consumer <tag> --stop-track-file <file>`**, at the drive's own speed
   (no `-S`), with `-S 4`, once more with `-S 4` when that was no slower, and with
   `-S 72` when it was. `-S 72` asks for the drive's best, and is how the speed is put
   back: before `.42` a drive keeps the last speed it was given until its disc is
-  changed. When a check ends with the drive told 4x and no such read, **`cyanrip -N -I
-  -d <dev> -S 72`** asks for it.
+  changed. When a check ends with the drive told 4x and no such read, **`cyanrip -I -N
+  -l 1 -d <dev> -S 72`** asks for it.
   What is read: when each `Ripping and encoding track N, progress - P%` line came
   (their 250 ms redraw), its `errors - n`, the header's `Speed:` line (`4x`: asked for;
   `… failed)`: refused; anything else: not known to have been asked) and `Ripping

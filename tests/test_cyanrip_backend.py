@@ -13,7 +13,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Final
+from typing import Any, Final
 
 import pytest
 from hypothesis import HealthCheck, example, given, settings
@@ -890,6 +890,25 @@ def _patch_offset_run(monkeypatch: pytest.MonkeyPatch, stdout: str) -> list[list
 
     monkeypatch.setattr(mod.OFFSET_SEARCH_PROBE, "run", fake_run)
     return seen
+
+
+def test_the_offset_search_is_ended_by_a_stuck_drive_not_a_slow_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """TASKS R532: the search too was killed at one length whatever the drive did."""
+    from platterpus.adapters import cyanrip_backend
+    from platterpus.still_moving import OFFSET_SEARCH
+
+    asked: dict[str, Any] = {}
+
+    def capture(*_args: object, **kwargs: Any) -> tuple[int, str]:
+        asked.update(kwargs)
+        return 0, _FOUND_14
+
+    monkeypatch.setattr(cyanrip_backend, "run_capture", capture)
+    assert _impl().find_offset("/dev/sr0") == 667
+    assert asked["moving"].limits is OFFSET_SEARCH
+    assert asked["timeout"] == OFFSET_SEARCH.whole_run_s
 
 
 def test_find_offset_returns_a_finished_search_two_tracks_agreed(

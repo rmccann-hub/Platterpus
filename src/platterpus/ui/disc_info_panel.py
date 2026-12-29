@@ -484,6 +484,13 @@ class DiscInfoPanel(QWidget):
         self._show_catalogue_number(None)
         self._mb_match_value.setText("reading disc…")
 
+    def set_disc_info_words(self, words: str) -> None:
+        """What a read that takes long is doing (``still_moving.py``, TASKS R532).
+
+        Not announced: it changes once a minute, and only outcomes are news.
+        """
+        self._mb_match_value.setText(words)
+
     def set_disc_info(self, info: DiscInfo) -> None:
         """Populate the MB/CDDB disc-ID fields and the catalogue number."""
         self._mb_id_value.setText(info.musicbrainz_disc_id or _PLACEHOLDER)

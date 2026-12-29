@@ -222,12 +222,11 @@ def ripper_banner(report: object) -> str | None:
     """The ripper's own version line as ``report``'s check captured it, or ``None``.
 
     ``None`` means the check has not run or captured no banner. It never means an
-    upstream build. Only the first line is the banner.
+    upstream build. ``banner_line`` says which line is the banner.
     """
     probes = getattr(report, "ok_probes", None) or {}
     probe = probes.get(RIPPER_DEP_ID) if isinstance(probes, dict) else None
-    text = str(getattr(probe, "raw_output", "") or "").strip()
-    return (text.splitlines()[0].strip() or None) if text else None
+    return banner_line(str(getattr(probe, "raw_output", "") or "")) or None
 
 
 def own_versions(report: object) -> dict[str, str]:

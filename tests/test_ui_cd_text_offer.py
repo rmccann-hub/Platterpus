@@ -10,6 +10,7 @@ release it has.
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -24,6 +25,8 @@ from test_cyanrip_cd_text import INFO_WITH_CD_TEXT
 from test_hold_for_user import _activate
 from test_ui_main_window import _FakeBackend, _FakeMb, _FakeThread, _make_window
 
+from platterpus.adapters.disc_look import text_was_left_out
+from platterpus.adapters.rip_backend import RipError
 from platterpus.cd_text_offer import offer_from_cd_text
 from platterpus.parsers.cyanrip_cd_text import parse_cd_text
 from platterpus.parsers.cyanrip_info import parse_cyanrip_info
@@ -304,3 +307,146 @@ def test_the_mark_is_frozen_at_start_and_reaches_the_reports_disc_block(
     window._active_rip_params = params
     window._finish_rip(success=False, log_path="")
     assert window._last_disc["tags_from_cd_text"] is True
+
+
+# --- TASKS R532: a scan prints one track's text; the rest is read when needed ---
+
+#: The same disc as a scan prints it now: the header counts two tracks with text, and
+#: only track 1's block follows (measured with `.42` and `.43` on a disc image).
+_ONE_TRACK_OF_IT = parse_cyanrip_info(INFO_WITH_CD_TEXT.split("Track 2 info:")[0])
+
+
+class _TwoLooks(_FakeBackend):
+    """Answers a scan with one track's text, and a whole look with every track's."""
+
+    def __init__(self, whole: Any = _INFO) -> None:
+        super().__init__()
+        self.whole: Any = whole
+        self.asked_every_track: list[bool] = []
+
+    def disc_info(self, drive: str, **asked: object) -> Any:
+        every_track = bool(asked["every_track"])
+        self.asked_every_track.append(every_track)
+        if not every_track:
+            return _ONE_TRACK_OF_IT
+        if isinstance(self.whole, Exception):
+            raise self.whole
+        return self.whole
+
+
+def _settle(qapp: QApplication, done: Callable[[], bool]) -> None:
+    deadline = time.monotonic() + 8.0
+    while not done() and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.005)
+    for _ in range(50):
+        qapp.processEvents()
+        time.sleep(0.002)
+
+
+def test_the_floor_one_block_of_two_is_known_to_be_short() -> None:
+    assert text_was_left_out(_ONE_TRACK_OF_IT.cd_text)
+    assert not text_was_left_out(_INFO.cd_text)
+    assert not text_was_left_out(parse_cd_text(""))
+
+
+def test_every_tracks_text_is_read_before_the_offer(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One offer, with both titles, after one short look and one whole one."""
+    opened = _answering(monkeypatch, accept=True, tick=None)
+    backend = _TwoLooks()
+    window = make_window(backend=backend, mb_client=_FakeMb())
+    _activate(window)
+    window._drive_picker.current_device = lambda: "/dev/sr0"
+    window._on_drive_changed("/dev/sr0")
+    _settle(qapp, lambda: bool(opened))
+    assert backend.asked_every_track == [False, True]
+    assert len(opened) == 1
+    assert [t.title for t in window._track_table.tracks()] == [
+        "Probe Track One",
+        "Probe Track Two",
+    ]
+
+
+def test_a_whole_look_that_fails_still_ends_in_the_offer(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The text is a help, never a condition: the header's album name is offered,
+    and the whole look is not asked for a second time in the same scan."""
+    from platterpus.ui import main_window_drive
+
+    monkeypatch.setattr(main_window_drive, "AUTO_RETRY_DELAY_MS", 20)
+    opened = _answering(monkeypatch, accept=True, tick=None)
+    backend = _TwoLooks(whole=RipError("cyanrip failed: exit 1"))
+    window = make_window(backend=backend, mb_client=_FakeMb())
+    _activate(window)
+    window._drive_picker.current_device = lambda: "/dev/sr0"
+    window._on_drive_changed("/dev/sr0")
+    _settle(qapp, lambda: bool(opened))
+    assert backend.asked_every_track == [False, True, False]
+    assert len(opened) == 1
+    assert window._track_table.album_metadata().title == "Probe Disc Title"
+
+
+def test_no_whole_look_is_started_while_a_rip_has_the_drive(
+    qapp: QApplication, make_window: Callable[..., Any]
+) -> None:
+    window = make_window(backend=_TwoLooks(), mb_client=_FakeMb())
+    window._drive_picker.current_device = lambda: "/dev/sr0"
+    window._current_num_tracks = 2
+    window._remember_disc_facts(_ONE_TRACK_OF_IT)
+    started: list[object] = []
+    window._start_disc_info = lambda *a, **k: started.append((a, k))
+    window._rip_thread = _FakeThread()
+    assert window._read_all_disc_text_first() is False and started == []
+    window._rip_thread = None
+    # Asked once a scan: a refusal is not tried again behind the offer.
+    assert window._read_all_disc_text_first() is False and started == []
+    window._all_disc_text_asked_for = None
+    assert window._read_all_disc_text_first() is True
+    assert started == [(("/dev/sr0",), {"automatic_retry": True, "every_track": True})]
+
+
+def test_a_long_read_says_how_it_is_going(
+    qapp: QApplication, make_window: Callable[..., Any]
+) -> None:
+    """The words reach the panel while the read runs, and never after it."""
+    window = make_window(backend=_FakeBackend(), mb_client=_FakeMb())
+    label = window._disc_info_panel._mb_match_value
+    window._on_disc_info_words("/dev/sr0", "too late")
+    assert label.text() != "too late"
+    window._disc_info_worker = SimpleNamespace(cancel=lambda: None)
+    window._on_disc_info_words("/dev/sr0", "reading disc… 2 min so far.")
+    assert label.text() == "reading disc… 2 min so far."
+    assert label.textFormat() == Qt.TextFormat.PlainText
+    window._disc_info_worker = None
+
+
+def test_the_rippers_words_reach_the_window_from_the_scans_own_thread(
+    qapp: QApplication, make_window: Callable[..., Any]
+) -> None:
+    """The whole path: the backend says how it is going, the worker passes it on, and
+    the window shows it before the scan ends."""
+    seen = threading.Event()
+
+    class _Slow(_FakeBackend):
+        def disc_info(self, drive: str, **asked: Any) -> Any:
+            asked["on_words"]("reading disc… 40 s so far.")
+            seen.wait(8.0)  # still scanning until the window has shown it
+            return super().disc_info(drive)
+
+    window = make_window(backend=_Slow(), mb_client=_FakeMb())
+    label = window._disc_info_panel._mb_match_value
+    window._on_drive_changed("/dev/sr0")
+    deadline = time.monotonic() + 6.0
+    while "40 s so far" not in label.text() and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.005)
+    shown = label.text()
+    seen.set()
+    assert shown == "reading disc… 40 s so far."

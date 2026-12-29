@@ -32,6 +32,7 @@ from platterpus.rip_health import (
     error_lines_contradicting_summary,
     health_reads_clean,
 )
+from platterpus.still_moving import advice
 from platterpus.track_place import unsettled_tracks
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.unreadable_words import status_clause as unreadable_clause
@@ -394,6 +395,11 @@ def friendly_disc_scan_error(error_text: str) -> str:
     # longer than the timeout. The timeouts were raised to budget for it, but
     # if one is still hit a retry runs against the now-warm container and
     # almost always succeeds — so point at Rescan rather than the raw text.
+    #
+    # Not every scan that ran out of time is that one (TASKS R532, issue #738: a
+    # person was told it five times about a drive that was slow every time).
+    if said := advice(error_text):
+        return said
     if "timed out" in error_text:
         return (
             "Reading the disc took too long — the first scan after opening "
