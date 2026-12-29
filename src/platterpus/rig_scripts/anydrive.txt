@@ -169,14 +169,17 @@ run-size full
 cyanrip -N -d (device) -I (measure-accurate-stream) (consumer) (diagnostics)
 expect-exit 0
 record-accurate-stream start
-# --- DRIVE SETUP CHECK: the drive's offset and cache, once per drive --------
+# --- DRIVE SETUP CHECK: the drive's offset, cache and speed, once per drive -
 # A block of its own (TASKS R188), for a drive that is new to this machine or
-# whose setup is in doubt. Three things a person asks of a drive once, not of
+# whose setup is in doubt. Four things a person asks of a drive once, not of
 # every disc (the owner, 2026-11-12: test the drive once, up front):
 #   1. its read offset is set, from its own setting or the AccurateRip list;
 #   2. cyanrip's own offset finder (`-f`) agrees with that offset, using the
 #      disc in the drive as AccurateRip's reference;
-#   3. the fork's cache probe says how the drive's cache behaves, probe-only.
+#   3. the fork's cache probe says how the drive's cache behaves, probe-only;
+#   4. whether it reads slower when asked to (TASKS R457), by the check Set up
+#      drive makes: a few reads of 20 s at the drive's own speed and at 4x. A
+#      measurement: a drive that ignores a speed is no fault.
 # Each reads the drive for a minute or two; nothing here rips audio or changes
 # a setting other than the offset the first step sets.
 #
@@ -199,6 +202,9 @@ cyanrip -N -d (device) --cache-probe -I
 expect-exit 0
 expect-cyanrip Cache probe
 cache-probe
+
+log --- drive setup: does the drive read slower when asked ---
+speed-check
 snapshot afterdrivesetup
 
 # --- AS. IS A SET SPEED HONOURED? Track 1, on any disc (TASKS R137) ---------
@@ -294,6 +300,10 @@ expect-repeats anydrive same-crc
 # firmware revision that changed would show there too. Ticked alone on the
 # Combination tab, with no earlier reading, it says it had nothing to compare.
 #
+# LAST, WHETHER THE DRIVE READS SLOWER WHEN ASKED (TASKS R457): `speed-check` is
+# the check Set up drive makes, on the drive as the run leaves it. After every
+# probe and comparison of the cap here, because a set speed may move the cap.
+#
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with two
 # floors: a run that read the cap fewer than twice compared nothing, and fails;
 # so does a declarations comparison that is missing one of its two readings.
@@ -305,6 +315,7 @@ record-drive-declared end
 record-kernel-log fullrun
 compare-drive-speed
 compare-drive-declared first end
+speed-check
 # --- AE. LEAVE THE APP AS WE FOUND IT, AND SAY WHAT TO SEND -----------------
 # Your own settings come back when the session ends, as after every test; these
 # lines check the ones this run touched are back on the shipped defaults first.

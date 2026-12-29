@@ -26,7 +26,7 @@ from typing import Final
 
 from PySide6.QtWidgets import QMessageBox
 
-from platterpus import diagnostics
+from platterpus import after_rip_programs, diagnostics
 from platterpus.copies_made import COVER, copies_of
 from platterpus.ctdb.repair_promise import REPAIR_KEEP_OPEN, REPAIR_LATER
 from platterpus.ui import message_boxes
@@ -52,6 +52,9 @@ MOVE_LATER: Final[str] = (
 #: How long a close waits for that copy to stop and remove what it had made. It asks
 #: between two pieces of a file, so on a disk that answers it is over at once.
 _MOVE_STOP_SECONDS: Final[float] = 2.0
+#: And how long for the thread that makes the copies, whose programs were just ended, to
+#: remove the files they were writing.
+_COPIES_STOP_SECONDS: Final[float] = 2.0
 
 
 def _listed(parts: Sequence[str]) -> str:
@@ -198,6 +201,7 @@ class ClosingMixin(PromisedRepairMixin):
         files = self._files_being_made()
         if files and thread is not None and thread.is_alive():
             self._say_cut_short(self._made_for("_post_rip_thread"), files)
+        self._end_after_rip_programs(deadline)
         mover = self._library_move_thread
         if mover is not None and mover.is_alive():
             self._library_move_stop.set()
@@ -210,6 +214,24 @@ class ClosingMixin(PromisedRepairMixin):
                 "in the output folder can go. If not, the output folder has all of it, "
                 "and you can move it yourself.",
             )
+
+    def _end_after_rip_programs(self, deadline: ShutdownDeadline) -> None:
+        """End the programs checking and copying the album; let their files be removed.
+
+        They outlived the window before: ``ffmpeg`` worked on for a minute, and left a
+        half-made ``.transcode.tmp`` beside the music (TASKS R522).
+        """
+        running = after_rip_programs.end_all()
+        thread = self._post_rip_thread
+        if not running or thread is None or not thread.is_alive():
+            return
+        thread.join(min(_COPIES_STOP_SECONDS, deadline.remaining_ms() / 1000))
+        log.info(
+            "closing: ended %d program(s) checking or copying the album; the thread "
+            "making the copies %s",
+            running,
+            "is still at work" if thread.is_alive() else "tidied up",
+        )
 
     def _say_cut_short(self, generation: int, files: tuple[str, ...]) -> None:
         """Say that a close ended the making of these files, and what helps now."""

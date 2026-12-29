@@ -113,6 +113,7 @@ def decide_auto_check(
     already_attempted: bool,
     offset_due: bool = False,
     declarations_due: bool = False,
+    speed_due: bool = False,
     review_reasons: Sequence[str] = (),
 ) -> AutoCheckDecision:
     """Decide whether the setup dialog starts the drive check by itself.
@@ -122,7 +123,8 @@ def decide_auto_check(
     from the same CD. The default, False, keeps a caller that does not say to
     the cache check alone. ``declarations_due`` (R152): the drive's declarations
     have not been read, so the check reads them, in seconds, even when nothing
-    else is due.
+    else is due. ``speed_due`` (R457): whether the drive reads slower when asked is
+    not known for its firmware, so the check times it.
 
     ``verdict`` is a :func:`verdict_state` value, or ``None`` when the caller did
     not say — the dialog's default, so a caller that does not opt in (a test, a
@@ -142,7 +144,8 @@ def decide_auto_check(
     cache_due, offset_due = auto_parts(
         can_analyze=can_analyze, verdict=verdict, offset_due=offset_due
     )
-    if not (cache_due or offset_due or declarations_due) or already_attempted:
+    due = cache_due or offset_due or declarations_due or speed_due
+    if not due or already_attempted:
         return AutoCheckDecision(NOTHING, "")
     reasons: list[str] = []
     if review_reasons:
@@ -151,6 +154,8 @@ def decide_auto_check(
             parts.append("the audio cache")
         if offset_due:
             parts.append("the read offset against the CD (the saved one is kept)")
+        if speed_due:
+            parts.append("whether it reads slower when asked")
         reasons.append(
             "This drive's setup was measured with an older setup ("
             + "; ".join(review_reasons)
@@ -175,6 +180,11 @@ def decide_auto_check(
             "This drive has no read offset saved, so the check also measures it "
             "from the CD, which works when the CD is in AccurateRip."
         )
+    if speed_due and not review_reasons:
+        reasons.append(
+            "It is not known yet whether this drive reads slower when asked, so the "
+            "check times a few short reads."
+        )
     why = " ".join(reasons)
     if not audio_disc_present:
         return AutoCheckDecision(
@@ -188,7 +198,8 @@ def decide_auto_check(
             f"ⓘ {why} It starts by itself as soon as the drive has finished "
             "reading the disc.",
         )
-    how_long = "a few minutes" if cache_due or offset_due else "a few seconds"
+    long_one = cache_due or offset_due or speed_due
+    how_long = "a few minutes" if long_one else "a few seconds"
     return AutoCheckDecision(
         START,
         f"ⓘ {why} It is running now: it reads the CD for {how_long}, and the "

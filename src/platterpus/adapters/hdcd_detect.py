@@ -32,6 +32,15 @@ words kept. The disc is ``detected`` when any track is; ``not_detected`` only
 when every track was read and none was; otherwise ``not_determined``. Never a
 negative for a track we could not read.
 
+**Every ``line`` differs from the last one of the same file, and nothing else does.**
+ffmpeg begins it with where the filter happened to sit in its memory
+(``[Parsed_hdcd_1 @ 0x55ddbbb0f440]``), and the system places a program somewhere
+else each time it starts. An outside review that asked several files at once found
+"another value in one field" and suspected the asking at once; asking twice, one
+file at a time, changes the same field in the same way (measured 2026-12-28, TASKS
+R512). The line is kept as printed, since it is the evidence, and the answers are
+read from the words after the address.
+
 The parser never raises (property-tested); the run never raises either. Run on
 the post-rip daemon, never on the GUI thread (a 5-minute track takes about a
 second).
@@ -46,7 +55,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-from platterpus.adapters.tool_run import ToolRun, ToolRunner, make_runner
+from platterpus.adapters.at_once import run_at_once
+from platterpus.adapters.tool_run import (
+    ToolRun,
+    ToolRunner,
+    make_runner,
+    record_failed_run,
+)
 from platterpus.derived_extras_blocks import HdcdBlock, HdcdTrackBlock
 from platterpus.safe_int import int_or_none
 from platterpus.tool_paths import resolve_tool
@@ -55,11 +70,12 @@ log = logging.getLogger(__name__)
 
 _FFMPEG_BINARY: str = resolve_tool("ffmpeg")
 _TIMEOUT_S: float = 300.0
+# It does not put a failure on the record: several files are asked at once, and
+# `detect_hdcd` does it after, in the files' order (TASKS R512).
+_TOOL: Final[str] = "ffmpeg"
+_FAILED_CODE: Final[str] = "hdcd.check_failed"
 _default_runner: ToolRunner = make_runner(
-    timeout_s=_TIMEOUT_S,
-    tool="ffmpeg",
-    code="hdcd.check_failed",
-    where="adapters.hdcd_detect.detect_hdcd",
+    timeout_s=_TIMEOUT_S, tool=_TOOL, code=_FAILED_CODE, record=False
 )
 
 DETECTED: Final[str] = "detected"
@@ -231,16 +247,35 @@ def detect_hdcd(
     binary: str = _FFMPEG_BINARY,
     runner: ToolRunner | None = None,
 ) -> HdcdReport:
-    """Ask each finished FLAC whether it carries HDCD. Never raises."""
+    """Ask each finished FLAC whether it carries HDCD. Never raises.
+
+    A few files at a time (:func:`run_at_once`, TASKS R512), so ``runner`` is
+    called from several threads; the answers are in the files' order.
+    """
     if not paths:
         return HdcdReport(error="no FLAC files to check")
     run_cmd = runner or _default_runner
     tracks: list[TrackHdcd] = []
-    for path in paths:
-        run = run_cmd(hdcd_argv(path, binary))
-        if not run.started:
-            log.warning("HDCD check could not run ffmpeg: %s", run.error)
-            return HdcdReport(tracks=tuple(tracks), error=f"ffmpeg: {run.error}")
+    runs = run_at_once(
+        lambda path: run_cmd(hdcd_argv(path, binary)),
+        paths,
+        stop_after=lambda run: run.ends_the_pass,
+    )
+    for path, run in zip(paths, runs, strict=True):
+        if run is None:  # never begun, because ffmpeg could not start
+            break
+        record_failed_run(
+            run,
+            tool=_TOOL,
+            code=_FAILED_CODE,
+            where="adapters.hdcd_detect.detect_hdcd",
+        )
+        if run.ends_the_pass:
+            # Not `started`: a wrapper that found no ffmpeg did start, and exits 127.
+            log.log(
+                run.failure_level, "HDCD check could not run ffmpeg: %s", run.summary
+            )
+            return HdcdReport(tracks=tuple(tracks), error=f"ffmpeg: {run.summary}")
         reading = parse_hdcd_output(run.output)
         reason = "" if run.ok else run.summary
         if run.ok and reading.state == NOT_DETERMINED:

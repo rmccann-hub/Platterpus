@@ -84,7 +84,7 @@ ask for it. Each answer is that test's *when* line in `uiscript/prebuilt.py`.
 | Short checks | A CD MusicBrainz knows | Quick check, Drive setup check, Disc ISRC and the over-read probe, in one run. | No |
 | Quick check | A CD MusicBrainz knows | One track, graded like the Full acceptance run's rips, before you start one. | No |
 | Repeat rips ×5 | A CD MusicBrainz knows | Five default whole-disc rips: every track verified in every run, and each track's CRC the same in all five. | No |
-| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache. | No |
+| Drive setup check | A CD MusicBrainz knows | Once per drive: its read offset, cyanrip's own offset finder, its cache, whether it reads slower when asked. | No |
 | Any drive | Any disc AccurateRip knows | Your drive on any disc AccurateRip knows: what it declares, its offset and cache, a set speed, and three whole-disc rips compared. | No |
 | Over-read probe | A CD MusicBrainz knows | One bounded -O read of the last track, then of track 1. | No |
 | Disc ISRC | A disc whose sub-channel carries ISRCs | For a disc whose sub-channel carries ISRCs: two tracks, with and without --prefer-disc-isrc. | No |
@@ -322,8 +322,9 @@ full text in git history. Parity checklist: **Test 8**.)*
   **kill the app hard** (`kill -9` the process, or pull power). *Expected:* the
   album folder still has a `<album>.platterpus.json` with `outcome.status:
   "in_progress"` and the tracks completed so far (not an empty/missing report).
-- **Status timestamp:** during any rip, the status line reads `HH:MM:SS · <phase>`
-  and the time advances as phases change.
+- **Status timestamp:** during any rip, the status line reads `<time> · <phase>`, the
+  time with its seconds in the form the desktop's region settings give (`2:05:09 PM`
+  on a US system, `14:05:09` on a German one), and it advances as phases change.
 
 ### A10 — [ ] In-app update (when a newer release exists)
 **Help → Check for updates….** *Expected:* one reply names Platterpus's and
@@ -462,7 +463,7 @@ recovers, never hangs or silently fails). One row = one test.
 | D12 | **Cancel mid-rip** | the drive stops once the read in progress ends; if it has not after about two minutes, Platterpus asks the cancelled rip's own reader to stop, without opening the tray (or press **Force stop**, which ejects; what it costs depends on the cyanrip installed, as the window then says: up to `.41` every audio file of the rip can be empty, from `.42` the finished tracks stay). Once with `.42`: press it in the third track, then see that the first two play and that `--audit-rips` calls only the third's file empty (TASKS R513) | — |
 | D13 | **Update downloaded over the old file's path** | integration still offered; menu entry/icon fixed | accept the offer |
 | D14 | **Quit while a rip / wizard / update runs** | clean shutdown (threads joined); no crash/zombie | — |
-| D15 | **Network off when a known rip ends** (unplug it during the last track; Settings' Cover art on) | the log says how often the cover was asked for, then a line under the finished rip says the Cover Art Archive could not be reached, with **Get the cover** (TASKS R427) | plug it in and press the button: every track has the cover, the copies, checksums and report are made again, and the audio's own MD5 in the report is unchanged |
+| D15 | **Network off for the whole of a known rip** (unplug it once the disc's album is shown, before Start; Settings' Cover art on). Unplugged later, the cover is usually there already, because it is fetched while the disc is read (TASKS R512) | the log says how often the cover was asked for, then a line under the finished rip says the Cover Art Archive could not be reached, with **Get the cover** (TASKS R427) | plug it in and press the button: every track has the cover, the copies, checksums and report are made again, and the audio's own MD5 in the report is unchanged |
 
 Each D-row that misbehaves → file a report with the log.
 
@@ -1474,7 +1475,8 @@ every drive is new again.
 
 1. Put an audio CD in and open **Settings → Set up drive…**. On a drive never measured,
    the check starts with no click. On a drive already measured nothing starts: press
-   **Re-analyze cache**.
+   **Re-analyze cache**. (On a new drive the check of its reading speed follows by
+   itself; `TASKS.md` R457. **Skip check** stops that one the same way.)
 2. Wait about 15 seconds and press **Skip check**.
 3. Start the check again with its button, wait about 15 seconds, and close the *Set up
    drive* window.

@@ -18,12 +18,15 @@ The pure half is `tests/test_drive_review.py`. These hold the window's half:
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Generator
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from conftest import stop_window_threads
+from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import QApplication
 from test_cache_check_auto import _CacheBackend, _FinderBackend, _SlowProbeBackend
 from test_ui_main_window import _PIONEER, _PIONEER_FP, _make_window, _pin_pioneer
@@ -34,6 +37,7 @@ from platterpus.deps.checks import ProbeResult
 from platterpus.deps.container_identity import ContainerIdentity
 from platterpus.drive_declarations import DriveDeclarations
 from platterpus.drive_profiles import OffsetSource
+from platterpus.ui import local_time
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
 from platterpus.workers.drive_setup_worker import DriveSetupResult
 
@@ -320,6 +324,36 @@ def test_the_review_keeps_the_saved_offset_and_makes_the_drive_current(
     assert window._selected_drive_staleness()[1].state == drive_setup_stamp.CURRENT
     assert any("drive review:" in r.getMessage() for r in caplog.records)
     assert window._drive_review_note_label.text().startswith("✓ Drive review done")
+
+
+def test_the_reviews_time_is_the_persons_in_the_window_and_utc_in_the_log(
+    window: Any, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """TASKS R514. The log is a record, compared with other logs; the window is read by
+    one person beside their own clock."""
+    _measure(window)
+    monkeypatch.setattr("platterpus.__version__", "9.9.9")
+    window._begin_drive_review(window._drive_review_reasons_now())
+    monkeypatch.setattr(window, "_now_iso", lambda: "2027-01-08T12:05:09+00:00")
+    monkeypatch.setattr(local_time, "_system", lambda: QLocale("en_US"))
+    shown: list[str] = []
+    dialog = SimpleNamespace(show_offset_outcome=shown.append)
+    monkeypatch.setattr(window, "_drive_setup_dialog", dialog)
+
+    with caplog.at_level("INFO"):
+        window._on_drive_review_completed(DriveSetupResult())
+
+    logged = [
+        r.getMessage() for r in caplog.records if "Drive review of" in r.getMessage()
+    ]
+    assert len(logged) == 1 and "Drive review of 2027-01-08 12:05 UTC, " in logged[0]
+    when = local_time.day_and_clock("2027-01-08T12:05:09+00:00")
+    assert re.fullmatch(r"\w{3} Jan \d, 2027, \d{1,2}:\d\d [AP]M", when)
+    assert len(shown) == 1 and shown[0].startswith(f"Drive review of {when}, ")
+    # About's Drive line, in the same window, has the day alone.
+    drive_line = dict(window._setup_standing_rows())["Drive"]
+    day = local_time.day("2027-01-08T12:05:09+00:00")
+    assert f"last drive review ran on {day}." in drive_line, drive_line
 
 
 def test_a_rip_on_a_stale_drive_records_it_in_its_report(

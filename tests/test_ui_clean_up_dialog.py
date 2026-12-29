@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QLocale, Qt
 from PySide6.QtWidgets import QApplication, QLabel
 
 from platterpus.old_files import (
@@ -18,7 +20,7 @@ from platterpus.old_files import (
     OldFile,
     Places,
 )
-from platterpus.ui import clean_up_dialog, main_window_provision
+from platterpus.ui import clean_up_dialog, local_time, main_window_provision
 from platterpus.ui.clean_up_dialog import AGES, CleanUpDialog
 from platterpus.ui.main_window_provision import ProvisioningMixin
 from platterpus.workers import old_files_worker
@@ -86,6 +88,29 @@ def test_the_age_narrows_and_widens_and_keeps_the_persons_own_ticks(
     dialog._age.setCurrentIndex(2)  # everything not in use
     assert [w for w, _d in AGES][2] == "Everything Platterpus does not need"
     assert _names(dialog) == ["run1", "run3", "log.txt.1"], "the untick was forgotten"
+
+
+def test_each_row_has_the_day_it_changed_as_the_persons_system_writes_it(
+    qapp: QApplication, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """TASKS R514: it was the record's form, ``2026-12-18``."""
+    noon = datetime(2026, 12, 18, 12).astimezone().timestamp()
+    file = replace(FILES[0], changed=noon)
+    for system, day in (("en_US", "Fri Dec 18, 2026"), ("de_DE", "18.12.26")):
+        monkeypatch.setattr(local_time, "_system", lambda name=system: QLocale(name))
+        dialog = _dialog(qapp, (file,))
+        assert [row.text(2) for row, _f in dialog._rows()] == [day]
+
+
+def test_a_file_dated_past_any_calendar_does_not_empty_the_list(
+    qapp: QApplication,
+) -> None:
+    """A disk can hold a file dated before the year 1, where Python's dates begin. The
+    one row raised, and no row after it was made."""
+    odd = replace(FILES[0], changed=-1e14)
+    dialog = _dialog(qapp, (odd, FILES[1]))
+    assert _names(dialog) == ["run1", "run2"]
+    assert dialog._rows()[0][0].text(2) == "unknown"
 
 
 def test_a_heading_ticks_its_rows(qapp: QApplication) -> None:

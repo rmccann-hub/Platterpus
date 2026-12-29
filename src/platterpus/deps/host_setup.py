@@ -301,9 +301,15 @@ class HostSetup:
         # rejects `-V` with exit 1 — so probing with `-V` alone would report a
         # correctly-installed fork as "not done" and rebuild it on every run.
         # See `platterpus.cyanrip_cli`.
+        # The one guard every argv for the ripper passes; imported here because the
+        # backend is heavy and only this question needs it.
+        from platterpus.adapters.cyanrip_backend import assert_metadata_lookup_disabled
+
         out = ""
         for flag in VERSION_FLAGS:
-            rc, out = self.runner.run([str(self.cyanrip_path), flag])
+            argv = [str(self.cyanrip_path), flag]
+            assert_metadata_lookup_disabled(argv)
+            rc, out = self.runner.run(argv)
             if rc == 0:
                 break
         else:

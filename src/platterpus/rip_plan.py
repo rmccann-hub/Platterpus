@@ -46,6 +46,7 @@ from platterpus.cyanrip_cli import (
     whole_track_reads_allowed,
 )
 from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
+from platterpus.read_speed_lock import plan_words
 
 # The prefix every plan line carries: grep-able in the app log, distinct in the
 # live log above the ripper's output; a constant so tests match what ships.
@@ -80,6 +81,7 @@ def describe_rip_plan(
     max_retries: int = 5,
     read_speed_mode: str = "fixed",
     read_speed: int = 0,
+    drive_obeys_speed: bool | None = None,
     force_overread: bool = False,
     prefer_disc_isrc: bool = False,
     read_offset_override: int | None = None,
@@ -96,9 +98,8 @@ def describe_rip_plan(
     ten same-typed parameters positionally is how a `-Z` value ends up in the
     `-r` slot.
 
-    Returns the lines **without** the prefix already attached? No — with it. The
-    caller emits them verbatim; a caller that had to remember to add a prefix is
-    a caller that will one day forget.
+    Returns the lines with the prefix attached, to be emitted as they are: a caller
+    that had to remember to add one is a caller that will one day forget.
     """
     mode = secure_rerip_mode(secure_rerip_matches, secure_rerip_dynamic)
     lines: list[str] = [
@@ -169,8 +170,7 @@ def describe_rip_plan(
     if read_speed_mode == "auto_ladder":
         lines.append(
             f"{PLAN_PREFIX}   Read speed (-S): adaptive ladder. Pass 1 sends NO "
-            "-S (the drive's own maximum); slower rungs are only used if a pass "
-            "finishes with unrecoverable read errors."
+            f"-S (the drive's own maximum); {plan_words(drive_obeys_speed)}"
         )
     elif read_speed > 0:
         lines.append(

@@ -1172,18 +1172,47 @@ class RepairCheckBlock(TypedDict):
     tracks: list[RepairCheckTrackBlock]
 
 
+class RebuiltSecondBlock(TypedDict):
+    """One second the reads disputed, and the reads it was taken from."""
+
+    second: int  # counted from 0, as the ripper's log counts
+    ways: int
+    reads: list[str]
+
+
+class RebuildBlock(TypedDict):
+    """Schema 61: a track put together from its wrong reads (TASKS R448).
+
+    ``found`` is True only when the album's file is that track. ``reads`` and
+    ``mixes`` are how many reads were compared and how many tracks their seconds
+    make; ``left_out`` names each read that could not be, with why.
+    """
+
+    found: bool
+    reads: int
+    mixes: int
+    reason: str  # why there is none; "" when found
+    seconds: list[RebuiltSecondBlock]
+    accuraterip_v1: str | None
+    accuraterip_v2: str | None
+    left_out: list[str]
+
+
 class VerifiedReadChaseBlock(TypedDict):
     """The verified-read chase of one track (`verified_read_chase.py`, TASKS R7)."""
 
     # `verified_read_chase.CHASE_*`: kept a verified read, none verified, stopped,
     # or skipped because the reads did not vary (or could not be compared), or
-    # because a CTDB repair both databases confirm was found first (schema 61).
+    # because a CTDB repair both databases confirm was found first (schema 61);
+    # or a track put together from the reads (`rebuild`, schema 61).
     outcome: str
     attempt_limit: int
     # How many different values the drive returned for this track, as far as
     # the logs show (a floor); None when no two values could be compared.
     distinct_reads_seen: int | None
     attempts: list[ChaseAttemptBlock]
+    # The attempt whose read was kept; for a rebuilt track, the attempt after which
+    # its reads made it, 0 when the reads made before the chase already did.
     kept_attempt: int | None
     # Schema 45 (round 39, G1; `chase_budget.py` rules 1 to 3). Every producer
     # since writes all of them; a record from before has none.
@@ -1214,6 +1243,9 @@ class VerifiedReadChaseBlock(TypedDict):
     # Schema 61 (TASKS R468): what the check for a repair said. Absent when none
     # was made: Archival exact, a setting off, or a record from before it.
     repair_check: NotRequired[RepairCheckBlock]
+    # Schema 61 (TASKS R448): the track put together from its wrong reads, tried
+    # after each read. Absent when no read was made, and before it was built.
+    rebuild: NotRequired[RebuildBlock]
 
 
 class RetriedTrackBlock(TypedDict):

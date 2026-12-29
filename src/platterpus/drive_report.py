@@ -29,7 +29,7 @@ import logging
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Final
 
-from platterpus import c2_result, drive_setup_record, inbound_text
+from platterpus import c2_result, drive_setup_record, inbound_text, speed_answer
 from platterpus.c2_declaration import (
     C2_DECLARED_SUPPORTED,
     C2_NOT_DECLARED,
@@ -182,6 +182,17 @@ def _cache_line(profile: DriveProfile) -> str:
     return f"Audio cache: {verdict}; measured with {how}{firmware}"
 
 
+def _speed_words(profile: DriveProfile) -> str:
+    """The speed check's answer as it was measured (R457), its firmware beside it: like
+    the cache line, since which firmware a drive that is not connected has is unknown."""
+    answer = profile.speed_answer
+    if answer is None:
+        return speed_answer.words(None)
+    firmware = f"firmware {answer.release}" if answer.release else ""
+    how = [p for p in (_when(answer.measured_at), answer.ripper, firmware) if p]
+    return speed_answer.words(answer) + (f" ({', '.join(how)})" if how else "")
+
+
 def drive_lines(
     profile: DriveProfile, kept: Mapping[str, Sequence[str]] | None = None
 ) -> list[str]:
@@ -201,6 +212,7 @@ def drive_lines(
         f"{name}{firmware}{seen}",
         f"  {_offset_line(profile)}",
         f"  {_cache_line(profile)}",
+        f"  Slower when asked: {_speed_words(profile)}",
     ]
     declared = profile.declared
     if declared is None:

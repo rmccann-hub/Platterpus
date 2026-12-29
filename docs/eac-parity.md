@@ -1875,7 +1875,9 @@ first only because it is nearly done (the localiser exists) and it also fixes tr
    both match (and the CTDB track CRC where present), cap and record the number tried.
    **Shown to work on filed data, 2026-12-26** (TASKS R448, which reopens it): 12 reads of
    track 3, all wrong, make 16 mixes of their seconds, and exactly one has the confirmed
-   CRC, while a majority vote picks a wrong one. Not built.
+   CRC, while a majority vote picks a wrong one. **Built 2026-12-28 for 0.7.144**: the
+   verified-read chase asks for it after each read it cannot keep, on whole seconds and
+   not on votes, and v1 and v2 must both match. No rip on a drive has made one yet.
 3. **The drive's PureRead mode** (the owner, on Windows 11 on the same machine; TASKS
    R135), measured with `rig_scripts/drivemode.txt`: twelve rips of tracks 5 and 3,
    early and late in a session, run once per condition. **Not determined, and kept

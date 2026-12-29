@@ -99,6 +99,37 @@ def test_the_streamed_syndromes_equal_the_definition(chunks: list[int]) -> None:
     assert ours.rows == ROWS
 
 
+@pytest.mark.parametrize("chunk_rows", [200.0, 64.0, 37.5])
+def test_more_rows_than_one_block_equal_the_definition(chunk_rows: float) -> None:
+    """The rows are folded 64 at a time, with the deadline asked in between: 150
+    of them, given whole, a block at a time, and in chunks that end inside a row."""
+    pcm = _pcm(7, frames=(152 * STRIDE) // 2 + 31)
+    size = 2 * int(chunk_rows * STRIDE)
+    ours = _accumulate(pcm, [size] * (len(pcm) // size))
+    assert ours.rows == 150
+    assert np.array_equal(ours.syn, reference(pcm, 0, 16))
+
+
+def test_no_word_can_look_past_the_end_of_a_table() -> None:
+    """``mode="clip"`` hides an index out of range, so there must be none to hide.
+
+    The index is the syndrome itself. A 16-bit unsigned word is 0 to 65,535, and
+    each of the 16 tables has an entry for every one of them; the lookup with
+    ``clip`` is then the lookup that would have complained, for every word there is.
+    """
+    ours = _accumulate(_pcm(8), [])
+    held = SyndromeAccumulator(layout(TOTAL_FRAMES) or pytest.fail("too short"), 0.0)
+    assert ours.syn.dtype == held._syn.dtype == np.uint16
+    assert np.iinfo(np.uint16).min == 0
+    assert syndromes._TABLE.shape == (16, np.iinfo(np.uint16).max + 1)
+    every_word = np.arange(65536, dtype=np.uint16)
+    for i, table in enumerate(syndromes._TABLE):
+        checked = np.take(table, every_word, mode="raise")
+        assert np.array_equal(np.take(table, every_word, mode="clip"), checked)
+        product = np.where(every_word == 0, 0, _EXP[(_LOG[every_word] + i) % 65535])
+        assert np.array_equal(checked, product)
+
+
 @pytest.mark.parametrize("offset", [-5879, -2939, -1, 1, 2, 667, 5879])
 def test_every_alignment_equals_the_definition_without_another_pass(
     offset: int,

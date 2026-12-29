@@ -28,6 +28,7 @@ which then showed 4 of 11 tracks at the default window size):
                         (how many tracks the AccurateRip database confirmed).
                         Per-track detail is in the track table's Verified column.
   Cache defeat        — the drive's measured cache-defeat verdict
+  Slower when asked   — whether the drive reads slower when asked (R457)
 
 A folded row is never a place a warning hides: when one of them carries a ``⚠``
 the Disc details toggle carries it too (:meth:`DiscInfoPanel._refresh_details_marker`).
@@ -77,7 +78,7 @@ _PLACEHOLDER: str = "—"
 DETAILS_TOGGLE_TEXT: str = "Disc det&ails"
 #: What the folded rows hold, said beside the toggle so a reader looking for a
 #: disc ID knows where it went without opening anything.
-DETAILS_HINT: str = "disc IDs, AccurateRip result, cache defeat"
+DETAILS_HINT: str = "disc IDs, AccurateRip result, cache defeat, drive speed"
 #: The marker the toggle carries while a folded row holds a warning. The same
 #: glyph the rows themselves use, so the toggle says "there is a ⚠ in here".
 _WARNING_MARK: str = "⚠"
@@ -174,6 +175,13 @@ class DiscInfoPanel(QWidget):
         )
         self._cache_value.setWordWrap(True)
 
+        # Whether the drive reads slower when asked (TASKS R457): measured once by
+        # drive setup, saved per drive, and what a rip's slower passes go by.
+        self._speed_value: QLabel = self._value_label(
+            _PLACEHOLDER, "Whether the drive reads slower when asked"
+        )
+        self._speed_value.setWordWrap(True)
+
         # --- What stays visible: the rows the task needs -----------------------
         # The drive, what MusicBrainz made of the disc, and the read offset (a
         # trust line whose ⚠ guard must never be folded away). Everything else
@@ -242,7 +250,7 @@ class DiscInfoPanel(QWidget):
         self._details_toggle.setAccessibleName("Disc details")
         self._details_toggle.setAccessibleDescription(
             "Show or hide the disc IDs, the last rip's AccurateRip result and the "
-            "drive's cache-defeat verdict"
+            "drive's cache-defeat and speed verdicts"
         )
         self._details_toggle.toggled.connect(self.set_details_expanded)
         self._details_hint: QLabel = QLabel(DETAILS_HINT, self)
@@ -255,17 +263,18 @@ class DiscInfoPanel(QWidget):
         form.addRow(toggle_row)
 
         # --- The folded rows ---------------------------------------------------
-        # Hidden as form rows, all four together (`set_details_expanded`). The
+        # Hidden as form rows, all five together (`set_details_expanded`). The
         # labels keep their names and their text while hidden: the script
         # runner's `snapshot` and every test read them by attribute, so folding
         # them changes what a person sees and nothing a reader reads.
         self._detail_rows: tuple[int, ...] = tuple(
-            form.rowCount() + offset for offset in range(4)
+            form.rowCount() + offset for offset in range(5)
         )
         form.addRow("MusicBrainz disc ID:", self._mb_id_value)
         form.addRow("CDDB disc ID:", self._cddb_id_value)
         form.addRow("AccurateRip:", self._accuraterip_value)
         form.addRow("Cache defeat:", self._cache_value)
+        form.addRow("Slower when asked:", self._speed_value)
         for row in self._detail_rows:
             form.setRowVisible(row, False)
 
@@ -356,7 +365,13 @@ class DiscInfoPanel(QWidget):
         # Same story for the cache-defeat row (drive-derived; repopulated from
         # the drive profile right after a drive change).
         self._cache_value.setText(_PLACEHOLDER)
+        self._speed_value.setText(_PLACEHOLDER)
         self._refresh_details_marker()
+
+    def set_drive_speed_answer(self, text: str) -> None:
+        """Show whether the selected drive reads slower when asked (R457); pushed by
+        the main window from the drive's profile, like the cache verdict."""
+        self._speed_value.setText(text or _PLACEHOLDER)
 
     def set_drive_cache_defeat(self, text: str) -> None:
         """Show the selected drive's MEASURED cache-defeat verdict.
@@ -636,7 +651,7 @@ class DiscInfoPanel(QWidget):
                 f"{_WARNING_MARK} A warning is in here: {', '.join(flagged)}."
                 if flagged
                 else "Show or hide the disc IDs, the AccurateRip result and the "
-                "cache-defeat verdict."
+                "cache-defeat and speed verdicts."
             )
         )
 

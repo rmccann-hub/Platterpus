@@ -67,6 +67,13 @@ from platterpus.ui.accessibility import COMMIT_HEIGHT_PX, announce
 from platterpus.ui.dialogs.centering import CenteredDialog
 from platterpus.ui.dialogs.fit_scroll_area import DocumentSizedBrowser
 from platterpus.ui.drive_setup_auto_check import AutoCacheCheckMixin
+from platterpus.ui.drive_setup_speed import (
+    INTRO_TEXT,
+    SpeedCheckMixin,
+    nothing_came_back,
+    speed_lines,
+    stopped_words,
+)
 from platterpus.ui.scroll_guards import WheelGuard, protect_value_widgets
 from platterpus.workers import start_worker_thread
 from platterpus.workers.drive_setup_worker import (
@@ -92,7 +99,7 @@ _DIALOG_MIN_WIDTH_PX: int = 460
 _DIALOG_MAX_MIN_HEIGHT_PX: int = 620
 
 
-class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
+class DriveSetupDialog(AutoCacheCheckMixin, SpeedCheckMixin, CenteredDialog):
     """Modal-ish dialog that calibrates one drive via the backend's commands."""
 
     # Emitted when the user saves a manually-entered offset (the fallback for
@@ -145,6 +152,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         declarations_saved: bool | None = None,
         review_reasons: tuple[str, ...] = (),
         saved_offset: int | None = None,
+        speed_saved: bool | None = None,
     ) -> None:
         """`known_offset`, when provided, is the AccurateRip read offset
         looked up by drive model (the primary, disc-free path). We prefill
@@ -167,6 +175,8 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
 
         ``declarations_saved`` is whether the drive's declarations are saved
         (R152): ``False`` reads them once, by itself, with an audio CD in.
+        ``speed_saved`` (R457) is the same for whether it reads slower when asked,
+        ``None`` where the caller does not say or the check cannot be made.
 
         ``review_reasons`` (TASKS R310) is what changed since this drive was
         measured (``"Platterpus 0.7.132 → 0.7.133"``), from
@@ -218,6 +228,9 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         # pressed, or by the automatic check from `cache_check_plan.auto_parts`.
         self._run_cache: bool = True
         self._run_offset: bool | None = None
+        self._init_speed_check(
+            can_check=backend.supports_speed_check(), saved=speed_saved
+        )
         self._thread: QThread | None = None
         self._worker: DriveSetupWorker | None = None
         # Set true once the dialog is closing, so a late worker result
@@ -246,7 +259,9 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
 
         root = QVBoxLayout(self)
 
-        if self._can_detect and self._can_analyze:
+        if self._can_detect and self._can_analyze and self._can_speed:
+            intro_text = INTRO_TEXT  # cyanrip from 0.7.144 (R457)
+        elif self._can_detect and self._can_analyze:
             # cyanrip from 2026-11-25 (TASKS R150): `-f` measures the offset from
             # a CD AccurateRip knows, and `cd-paranoia -A` measures the cache.
             intro_text = (
@@ -364,6 +379,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
                 )
                 self._offset_button.clicked.connect(self._on_offset_clicked)
                 action_row.addWidget(self._offset_button, 1)
+            self._build_speed_button(action_row)
             self._skip_button = self._build_skip_button(action_row)
             root.addLayout(action_row)
 
@@ -684,12 +700,13 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             self._run_cache, self._run_offset = True, False
         else:
             self._run_cache, self._run_offset = True, None
+        self._run_speed = False
         self._widen_to_the_review()
         self._request_calibration()
 
     def _on_offset_clicked(self) -> None:
         """*Find offset* / *Check the offset*: the offset search alone (R150)."""
-        self._run_cache, self._run_offset = False, True
+        self._run_cache, self._run_offset, self._run_speed = False, True, False
         self._widen_to_the_review()
         self._request_calibration()
 
@@ -712,6 +729,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._run_cache = self._run_cache or self._can_analyze
         if self._can_detect:
             self._run_offset = True
+        self._run_speed = self._run_speed or self._speed_due()
         self._run_is_review = True
 
     def _start_calibration(self) -> None:
@@ -723,6 +741,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         self._detect_button.setEnabled(False)
         if self._offset_button is not None:
             self._offset_button.setEnabled(False)
+        self._set_speed_button_enabled(False)
         self._skip_requested = False
         if self._skip_button is not None:
             self._skip_button.setEnabled(True)
@@ -745,10 +764,12 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         # fork's round 43 lap 1 S39). An absence in a log is a fact about the
         # logger first.
         log.info(
-            "drive setup on %s: starting (cache check %s, offset search %s, %s)",
+            "drive setup on %s: starting (cache check %s, offset search %s, speed "
+            "check %s, %s)",
             self._device or "(auto-detected drive)",
             "yes" if self._run_cache else "no",
             "no" if self._run_offset is False else "yes",
+            "yes" if self._run_speed else "no",
             "automatic" if self._auto_check_attempted else "pressed",
         )
         self._worker = DriveSetupWorker(
@@ -757,6 +778,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             cache=self._run_cache,
             offset=self._run_offset,
             declarations=self._declarations_due,
+            speed=self._run_speed,
         )
         self._thread = QThread(self)
         self._worker.status.connect(self._status_label.setText)
@@ -776,22 +798,19 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             self._skip_button.setVisible(False)
         # The automatic-check line described the run that just ended.
         self._set_auto_note("")
-        skipped = self._skip_requested and result.can_defeat_cache is None
+        skipped = self._skip_requested and nothing_came_back(result, self._run_cache)
         self._skip_requested = False
         if skipped:
             # The user stopped it: say so, not "Finished with issues" over the
             # killed probe's own "could not be determined".
             outcome = "Check stopped."
-            summary = (
-                "ⓘ The audio-cache check was stopped before it finished, so "
-                "nothing was saved. It runs by itself the next time this window "
-                "opens with an audio CD in the drive, or press Analyze cache to "
-                "run it now."
-            )
+            summary = stopped_words(self._run_cache)
         else:
             outcome = "Done." if result.ok else "Finished with issues."
             summary = _with_report_lines(
-                _format_result(result), result, self._drive_label
+                _format_result(result, speed_saved=self._speed_saved is True),
+                result,
+                self._drive_label,
             )
         self._status_label.setText(outcome)
         self._show_results(summary)
@@ -809,11 +828,13 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
         if self._offset_button is not None:
             self._offset_button.setEnabled(True)
             self._offset_button.setText(offset_button_label(self._offset_saved is True))
+        self._take_speed_result(result)
         if self._detect_button is not None:
             self._detect_button.setEnabled(True)
-            self._detect_button.setText(
-                "Re-detect" if self._can_detect else "Re-analy&ze cache"
-            )
+            if self._run_cache:  # a speed or offset run alone measured no cache
+                self._detect_button.setText(
+                    "Re-analy&ze cache" if self._can_analyze else "Re-detect"
+                )
         self._set_manual_controls_enabled(True)
         self._worker = None
         self._thread = None
@@ -825,6 +846,7 @@ class DriveSetupDialog(AutoCacheCheckMixin, CenteredDialog):
             result.offset is not None
             or result.can_defeat_cache is not None
             or result.declarations is not None
+            or result.speed.reading is not None
         ):
             self.detection_recorded.emit(result)
         if self._run_is_review and not skipped:
@@ -976,7 +998,7 @@ def _with_report_lines(summary: str, result: DriveSetupResult, drive: str) -> st
     return "\n".join(lines)
 
 
-def _format_result(result: DriveSetupResult) -> str:
+def _format_result(result: DriveSetupResult, *, speed_saved: bool = False) -> str:
     """Build the human-readable summary block for the dialog."""
     lines: list[str] = []
 
@@ -1009,6 +1031,7 @@ def _format_result(result: DriveSetupResult) -> str:
     # need to read around a cache", presenting the one genuinely worrying result
     # as fine. Keep each branch saying what was actually measured.
     lines.extend(_declarations_lines(result))
+    lines.extend(speed_lines(result.speed, saved_before=speed_saved))
     if not result.cache_attempted:
         return "\n".join(lines)
     if result.can_defeat_cache is True:

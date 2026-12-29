@@ -20,6 +20,10 @@
 # firmware revision that changed would show there too. Ticked alone on the
 # Combination tab, with no earlier reading, it says it had nothing to compare.
 #
+# LAST, WHETHER THE DRIVE READS SLOWER WHEN ASKED (TASKS R457): `speed-check` is
+# the check Set up drive makes, on the drive as the run leaves it. After every
+# probe and comparison of the cap here, because a set speed may move the cap.
+#
 # INFO, BY DECLARATION (docs/testing.md, Acceptance severity, U2), with two
 # floors: a run that read the cap fewer than twice compared nothing, and fails;
 # so does a declarations comparison that is missing one of its two readings.
@@ -31,3 +35,4 @@ record-drive-declared end
 record-kernel-log fullrun
 compare-drive-speed
 compare-drive-declared first end
+speed-check

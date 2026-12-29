@@ -141,6 +141,7 @@ from platterpus.uiscript.scripted_rip_dirs import (
 )
 from platterpus.uiscript.search_eject import PRESS_VERB
 from platterpus.uiscript.search_eject_verbs import SearchEjectVerbsMixin
+from platterpus.uiscript.speed_check_verbs import SpeedCheckVerbsMixin
 from platterpus.uiscript.step_label import verb_of
 from platterpus.uiscript.stop_track_verbs import StopTrackVerbsMixin
 from platterpus.uiscript.tiers import PruneLedger, is_sweep, parse_tier
@@ -516,6 +517,7 @@ class ScriptRunner(
     AppLogVerbsMixin,
     HealthVerbsMixin,
     DriveSpeedVerbsMixin,
+    SpeedCheckVerbsMixin,
     DriveDeclaredVerbsMixin,
     DriveFreeVerbsMixin,
     DriveStateVerbsMixin,
@@ -5463,6 +5465,7 @@ def _panel_fields(window: QWidget) -> dict[str, str]:
         ("_accuraterip_value", "accuraterip"),
         ("_offset_value", "read offset"),
         ("_cache_value", "cache defeat"),
+        ("_speed_value", "slower when asked"),
     ):
         widget = getattr(panel, attr, None)
         text = getattr(widget, "text", None)

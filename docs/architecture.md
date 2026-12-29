@@ -617,6 +617,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Pure helpers (string-safety, fidelity verdict) | `main_window_helpers.py` |
 | Self-update (check / download / install / restart) | `main_window_update.py` (`UpdateMixin`) |
 | Rip lifecycle, force-stop, eject, cover art | `main_window_rip.py` (`RipMixin`) |
+| Asking for a rip's pictures while its disc is read, and letting go of them when the rip is cancelled or fails (TASKS R512; the asking is `adapters/cover_ahead.py`). `CoverAgainMixin` builds on it, so the class list has no line for it | `main_window_cover_ahead.py` (`CoverAheadMixin`) |
 | Host setup / AppImage integration / uninstall | `main_window_provision.py` (`ProvisioningMixin`) |
 | Drive setup / offset / access diagnosis; the bounded retry of a failed disc read (policy in `disc_probe_retry.py`) | `main_window_drive.py` (`DriveMixin`) |
 | Reading the disc without a click: the media poll. The question to the drive is asked on a daemon thread, because its open and its ioctl can wait inside Linux with no time limit (`tray_reading.py`, TASKS R428), and every condition is read again where the answer lands | `main_window_tray_poll.py` (`TrayPollMixin`) |
@@ -637,6 +638,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | Settings' OK/Apply, and saving one setting from its home control | `main_window_settings.py` (`SettingsMixin`) |
 | The automatic CTDB repair after a rip: when it starts, the worker it owns, what the user is told (TASKS R133) | `main_window_ctdb_repair.py` (`CtdbRepairMixin`) |
 | A repair the rip counted on (TASKS R468: the check during the rip is `workers/repair_first_check.py`, asked by `workers/chase_passes.py`): asking before a new rip costs it, and saying once that it was not made (R476, R477). `CtdbRepairMixin` builds on it | `main_window_promised_repair.py` (`PromisedRepairMixin`) |
+| Whether the selected drive reads slower when asked: measured once by *Set up drive*, saved in its profile with its firmware, shown in *Disc details* and in the drive report, and given to each rip and its report (TASKS R457). `DriveMixin` builds on it | `main_window_drive_speed.py` (`DriveSpeedMixin`) |
 | Which drive is selected, by who it is and not only its path, and whether it is still the one a window is about (TASKS R499). `DriveMixin` builds on it | `main_window_selected_drive.py` (`SelectedDriveMixin`) |
 | What closing the window would stop (TASKS R489, R495 to R497, R500 to R502, R505), and the one way the three questions that end in a close ask it. Under `CtdbRepairMixin`, over `PromisedRepairMixin` | `main_window_closing.py` (`ClosingMixin`) |
 | Start's door (TASKS R487): one Start at a time, the *Rip on insert* countdown ended by it, and a last look at the rip, the drive and the disc after Start's last question. `RipMixin` builds on it | `main_window_one_start.py` (`OneStartMixin`) |
@@ -1993,7 +1995,8 @@ shared verdict, and the CTDB result. `_on_rip_finished` writes it first
 (AccurateRip); then each async post-rip check (CTDB, FLAC-verify, transcode,
 derived-verify, checksums) re-writes it with its result as it
 finishes — the re-writes coalesce onto a debounce timer
-(`_schedule_rip_report_write`), and each write passes *all* accumulated results
+(`_schedule_rip_report_write`), written at once when the last of them has landed
+(`_on_post_rip_step_landed`), and each write passes *all* accumulated results
 so a coalesced write is never lossy. QA / re-verification / repair tooling
 consume the JSON; humans read the log.
 
@@ -2128,6 +2131,13 @@ under the time the checks after it wait for the post-rip thread
 (`_SETTLE_TIMEOUT_S`): once that is up they read the FLACs whatever is being
 written to them. Record how often you asked.
 
+If the answer is known to be wanted when the rip begins, ask then, not after it
+(TASKS R512, `adapters/cover_ahead.py`): the reading takes minutes in which nothing
+else needs the connection, and everything after a rip waits for this step. Move only
+the asking. The step after the rip stays the one that decides, writes and reports, and
+asks for whatever has no answer; what was asked for is dropped, not awaited, when the
+rip is cancelled or fails or the window closes.
+
 ### Add a menu action
 - **One home, in KDE's menu order** (TASKS R348, the owner's layout of
   2026-12-12): *File* (the files Platterpus made, Quit), *Rip* (the disc in
@@ -2155,6 +2165,22 @@ written to them. Record how often you asked.
   letters of every menu, submenu and album menu, and
   `tests/test_accessibility_standards.py` the shortcuts of the same set — one
   walk, `tests/conftest.py::window_menus`, so the two agree on what exists.
+
+### Show a date or a time
+(TASKS R514.) First ask who reads it.
+
+- **A person, in a window:** `ui/local_time.py` (`day`, `clock`, `day_and_clock`), which
+  writes it the way their own system does, *Fri Jan 8, 2027* and *2:05 PM* on a US one.
+  It gives `""` for a moment it cannot read, so say in your own words what is not known.
+  A Qt-free module that words the sentence takes the writer as an argument
+  (`install_health.drive_setup_line(facts, day)`), and its default is the record's form.
+- **A machine, or a person comparing two records:** UTC, year first, written where the
+  record is written. That is every log, report, JSON file, file name and handshake lap,
+  and a window that shows a record word for word (the diagnostics, the drive report, an
+  old rip's findings), because what is read there is compared with the file.
+
+`tests/test_local_time.py` lists the windows that use the helper and the places in `ui/`
+that write a record's time, so a new one of either is a decision somebody makes.
 
 ### Add a picture
 (TASKS R314 to R316, the owner's word of 2026-12-09: *"use them if needed. not
@@ -2188,7 +2214,10 @@ by our own code**, never drawn by hand and never with a new dependency
   order both.
 - **Colours are roles, never hex** (`colour_tokens.PICTURE_ROLES`, a light and a
   dark value each, measured by `tests/test_svg_pictures.py`), and status is never
-  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it.
+  colour alone: a ✓ / ⚠ / ✖ / ⓘ or the word beside it. The values are the owner's
+  one look for all their public projects (TASKS R514; its name and release are
+  beside them), and `test_the_pictures_use_the_owners_one_look` holds the two
+  together. The fonts are ours, chosen for what Qt draws and a Linux desktop has.
 - **Both themes in one file, and why the app swaps them.** A picture carries
   `STYLE_AUTO`: the light values, and the dark ones under
   `prefers-color-scheme`, which a browser (GitHub) reads. Qt's SVG renderer

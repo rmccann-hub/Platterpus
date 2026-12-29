@@ -234,11 +234,23 @@ class TestTheRuleIsAppliedEverywhere:
 
         return sorted(Path(ui.__file__).parent.rglob("*.py"))
 
+    #: A widget whose value a scroll can change. Not `QDate`, `QTime` or `QDateTime`,
+    #: which hold a value and are no widget (`ui/local_time.py` writes dates with them).
+    VALUE_WIDGET: re.Pattern[str] = re.compile(
+        r"\bQ(?:SpinBox|DoubleSpinBox|ComboBox|FontComboBox|Slider|Dial"
+        r"|DateTimeEdit|DateEdit|TimeEdit)\s*\("
+    )
+
+    def test_the_sweep_knows_a_widget_from_a_value(self) -> None:
+        for name in ("QSpinBox", "QDoubleSpinBox", "QComboBox", "QSlider", "QDial"):
+            assert self.VALUE_WIDGET.search(f"x = {name}(self)"), name
+        for name in ("QDateTimeEdit", "QDateEdit", "QTimeEdit", "QFontComboBox"):
+            assert self.VALUE_WIDGET.search(f"x = {name}(self)"), name
+        for name in ("QDateTime", "QDate", "QTime", "QTimer", "QDialog", "MyQDial"):
+            assert not self.VALUE_WIDGET.search(f"x = {name}(1)"), name
+
     def test_every_module_with_a_value_widget_installs_the_guard(self) -> None:
-        constructs = re.compile(
-            r"\bQ(?:Spin|DoubleSpin|Combo|Slider|Dial|DateTime|Date|Time)"
-            r"(?:Box|Edit)?\s*\("
-        )
+        constructs = self.VALUE_WIDGET
         offenders: list[str] = []
         examined = 0
         for path in self._ui_modules():

@@ -47,6 +47,7 @@ from platterpus.chase_record import (
     CHASE_AFTER_SECURING_PASS,
     skipped_block,
 )
+from platterpus.chase_words import chase_sentence
 from platterpus.ctdb.repair_first import (
     RepairForecast,
     check_block,
@@ -64,8 +65,8 @@ from platterpus.verified_read_chase import (
     securing_pass_read_checksums,
 )
 from platterpus.workers.verified_read_run import (
+    RebuildFromReads,
     SingleRead,
-    chase_sentence,
     run_chase,
 )
 
@@ -74,6 +75,10 @@ log = logging.getLogger(__name__)
 #: What a CTDB repair of the album would give: told which reads replaced the album
 #: pass's so far, and what to call as it works (``RepairFirstCheck.forecast``).
 RepairCheck = Callable[[Mapping[int, object], Callable[[], None]], RepairForecast]
+
+#: A track's rebuild from its reads, given the read the album holds; None when it
+#: cannot be tried and there is nothing to say of it (``track_rebuild``).
+RebuildFor = Callable[[int, object | None], RebuildFromReads | None]
 
 
 @dataclass(frozen=True)
@@ -144,6 +149,7 @@ def chase_tracks(
     clock: Callable[[], float] = time.monotonic,
     after: str = CHASE_AFTER_SECURING_PASS,
     repair_check: RepairCheck | None = None,
+    rebuild_for: RebuildFor | None = None,
 ) -> tuple[dict[int, object], list[str]]:
     """Chase each track the securing pass (or the album pass) just recorded.
 
@@ -163,6 +169,9 @@ def chase_tracks(
 
     ``repair_check`` is None for a rip that reads again without asking (Archival
     exact, or a setting off: ``repair_first.why_not_repair_first``).
+
+    ``rebuild_for`` gives a track's rebuild from its reads (TASKS R448), the reads
+    already made taken in; None tries none.
     """
     kept_reads: dict[int, object] = {}
     sections: list[str] = []
@@ -237,6 +246,7 @@ def chase_tracks(
                 cancelled=cancelled,
                 after=after,
                 clock=clock,
+                rebuild=rebuild_for(number, item.kept) if rebuild_for else None,
             )
             if forecast is not None:
                 run.block["repair_check"] = check_block(forecast, [number])

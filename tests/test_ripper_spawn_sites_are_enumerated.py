@@ -62,6 +62,17 @@ SPAWN_CALLS: frozenset[str] = frozenset(
     }
 )
 
+#: The other way to start one: ``platterpus.killable``'s classes, whose ``run`` and
+#: ``run_bytes`` spawn a child that a cancel can end. A module that names one of these
+#: and calls such a method starts a program. **Added 2026-12-28 (TASKS R522):** moving
+#: the after-rip programs onto a ``KillableJob`` made two listed modules look as if
+#: they spawned nothing, and reading why showed the sweep had never seen this spelling:
+#: four modules that use it had no entry, one of which asks the ripper its version.
+KILLABLE_NAMES: frozenset[str] = frozenset(
+    {"KillableCommand", "KillableJob", "after_rip_programs"}
+)
+KILLABLE_CALLS: frozenset[str] = frozenset({"run", "run_bytes"})
+
 #: Modules that may spawn a child, each with the reason. **Keyed on what it can
 #: reach**, because that is the question the chokepoint rule turns on.
 #:
@@ -99,7 +110,34 @@ SPAWN_SITES: dict[str, tuple[str, str]] = {
         "run_capture. It calls assert_metadata_lookup_disabled on its argv before "
         "spawning, so a probe without -N fails the guard instead of hanging.",
     ),
+    "adapters/speed_check_probe.py": (
+        "ripper",
+        "Set up drive's speed check (TASKS R457): short timed reads, with and without "
+        "-S, through run_capture. Every argv passes assert_metadata_lookup_disabled "
+        "first, which also holds its -S in range.",
+    ),
+    "adapters/rip_backend.py": (
+        "ripper",
+        "run_capture itself, the bounded and killable seam: it runs whatever argv "
+        "its caller composed, so each caller is listed here and passes the "
+        "chokepoint before it calls.",
+    ),
+    "deps/checks.py": (
+        "ripper",
+        "the dependency checks' version probes, `cyanrip --version` among them; "
+        "check_cyanrip passes the chokepoint, whose carve-out is a version flag alone.",
+    ),
+    "deps/step_engine.py": (
+        "ripper",
+        "the install step engine (wizard + --install-ripper). host_setup asks the "
+        "installed ripper its version through it, and passes the chokepoint first.",
+    ),
     # --- cannot reach the ripper ---------------------------------------------
+    "adapters/cache_probe.py": ("other", "cd-paranoia -A, the drive-cache probe"),
+    "deps/uninstall_runner.py": (
+        "other",
+        "the uninstaller's own commands: distrobox, podman or docker, flatpak",
+    ),
     "adapters/derived_verify.py": ("other", "flac/wavpack decode for verification"),
     "adapters/metaflac.py": ("other", "metaflac tag read/write"),
     "adapters/tool_run.py": (
@@ -114,10 +152,6 @@ SPAWN_SITES: dict[str, tuple[str, str]] = {
         "CTDB repair: host flac encode and metaflac block copy; never the ripper",
     ),
     "deps/resolvers.py": ("other", "dependency presence/version probes"),
-    "deps/step_engine.py": (
-        "other",
-        "the install step engine (wizard + --install-ripper)",
-    ),
     "drive_tray.py": (
         "other",
         "`eject` and `eject -t` on the selected drive for the drive-cap test's tray "
@@ -158,6 +192,13 @@ def _spawning_modules() -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
     for path in sorted(PKG.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
+        uses_killable = any(
+            alias.name in KILLABLE_NAMES
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            and (node.module or "").startswith("platterpus")
+            for alias in node.names
+        )
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
@@ -171,6 +212,9 @@ def _spawning_modules() -> dict[str, set[str]]:
                 if name in SPAWN_CALLS and is_subprocess:
                     key = str(path.relative_to(PKG))
                     found.setdefault(key, set()).add(f"subprocess.{name}")
+                elif uses_killable and name in KILLABLE_CALLS:
+                    key = str(path.relative_to(PKG))
+                    found.setdefault(key, set()).add(f"killable {name}")
             elif isinstance(func, ast.Name) and func.id in {
                 "run_capture",
                 "_run_capture",
@@ -203,6 +247,11 @@ def test_the_sweep_actually_finds_the_spawn_sites() -> None:
         "the rip path itself was not detected as a spawn site — this sweep "
         "cannot be trusted to detect a new one either"
     )
+    # And each spelling it claims to know is really found somewhere, so a renamed
+    # class or method cannot make the sweep blind to one of them.
+    spellings = set().union(*found.values())
+    assert {"killable run", "killable run_bytes", "run_capture"} <= spellings
+    assert any(spelling.startswith("subprocess.") for spelling in spellings)
 
 
 def test_no_module_spawns_a_child_without_being_enumerated() -> None:
@@ -286,7 +335,9 @@ def test_the_classification_is_exhaustive() -> None:
 
 #: Routes to the ripper that live OUTSIDE ``adapters/``, each a deliberate,
 #: reasoned exception to Critical rule #1 ("every call goes through an adapter").
-#: **A ratchet: it may shrink, never grow.** Found by the 2026-09-25 TASKS audit
+#: **A ratchet: it may shrink, never grow.** (The two version questions were always
+#: here; they were written down on 2026-12-28, when the sweep learned to see them.)
+#: Found by the 2026-09-25 TASKS audit
 #: (`rule-1.adapters`), which listed both as violations; reading them showed one
 #: spawns through the adapter's own seam and the other must not.
 _RIPPER_ROUTES_OUTSIDE_ADAPTERS: dict[str, str] = {
@@ -294,6 +345,15 @@ _RIPPER_ROUTES_OUTSIDE_ADAPTERS: dict[str, str] = {
         "composes the script verb's argv, but the SPAWN is "
         "`adapters.rip_backend.run_capture` (asserted below), and the argv passes "
         "the adapter's chokepoint via uiscript/script.py"
+    ),
+    "deps/checks.py": (
+        "`cyanrip --version` for the dependency check, under that check's own "
+        "deadline and its own cancel; the flags are `cyanrip_cli.VERSION_FLAGS`, and "
+        "the adapter's chokepoint is called on each argv"
+    ),
+    "deps/step_engine.py": (
+        "`cyanrip --version` for the setup wizard's *is this build installed?*, "
+        "through the engine every setup step uses; host_setup calls the chokepoint"
     ),
     "deps/ripper_wrapper_probe.py": (
         "measures whether the host WRAPPER exits when cyanrip does, so it must own "
@@ -305,7 +365,7 @@ _RIPPER_ROUTES_OUTSIDE_ADAPTERS: dict[str, str] = {
 
 def test_a_route_to_the_ripper_outside_adapters_is_a_named_exception() -> None:
     """Critical rule #1, for the ripper: every route to it is an adapter, or one of
-    the two exceptions above, and the script verb spawns only through the adapter.
+    an exception above, and the script verb spawns only through the adapter.
     """
     outside = {
         module

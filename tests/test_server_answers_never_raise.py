@@ -50,7 +50,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from platterpus.adapters import cover_art, ctdb_client, musicbrainz_client
+from platterpus.adapters import cover_art, cover_list, ctdb_client, musicbrainz_client
 from platterpus.adapters.ctdb_client import CtdbLookupError, parse_lookup_response
 from platterpus.adapters.musicbrainz_client import (
     MusicBrainzNgsImpl,
@@ -448,7 +448,7 @@ def test_ANY_manifest_never_raises_and_only_writes_images(
 
     def fetch(url: str) -> bytes:
         if (
-            url.startswith(cover_art.MANIFEST_URL_TEMPLATE.split("{")[0])
+            url.startswith(cover_list.MANIFEST_URL_TEMPLATE.split("{")[0])
             and url.count("/") == 4
         ):
             return json.dumps(manifest).encode()
@@ -457,8 +457,8 @@ def test_ANY_manifest_never_raises_and_only_writes_images(
 
     saved = cover_art.save_additional_covers(rip_dir, "mbid", fetcher=fetch)
     assert all(isinstance(name, str) for name in saved)
-    assert all(cover_art.image_url_is_ours(url) for url in fetched), fetched
-    assert len(fetched) <= cover_art.MAX_EXTRA_IMAGES
+    assert all(cover_list.image_url_is_ours(url) for url in fetched), fetched
+    assert len(fetched) <= cover_list.MAX_EXTRA_IMAGES
 
 
 @pytest.mark.parametrize(
@@ -545,7 +545,7 @@ def test_a_manifest_naming_thousands_of_pages_fetches_a_bounded_number(
         return b"\x89PNG\r\n\x1a\n00"
 
     saved = cover_art.save_additional_covers(tmp_path, "mbid", fetcher=fetch)
-    assert len(fetched) == cover_art.MAX_EXTRA_IMAGES == len(saved)
+    assert len(fetched) == cover_list.MAX_EXTRA_IMAGES == len(saved)
 
 
 # --- The update check ------------------------------------------------------------

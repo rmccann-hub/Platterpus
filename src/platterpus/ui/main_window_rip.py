@@ -66,6 +66,7 @@ from platterpus import (
     derived_extras,
     drive_control,
     exit_work,
+    leftover_temporaries,
     lyrics,
     report_writer,
     rip_addendum,
@@ -171,6 +172,7 @@ from platterpus.workers.derived_verify_worker import (
     verify_rip_dir as verify_derived_dir,
 )
 from platterpus.workers.flac_verify_worker import verify_rip_dir as verify_flac_dir
+from platterpus.workers.rebuild_tools import TrackRebuilder
 from platterpus.workers.repair_first_check import RepairFirstCheck
 from platterpus.workers.rip_worker import RipParameters, RipWorker
 
@@ -531,6 +533,8 @@ def _merge_shipped_track(
             # four was 061D2412 (the fork's round 41 lap 5 S18).
             other_reads=shipped.other_reads,
             other_reads_not_kept=shipped.other_reads_not_kept,
+            # And whether it is one read at all (TASKS R448).
+            rebuilt=shipped.rebuilt,
         )
     if single_read and shipped is not None:
         return replace(
@@ -793,6 +797,8 @@ class RipMixin(OneStartMixin):
         )
         # The drive's measured reading speed, for the up-front time estimate.
         params = replace(params, read_rate=self._read_rate_for_current_drive())
+        # Whether it reads slower when asked, for the slower passes (TASKS R457).
+        params = replace(params, drive_obeys_speed=self._drive_obeys_speed())
         # WHICH DISC THE TAGS BELONG TO, snapshotted now: the disc ID the scan read
         # and the MusicBrainz lookup used. Compared with the rip log's own disc ID
         # when the rip ends (`disc_identity`), because a swap the poller missed
@@ -981,6 +987,7 @@ class RipMixin(OneStartMixin):
         self._force_stop_record = ""
 
         self._start_rip_worker(params)
+        self._ask_for_cover_ahead()  # beside the reading, not after it (R512)
 
     def _confirm_known_overwrite(self, params: RipParameters) -> RipParameters | None:
         """Guard a known-disc rip against silently overwriting an existing rip.
@@ -1272,6 +1279,7 @@ class RipMixin(OneStartMixin):
                 if why_not is None
                 else None
             ),
+            rebuilder=TrackRebuilder(AccurateRipHttpImpl()),
         )
         self._rip_thread = QThread(self)
 
@@ -1424,6 +1432,7 @@ class RipMixin(OneStartMixin):
             _FORCE_STOP_COUNTDOWN_MS // 1000,
         )
         self._rip_cancelled = True
+        self._drop_cover_ahead()
         self._force_stop_done = False
         self._note_cancelled_rips_record()
         # Capture the device NOW, not when the timer fires. Prefer the drive this
@@ -2137,6 +2146,7 @@ class RipMixin(OneStartMixin):
             # manifest whose UI said "all 1 tracks ripped cleanly" (rig,
             # 2026-08-19). Arming only snapshots values; the build happens later.
             self._arm_evidence_bundle(success, log_path)
+            self._drop_cover_ahead()  # still here: no after-rip work took it
             self._rip_worker = None
             self._rip_thread = None
             self._active_rip_params = None
@@ -3130,6 +3140,9 @@ class RipMixin(OneStartMixin):
         handle on ``self._post_rip_thread`` for determinism.
         """
         gen = self._rip_generation  # the album these results belong to, forever
+        # The pictures asked for while the disc was read (R512). A cover of the
+        # person's own is used instead of them, and then they are dropped.
+        ahead = None if local_cover_path else self._take_cover_ahead()
         # The embedded cover's size limit (R210), read here on the GUI thread so
         # a Settings save during the post-rip work cannot change it halfway.
         max_embed_px = self._config.cover_art_max_px
@@ -3179,6 +3192,8 @@ class RipMixin(OneStartMixin):
                 pass
 
         def work() -> None:
+            # Half-made files an earlier run was killed over (TASKS R522).
+            leftover_temporaries.remove_beside(_rip_master_paths(rip_dir, rip_log))
             # 0) Safety net: restore the real ':' in cyanrip's tags if any ∶
             #    lookalike is still there. Since lap 31 we escape the colon
             #    instead of substituting it, so this should now find nothing —
@@ -3224,8 +3239,10 @@ class RipMixin(OneStartMixin):
             #    two never touch a FLAC at the same time.
             if embed or save_file:
                 # A dropped connection is asked again, within one allowance for all
-                # of this rip's pictures (R425).
-                cover_retry = CoverRetry(self._cover_fetch_stop)
+                # of this rip's pictures (R425). What was heard early is not.
+                cover_retry = CoverRetry(
+                    self._cover_fetch_stop, early=ahead.early if ahead else None
+                )
                 try:
                     if local_cover_path:
                         # User-chosen image wins over the archive fetch.
@@ -3648,6 +3665,13 @@ class RipMixin(OneStartMixin):
         )
         if step == "_ctdb_thread" and not left:
             self._give_up_without_an_answer()  # a repair it counted on (R477)
+        # The report's write waits a moment, for the answers of other steps to go in
+        # with it. The last one has landed: written now (TASKS R512).
+        if self._rip_report_timer.isActive() and not (
+            getattr(self, "_ctdb_repair_busy", False)
+            or any(self._post_rip_step_busy(name) for name in _POST_RIP_STEPS)
+        ):
+            self._flush_rip_report()
 
     def _post_rip_step_busy(self, step: str) -> bool:
         """True while a step's thread runs or its answer has not landed."""

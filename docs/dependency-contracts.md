@@ -76,7 +76,7 @@ that will not let go, Critical rule 3), is the picture *How Platterpus reaches c
 | `-r <int>` | **two limits in one flag**: libcdio-paranoia's per-frame retries (rounded up to a multiple of 5 by the fork's `crip_frame_retry_limit()`) **and** the ceiling on whole-track reads in a `-Z` secure re-read, which keeps the value as given (`cyanrip@faec4a8:src/cyanrip_main.c:1010`) | when `max_retries > 0`. For 0 **no `-r` is sent** and cyanrip applies its own default of **10** (`cyanrip@faec4a8:src/cyanrip_main.c:1593`), not zero — `cyanrip_cli.retries_flag_value` is that mapping, and everything that predicts the argv's `-r` calls it |
 | `-Z <int>` | re-read a track until one read's checksum equals **N earlier reads** — so **N+1 identical reads** (`docs/handshake/artifactsround27/round27fullsecurereread.log`, invoked `-r 3 -Z 2`: *"converged after 3 reads"* on 13 tracks) | only when `secure_rerip_matches > 0`. **`-Z N` needs `-r` > N, and the argv chokepoint refuses anything else** (`assert_secure_reread_can_converge`, rule in `cyanrip_cli.secure_reread_problem`): each whole-track read increments `total_repeats`, a read converges when it matches N earlier ones, and the loop stops at `-r` reads (`cyanrip@faec4a8:src/cyanrip_main.c:997-1012`), so with `-r` <= N no disc, however clean, can converge. With no `-r` the check uses cyanrip's default of 10; with a repeated flag it reads the last one, which is what genopt applies (`cyanrip@faec4a8:src/genopt.h:582`). `-r` == N+1 converges only if every read agrees; each read beyond N+1 is room for one that does not. The settings validator refuses the same pair at the input boundary, and the rip worker caps its own fallback recovery `-Z` below the user's `-r`. **N is the required AGREEMENT count, not a ceiling** — the fork's provider contract defines it as `--repeat-rips`, *"rip tracks until checksums match N times"*, and the ceiling is `-r` (hence cyanrip's "no matches found, but hit repeat limit of 5"). The wrong gloss here was the origin of a Settings label reading "Max reads…", corrected 2026-09-21. Dynamic mode applies it only to AccurateRip-failing tracks |
 | `-O` | overread into the lead-in/lead-out (upstream help: "may freeze if unsupported by drive") | only when the Settings "Overread" toggle (`force_overread`) is on — off by default, matching EAC's baseline "overread: No". **Flag verified against 0.9.3.1 + master (2026-07-21); `-x` did not exist in cyanrip at that date — it did later, in the fork, as the *cache probe* and not overread, and from `.23` the fork retired the letter: the probe is the long-only `--cache-probe` (see the `-x` block quote below).** **⚠ CONFIRMED to stall a rip on the Pioneer BDR-209D (real-hardware finding, 2026-07-22, reproduced 2026-07-23, stock cyanrip 0.9.3): 13 of 14 tracks ripped perfectly, then cyanrip sat ~23 min reading the last track's lead-out with the progress bar frozen near 100 %, exactly the upstream-warned failure. Overread should stay OFF on this drive; the GUI default is off.** *Whose stall (2026-10-07):* not ours. Platterpus only passes the flag, and the read that stalled is cyanrip's: `-O` reads past the disc's last sector (`cyanrip@ca3f3ea:src/cyanrip_main.c:1484-1494`). Not yet settled is the split between the drive (how long it takes to refuse a read past the end) and cyanrip / libcdio-paranoia (how many times it retries a refused read). **On the fork's builds it has been tried, and holds on this drive** (corrected 2026-12-21; this cell said *"Never tried on the fork's builds; asked in our round 31 lap 4"* until then). From `.24` the fork bounds `-O` and prints `Beyond disc: N of M frames refused (written as silence)` (the fork-only table below; `.39`'s provider contract P2 at `cyanrip_log.c:853`). Our owner ran `overreadprobe.txt` on `.34` through 0.7.127 on 2026-11-17, with the reference disc (our round 41 lap 6 S11, evidence `977d78fa` and `f63869fe`): the last track at +667 with `-O` read in 62.75 s and track 1 at a deliberately wrong -667 in 75.58 s, no read stalled, both printed `Beyond disc: 2 of 2 frames refused (written as silence)`, and track 14's EAC CRC equalled the whole-disc rip's without `-O`. So on the BDR-209D and that build `-O` neither hangs nor gains a sample; the stall above was stock 0.9.3. The probe is the *Over-read probe* test and the Full acceptance run's T4 and T5. The default stays off |
-| `-S <int>` | cap read speed (× multiplier) | only when a positive fixed speed is requested. **A speed the drive refuses no longer stops the rip, since round 37:** cyanrip reads on at the drive's own speed, as without `-S`, and the header's `Speed:` line says the setting failed (`cyanrip@6366c078:src/cyanrip_main.c:1095-1100`; corrected 2026-12-09 from the fork's round 45 lap 9 S19). *The record before that:* **⚠ it ABORTED the rip (`EINVAL`) on a drive that reports speed as "unchangeable"** (the Pioneer BDR-209D does) — so the ladder parses `speed_changeable` and never sends `-S` to a speed-locked drive (real-hardware finding, 2026-07-01). **What that finding measured was cyanrip, not the drive:** cyanrip refused `-S` when the drive did not *advertise* speed selection; upstream `0be45a36` (2026-10-10, in `.29`) tries it anyway and aborted only if the drive refused, and from round 37 not even then. On the BDR-209D no set speed took effect: round 38's drive test (`rig_scripts/drivespeed.txt`, 2026-11-09 and 10) read every rip at about 3x whatever `-S` asked (our round 38 lap 17 S5). **When the ladder sends it** (`read_speed_lock.py`, TASKS R456, 2026-12-27): after a pass whose `Speed:` line says *changeable*, or `default (drive not asked whether it can change speed)`, which only a build that reads on after a refusal prints; any other wording locks (R95). `Speed: 8x` is what was asked, not what happened, so each slower pass is judged by its tracks' `Extraction speed:` against the pass before, and where the middle one has not fallen to 0.85 of it no speed is sent again |
+| `-S <int>` | cap read speed (× multiplier) | only when a positive fixed speed is requested, on the slower passes of a disc with read errors, and by drive setup's speed check (*Set up drive's probes*, below). **A speed the drive refuses no longer stops the rip, since round 37:** cyanrip reads on at the drive's own speed, as without `-S`, and the header's `Speed:` line says the setting failed (`cyanrip@6366c078:src/cyanrip_main.c:1095-1100`; corrected 2026-12-09 from the fork's round 45 lap 9 S19). *The record before that:* **⚠ it ABORTED the rip (`EINVAL`) on a drive that reports speed as "unchangeable"** (the Pioneer BDR-209D does) — so the ladder parses `speed_changeable` and never sends `-S` to a speed-locked drive (real-hardware finding, 2026-07-01). **What that finding measured was cyanrip, not the drive:** cyanrip refused `-S` when the drive did not *advertise* speed selection; upstream `0be45a36` (2026-10-10, in `.29`) tries it anyway and aborted only if the drive refused, and from round 37 not even then. On the BDR-209D no set speed took effect: round 38's drive test (`rig_scripts/drivespeed.txt`, 2026-11-09 and 10) read every rip at about 3x whatever `-S` asked (our round 38 lap 17 S5). **When the ladder sends it** (`read_speed_lock.py`, TASKS R456, 2026-12-27): after a pass whose `Speed:` line says *changeable*, or `default (drive not asked whether it can change speed)`, which only a build that reads on after a refusal prints; any other wording locks (R95). `Speed: 8x` is what was asked, not what happened, so each slower pass is judged by its tracks' `Extraction speed:` against the pass before, and where the middle one has not fallen to 0.85 of it no speed is sent again |
 | `-l <n,n,…>` | rip only these 1-based track numbers | **two producers:** the user's per-track "Rip?" checkboxes (a deliberate partial rip, since v0.5.7) and the per-track auto-fix re-rip (a cheap targeted re-read). Empty = whole disc, which is also what "every track ticked" sends. |
 | `-N` | disable cyanrip's own MusicBrainz lookup | **always** (Critical rule #5 — the GUI feeds tags via `-a`/`-t`, so cyanrip stays offline and never shows its interactive prompt) |
 | `-a <k=v:k=v…>` | album-level tags | from the GUI's fetched+edited metadata |
@@ -579,9 +579,9 @@ config file, a previous disc — it needs a range check against the disc before
 it becomes argv. Being right *usually* is what makes this class of bug rare
 enough to ship.
 
-### Set up drive's probes: the declarations and the offset search
+### Set up drive's probes: the declarations, the offset search and the speed check
 
-Both run on the setup worker's thread (`workers/drive_setup_worker.py`), each in
+All three run on the setup worker's thread (`workers/drive_setup_worker.py`), each in
 its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setup`).
 
 - **The drive's declarations** (TASKS R152, `adapters/drive_declarations_probe.py`):
@@ -602,6 +602,27 @@ its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setu
   gone (the fork's US-95, `cyanrip@94c041a0:src/cyanrip_main.c:2042`; TASKS R475); a
   build before it reads an empty drive until it is stopped or its time runs out. The
   window then says that the disc left, and nothing is saved.
+- **The speed check** (TASKS R457, `adapters/speed_check_probe.py`; one read's argv is
+  `speed_check_read.read_args`): does this drive
+  read slower when it is asked to? First **`cyanrip -N -I -d <dev>`**, for the disc's
+  track list (from its `MusicBrainz URL:`). Then the same tracks near the disc's end,
+  read for 20 s each time: **`cyanrip -N -A -U -G -W -K -P 0 -d <dev> -s 0 -o flac -l
+  <tracks> [-S 4] --consumer <tag> --stop-track-file <file>`**, at the drive's own speed
+  (no `-S`), with `-S 4`, once more with `-S 4` when that was no slower, and with
+  `-S 72` when it was. `-S 72` asks for the drive's best, and is how the speed is put
+  back: before `.42` a drive keeps the last speed it was given until its disc is
+  changed. When a check ends with the drive told 4x and no such read, **`cyanrip -N -I
+  -d <dev> -S 72`** asks for it.
+  What is read: when each `Ripping and encoding track N, progress - P%` line came
+  (their 250 ms redraw), its `errors - n`, the header's `Speed:` line (`4x`: asked for;
+  `… failed)`: refused; anything else: not known to have been asked) and `Ripping
+  errors:`. The progress says how much audio was read, so the speed is worked out from
+  it and never taken from `Speed:`, which is what was asked. The rule and its margins
+  are `speed_check_rule.py`.
+  **Ended by the stop file, not a kill**, so cyanrip closes its files and exits 0; a
+  build that does not list `--stop-track-file` is not asked at all. Each read has a
+  temporary folder of its own, removed with the audio in it. Time limits: 180 s a read,
+  600 s in all.
 
 ### `cd-paranoia` — drive cache-defeat probe (optional; KDD-29)
 
@@ -724,7 +745,8 @@ mix-up came from.)*
   stored MD5. Exit 0 = clean. `--silent` is deliberately not passed: it would
   suppress the message that explains a failure, which is kept per file. A
   missing `flac` binary aborts the pass with `error` set (reported, never
-  raised, and never read as a corrupt file). Bounded by a timeout.
+  raised, and never read as a corrupt file). Bounded by a timeout. A few files
+  at a time (`adapters/at_once.py`), the result and the record in the files' order.
 
 *(A `flac -8` re-compression adapter was listed here. It was removed on
 2026-10-07 with the "Re-compress FLACs" setting: cyanrip already writes FLAC at
@@ -735,7 +757,8 @@ maximum compression, so we never re-encode a master after the rip.)*
 - **`flac -d -s --force-raw-format --endian=little --sign=signed -c <file>`** —
   decode a rip's FLAC to raw little-endian signed PCM on stdout for the CTDB
   whole-disc CRC. `flac` missing/failing degrades to `DecoderUnavailable`
-  (a verdict, never a raise).
+  (a verdict, never a raise). The next tracks are decoded while one is read, at
+  most 256 MiB of audio at once (`ctdb/decode_ahead.py`).
 - **`metaflac --show-total-samples <file>`** — the per-file sample-count probe
   used to build the disc TOC from files. Same best-effort degrade.
 
@@ -875,11 +898,17 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   `metaflac --append --block-number=0`, so every tag and picture is carried byte for byte.
   `--append` needs metaflac 1.4.0 or later, and the error says so. A step that fails leaves
   the old file as it was.
+- **A track rebuilt from several reads** (TASKS R448, `workers/track_rebuild.py`) is
+  written by the same calls, during the rip, into the read's own temporary folder; it is
+  decoded again and compared before the album's swap takes it.
 
 ## ffmpeg — is it HDCD? (`adapters/hdcd_detect.py`)
 
 - `ffmpeg -nostdin -hide_banner -nostats -i <flac> -map 0:a -af <hdcd filter> -f null -`
   writes nothing; the `hdcd` filter's own summary line on stderr is read, and never raises.
+- A few files at a time (`adapters/at_once.py`), the answers in the files' order. The line
+  begins with the filter's address in memory (`[Parsed_hdcd_1 @ 0x55ddbbb0f440]`), which is
+  new at every start of ffmpeg: two looks at one file differ there, and nowhere else.
 
 ## ffmpeg — derived-file verification (`adapters/derived_verify.py`)
 
@@ -887,7 +916,8 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   derived WavPack, WAV, ALAC or AIFF (and the FLAC master) to canonical CD PCM
   (s16le) on stdout and hash it, proving the derived file bit-identical to the
   master; MP3, AAC, Opus and Vorbis are checked as decoding cleanly to the end
-  (lossy by design — Critical rule #4). Watchdog timeout; never raises.
+  (lossy by design — Critical rule #4). Watchdog timeout; never raises. A few
+  files at a time (`adapters/at_once.py`), each derived file with its master.
 
 ## sigstore — release build-attestation check (`update_attestation.py`)
 
@@ -932,9 +962,20 @@ per-file failure leaves the source FLAC untouched (the master is never at risk).
   (`https://coverartarchive.org/release/{mbid}/{n}.jpg`); the link is refused
   before any request unless it is `http(s)` on the archive's own hosts
   (`image_url_is_ours`), and the answer gets the same checks as the front cover's.
+- **When:** the front cover and the additional images are asked for from the moment a
+  rip starts, while the disc is read (TASKS R512, `adapters/cover_ahead.py`): one
+  request at a time, nothing written before the rip has ended, at most 128 MB kept.
+  The step after the rip then uses each answer, and asks for what has none.
+  - *Still under way when the rip ends:* waited for as its first request.
+  - *Failed on the network while the disc was read:* asked for afresh after the rip,
+    by the rules below, and every failed try counted in the report.
+  - *A 404:* an answer, and not asked again.
+  - *Rip cancelled or failed, or a cover file of the user's own:* no further request
+    is made, and what came is let go.
+  - *Window closed:* likewise, and the exit waits for no request.
 - **A failed connection is asked again; an answer is not** (TASKS R425,
   `adapters/cover_retry.py`, `tests/test_cover_retry.py`), for the requests made
-  after a rip. The preview before the rip and CTDB's link are asked for once.
+  for a rip. The preview before the rip and CTDB's link are asked for once.
   - *Again:* no connection, a timeout, a certificate that does not match, a body
     shorter than its `Content-Length`, and HTTP 408, 425, 429, 500, 502, 503, 504.
   - *Never again:* 404 (the archive has no such picture) and every other status.

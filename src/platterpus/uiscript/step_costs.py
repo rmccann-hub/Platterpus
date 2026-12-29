@@ -92,6 +92,9 @@ VERB_COST_S: Final[dict[str, float]] = {
     "expect-rip-argv": 1.7,
     "rig-check": 1.3,
     "probe-ripper-wrapper": 1.1,
+    # Not measured: no run has carried it (TASKS R457). Three reads of 20 s, 8 s for the
+    # drive to start before each, and the disc's contents read before and after.
+    "speed-check": 100.0,
     # Not measured: no run has carried these three (TASKS R507). The person's way to
     # the drive is taken as a minute; the search as any other that finds the offset
     # (`OFFSET_FINDER_S`), though a press ends it early; and the tray is closed and the

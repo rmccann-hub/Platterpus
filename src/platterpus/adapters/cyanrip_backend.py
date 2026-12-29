@@ -80,7 +80,10 @@ from platterpus.ripper_identity import identify_from_banner
 if TYPE_CHECKING:
     # Type-only import — the runtime call stays duck-typed (the backend must not
     # hard-depend on the metaflac adapter), but this gives the checker the shape.
+    from collections.abc import Callable
+
     from platterpus.adapters.metaflac import MetaflacAdapter
+    from platterpus.adapters.speed_check_probe import SpeedCheckReading
     from platterpus.drive_declarations import DeclarationsReading
 
 log = logging.getLogger(__name__)
@@ -772,6 +775,26 @@ class CyanripImpl(RipBackend):
             self._binary, device, self._observed_build_tag()
         )
 
+    def supports_speed_check(self) -> bool:
+        return True  # `-S`, and `--stop-track-file` from `.39`; the probe asks which
+
+    def check_read_speed(
+        self,
+        device: str,
+        on_step: Callable[[str], None],
+        should_stop: Callable[[], bool],
+    ) -> SpeedCheckReading:
+        """Timed reads by ``adapters/speed_check_probe`` (TASKS R457)."""
+        from platterpus.adapters import speed_check_probe
+
+        return speed_check_probe.check(
+            self._binary,
+            device,
+            self._observed_build_tag(),
+            on_step=on_step,
+            should_stop=should_stop,
+        )
+
     def cache_analysis_probe(self) -> str:
         # Setup keeps `cd-paranoia -A`'s verdict as the cache-defeat source (R151).
         return "cd-paranoia -A"
@@ -826,11 +849,13 @@ class CyanripImpl(RipBackend):
         from platterpus.adapters.rip_backend import (
             DECLARATIONS_PROBE,
             OFFSET_SEARCH_PROBE,
+            SPEED_PROBE,
         )
 
         cache_probe.cancel_active_probe()
         OFFSET_SEARCH_PROBE.cancel()
         DECLARATIONS_PROBE.cancel()
+        SPEED_PROBE.cancel()
 
     def _run(
         self,

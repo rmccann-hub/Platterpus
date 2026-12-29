@@ -215,7 +215,7 @@ def _factories() -> dict[str, object]:
     to a constructor breaks one place.
     """
     from PySide6.QtWidgets import QWidget
-    from test_ui_drive_setup_dialog import _StubBackend
+    from test_ui_drive_setup_dialog import _EverythingBackend
     from test_ui_host_setup_dialog import _FakeHost
     from test_ui_main_window import _FakeMb as _NeverAsked
     from test_ui_manual_install_dialog import _absent_probe, _spec
@@ -333,7 +333,7 @@ def _factories() -> dict[str, object]:
         "CleanUpDialog": clean_up,
         "CoverViewer": cover_viewer,
         "DiagnosticsDialog": lambda: DiagnosticsDialog(),
-        "DriveSetupDialog": lambda: DriveSetupDialog(_StubBackend(), "/dev/sr0"),
+        "DriveSetupDialog": lambda: DriveSetupDialog(_EverythingBackend(), "/dev/sr0"),
         "FileViewerDialog": lambda: FileViewerDialog(
             text_file, reader=lambda _p: "a line"
         ),

@@ -47,8 +47,9 @@ from platterpus.ctdb_disagreement import (
     ctdb_note_sentence,
 )
 from platterpus.data_tracks import is_data_track
-from platterpus.eac_track_verdict import DISAGREED_VERIFIED_VERDICT
+from platterpus.eac_track_verdict import DISAGREED_VERIFIED_VERDICT, REBUILT_VERDICT
 from platterpus.parsers.rip_log import accuraterip_is_match, track_accuraterip_verified
+from platterpus.rebuilt_track import rebuilt_of
 from platterpus.reconciled_verdict import repaired_tracks
 from platterpus.track_proof import contradiction_sentence
 from platterpus.track_record_reads import reads_disagree
@@ -182,11 +183,16 @@ def eac_cell(track: object) -> tuple[str, str]:
             # over such a track (`eac_track_verdict.DISAGREED_VERIFIED_VERDICT`),
             # so this tooltip says the same thing rather than "copy OK". The ✓
             # still stands: AccurateRip does verify the read that was kept.
+            rebuilt = rebuilt_of(track) is not None
+            kept = (
+                "what was put together from its reads" if rebuilt else "the read kept"
+            )
+            verdict = REBUILT_VERDICT if rebuilt else DISAGREED_VERIFIED_VERDICT
             return (
                 f"{crc}  {_EAC_VERIFIED}",
-                "EAC-format CRC32. ✓ = AccurateRip verifies the read kept, but "
+                f"EAC-format CRC32. ✓ = AccurateRip verifies {kept}, but "
                 "this track's reads disagreed, so its log says: "
-                f'"{DISAGREED_VERIFIED_VERDICT}". NOT a claim of EAC-checksum '
+                f'"{verdict}". NOT a claim of EAC-checksum '
                 "equivalence — Platterpus never signs an EAC log.",
             )
         return (
