@@ -233,13 +233,6 @@ def to_dict(answer: SpeedAnswer | None) -> dict[str, object] | None:
     return asdict(answer) if answer is not None else None
 
 
-def _text(value: object, limit: int) -> str:
-    """A stored text, bounded and screened for the page it is shown on."""
-    return (
-        inbound_text.screen_line(value[:limit]).text if isinstance(value, str) else ""
-    )
-
-
 def _speed(value: object) -> float | None:
     """A stored speed, or None when it is not one a drive reads at."""
     if isinstance(value, bool) or not isinstance(value, int | float):
@@ -276,7 +269,7 @@ def from_dict(raw: object) -> SpeedAnswer | None:
         at_asked_x=at_asked,
         asked_x=asked,
         why=why if isinstance(why, str) and why in WHY_WORDS else WHY_NONE,
-        release=_text(raw.get("release"), 40),
-        measured_at=_text(raw.get("measured_at"), 40),
-        ripper=_text(raw.get("ripper"), 120),
+        release=inbound_text.stored_text(raw.get("release"), 40),
+        measured_at=inbound_text.stored_text(raw.get("measured_at"), 40),
+        ripper=inbound_text.stored_text(raw.get("ripper"), 120),
     )
