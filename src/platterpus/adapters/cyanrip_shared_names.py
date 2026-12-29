@@ -16,8 +16,10 @@ does not promise. The message names the tracks and both ways out.
 argv sends, as ``cyanrip_name_lengths`` makes them. Same two callers: the track table
 before Start, and the argv chokepoint behind every other route.
 
-One case is not covered: names that differ only in capitals are two files on Linux and
-one on a disk that ignores capitals, such as a Windows-formatted one.
+One case is not covered here: names that differ only in capitals are two files on Linux
+and one on a disk that ignores capitals, such as a Windows-formatted one. From ``.43``
+the ripper asks the disk itself and stops at the second track, in the sentence
+``ripper_line_wordings.is_shared_name_refusal`` reads, so no track is lost.
 
 Pure: no Qt, no I/O, never raises except :func:`assert_no_shared_name`.
 """
