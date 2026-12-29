@@ -8,7 +8,7 @@ and a finished rip can be written over. That happened once, over one character
 
 cyanrip does more with a name than put the tags in. In this order
 (`cyanrip@9559c6fd:src/naming.c`, the same rules in every fork build from `.28`,
-``3f288fb``, to `.42`, ``1cac8a8a``):
+``3f288fb``, to `.42`, ``132256ae``):
 
 1. It reads each tag with the spaces at both ends taken off (FFmpeg's
    ``av_get_token``, which its ``-a`` and ``-t`` values go through). So the album

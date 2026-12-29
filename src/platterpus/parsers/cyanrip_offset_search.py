@@ -67,7 +67,7 @@ _GAVE_UP: Final[re.Pattern[str]] = re.compile(
 )
 STOPPED: Final[str] = "Stopping, offset finding incomplete!"
 #: `.42` ends a search on a rip's own three lines when the disc is gone (the fork's
-#: US-95, `cyanrip@94c041a0:src/cyanrip_main.c:2042`; TASKS R475). An older build
+#: US-95, `cyanrip@132256ae:src/cyanrip_main.c:2130`; TASKS R475). An older build
 #: goes on reading an empty drive until the search is stopped or runs out of time.
 _DISC_GONE: Final[tuple[re.Pattern[str], ...]] = (
     media_change.CHANGED_LINE,

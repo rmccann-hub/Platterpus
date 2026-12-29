@@ -112,7 +112,7 @@ _LABELS: Final[dict[str, str]] = {
     "encoders failed": "encoders_failed",
     "encoder failed": "encoders_failed",
     # `.42` (the fork's round 48 lap 9 S7): files whose second writing, with the tags
-    # only the end knows, failed. `cyanrip@1cac8a8a:src/cyanrip_log.c:557-560`.
+    # only the end knows, failed. `cyanrip@132256ae:src/cyanrip_log.c:558`.
     "final tag writes failed": "final_tag_writes_failed",
     "final tag write failed": "final_tag_writes_failed",
 }

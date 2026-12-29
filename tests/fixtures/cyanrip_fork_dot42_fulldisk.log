@@ -1,0 +1,220 @@
+cyanrip 0.9.4-rc3+platterpus.42 (platterpus-fork-gbd23ae1)
+Invoked as:     /usr/local/bin/cyanrip -d /images/basic.cue -N -A -U -s 0 -P 0 -o wav -D /rips/disc -F {track} -L log
+Handshake:      round 48 lap 9 OPEN, verdict GO -- NOT a released build
+                (not declared at build time; whether this commit was published is not checked by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     none (disc image, read by libcdio's CDRWIN driver, revision 2.1.)
+System device:  /images/basic.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    unknown (image)
+C2 errors:      unknown (image)
+Accurate stream: unknown (image)
+Recordable:     unknown (image)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: none
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    not in use (paranoia disabled)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        wav
+Disc tracks:    2
+Tracks to rip:  all
+DiscID:         OnpX1oVWL7CypwcIA.ZsRybkaBw-
+CDDB ID:        08000802
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (ONPX)
+AccurateRip ID: 00000384-00000961-08000802
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:08.00
+
+--- output before this log was opened ---
+Checking /images/basic.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 299 undecided
+
+Tracks:
+Track 1 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -8.7 LUFS
+    Threshold: -18.7 LUFS
+
+  Loudness range:
+    LRA:         1.0 LU
+    Threshold: -28.8 LUFS
+    LRA low:    -9.3 LUFS
+    LRA high:   -8.4 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.0 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     unknown (the driver does not report reading ISRC)
+
+  Properties:
+    Duration:    00:04.00
+    Samples:     176400
+    Frames:      300
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.0 dBFS
+    Integrated loudness (R128): -8.7 LUFS
+    Loudness range (R128):      1.0 LU (-9.3 to -8.4 LUFS)
+    Extraction speed:  81.7x
+    Elapsed:            0.05 s
+    Kept read began:    2026-12-29T01:23:24Z
+    Pregap LSN:  0 (duration: 00:02.00)
+    Pregap length: 150 frames
+    Pregap source: lead-in
+    Start LSN:   0
+    End LSN:     299
+
+  EAC CRC32:     77C2791A
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  9B499B5B
+    AccurateRip v2:  6ED38802
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         1
+    TRACKTOTAL:                    2
+    MUSICBRAINZ_DISCID:            OnpX1oVWL7CypwcIA.ZsRybkaBw-
+    CDDB:                          08000802
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (ONPX)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T01:23:24+00:00
+    REPLAYGAIN_TRACK_GAIN:         -9.30 dB
+    R128_TRACK_GAIN:               -1102
+    REPLAYGAIN_TRACK_RANGE:        0.95 dB
+    REPLAYGAIN_TRACK_PEAK:         1.005757
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          19
+
+  File(s):
+    /rips/disc/1.wav
+
+Error writing packet: No space left on device!
+Not written whole: /rips/disc/1.wav (emptied, to leave room for the log)
+Track 2 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -7.4 LUFS
+    Threshold: -19.4 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -29.2 LUFS
+    LRA low:   -10.6 LUFS
+    LRA high:   -8.5 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     unknown (the driver does not report reading ISRC)
+
+  Properties:
+    Duration:    00:04.00
+    Samples:     176400
+    Frames:      300
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -7.4 LUFS
+    Loudness range (R128):      2.1 LU (-10.6 to -8.5 LUFS)
+    Extraction speed:  84.9x
+    Elapsed:            0.05 s
+    Kept read began:    2026-12-29T01:23:24Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 299 undecided
+    Start LSN:   300
+    End LSN:     599
+
+  EAC CRC32:     48CC00A2
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  0C111C82
+    AccurateRip v2:  CF54C1AD
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         2
+    TRACKTOTAL:                    2
+    MUSICBRAINZ_DISCID:            OnpX1oVWL7CypwcIA.ZsRybkaBw-
+    CDDB:                          08000802
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (ONPX)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T01:23:24+00:00
+    REPLAYGAIN_TRACK_GAIN:         -10.55 dB
+    R128_TRACK_GAIN:               -1422
+    REPLAYGAIN_TRACK_RANGE:        2.10 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          19
+
+  File(s):
+    /rips/disc/2.wav
+
+Error writing packet: No space left on device!
+Not written whole: /rips/disc/2.wav (emptied, to leave room for the log)
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:          -8.1 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         2.4 LU
+    Threshold: -28.1 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+Album integrated loudness (R128): -8.1 LUFS
+Album loudness range (R128):      2.4 LU (-9.4 to -7.0 LUFS)
+Album sample peak level:          0.0 dBFS
+Album true peak level:            0.3 dBFS
+Paranoia status counts:
+  READ:          38
+
+Ripping errors: 2 (2 encoders failed)
+Encoder errors: 2 tracks failed (1, 2); 2 tracks encoded
+    not written whole: /rips/disc/1.wav
+    not written whole: /rips/disc/2.wav
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (2 of 2 tracks)
+Output folder:  /rips/disc
+Ripping finished at 2026-12-29T01:23:25+00:00
+Log FUN512: FCt7VifGUam.J0yXxnB5FDZGcuQGSpgEsZWaledMlMAU64r4pJvORKuTNGrBueZZwhPd01TURGu0yPiU7zxQbA

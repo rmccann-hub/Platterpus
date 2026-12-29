@@ -54,6 +54,10 @@ KEEP_TAIL: Final[int] = 100
 #: its tail, the file's name being at the end, and says how much was cut.
 MAX_PATH_CHARS: Final[int] = 4096
 
+#: What `.42` adds to the path of a file it emptied because the disk was full, so that
+#: its log could be finished (``cyanrip@132256ae:src/cyanrip_encode.c:1562-1563``).
+EMPTIED_MARK: Final[str] = " (emptied, to leave room for the log)"
+
 #: ``issues`` code: a file the ripper says its encoder did not write whole.
 ISSUE_NOT_WRITTEN_WHOLE: Final[str] = "file_not_written_whole"
 
@@ -72,17 +76,33 @@ def bound_path(path: str) -> str:
 
 @dataclass
 class PathSample:
-    """The paths the footer named, head and tail kept, with the full count.
+    """The files the log named, head and tail kept, with the full count.
 
-    Mutable: the parser adds a path per line. ``total`` counts every line read,
-    so ``total - len(paths())`` is how many the sample does not hold.
+    Mutable: the parser adds a path per line. ``total`` counts every FILE named, once:
+    `.42` names one as it happens and again in the closing block. So ``total -
+    len(paths())`` is how many the sample does not hold.
     """
 
     head: list[str] = field(default_factory=list)
     tail: deque[str] = field(default_factory=lambda: deque(maxlen=KEEP_TAIL))
     total: int = 0
+    #: Every path named, whole, so the second naming of a file is known. No longer than
+    #: the log itself, which the parse holds already.
+    seen: set[str] = field(default_factory=set)
+    #: The kept paths (bounded as they are) of files `.42` emptied for want of room.
+    emptied: list[str] = field(default_factory=list)
+
+    def add_at_once(self, named: str) -> None:
+        """Add a file from `.42`'s ``Not written whole:``, read apart from its mark."""
+        path = named.rstrip().removesuffix(EMPTIED_MARK)
+        if path != named.rstrip() and len(self.emptied) < KEEP_HEAD:
+            self.emptied.append(bound_path(path))
+        self.add(path)
 
     def add(self, path: str) -> None:
+        if path in self.seen:
+            return
+        self.seen.add(path)
         self.total += 1
         kept = bound_path(path)
         if len(self.head) < KEEP_HEAD:
@@ -123,6 +143,14 @@ def report_list(rip_log: object) -> list[str] | None:
     return [_shown(p) for p in paths]
 
 
+def _emptied(rip_log: object) -> frozenset[str]:
+    """The files the ripper emptied because the disk was full. Never raises."""
+    paths = getattr(rip_log, "emptied_for_room", ()) or ()
+    if not isinstance(paths, Sequence) or isinstance(paths, str):
+        return frozenset()
+    return frozenset(p for p in paths if isinstance(p, str))
+
+
 def _track_of(rip_log: object, path: str) -> int | None:
     """The track whose ``File(s):`` path is ``path``, when exactly one names it."""
     numbers = [
@@ -142,9 +170,21 @@ def findings(rip_log: object) -> list[tuple[str, str, str]]:
     incomplete, which no checksum of ours has to confirm.
     """
     found: list[tuple[str, str, str]] = []
+    emptied = _emptied(rip_log)
     for path in paths_of(rip_log):
         number = _track_of(rip_log, path)
         which = f"track {number}: " if number is not None else ""
+        if path in emptied:
+            found.append(
+                (
+                    "warning",
+                    ISSUE_NOT_WRITTEN_WHOLE,
+                    f"{which}the disk was full, so cyanrip emptied this file to have "
+                    f"room for its log: {_shown(path)}. Make room on the disk, then rip "
+                    "the track again",
+                )
+            )
+            continue
         found.append(
             (
                 "warning",
@@ -177,4 +217,5 @@ def status_clause(rip_log: object) -> str:
     rest = count - min(len(paths), _STATUS_PATHS)
     tail = f" and {rest} more" if rest > 0 else ""
     noun = "file was" if count == 1 else "files were"
-    return f" cyanrip says {count} {noun} not written whole: {named}{tail}."
+    full = " The disk was full: make room, then rip again." if _emptied(rip_log) else ""
+    return f" cyanrip says {count} {noun} not written whole: {named}{tail}.{full}"

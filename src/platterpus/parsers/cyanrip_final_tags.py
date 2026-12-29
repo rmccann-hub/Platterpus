@@ -4,13 +4,14 @@
 From ``.42`` a track's file is written when the track is done, and again at the end with
 the tags only the end of a rip knows: the album's ReplayGain (and AcoustID's fingerprint
 in a build that has it). So a rip that stopped before that leaves whole files without them
-(the fork's US-102, its round 48 lap 9 S5 to S11). Three things say so:
+(the fork's US-102, its round 48 lap 9 S5 to S11). These say so:
 
 * the closing row ``Final tags:     given to N of M files``, below ``Encoder errors:``. It
-  counts files given the tags, not files that can hold them; no row under ``-K``
-  (``cyanrip@1cac8a8a:src/cyanrip_log.c:573-587``);
+  counts files that can hold those tags, and says how many cannot, ``(2 more cannot hold
+  them)``; no row under ``-K``, nor where no file can (``cyanrip@132256ae:src/cyanrip_log.c``);
 * a line for each file that could not be written again, in cyanrip's own words, which says
-  whether the audio is whole (``cyanrip@1cac8a8a:src/cyanrip_encode.c:1594`` and ``:1597``);
+  whether the audio is whole, and a line for each it left as it was, because the file had
+  been moved or changed meanwhile (``cyanrip@132256ae:src/cyanrip_encode.c:1816-1836``);
 * nothing at all, in the log of a rip that was killed: then only the build says what its
   files lack (`track_record_sources.keeps_finished_tracks`).
 
@@ -35,7 +36,18 @@ FINAL_TAGS_LINE: Final[re.Pattern[str]] = re.compile(
 )
 _FINAL_TAGS_COUNTS: Final[re.Pattern[str]] = re.compile(
     r"given to (?P<given>\d{1,6}) of (?P<files>\d{1,6}) files?"
+    r"(?: \((?P<cannot>\d{1,6}) more cannot hold them\))?"
 )
+#: A file ``.42`` left as it was: not an error, and the rip ends 0 for it.
+FINAL_TAGS_LEFT_LINE: Final[re.Pattern[str]] = re.compile(
+    r"^Not written again with its final tags: (?P<path>[^\n]{1,4096}) "
+    r"\((?P<reason>[^()\n]{1,300})\)$"
+)
+#: What to say for each of its two reasons; another is quoted as printed.
+_LEFT_BECAUSE: Final[dict[str, str]] = {
+    "no longer there": "moved, renamed or deleted during the rip",
+    "changed since it was written": "changed during the rip",
+}
 #: The report's issue code for files without the album's ReplayGain.
 ALBUM_GAIN_MISSING_ISSUE: Final[str] = "album_replaygain_missing"
 #: How many failed files are kept by name; the rest are counted.
@@ -50,14 +62,25 @@ class FinalTagsFailureRow(TypedDict):
     whole: bool
 
 
+class FinalTagsLeftRow(TypedDict):
+    """One file of ``rip.final_tags.left_as_they_were``."""
+
+    file: str
+    reason: str
+
+
 class FinalTagsBlock(TypedDict):
     """The report's ``rip.final_tags`` (schema v61, TASKS R515)."""
 
     given: int | None
     files: int | None
+    #: Files no such tag fits in; None where the row does not say (TASKS R525).
+    cannot_hold: int | None
     text: str
     failures: list[FinalTagsFailureRow]
     failures_total: int
+    left_as_they_were: list[FinalTagsLeftRow]
+    left_as_they_were_total: int
 
 
 @dataclass(frozen=True)
@@ -68,6 +91,14 @@ class FinalTagsFailure:
     reason: str
     #: cyanrip's word on the audio: whole without the tags, or it may not be whole.
     whole: bool
+
+
+@dataclass(frozen=True)
+class FinalTagsLeft:
+    """One file cyanrip left as it was, and its reason in cyanrip's words."""
+
+    path: str
+    reason: str
 
 
 @dataclass(frozen=True)
@@ -84,10 +115,13 @@ class FinalTags:
     text: str = ""
     failures: tuple[FinalTagsFailure, ...] = ()
     failures_total: int = 0
+    cannot_hold: int | None = None
+    left: tuple[FinalTagsLeft, ...] = ()
+    left_total: int = 0
 
 
 def read_final_tags(value: object, before: FinalTags | None = None) -> FinalTags:
-    """Read a ``Final tags:`` value, keeping ``before``'s failures. Never raises."""
+    """Read a ``Final tags:`` value, keeping the files ``before`` names. Never raises."""
     kept = before if before is not None else FinalTags()
     text = value.strip() if isinstance(value, str) else ""
     shown = inbound_text.screen_line(
@@ -96,14 +130,16 @@ def read_final_tags(value: object, before: FinalTags | None = None) -> FinalTags
     match = _FINAL_TAGS_COUNTS.fullmatch(text)
     given = int(match.group("given")) if match is not None else None
     files = int(match.group("files")) if match is not None else None
+    more = match.group("cannot") if match is not None else None
+    cannot = int(more) if more is not None else None
     if given is None or files is None or given > files:
         log.warning(
             "cyanrip's Final tags: line reads %r, which this build cannot read; "
             "kept as printed",
             shown,
         )
-        given = files = None
-    return replace(kept, given=given, files=files, text=shown)
+        given = files = cannot = None
+    return replace(kept, given=given, files=files, cannot_hold=cannot, text=shown)
 
 
 def read_final_tags_failure(line: object, before: FinalTags | None = None) -> FinalTags:
@@ -126,6 +162,25 @@ def read_final_tags_failure(line: object, before: FinalTags | None = None) -> Fi
     return replace(kept, failures=failures, failures_total=kept.failures_total + 1)
 
 
+def read_final_tags_left(line: object, before: FinalTags | None = None) -> FinalTags:
+    """Add one file left as it was; another line changes nothing. Never raises."""
+    kept = before if before is not None else FinalTags()
+    if not isinstance(line, str) or len(line) > 8192:
+        return kept
+    match = FINAL_TAGS_LEFT_LINE.match(line.rstrip("\r\n"))
+    if match is None:
+        return kept
+    left = kept.left
+    if len(left) < MAX_FINAL_TAG_FAILURES:
+        left += (
+            FinalTagsLeft(
+                inbound_text.screen_line(match.group("path")).text,
+                inbound_text.screen_line(match.group("reason")).text,
+            ),
+        )
+    return replace(kept, left=left, left_total=kept.left_total + 1)
+
+
 def final_tags_block(tags: object) -> FinalTagsBlock | None:
     """The report's ``rip.final_tags``; None where the log states nothing. Never raises."""
     if not isinstance(tags, FinalTags):
@@ -133,12 +188,17 @@ def final_tags_block(tags: object) -> FinalTagsBlock | None:
     return {
         "given": tags.given,
         "files": tags.files,
+        "cannot_hold": tags.cannot_hold,
         "text": tags.text,
         "failures": [
             {"file": one.path, "reason": one.reason, "whole": one.whole}
             for one in tags.failures
         ],
         "failures_total": tags.failures_total,
+        "left_as_they_were": [
+            {"file": one.path, "reason": one.reason} for one in tags.left
+        ],
+        "left_as_they_were_total": tags.left_total,
     }
 
 
@@ -177,6 +237,11 @@ def final_tags_findings(
         return []
     missing = tags.files - tags.given
     why = f" ({tags.failures[0].reason})" if tags.failures else ""
+    if tags.left:
+        # Its own words are a file's state; what a person did with it is why.
+        first = tags.left[0]
+        because = _LEFT_BECAUSE.get(first.reason, first.reason)
+        why += f"; {first.path} was left as it was: {because}"
     return [
         (
             "info",
