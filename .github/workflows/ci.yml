@@ -167,9 +167,19 @@ jobs:
       - name: Fetch HEAD's and main's history, blobless, by refspec (HR-2 §8b)
         run: |
           set -euo pipefail
-          deepen=()
-          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
-          git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'
+          # Three tries: GitHub refused one such fetch with a 403 on 2026-12-29 and turned
+          # `main` red with nothing checked. Asked anew each time: `--unshallow` is an error
+          # once a try has got that far.
+          for try in 1 2 3; do
+            deepen=()
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
+            if git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'; then break; fi
+            if [ "$try" = 3 ]; then
+              echo "::error::GitHub refused the fetch three times, so nothing was checked. Re-run the job."
+              exit 1
+            fi
+            sleep $((try * 15))
+          done
           test "$(git rev-parse --is-shallow-repository)" = "false"
 
       - name: Require a CHANGELOG entry (or an explicit opt-out)
@@ -303,9 +313,19 @@ jobs:
       - name: Fetch HEAD's and main's history, blobless, by refspec (HR-2 §8b)
         run: |
           set -euo pipefail
-          deepen=()
-          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
-          git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'
+          # Three tries: GitHub refused one such fetch with a 403 on 2026-12-29 and turned
+          # `main` red with nothing checked. Asked anew each time: `--unshallow` is an error
+          # once a try has got that far.
+          for try in 1 2 3; do
+            deepen=()
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
+            if git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'; then break; fi
+            if [ "$try" = 3 ]; then
+              echo "::error::GitHub refused the fetch three times, so nothing was checked. Re-run the job."
+              exit 1
+            fi
+            sleep $((try * 15))
+          done
           test "$(git rev-parse --is-shallow-repository)" = "false"
       - name: Reject audio/copyrighted media (Critical Rule #8)
         env:
@@ -784,9 +804,19 @@ jobs:
       - name: Fetch HEAD's and main's history, blobless, by refspec (HR-2 §8b)
         run: |
           set -euo pipefail
-          deepen=()
-          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
-          git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'
+          # Three tries: GitHub refused one such fetch with a 403 on 2026-12-29 and turned
+          # `main` red with nothing checked. Asked anew each time: `--unshallow` is an error
+          # once a try has got that far.
+          for try in 1 2 3; do
+            deepen=()
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
+            if git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'; then break; fi
+            if [ "$try" = 3 ]; then
+              echo "::error::GitHub refused the fetch three times, so nothing was checked. Re-run the job."
+              exit 1
+            fi
+            sleep $((try * 15))
+          done
           test "$(git rev-parse --is-shallow-repository)" = "false"
       - name: Require a test change, or a stated reason
         env:
@@ -903,9 +933,19 @@ jobs:
       - name: Fetch HEAD's and main's history, blobless, by refspec (HR-2 §8b)
         run: |
           set -euo pipefail
-          deepen=()
-          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
-          git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'
+          # Three tries: GitHub refused one such fetch with a 403 on 2026-12-29 and turned
+          # `main` red with nothing checked. Asked anew each time: `--unshallow` is an error
+          # once a try has got that far.
+          for try in 1 2 3; do
+            deepen=()
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
+            if git fetch --no-tags "${deepen[@]}" --filter=blob:none origin '+refs/heads/main:refs/remotes/origin/main'; then break; fi
+            if [ "$try" = 3 ]; then
+              echo "::error::GitHub refused the fetch three times, so nothing was checked. Re-run the job."
+              exit 1
+            fi
+            sleep $((try * 15))
+          done
           test "$(git rev-parse --is-shallow-repository)" = "false"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -1069,9 +1109,19 @@ jobs:
       - name: Fetch HEAD's and main's history and the release tags (HR-2 §8b)
         run: |
           set -euo pipefail
-          deepen=()
-          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
-          git fetch --no-tags "${deepen[@]}" origin '+refs/heads/main:refs/remotes/origin/main' '+refs/tags/v*:refs/tags/v*'
+          # Three tries: GitHub refused one such fetch with a 403 on 2026-12-29 and turned
+          # `main` red with nothing checked. Asked anew each time: `--unshallow` is an error
+          # once a try has got that far.
+          for try in 1 2 3; do
+            deepen=()
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then deepen=(--unshallow); fi
+            if git fetch --no-tags "${deepen[@]}" origin '+refs/heads/main:refs/remotes/origin/main' '+refs/tags/v*:refs/tags/v*'; then break; fi
+            if [ "$try" = 3 ]; then
+              echo "::error::GitHub refused the fetch three times, so nothing was checked. Re-run the job."
+              exit 1
+            fi
+            sleep $((try * 15))
+          done
           test "$(git rev-parse --is-shallow-repository)" = "false"
           echo "release tags fetched: $(git tag --list 'v*' | wc -l)"
 
