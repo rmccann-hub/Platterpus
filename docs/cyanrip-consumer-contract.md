@@ -44,7 +44,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (116)
+## 1. Log lines we parse (117)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -159,6 +159,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_prepended_silence` | indented | `^\\s+Prepended:\\s+(?P<count>\\d{1,9})\\s+(?P<unit>frames?\|samples?) of silence(?:\\s+\\((?P<reached>\\d{1,9}) frames? before[^()\\n]{0,120}\\))?` |
 | `track_beyond_disc` **(fork-only)** | indented | `^\\s+Beyond disc:\\s+(?P<refused>\\d{1,9})\\s+of\\s+(?P<frames>\\d{1,9})\\s+frames?\\s+refused\\b` |
 | `track_session_gap` **(fork-only)** | indented | `^\\s{1,8}Session gap:[ \\t]*(?P<value>[^\\n]*)$` |
+| `track_filled_in` **(fork-only)** | indented | `^\\s{1,8}Filled in:\\s{1,12}(?P<frames>\\d{1,9}) frames? read without paranoia: (?P<used>\\d{1,9}) used, unverified; (?P<left>\\d{1,9}) not filled\\s{0,8}$` |
 | `track_peak_kind_header` **(fork-only)** | indented | `^\\s+(?P<kind>True\|Sample) peak:\\s*$` |
 | `track_sample_peak` **(fork-only)** | indented | `^\\s+(?:Sample peak level\|Sample peak\|Peak level):\\s+(?P<value>-?\\d{1,6}(?:\\.\\d{1,6})?)\\s*(?P<unit>dBFS\|%)` |
 | `track_extraction_speed` **(fork-only)** | indented | `^\\s+(?:Extraction speed\|Rip speed\|Read speed\|Speed):\\s+(?P<value>\\d{1,6}(?:\\.\\d{1,3})?)\\s?[xX]\\b` |
@@ -170,7 +171,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **59 exist only in the fork** and match nothing in
+Of these, **60 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -224,6 +225,7 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `track_disc_isrc`
 - `track_beyond_disc`
 - `track_session_gap`
+- `track_filled_in`
 - `track_peak_kind_header`
 - `track_sample_peak`
 - `track_extraction_speed`
@@ -252,7 +254,7 @@ the log **and** its addendum (`rip_addendum.with_addendum`), because the
 addendum is the only statement in the folder about which bytes actually
 shipped after an auto-fix re-rip.
 
-## 2. Log lines we knowingly ignore (26)
+## 2. Log lines we knowingly ignore (27)
 
 An allow-list, not a shrug — each entry is a recorded decision, and the
 parser's own test treats an unrecognised, unlisted line as a failure. So a
@@ -280,6 +282,7 @@ dropped.
 | `^Disc has no audio tracks, skipping AccuRIP DB!` | AccurateRip guard; the AccurateRip ID: line is then absent and every per-track AccurateRip row (`Accurip:` before .37) says what was looked up |
 | `^(?:AccurateRip not looked up: \|AccurateRip has no entry for this disc\\.$\|AccurateRip lookup failed: \|Unable to (?:get\|read) AccuRIP DB data: \|AccuRIP DB data error, )` | the AccurateRip lookup's own line in either wording; the disc-level AccurateRip: row carries its answer |
 | `^.{1,4096}? already exists and this rip would overwrite it; ` | overwrite refusal; ripper_line_wordings reads it and the exit is 64 |
+| `^(?:Tracks \\d{1,3} and \\d{1,3} would both be written to \|.{1,4096}? is the file of a track ripped before this one(?:, by a link)?; )` | shared-name refusal; ripper_line_wordings reads it and the exit is 64 |
 | `^Tracks:\\s*$` | section marker, no payload |
 | `^Summary:\\s*$` | section marker, no payload |
 | `^--- output before this log was opened ---\\s*$` | delimiter of the replayed pre-logfile buffer; no payload |

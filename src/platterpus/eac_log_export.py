@@ -70,6 +70,7 @@ from platterpus.eac_track_verdict import accuraterip_row
 from platterpus.eac_track_verdict import status_line as _status_line
 from platterpus.first_pass_reread import clause as first_pass_clause
 from platterpus.kernel_link import kernel_link_lines
+from platterpus.moved_track import eac_status_row
 from platterpus.parsers.cyanrip_log import (
     INTERRUPTED_MID_READ,
     INTERRUPTED_NOT_DETERMINED,
@@ -101,6 +102,7 @@ from platterpus.rip_health import DISC_HAD_ERRORS as RIP_HEALTH_DISC_HAD_ERRORS
 from platterpus.ripper_identity import identify_ripper
 from platterpus.ripper_track_notes import filter_sentence, undecided_text
 from platterpus.submit_url_toc import DiscToc
+from platterpus.track_place import in_doubt, settled_by, unsettled_tracks
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
     PROOF_VERIFIED_REREAD,
@@ -672,7 +674,7 @@ def _render(
 
     # --- Per-track blocks ---
     chased = verified_reread_numbers(secure_rerip)
-    ctdb_rows = ctdb_tracks_by_number(ctdb_result)
+    ctdb_rows = ctdb_tracks_by_number(ctdb_result, rip_log)
     # The record of how each copy was verified (G3): the chase's attempt number
     # and the CTDB repair are facts the parsed log does not hold.
     chase_attempts = chase_attempts_by_track(retried_tracks)
@@ -721,6 +723,7 @@ def _render(
         _status_report(
             rip_log,
             _read_stability_line(rip_log)
+            + eac_status_row(unsettled_tracks(rip_log, ctdb_rows, set(repairs)))
             + _appended_silence_line(rip_log)
             + _interrupted_securing_line(secure_rerip, outcome_status, cancelled_by)
             + _verified_reread_line(secure_rerip)
@@ -1897,6 +1900,8 @@ def _track_block(
             in (PROOF_ACCURATERIP, PROOF_VERIFIED_REREAD),
             unreadable=unreadable is not None,
             rebuilt=rebuilt_of(track) is not None,
+            place_in_doubt=in_doubt(track)
+            and settled_by(track, ctdb_track, repaired=repaired) is None,
         )
         out.append(f"     {verdict}")
     out.append("")

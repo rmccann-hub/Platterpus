@@ -36,11 +36,11 @@ raises on a log, a CTDB result or a repair record of an unexpected shape.
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from platterpus import one_frame_match
+from platterpus import moved_track, one_frame_match
 from platterpus.ctdb_disagreement import (
     CELL_NOTE,
     ctdb_disagreements,
@@ -51,6 +51,14 @@ from platterpus.eac_track_verdict import DISAGREED_VERIFIED_VERDICT, REBUILT_VER
 from platterpus.parsers.rip_log import accuraterip_is_match, track_accuraterip_verified
 from platterpus.rebuilt_track import rebuilt_of
 from platterpus.reconciled_verdict import repaired_tracks
+from platterpus.track_place import (
+    ctdb_confirms,
+    ctdb_has_the_sound,
+    place_words,
+    placed_rows,
+    samples_away,
+    settled_by,
+)
 from platterpus.track_proof import contradiction_sentence
 from platterpus.track_record_reads import reads_disagree
 from platterpus.unreadable_track import unreadable_tracks
@@ -92,6 +100,8 @@ VERIFIED_NOT_CHECKED: Final[str] = "ⓘ Not checked"
 #: confirmed by a fresh CTDB check of the repaired files, or not.
 STATUS_REPAIRED: Final[str] = "✓ Repaired"
 STATUS_REPAIR_UNCONFIRMED: Final[str] = "⚠ Repaired, unconfirmed"
+#: The Status column's words for a track this cyanrip may have moved (R528).
+STATUS_PLACE_IN_DOUBT: Final[str] = "⚠ May be out of place"
 VERIFIED_NONE: Final[str] = "—"
 
 
@@ -382,11 +392,24 @@ def copy_is_ok(status: str) -> bool:
     return status.strip().lower() in ("copy ok", "ripped successfully")
 
 
+def _moved_sentence(
+    track: object, ctdb_row: object | None, repaired: bool
+) -> str | None:
+    """The report's sentence about a track that may be out of place, or ``None``."""
+    return moved_track.finding(
+        getattr(track, "number", "?"),
+        getattr(track, "place_in_doubt", False),
+        settled=settled_by(track, ctdb_row, repaired=repaired) is not None,
+        samples_away=samples_away(ctdb_row),
+    )
+
+
 def status_cell(
     track: object,
     ctdb_kind: str | None = None,
     repaired: bool | None = None,
     unreadable: Unreadable | None = None,
+    moved: str | None = None,
 ) -> Cell:
     """The Status column for a ripped track.
 
@@ -410,6 +433,10 @@ def status_cell(
       secure the track, so ``⚠ Unreadable on this drive``, with every read and
       paranoia's counts in the tooltip, ahead of a contradiction, whose finding
       the tooltip keeps. Never over a repaired track: the verdict excludes one.
+    * This cyanrip may have moved the track after a spot it could not read in an
+      earlier one, and nothing proves it (``moved`` is the report's sentence,
+      :func:`_moved_sentence`, TASKS R528): ``⚠ May be out of place``. Over a
+      contradiction the sentence joins the tooltip, as the likely reason.
 
     Never raises.
     """
@@ -443,7 +470,9 @@ def status_cell(
             if contradiction == AR_CONTRADICTION_WRONG
             else "⚠ Differs from AccurateRip"
         )
-        return Cell(text, proof)
+        return Cell(text, proof if moved is None else f"{proof} Possibly: {moved}.")
+    if moved is not None:
+        return Cell(STATUS_PLACE_IN_DOUBT, f"{moved}.{said}")
     word = DONE_TEXT if copy_is_ok(status) else status
     if ctdb_kind is None:
         return Cell(word, said.strip())
@@ -463,14 +492,19 @@ def _best_confidence(track: object) -> int | None:
     return max(found) if found else None
 
 
-def _ctdb_row_sentence(row: object | None) -> str:
+def _ctdb_row_sentence(row: object | None, track: object) -> str:
     """What CTDB's per-track answer said, for the Verified tooltip; "" for none."""
     if row is None:
         return ""
     verdict = getattr(getattr(row, "verdict", None), "value", None)
     confidence = int(getattr(row, "confidence", 0) or 0)
-    if verdict == "match" and not bool(getattr(row, "outvoted", False)):
+    if ctdb_confirms(row, track):
         return f"CTDB: this track matches ({confidence:,} submissions)."
+    if ctdb_has_the_sound(row):  # a track the ripper may have moved (R528)
+        return (
+            f"CTDB: this track has the same sound ({confidence:,} submissions)"
+            f"{place_words(row)}."
+        )
     if verdict == "match":
         return (
             f"CTDB: this track matches only a minority ({confidence:,} "
@@ -479,11 +513,6 @@ def _ctdb_row_sentence(row: object | None) -> str:
     if verdict == "differs":
         return "CTDB: this track differs from every entry CTDB holds for it."
     return ""
-
-
-def _ctdb_row_matches(row: object | None) -> bool:
-    verdict = getattr(getattr(row, "verdict", None), "value", None)
-    return verdict == "match" and not bool(getattr(row, "outvoted", False))
 
 
 def verified_cell(
@@ -514,7 +543,7 @@ def verified_cell(
         f"AccurateRip v2: {ar_cell(v2, offset_result=offset, lookup=lookup)}\n"
         f"EAC CRC32: {crc_text}"
     )
-    ctdb_said = _ctdb_row_sentence(ctdb_row)
+    ctdb_said = _ctdb_row_sentence(ctdb_row, track)
     state = track_accuraterip_state(track)
 
     def tip(*parts: str) -> str:
@@ -562,7 +591,7 @@ def verified_cell(
             ONE_FRAME_TOOLTIP if state == AR_STATE_OFFSET_VARIANT else NO_MATCH_TOOLTIP
         )
         return Cell(VERIFIED_MISMATCH, tip(why))
-    if _ctdb_row_matches(ctdb_row):
+    if ctdb_confirms(ctdb_row, track):
         confidence = int(getattr(ctdb_row, "confidence", 0) or 0)
         return Cell(
             f"✓ CTDB ({confidence:,})",
@@ -607,15 +636,16 @@ def result_cells(
     try:
         tracks = tuple(getattr(rip_log, "tracks", ()) or ())
         kinds = dict(ctdb_disagreements(list(ctdb_tracks), rip_log))
-        rows: Mapping[object, object] = {
-            getattr(row, "track", None): row for row in ctdb_tracks
-        }
+        rows = placed_rows(
+            {n: r for r in ctdb_tracks if type(n := getattr(r, "track", None)) is int},
+            tracks,
+        )
         repaired = repaired_tracks(repair_result)
         unreadable = unreadable_tracks(
             rip_log,
             error_positions=error_positions,
             retried_tracks=retried_tracks,
-            ctdb_rows={k: v for k, v in rows.items() if isinstance(k, int)},
+            ctdb_rows=rows,
             repaired=set(repaired),
         )
         after = getattr(repair_result, "after_repair", None)
@@ -636,6 +666,7 @@ def result_cells(
                     kinds.get(number),
                     repaired.get(number),
                     unreadable.get(number),
+                    _moved_sentence(track, rows.get(number), number in repaired),
                 ),
                 verified=verified_cell(
                     track,

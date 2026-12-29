@@ -57,7 +57,6 @@ from platterpus.cue_validate import (
     CueFinding,
     ExpectedCue,
     parse_cue,
-    restore_metadata_colons,
     sent_album_metadata,
     sent_track_metadata,
     validate_cue,
@@ -360,30 +359,16 @@ def test_a_colon_substitute_inside_a_FILE_line_is_never_flagged() -> None:
     assert "Overture" not in finding.text
 
 
-def test_restore_metadata_colons_leaves_FILE_lines_byte_identical() -> None:
-    cue = _cue_with_colons_in_filenames()
-    file_line = f'FILE "01 - Overture{COLON_SUBSTITUTE} Dawn.flac" WAVE'
-    restored, changes = restore_metadata_colons(cue)
-
-    assert changes == 2, "only the two metadata values should change"
-    assert file_line in restored, "the FILE path was rewritten"
-    assert 'TITLE "Part 1: The Beginning"' in restored
-    assert 'TITLE "Overture: Dawn"' in restored
-    assert restored.count(COLON_SUBSTITUTE) == 1  # the surviving FILE path
+def _with_its_own_colon(cue: str) -> str:
+    """The reference cue as cyanrip writes it now: its album title's one colon real."""
+    assert cue.count(COLON_SUBSTITUTE) == 1, "only the album title carries it"
+    return cue.replace(COLON_SUBSTITUTE, ":")
 
 
-def test_restoring_the_reference_cue_changes_exactly_its_album_title() -> None:
+def test_the_reference_cue_passes_with_its_album_titles_own_colon() -> None:
     cue = _real_cue()
-    restored, changes = restore_metadata_colons(cue)
-
-    assert changes == cue.count(COLON_SUBSTITUTE) == 1
+    restored = _with_its_own_colon(cue)
     assert 'TITLE "Every Breath You Take: The Classics"' in restored
-    # Everything else is untouched — a repair that reflows the file would break
-    # its own checksum-free archival value.
-    assert len(restored.splitlines()) == len(cue.splitlines())
-    assert restored.replace(":", COLON_SUBSTITUTE, 0) != cue
-
-    # And the repaired file now passes the check that failed on the original.
     expected = _expected_from_report(_real_report())
     assert "cue_colon_artefact" in _codes(validate_cue(cue, expected=expected))
     assert "cue_colon_ok" in _codes(validate_cue(restored, expected=expected))
@@ -498,7 +483,6 @@ def test_the_parser_reads_titles_performers_and_rems_off_the_real_cue() -> None:
 def test_the_parser_never_raises_on_hostile_input(text: str) -> None:
     parse_cue(text)
     validate_cue(text, expected=ExpectedCue(isrcs={1: "X"}, pregap_frames={2: 5}))
-    restore_metadata_colons(text)
 
 
 def test_a_check_that_explodes_is_reported_not_raised(
@@ -792,7 +776,7 @@ def test_a_clean_rip_reaches_an_all_ok_cue_verdict() -> None:
     report = _real_report()
     expected = _expected_from_report(report)
     fixed, _ = _b5_shaped_cue(_real_cue(), expected, drop_isrcs=False)
-    fixed, _ = restore_metadata_colons(fixed)
+    fixed = _with_its_own_colon(fixed)
     report.setdefault("artifacts", {})["cue"] = {"text": fixed, "exists": True}
 
     album = _audit(report)
@@ -1056,9 +1040,6 @@ def test_no_input_makes_the_cue_seam_raise(text: str) -> None:
         text, expected=ExpectedCue(isrcs={1: "A"}, pregap_frames={2: 1}, track_count=3)
     )
     assert findings, "validate_cue must always say something"
-    restored, changes = restore_metadata_colons(text)
-    assert changes >= 0
-    assert COLON_SUBSTITUTE not in restored or changes >= 0
 
 
 # --- the argv readers: the other half of the same seam ------------------------
@@ -1703,13 +1684,12 @@ def test_a_cue_that_lost_the_discs_isrc_still_warns_and_names_the_disc() -> None
     assert "vs disc USZO10001709" in mismatch.text
 
 
-# --- Peer review 2.5: the one rewrite of the cue we own adds no line -----------
+# --- Peer review 2.5: a hostile sheet ------------------------------------------
 #
-# We do not WRITE a cue sheet: cyanrip does, and what we send into it cannot
-# carry a line break (`tests/test_echoed_field_forgery.py`). The one function of
-# ours that rewrites one, `restore_metadata_colons`, swaps a character for a
-# character, so it cannot add a line; these hold that, and that the reader of a
-# hostile sheet never raises (the disc's CD-TEXT reaching the cue is TASKS R86).
+# We do not write a cue sheet: cyanrip does, and what we send into it cannot
+# carry a line break (`tests/test_echoed_field_forgery.py`). This holds that the
+# reader of a hostile sheet never raises (the disc's CD-TEXT reaching the cue is
+# TASKS R86).
 
 
 @_settings(max_examples=200, suppress_health_check=[_HealthCheck.too_slow])
@@ -1719,21 +1699,3 @@ def test_reading_ANY_cue_text_never_raises(text: str) -> None:
 
     parse_cue(text)
     validate_cue(text, expected=ExpectedCue())
-
-
-@_settings(max_examples=200, suppress_health_check=[_HealthCheck.too_slow])
-@_given(
-    _st.lists(
-        _st.sampled_from(
-            ["TITLE ", "PERFORMER ", "REM COMMENT ", "FILE ", "  TRACK 01 AUDIO", ""]
-        ).flatmap(lambda head: _st.text(max_size=30).map(lambda t: head + t)),
-        max_size=12,
-    )
-)
-def test_restoring_colons_never_changes_the_line_count(rows: list[str]) -> None:
-    from platterpus.cue_validate import COLON_SUBSTITUTE, restore_metadata_colons
-
-    text = "\n".join(row + COLON_SUBSTITUTE for row in rows)
-    restored, _changed = restore_metadata_colons(text)
-    assert len(restored.splitlines()) == len(text.splitlines())
-    assert len(restored) == len(text)

@@ -28,10 +28,13 @@ from platterpus import (
     build_info,
     diagnostics,
     disc_mcn,
+    filled_in,
     kept_tracks,
     media_change,
+    moved_track,
     secure_rereads_footer,
     sibling_names,
+    track_place,
     unrecognised_output,
     written_whole,
 )
@@ -116,13 +119,19 @@ from platterpus.ripper_identity import RipperIdentity, identify_ripper
 from platterpus.securing_exit import exits_block
 from platterpus.session_gap import report_block as session_gap_block
 from platterpus.track_proof import (
+    PROOF_CTDB,
     TrackProof,
     ctdb_tracks_by_number,
     track_proof,
     track_proof_among,
     verified_reread_numbers,
 )
-from platterpus.track_record import record_block, track_record, track_record_among
+from platterpus.track_record import (
+    RECORD_REPAIRED,
+    record_block,
+    track_record,
+    track_record_among,
+)
 from platterpus.track_record_sources import (
     chase_attempts_by_track,
     keeps_finished_tracks,
@@ -1152,7 +1161,23 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `rebuilt_from_reads`.
 #      Also v61, unreleased, an addition (TASKS R165): `ui_script.section_results`, a
 #      test run's results by section, each with the severity `docs/testing.md` fixed.
-REPORT_SCHEMA_VERSION: int = 61
+# v62 (2026-12-29, after 0.7.144 shipped v61; TASKS R527): per track `filled_in`,
+#      `.43`'s `Filled in:` line: `frames` the library gave no audio for, how many
+#      came back when read once more alone (`used`, in the file and unchecked), and
+#      how many did not (`not_filled`); null where the line is not printed. The info
+#      issue `frames_filled_in` says it. And `accuraterip.offset_450.confidence` is
+#      null where that line says `not looked up`, which `.43` prints for a track
+#      whose whole read was found: one of its wordings ends `at confidence 0`.
+#      `log_parse.unrecognised_lines` counts a row of a track's own block that
+#      nobody read, too (`parsers/cyanrip_unclaimed.TrackDetail`).
+#      Also v62, unreleased, an addition (TASKS R528): per track `place_in_doubt`, true
+#      where a cyanrip before `.43` may have moved the track by a few milliseconds after
+#      a spot it could not read in an earlier one; `place_settled_by`, what proves its
+#      place all the same (`accuraterip`, `ctdb` or `ctdb_repair`, null for nothing, and
+#      where there is no doubt); `place_ctdb_samples_away`, how far CTDB has such a
+#      track from the disc's other tracks (0 in its place, null not known); and the
+#      warning `track_place_in_doubt` for each one nothing settles.
+REPORT_SCHEMA_VERSION: int = 62
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -2420,7 +2445,7 @@ def _build(
     # Each track's proof needs two facts the parsed log does not hold: which
     # files are verified-read chase reads, and CTDB's per-track answer.
     chased = verified_reread_numbers(secure_rerip)
-    ctdb_rows = ctdb_tracks_by_number(ctdb_result)
+    ctdb_rows = ctdb_tracks_by_number(ctdb_result, rip_log)
     # And how each copy was verified (v45, G3): which chase attempt was kept and
     # what a CTDB repair rewrote are facts only the report's inputs hold.
     chase_attempts = chase_attempts_by_track(
@@ -2459,6 +2484,7 @@ def _build(
             # Empty unless the state is `read`, so None otherwise.
             encode_failures=count_for(encode_counts, getattr(t, "number", None)),
             unreadable=unreadable_block(unreadable, getattr(t, "number", None)),
+            ctdb_row=ctdb_rows.get(getattr(t, "number", 0)),
         )
         for t in (getattr(rip_log, "tracks", ()) or ())
     ]
@@ -2997,6 +3023,15 @@ def _search_pair(value: object) -> list[int] | None:
     return None
 
 
+def _sound_confirmed_by(row: dict) -> str | None:
+    """What confirms the sound of a track's file, for ``filled_in.finding``."""
+    if row.get("accuraterip_verified") is True:
+        return "accuraterip"
+    if (row.get("record") or {}).get("kind") == RECORD_REPAIRED:
+        return "ctdb_repair"
+    return "ctdb" if (row.get("proof") or {}).get("kind") == PROOF_CTDB else None
+
+
 def _track(
     track: object,
     proof: TrackProof | None = None,
@@ -3004,6 +3039,7 @@ def _track(
     *,
     encode_failures: int | None = None,
     unreadable: UnreadableBlock | None = None,
+    ctdb_row: object | None = None,
 ) -> dict:
     """One track's block. ``proof`` is from :func:`track_proof.track_proof`, with
     the chase and CTDB facts only the report holds; without it (a caller that has
@@ -3119,6 +3155,15 @@ def _track(
         # drive), with the frames cut and the sentence every surface prints; null
         # when the log printed no such line (`session_gap.py`).
         "session_gap": session_gap_block(getattr(track, "session_gap", None)),
+        # v62: `.43`'s `Filled in:` line, None when not printed (`filled_in.py`).
+        "filled_in": filled_in.report_block(getattr(track, "filled_in", None)),
+        # v62: whether this cyanrip may have moved the track (`moved_track.py`).
+        "place_in_doubt": track_place.in_doubt(track),
+        # ... what proves its place all the same, and where CTDB has it.
+        "place_settled_by": track_place.settled_by(
+            track, ctdb_row, repaired=record["kind"] == RECORD_REPAIRED
+        ),
+        "place_ctdb_samples_away": track_place.samples_away(ctdb_row),
         # The pre-gap's LENGTH (0 = the ripper measured none; None = it reported
         # nothing usable) and, separately, the absolute position its INDEX 00
         # begins at. Both, because they are different quantities and v10 shipped
@@ -3940,6 +3985,30 @@ def _issues(
                 "disc, and the ripper wrote them as silence: the track's edge "
                 "holds silence that is not disc audio",
             )
+
+    # FRAMES READ ONCE MORE, ALONE (v62, the fork's `.43`, its US-97). Information:
+    # the read errors behind it are counted, and warned of, on their own.
+    for row in tracks or ():
+        said = filled_in.finding(
+            row.get("number"),
+            row.get("filled_in"),
+            confirmed_by=_sound_confirmed_by(row),
+        )
+        if said is not None:
+            add("info", filled_in.FILLED_IN_CODE, said)
+
+    # A TRACK THAT MAY BE OUT OF PLACE (v62, the fork's US-113, TASKS R528). A
+    # warning, because the ripper's own log calls such a track clean, so nothing
+    # else would say it. What settles it is `track_place.settled_by`'s.
+    for row in tracks or ():
+        said = moved_track.finding(
+            row.get("number"),
+            row.get("place_in_doubt"),
+            settled=row.get("place_settled_by") is not None,
+            samples_away=row.get("place_ctdb_samples_away"),
+        )
+        if said is not None:
+            add("warning", moved_track.MOVED_CODE, said)
 
     # A RECORDABLE DISC (v39, the fork's `.26`, round 36 lap 1 S5). The drive's
     # current profile says CD-R or CD-RW: a burned disc, not a pressing, so it

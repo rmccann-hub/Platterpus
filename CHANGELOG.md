@@ -15,6 +15,54 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **What the fork's next build, `.43`, prints is read before it is out** (TASKS R527). Where one
+  unreadable spot used to put a run of good audio into silence, `.43` reads each of those
+  frames once more by itself; the report now says how many came back, how many did not, and
+  whether AccurateRip, CTDB or a CTDB repair settles it (`frames_filled_in`, report schema
+  v62). Its refusals of two tracks with one file name, or one file by a link, are shown with
+  what to do about it.
+  `AccurateRip 450` rows that say *not looked up* give no confidence. And a file whose title
+  holds one of the nine characters that change the order text is shown in, which `.43`'s log
+  writes as codes, is still found, also where its tags could not be written.
+- **A new line about a track is no longer passed over in silence** (TASKS R527). When the
+  ripper prints a line we do not know, the report has counted it and kept it since 0.7.140, but
+  only for lines about the whole disc. Lines inside a track's own block are now counted too, as
+  long as they are the ripper's words and not a tag or a path. No log of the 675 we have is
+  flagged by it.
+- **A line the ripper was cut off in the middle of is no longer read** (TASKS R527). When a rip is
+  killed, its log can stop halfway through a number: `End LSN:     1` of 1199 was read as sector
+  1. Now only whole lines count. And a log that was cut off is still known as cut off when the
+  note about re-read tracks is added after it; that note used to hide it.
+- **A track the ripper may have moved out of place is now said to be in doubt** (TASKS R528). On every
+  cyanrip before the fork's `.43`, one bad spot in the silence between two tracks can move the
+  whole of a later track by a few milliseconds, and the ripper's log calls that track clean.
+  Its own counters give it away, so the track table, the finished line, the EAC-style log and
+  the report now say it may be out of place, unless AccurateRip or CTDB proves it, and that
+  ripping it again by itself settles it. CTDB matches a track's sound also where it lies a
+  little too early or too late, so its match counts only if it has the track in line with the
+  disc's other tracks; where it does not, the app says how far off the track is. A track you
+  stopped yourself counts as a possible bad spot too. In our tests on made-up discs about one
+  such track in five really had moved; no log of a real disc we hold shows it. The fork has
+  since found two rarer forms of the fault that leave no sign in the log at all; `.43` cures
+  them too, and until then only AccurateRip and CTDB can show them.
+- **A track read again no longer keeps a note about its first read** (TASKS R527, R528): how many
+  frames came back empty is now the kept read's own.
+- **A run of blank lines can no longer hold a reader up** (TASKS R111). Five patterns read ffmpeg's,
+  Flatpak's and the desktop's own text a line at a time, and each took four times as long for
+  every doubling of blank lines: 60,000 of them cost 3.5 seconds each. A test now refuses the
+  shape in the app and in its tools.
+- **Three readers' answers are now checked, not only that they answer** (TASKS R330 (1)). Of 381
+  tests on made-up input, 116 checked only that nothing broke; for all but eight of the readers of
+  ripper and drive output in them, another test checks the answer. Each of the eight was given a wrong answer on purpose:
+  five were caught, and the drive's most and present speed, and the order of an undecided
+  pre-gap, have their own test now. The eighth had no user and is gone, with three more
+  functions nothing used.
+- **One refused request no longer fails a check on GitHub.** On 2026-12-29 GitHub refused one
+  check's own copy of the code with an error 403, and `main` turned red with nothing checked. The
+  five steps that fetch by themselves now ask three times before they give up.
+
 ## [0.7.144] — 2026-12-29
 
 ### Added

@@ -3030,6 +3030,12 @@ class RipWorker(QObject):
                 said_quit_notice=bool(notice := self._said_quit_notice()),
                 quit_notice=notice or ripper_exit.QUIT_NOTICE,
                 overwrite_refused=self._said_overwrite_refusal(),
+                shared_name_refused=self._said(
+                    ripper_line_wordings.is_shared_name_refusal
+                ),
+                linked_name_refused=self._said(
+                    ripper_line_wordings.is_linked_name_refusal
+                ),
             )
             if explained:
                 self._failure_hint = (
@@ -3136,6 +3142,11 @@ class RipWorker(QObject):
             ripper_line_wordings.overwrite_refusal(line) is not None
             for line in (*self._stdout_lines, *self._stdout_tail)
         )
+
+    def _said(self, is_line: Callable[[object], bool]) -> bool:
+        """Whether it carries a line that ``is_line`` knows, such as ``.43``'s refusals
+        of two tracks with one file."""
+        return any(is_line(line) for line in (*self._stdout_lines, *self._stdout_tail))
 
     def _screen(self, line: str) -> str:
         """One line off the pipe, screened for display and the record, and tallied.

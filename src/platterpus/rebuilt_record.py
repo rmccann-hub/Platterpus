@@ -75,5 +75,7 @@ def rebuilt_record(
         kept_read_began_state="",
         other_reads=(),
         other_reads_not_kept=0,
+        filled_in=None,
+        place_in_doubt=False,
         rebuilt=source,
     )

@@ -333,7 +333,7 @@ def test_a_stopped_track_is_not_read_again_by_the_securing_pass(
     """The person gave up on the track: the securing pass would read it for hours."""
     worker = RipWorker(_FakeBackend(), _params(tmp_path))
     log = parse_cyanrip_log(
-        "cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)\n" + _NOT_WHOLE
+        f"cyanrip 0.9.4-rc3+platterpus.39 (platterpus-fork-gb01dfff)\n{_NOT_WHOLE}\n"
     )
     plan = SecuringPlan(applies=True, tracks=(2, 3, 5), trigger="accuraterip")
     worker._stopped_on_request.add(5)  # seen on the stream, the `Done;` form

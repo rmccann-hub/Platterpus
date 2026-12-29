@@ -304,20 +304,6 @@ class PostRipRecord:
             if getattr(self, GATE_RESULTS.get(gate, ""), None) is None
         }
 
-    def missing_results(self) -> set[str]:
-        """Gate keys whose check was meant to run and holds no result.
-
-        The record's own answer to the question the report's backstop asks. Kept
-        here so *"did this album get the checks it was promised?"* has one
-        implementation rather than one per reader.
-        """
-        return {
-            gate
-            for gate, attr in GATE_RESULTS.items()
-            if self.gate_inputs.get(_GATE_INPUT_FOR[gate], False)
-            and getattr(self, attr, None) is None
-        }
-
 
 #: The window's post-rip thread names (``MainWindow._post_rip_steps_running``),
 #: as the report names them. Only steps that VERIFY or complete the record are

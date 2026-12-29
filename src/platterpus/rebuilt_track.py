@@ -13,7 +13,6 @@ this module does not, so the parsers' data types can hold it.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 
 #: How many of the disputed seconds a sentence names; the report has them all.
@@ -71,9 +70,3 @@ def rebuilt_of(track: object) -> RebuiltFrom | None:
     """A track record's rebuild, or None. Never raises."""
     found = getattr(track, "rebuilt", None)
     return found if isinstance(found, RebuiltFrom) else None
-
-
-def was_rebuilt(chase: object) -> bool:
-    """Does a chase block (the report's ``verified_read_chase``) say so? Never raises."""
-    block = chase.get("rebuild") if isinstance(chase, Mapping) else None
-    return isinstance(block, Mapping) and block.get("found") is True

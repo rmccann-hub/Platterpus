@@ -16,7 +16,8 @@ strongest differs from track to track, so the log has to say which:
   verified-read chase in place of a read it did not verify (TASKS R7), or a track
   put together from several reads that it verifies (TASKS R448);
 * **CTDB per track**, where AccurateRip has no entry and CTDB's per-track entry
-  agrees and is not outvoted (TASKS R34, R43);
+  agrees and is not outvoted (TASKS R34, R43), and has the track in its place where
+  the ripper may have moved it (:mod:`platterpus.track_place`, R528);
 * **reads agreed**, with no database behind them: the drive read the track the
   same way each time, which cannot show that the audio is right;
 * **none**, with the reason, including a track AccurateRip contradicts.
@@ -39,6 +40,12 @@ from typing import Final
 from platterpus.data_tracks import is_data_track
 from platterpus.parsers.rip_log import accuraterip_is_match
 from platterpus.rebuilt_track import rebuilt_of
+from platterpus.track_place import (
+    ctdb_confirms,
+    ctdb_has_the_sound,
+    place_words,
+    placed_rows,
+)
 from platterpus.verdict import (
     AR_CONTRADICTION_WRONG,
     accuraterip_db_max_confidence,
@@ -110,11 +117,13 @@ def contradiction_sentence(track: object, contradiction: str) -> str:
     )
 
 
-def ctdb_tracks_by_number(ctdb_result: object) -> dict[int, object]:
+def ctdb_tracks_by_number(ctdb_result: object, rip_log: object) -> dict[int, object]:
     """``{track number: CtdbTrackResult}`` from a CTDB result, or ``{}``.
 
     Duck-typed (``ctdb_result.tracks``, each with ``.track``), so the report
     builder can pass what it holds without importing the adapter's types.
+    ``rip_log`` says which tracks the ripper may have moved: their rows then carry
+    whether CTDB has them in their place (``track_place.placed_rows``).
     """
     rows = getattr(ctdb_result, "tracks", None)
     if not isinstance(rows, (list, tuple)):
@@ -124,7 +133,7 @@ def ctdb_tracks_by_number(ctdb_result: object) -> dict[int, object]:
         number = getattr(row, "track", None)
         if isinstance(number, int) and not isinstance(number, bool):
             by_number[number] = row
-    return by_number
+    return placed_rows(by_number, getattr(rip_log, "tracks", ()) or ())
 
 
 def _ctdb_verdict(row: object | None) -> str:
@@ -133,16 +142,13 @@ def _ctdb_verdict(row: object | None) -> str:
     return value if isinstance(value, str) else ""
 
 
-def _ctdb_agrees(row: object | None) -> bool:
-    """CTDB's per-track entry agrees and no stronger entry disagrees (R34)."""
-    return _ctdb_verdict(row) == "match" and getattr(row, "outvoted", None) is False
-
-
-def _ctdb_clause(row: object | None) -> str:
+def _ctdb_clause(row: object | None, track: object) -> str:
     """``; CTDB …`` for a track the proof line does not rest on CTDB for, or ``""``."""
     confidence = getattr(row, "confidence", None)
-    if _ctdb_agrees(row):
+    if ctdb_confirms(row, track):
         return f"; CTDB's per-track entry agrees (confidence {confidence})"
+    if ctdb_has_the_sound(row):  # a track the ripper may have moved (R528)
+        return f"; CTDB has the same sound (confidence {confidence}){place_words(row)}"
     if _ctdb_verdict(row) == "match":
         return f"; CTDB agrees only with a minority entry (confidence {confidence})"
     if _ctdb_verdict(row) == "differs":
@@ -208,7 +214,8 @@ def track_proof(
         if contradiction is not None:
             return TrackProof(
                 PROOF_NONE,
-                contradiction_sentence(track, contradiction) + _ctdb_clause(ctdb_track),
+                contradiction_sentence(track, contradiction)
+                + _ctdb_clause(ctdb_track, track),
             )
         matches = accuraterip_matches(track)
         rebuilt = rebuilt_of(track)
@@ -227,7 +234,7 @@ def track_proof(
         if matches:
             return TrackProof(PROOF_ACCURATERIP, f"AccurateRip {matches}")
         no_entry = _no_entry_phrase(track)
-        if _ctdb_agrees(ctdb_track):
+        if ctdb_confirms(ctdb_track, track):
             confidence = getattr(ctdb_track, "confidence", None)
             return TrackProof(
                 PROOF_CTDB,
@@ -238,7 +245,8 @@ def track_proof(
             return TrackProof(
                 PROOF_READS_AGREE,
                 f"{agreed}, and {no_entry}, so this shows the drive read it the same "
-                "way each time, not that the audio is right" + _ctdb_clause(ctdb_track),
+                "way each time, not that the audio is right"
+                + _ctdb_clause(ctdb_track, track),
             )
         reads = (
             "its re-reads did not converge"
@@ -246,7 +254,8 @@ def track_proof(
             else "no second read confirms it"
         )
         return TrackProof(
-            PROOF_NONE, f"none — {no_entry}, and {reads}" + _ctdb_clause(ctdb_track)
+            PROOF_NONE,
+            f"none — {no_entry}, and {reads}" + _ctdb_clause(ctdb_track, track),
         )
     except (AttributeError, TypeError, ValueError):
         return TrackProof(PROOF_NONE, "none — the proof could not be determined")

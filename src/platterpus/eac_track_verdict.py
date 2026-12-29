@@ -37,6 +37,14 @@ UNVERIFIED_SKIPS_VERDICT: str = (
     "did not confirm the audio"
 )
 
+#: The per-track verdict for a track this cyanrip may have moved after a spot it could
+#: not read in an earlier one (`moved_track.py`, TASKS R528), where no database proves
+#: it. The ripper's own word for such a track is that no error was reported.
+MOVED_VERDICT: str = (
+    "Copy NOT confirmed — the track may be a few milliseconds out of place after an "
+    "unreadable spot in an earlier one; rip it again by itself"
+)
+
 #: The per-track verdict for a track AccurateRip contradicts
 #: (`verdict.track_accuraterip_contradiction`): EAC's own line for a copy it does
 #: not call OK, with no "OK" in it (plan of record, 2026-10-26, row 8). The
@@ -122,6 +130,7 @@ def status_line(
     accuraterip_verified: bool = False,
     unreadable: bool = False,
     rebuilt: bool = False,
+    place_in_doubt: bool = False,
 ) -> str:
     """Render the track status the way EAC does — but never `Copy OK` for a track
     whose re-reads disagreed.
@@ -210,6 +219,12 @@ def status_line(
     fact the other verdicts would say (the skip count from paranoia's counters,
     the reads that did not converge, the limit), and the verdict applies only
     to a track nothing verifies and no repair rewrote.
+
+    ``place_in_doubt`` (TASKS R528) is ``TrackResult.place_in_doubt`` for a track whose
+    place nothing settles (``track_place.settled_by``): :data:`MOVED_VERDICT`. After the verdicts above it, whose causes
+    are said nowhere else, and before ``contradicted``, whose cause is the ``Proof:``
+    row's: a track moved by the ripper is one AccurateRip contradicts, and this line
+    is then the likely reason and the cure.
     """
     if unreadable:
         return UNREADABLE_VERDICT
@@ -238,6 +253,8 @@ def status_line(
             "Copy NOT confirmed — re-reads did not converge, so this track is not "
             "verified reproducible (see Read stability above)"
         )
+    if place_in_doubt:
+        return MOVED_VERDICT
     if contradicted:
         return CONTRADICTED_VERDICT
     if reads_disagree is True:

@@ -433,9 +433,11 @@ def with_addendum(text: str, log_path: str | Path, extra: str | None = None) -> 
         extra = addendum_text(log_path)
     if not extra.strip():
         return text
-    if text and not text.endswith("\n"):
-        text += "\n"
-    return text + "\n" + extra
+    # A log that stops in the middle of a line was cut off, and its reader knows that by
+    # the missing newline at the end. So the half line stays last: with a newline put
+    # after it, a cut log read as a whole one (found 2026-12-29).
+    whole, newline, cut = text.rpartition("\n")
+    return f"{whole}{newline}\n{extra.rstrip()}\n{cut}"
 
 
 def _render_ar(block: dict[str, object]) -> str:

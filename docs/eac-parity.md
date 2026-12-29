@@ -538,6 +538,26 @@ surfaces cannot disagree about which tracks it names. A skipped track with an ex
 AccurateRip match keeps `Copy OK`: the match proves the audio however it was read.
 A one-frame match does not.
 
+##### The moved-track verdict (2026-12-29)
+
+On every cyanrip before the fork's `.43`, a sector no read gives, in the silence between
+two tracks, can move the whole of a later track by a few milliseconds while the ripper
+says of it `read with no error reported` (the fork's US-113,
+`cyanrip@2b8fdf2f:docs/KNOWN-ISSUES.md`). Where the counts of the two tracks show it may
+have happened (`moved_track.in_doubt`, TASKS R528) and nothing proves the track's place,
+its verdict line reads
+
+> `Copy NOT confirmed — the track may be a few milliseconds out of place after an unreadable spot in an earlier one; rip it again by itself`
+
+where it read `Copy OK`, and the closing status report has a row
+
+> `Track placement     : track(s) 5 may be a few milliseconds out of place after a spot the drive could not read in an earlier track, and no database confirms the place — not confirmed`
+
+AccurateRip's match proves the place, and so does a CTDB repair. CTDB's own per-track match
+counts at any offset within 2,939 samples, so it proves the place only where the same entry
+has the disc's other tracks at the same offset (`track_place.settled_by`). The words are
+ours, new in 0.7.145, and go to the fork with round 49.
+
 **When a track was skipped on and also hit the repeat limit, the skip takes the
 verdict line.** The re-read shortfall stays on the `Copy CRC` line in its own words,
 and the `Read stability` line names the track, so both facts stay in the block. The
@@ -2240,11 +2260,11 @@ A gap one record names and another does not, or a closed row still called open, 
 
 **None pending.** Found by `scripts/emit_roadmap.py` (TASKS R367) in Part F3 (34 regards), Part H.7 (19 items), `TASKS.md`'s R table and its roadmap, and the fork's file as last read (10 rows). An item stays here until a record settles it, and `tests/test_roadmap_emitted.py` fails while one is not triaged. Change the records, never this block.
 
-**The fork's file:** read from the fork at `2b8fdf2f` (`origin/platterpus-fork`, committed 2026-12-29) on 2026-12-29: 10 rows, naming our R44, R448, R456, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
+**The fork's file:** read from the fork at `0f99de9d` (`origin/platterpus-fork`, committed 2026-12-29) on 2026-12-29: 10 rows, naming our R44, R448, R456, R49. A run without `--peer` keeps this read and re-checks it against `TASKS.md`; it never reads the fork by itself.
 
 ```json
 {"schema": 1, "fork_read": {
-  "ref": "origin/platterpus-fork", "commit": "2b8fdf2f8ccc5bddccc1bfd3ba73c14c643b6c66",
+  "ref": "origin/platterpus-fork", "commit": "0f99de9d7a41758c2e365392f36f0eb60cfdd27a",
   "committed": "2026-12-29", "read_on": "2026-12-29",
   "rows": [
     {"label": "5", "regard": "A damaged disc", "rows": ["R49"], "says_closed": true},

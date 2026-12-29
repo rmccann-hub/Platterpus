@@ -1,0 +1,408 @@
+cyanrip 0.9.4-rc3+platterpus.42 (platterpus-fork-g132256a)
+Invoked as:     cyanrip -d /tmp/moved/d1.cue -N -A -U -s 0 -l 1,2,3,4,5 --stop-track-file /tmp/moved/stop -o pcm -D /tmp/moved/rip -F {track} -L log
+Handshake:      round 48 lap 9 OPEN, verdict GO -- NOT a released build
+                (not declared at build time; whether this commit was published is not checked by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     libcdio CDRWIN (revision 2.1.)
+System device:  /tmp/moved/d1.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    not declared (GET PERFORMANCE not answered)
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: unknown (capabilities page not readable)
+Recordable:     unknown (profile not readable)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: max
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        pcm
+Disc tracks:    6
+Tracks to rip:  1, 2, 3, 4, 5
+DiscID:         a0353clUULmhq9e.XgXspuI0inM-
+CDDB ID:        1D001506
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (A035)
+AccurateRip ID: 000016bc-00007937-1d001506
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:21.65
+
+--- output before this log was opened ---
+Checking /tmp/moved/d1.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+    pregap of track 3 unknown (sub-channel unreadable)
+    pregap of track 4 unknown (sub-channel unreadable)
+    pregap of track 5 unknown (sub-channel unreadable)
+    pregap of track 6 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 249 undecided
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 251 to 569 undecided
+    track 4: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 571 to 849 undecided
+    track 5: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 851 to 1119 undecided
+    track 6: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1121 to 1389 undecided
+
+Tracks:
+Unable to read track 1 subchannel info!
+
+cdio error: 007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+
+Track 1 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:          -9.3 LUFS
+    Threshold: -19.7 LUFS
+
+  Loudness range:
+    LRA:        20.3 LU
+    Threshold: -30.8 LUFS
+    LRA low:   -30.8 LUFS
+    LRA high:  -10.5 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.0 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     none (libcdio returned none, also after the drive refused to read the track's Q frames)
+
+  Properties:
+    Duration:    00:03.25
+    Samples:     147000
+    Frames:      250
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.0 dBFS
+    Integrated loudness (R128): -9.3 LUFS
+    Loudness range (R128):      20.3 LU (-30.8 to -10.5 LUFS)
+    Extraction speed:  31.1x
+    Elapsed:            0.11 s
+    Kept read began:    2026-12-29T17:12:08Z
+    Pregap LSN:  0 (duration: 00:02.00)
+    Pregap length: 150 frames
+    Pregap source: lead-in
+    Start LSN:   0
+    End LSN:     249
+
+  EAC CRC32:     6CE512A0
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  F35814ED
+    AccurateRip v2:  89ADAD9E
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         1
+    TRACKTOTAL:                    6
+    MUSICBRAINZ_DISCID:            a0353clUULmhq9e.XgXspuI0inM-
+    CDDB:                          1D001506
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (A035)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T17:12:08+00:00
+    REPLAYGAIN_TRACK_GAIN:         -8.72 dB
+    R128_TRACK_GAIN:               -953
+    REPLAYGAIN_TRACK_RANGE:        20.34 dB
+    REPLAYGAIN_TRACK_PEAK:         1.001921
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          98
+    VERIFY:        3
+    READERR:       2
+    CACHEERR:      1
+
+  File(s):
+    /tmp/moved/rip/1.pcm
+
+Unable to read track 2 subchannel info!
+Track 2 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -7.7 LUFS
+    Threshold: -19.7 LUFS
+
+  Loudness range:
+    LRA:         5.1 LU
+    Threshold: -30.8 LUFS
+    LRA low:   -14.5 LUFS
+    LRA high:   -9.3 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     none (libcdio returned none, also after the drive refused to read the track's Q frames)
+
+  Properties:
+    Duration:    00:04.20
+    Samples:     188160
+    Frames:      320
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -7.7 LUFS
+    Loudness range (R128):      5.1 LU (-14.5 to -9.3 LUFS)
+    Extraction speed:  29.0x
+    Elapsed:            0.15 s
+    Kept read began:    2026-12-29T17:12:09Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 249 undecided
+    Start LSN:   250
+    End LSN:     569
+
+  EAC CRC32:     4805B15F
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  F761973A
+    AccurateRip v2:  2285A751
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         2
+    TRACKTOTAL:                    6
+    MUSICBRAINZ_DISCID:            a0353clUULmhq9e.XgXspuI0inM-
+    CDDB:                          1D001506
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (A035)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T17:12:09+00:00
+    REPLAYGAIN_TRACK_GAIN:         -10.27 dB
+    R128_TRACK_GAIN:               -1348
+    REPLAYGAIN_TRACK_RANGE:        5.15 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          49
+    VERIFY:        4
+    READERR:       1
+
+  File(s):
+    /tmp/moved/rip/2.pcm
+
+Unable to read track 3 subchannel info!
+Track 3 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -7.0 LUFS
+    Threshold: -17.4 LUFS
+
+  Loudness range:
+    LRA:         1.2 LU
+    Threshold: -27.8 LUFS
+    LRA low:    -8.4 LUFS
+    LRA high:   -7.2 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     none (libcdio returned none, also after the drive refused to read the track's Q frames)
+
+  Properties:
+    Duration:    00:03.55
+    Samples:     164640
+    Frames:      280
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -7.0 LUFS
+    Loudness range (R128):      1.2 LU (-8.4 to -7.2 LUFS)
+    Extraction speed:  34.4x
+    Elapsed:            0.11 s
+    Kept read began:    2026-12-29T17:12:09Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 251 to 569 undecided
+    Start LSN:   570
+    End LSN:     849
+
+  EAC CRC32:     C8F733B5
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  902D5ECF
+    AccurateRip v2:  89933F35
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         3
+    TRACKTOTAL:                    6
+    MUSICBRAINZ_DISCID:            a0353clUULmhq9e.XgXspuI0inM-
+    CDDB:                          1D001506
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (A035)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T17:12:09+00:00
+    REPLAYGAIN_TRACK_GAIN:         -11.03 dB
+    R128_TRACK_GAIN:               -1544
+    REPLAYGAIN_TRACK_RANGE:        1.22 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          44
+    VERIFY:        3
+    FIXUP_ATOM:    1
+    OVERLAP:       1
+    READERR:       1
+    CACHEERR:      1
+
+  File(s):
+    /tmp/moved/rip/3.pcm
+
+Unable to read track 4 subchannel info!
+
+cdio error: 007: Unknown, unrecoverable error reading data
+
+
+cdio error: 007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+
+
+cdio error: 007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+
+Track 4 not read whole: stopped on request before a whole read finished
+Unable to read track 5 subchannel info!
+Track 5 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -7.8 LUFS
+    Threshold: -20.1 LUFS
+
+  Loudness range:
+    LRA:         2.9 LU
+    Threshold: -31.4 LUFS
+    LRA low:   -13.3 LUFS
+    LRA high:  -10.5 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     none (libcdio returned none, also after the drive refused to read the track's Q frames)
+
+  Properties:
+    Duration:    00:03.45
+    Samples:     158760
+    Frames:      270
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -7.8 LUFS
+    Loudness range (R128):      2.9 LU (-13.3 to -10.5 LUFS)
+    Extraction speed:  25.2x
+    Elapsed:            0.14 s
+    Kept read began:    2026-12-29T17:12:11Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 851 to 1119 undecided
+    Start LSN:   1120
+    End LSN:     1389
+
+  EAC CRC32:     85204F6E
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  507121C9
+    AccurateRip v2:  0CB7C879
+    AccurateRip 450: 00000000
+
+  Metadata:
+    TRACK:                         5
+    TRACKTOTAL:                    6
+    MUSICBRAINZ_DISCID:            a0353clUULmhq9e.XgXspuI0inM-
+    CDDB:                          1D001506
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (A035)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T17:12:11+00:00
+    REPLAYGAIN_TRACK_GAIN:         -10.18 dB
+    R128_TRACK_GAIN:               -1326
+    REPLAYGAIN_TRACK_RANGE:        2.89 dB
+    REPLAYGAIN_TRACK_PEAK:         1.031251
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    VERIFY:        25
+    DRIFT:         2
+    OVERLAP:       2
+
+  File(s):
+    /tmp/moved/rip/5.pcm
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:          -7.8 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         4.3 LU
+    Threshold: -29.4 LUFS
+    LRA low:   -11.8 LUFS
+    LRA high:   -7.6 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+Album integrated loudness (R128): -7.8 LUFS
+Album loudness range (R128):      4.3 LU (-11.8 to -7.6 LUFS)
+Album sample peak level:          0.0 dBFS
+Album true peak level:            0.3 dBFS
+Paranoia status counts:
+  READ:          971
+  VERIFY:        507
+  FIXUP_ATOM:    3
+  SKIP:          3
+  DRIFT:         3
+  OVERLAP:       61
+  READERR:       38
+  CACHEERR:      36
+
+Ripping errors: 7 (4 frame reads with errors, 3 paranoia skips)
+Encoder errors: none; 4 tracks encoded
+Partial files:  1 track (4), read not completed; encoder failures: none
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (4 of 6 tracks)
+Output folder:  /tmp/moved/rip
+Ripping finished at 2026-12-29T17:12:11+00:00
+Log FUN512: VoOT9ECmMAGHLHt0viasYvEnM1NKPd2zbdMfhp2.8k7o_Qsvt7EaGvZ5umG4npOveZrj7nAiexh72WzPIh.3Mw

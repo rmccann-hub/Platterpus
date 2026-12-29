@@ -282,6 +282,7 @@ _FORK_ONLY_RULES: frozenset[str] = frozenset(
         "pregap_searches_track",
         "track_beyond_disc",
         "track_disc_isrc",
+        "track_filled_in",
         "track_paranoia_counts_section",
         "track_pregap_sample_peak",
         "track_session_gap",

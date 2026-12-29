@@ -65,6 +65,8 @@ from platterpus.ctdb.repair_wording import (
     repair_text,
 )
 from platterpus.reconciled_verdict import repaired_tracks
+from platterpus.track_place import unsettled_tracks
+from platterpus.track_proof import ctdb_tracks_by_number
 from platterpus.ui.failure_text import LOG_POINTER
 from platterpus.ui.main_window_closing import ClosingMixin
 from platterpus.ui.main_window_helpers import fidelity_summary
@@ -351,8 +353,9 @@ class CtdbRepairMixin(ClosingMixin):
         self._rip_progress.append_log_line(text)
         self._refresh_finished_line(result)
 
-    def _refresh_finished_line(self, result: CtdbVerifyResult) -> None:
-        """Rebuild the finished status line once a CTDB repair is confirmed.
+    def _refresh_finished_line(self, result: object) -> None:
+        """Rebuild the finished status line once CTDB changes what it should say:
+        a repair is confirmed, or CTDB has a doubted track in its place (R528).
 
         The line was written at the rip's end, before the repair, so it listed a
         repaired track as WRONG and needing attention while the reconciled line
@@ -365,10 +368,19 @@ class CtdbRepairMixin(ClosingMixin):
             number for number, agrees in repaired_tracks(result).items() if agrees
         ]
         kept = self._finished_line
-        if not confirmed or kept is None:
+        if kept is None:
+            return
+        placed = set(unsettled_tracks(kept.rip_log)) - set(
+            unsettled_tracks(
+                kept.rip_log,
+                ctdb_tracks_by_number(result, kept.rip_log),
+                repaired_tracks(result),
+            )
+        )
+        if not confirmed and not placed:
             return
         if self._rip_progress.current_status() != kept.shown:
-            log.info("finished line not rebuilt after the repair: a later status shows")
+            log.info("finished line not rebuilt after CTDB: a later status shows")
             return
         status = fidelity_summary(
             kept.rip_log,
@@ -378,6 +390,7 @@ class CtdbRepairMixin(ClosingMixin):
             verdict_level=self._rip_progress.verdict_level(),
             repaired=confirmed,
             unreadable=kept.unreadable,
+            in_place=placed,
         )
         text = status + kept.suffix
         self._finished_line = dataclasses.replace(kept, shown=text)

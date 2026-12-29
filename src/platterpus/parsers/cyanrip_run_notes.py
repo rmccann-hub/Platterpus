@@ -249,14 +249,6 @@ def speed_at_exit_findings(value: object) -> list[tuple[str, str]]:
     ]
 
 
-def read_output_folder(line: object) -> str | None:
-    """The path an ``Output folder:`` line names, or ``None``. Never raises."""
-    if not isinstance(line, str) or len(line) > 8192:
-        return None
-    match = OUTPUT_FOLDER_LINE.match(line.rstrip("\r\n"))
-    return match.group("path").rstrip() if match is not None else None
-
-
 def read_naming_warning(line: object) -> str | None:
     """The tag a naming-scheme warning names, or ``None``. Never raises."""
     return naming_scheme_tag(line)

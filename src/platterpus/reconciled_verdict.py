@@ -42,6 +42,8 @@ from typing import Final
 from platterpus.ctdb.repair_wording import after_repair_agrees
 from platterpus.ctdb_disagreement import ctdb_disagreements, ctdb_note_sentence
 from platterpus.finish_wording import tracks_phrase
+from platterpus.track_place import ctdb_confirms
+from platterpus.track_proof import ctdb_tracks_by_number
 from platterpus.verdict import (
     AR_CONTRADICTION_WRONG,
     accuraterip_contradictions,
@@ -100,16 +102,18 @@ def _verdict_value(result: object) -> str | None:
     return value if isinstance(value, str) else None
 
 
-def _ctdb_track_matches(ctdb_tracks: Sequence[object]) -> set[int]:
-    """Tracks CTDB's per-track answer matches, and not only with a minority."""
-    found: set[int] = set()
-    for row in ctdb_tracks:
-        number = getattr(row, "track", None)
-        value = _verdict_value(row)
-        outvoted = bool(getattr(row, "outvoted", False))
-        if isinstance(number, int) and value == _MATCH and not outvoted:
-            found.add(number)
-    return found
+def _ctdb_track_matches(ctdb_result: object, rip_log: object) -> set[int]:
+    """Tracks CTDB's per-track answer matches: not only with a minority, nor out of
+    the place it has them in (``track_place.ctdb_confirms``)."""
+    by_number = {
+        getattr(track, "number", None): track
+        for track in getattr(rip_log, "tracks", ()) or ()
+    }
+    return {
+        number
+        for number, row in ctdb_tracks_by_number(ctdb_result, rip_log).items()
+        if ctdb_confirms(row, by_number.get(number))
+    }
 
 
 def repaired_tracks(repair_result: object) -> dict[int, bool | None]:
@@ -203,7 +207,7 @@ def _reconcile(
     whole_disc_match = verdict == _MATCH and trustworthy
     confidence = int(getattr(ctdb_result, "confidence", 0) or 0)
     ctdb_tracks = tuple(getattr(ctdb_result, "tracks", ()) or ())
-    ctdb_matches = _ctdb_track_matches(ctdb_tracks)
+    ctdb_matches = _ctdb_track_matches(ctdb_result, rip_log)
 
     # --- Tracks the repair replaced: the file is no longer the read ----------
     proved = [n for n, agrees in sorted(repaired.items()) if agrees is True]

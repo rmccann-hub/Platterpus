@@ -35,7 +35,9 @@ def _runtime_entries() -> list[Entry]:
             version
             for flow in workflows()
             for version in re.findall(
-                r'^\s*python-version:\s*"([^"]+)"\s*$', _text(flow.rel), re.MULTILINE
+                r'^[^\S\n]*python-version:\s*"([^"]+)"\s*$',
+                _text(flow.rel),
+                re.MULTILINE,
             )
         }
     )

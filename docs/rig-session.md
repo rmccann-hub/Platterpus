@@ -19,21 +19,25 @@ their audit trail intact.
 
 ## What the next session is for
 
-**Now: the short test of Platterpus 0.7.144 with the fork's `.42`** (`cyanrip@132256ae`),
-about 20 minutes (TASKS R523). Any audio CD of 4 tracks or more will do, and a person is
-needed for the first five minutes, to press the drive's eject button once.
+**Nothing is asked for now.** Platterpus 0.7.144 and the fork's `.42` are not tested on a
+drive (the owner, 2026-12-29): their known faults are fixed in the next build of each. The
+next session is of that pair, the fork's `.43` with Platterpus 0.7.145, once both are out.
 
-1. Update Platterpus to 0.7.144, then **Settings → Change cyanrip build…**, where `.42` is
-   already selected, and **Install**. It is marked not approved yet; that is expected.
+**First the short test**, about 20 minutes (TASKS R523). Any audio CD of 4 tracks or more
+will do, and a person is needed for the first five minutes, to press the drive's eject
+button once.
+
+1. Update Platterpus to 0.7.145, then **Settings → Change cyanrip build…**, where `.43`
+   will be already selected, and **Install**. It is marked not approved yet; that is
+   expected.
 2. Open **Tools → Run tests…**, choose *New release, short test*, and do what the window
    says.
 3. Send the file it makes.
 
-**The whole Full acceptance run comes once, in round 49, and it comes last** (the owner,
-2026-12-28): when everything either side can build is in and released. Its pair is the
-fork's build after `.42` and the release of ours that reads it; this sheet will name both,
-and they are fetched the same way. Round 49 opens with the fork's lap 1. 0.8.1 needs that
-run and one more like it ([`docs/testing.md`](testing.md) §5B).
+**Then the whole Full acceptance run, once, of the same pair**, if the short test finds no
+fault (the owner, 2026-12-28 and 2026-12-29). Round 49, which opens with the fork's lap 1,
+closes on it. 0.8.1 needs that run and one more like it ([`docs/testing.md`](testing.md)
+§5B).
 
 **Three things that run needs from a person:**
 

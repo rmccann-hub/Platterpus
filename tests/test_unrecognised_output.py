@@ -33,6 +33,7 @@ from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.parsers.rip_log import RipLog
 
 _FIXTURES: Final[Path] = Path(__file__).resolve().parent / "fixtures"
+_REFERENCE: Final[Path] = _FIXTURES.parents[1] / "output_reference"
 _GOLDEN: Final[Path] = _FIXTURES / "cyanrip_fork_golden_reference_r44_dot37.log"
 
 #: Two lines shaped like a drive fact cyanrip might print for a drive we have
@@ -74,6 +75,59 @@ def test_two_new_drive_lines_are_counted_and_kept_and_change_nothing_else() -> N
         "unrecognised_lines",
         "unrecognised_lines_total",
     ]
+
+
+#: A track's block, at a place in it: the row above, and what follows. Neither row is
+#: cyanrip's; the first is where `.43`'s ``Filled in:`` goes.
+@pytest.mark.parametrize(
+    ("after", "row"),
+    [
+        ("    Frames:", "    Laser retries: 4 of 225 frames"),
+        ("  EAC CRC32:", "  Sector health: 99 of 100 good"),
+        ("  EAC CRC32:", "  Sector health:"),
+    ],
+)
+def test_a_new_row_of_a_tracks_own_block_is_counted_too(after: str, row: str) -> None:
+    """TASKS R527: until then an indented row nobody read was passed over in silence."""
+    lines = _GOLDEN.read_text(encoding="utf-8").splitlines(keepends=True)
+    first = next(i for i, line in enumerate(lines) if line.startswith("Track 1 "))
+    at = next(i for i in range(first, len(lines)) if lines[i].startswith(after)) + 1
+    changed = parse_cyanrip_log("".join([*lines[:at], f"{row}\n", *lines[at:]]))
+    assert changed.unrecognised_lines == (row,)
+    assert changed.unrecognised_lines_total == 1
+
+
+@pytest.mark.parametrize(
+    ("after", "row"),
+    [
+        ("  Metadata:", "    LASER RETRIES:                 a tag anyone can write"),
+        ("  File(s):", "    /music/Laser retries: 4.flac"),
+        ("    Frames:", "\t\ta library's own message: with a colon"),
+    ],
+)
+def test_what_is_not_the_rippers_own_row_is_not_counted(after: str, row: str) -> None:
+    lines = _GOLDEN.read_text(encoding="utf-8").splitlines(keepends=True)
+    first = next(i for i, line in enumerate(lines) if line.startswith("Track 1 "))
+    at = next(i for i in range(first, len(lines)) if lines[i].startswith(after)) + 1
+    changed = parse_cyanrip_log("".join([*lines[:at], f"{row}\n", *lines[at:]]))
+    assert changed.unrecognised_lines_total == 0, changed.unrecognised_lines
+
+
+def test_no_real_log_has_a_track_row_we_do_not_know() -> None:
+    """The list of what is skimmed is whole: else every rip would be flagged.
+
+    On 2026-12-29 it was also held to 675 logs, those kept as evidence among them.
+    """
+    read, unknown = 0, []
+    for path in sorted((*_FIXTURES.rglob("*.log"), *_REFERENCE.rglob("*.log"))):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not text.startswith("cyanrip"):
+            continue
+        read += 1
+        lines = parse_cyanrip_log(text).unrecognised_lines
+        unknown += [f"{path.name}: {ln}" for ln in lines if ln[:1].isspace()]
+    assert read >= 60, f"floor: {read} logs"
+    assert unknown == []
 
 
 def test_platterpus_own_addendum_is_not_counted_as_the_rippers() -> None:

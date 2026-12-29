@@ -499,6 +499,14 @@ def _merge_shipped_track(
             other_reads_not_kept=shipped.other_reads_not_kept,
             # And whether it is one read at all (TASKS R448).
             rebuilt=shipped.rebuilt,
+            # Frames of THIS read that came back empty (R527), and whether its run
+            # may have moved it (R528): both are of a read, and the first read,
+            # which they would otherwise still describe, is no longer in the file.
+            filled_in=shipped.filled_in,
+            place_in_doubt=shipped.place_in_doubt,
+            # And what the drive refused of it past the disc's edge (`-O`).
+            beyond_disc_frames_refused=shipped.beyond_disc_frames_refused,
+            beyond_disc_frames=shipped.beyond_disc_frames,
         )
     if single_read and shipped is not None:
         return replace(
@@ -4139,6 +4147,7 @@ class RipMixin(OneStartMixin):
         if generation == self._rip_generation:  # the pane may show a newer rip (R477)
             self._work_end("ctdb")
             self._rip_progress.set_ctdb_result(result)  # type: ignore[arg-type]
+            self._refresh_finished_line(result)  # CTDB may settle a track's place
         verdict = getattr(getattr(result, "verdict", None), "value", "?")
         log.info("CTDB verify verdict: %s", verdict)
         # The EAC-layout log first, so the report write below embeds the copy

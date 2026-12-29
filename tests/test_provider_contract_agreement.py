@@ -527,6 +527,11 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "alone, so the word this test puts in place of `%s` is rightly refused; "
         "`tests/test_round48_dot41_lines.py` reads the line with each of them"
     ),
+    "track_filled_in": (
+        "`.43`'s, read from its branch (cyanrip@af55cdef:src/cyanrip_log.c:996) before "
+        "it is out; the contract filed here is `.42`'s. Delete this row when `.43`'s own "
+        "is filed (TASKS R527)"
+    ),
     # `.42`'s five rules (`speed_at_exit`, `final_tags`, `final_tags_not_written`,
     # `final_tags_left`, `not_written_whole_at_once`; TASKS R475, R515, R525) sat here
     # from 2026-12-28 until its own contract was filed on 2026-12-29

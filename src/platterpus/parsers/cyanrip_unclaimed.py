@@ -1,4 +1,4 @@
-"""Column-0 lines of a cyanrip log that no rule read: counted, sampled, kept.
+"""Lines of a cyanrip log that no rule read: counted, sampled, kept.
 
 **Why this exists (TASKS R405, ``PLANNING.md`` KDD-53, the audit of 2026-12-21).**
 We cannot test the drives we do not have, so a stranger's rip has to tell us when
@@ -13,13 +13,16 @@ and an info diagnostic (``unrecognised_output.py``).
 
 **What counts.** A column-0 line that no line rule, section header or written-down
 ignore (``cyanrip_log._IGNORED_DISC_LINES``) claimed. The parser decides that; this
-module only keeps the tally. **Indented lines are not counted**: an indented line
-is a track's detail, and most of it is skimmed on purpose. Measured on 2026-12-21
-over the 163 cyanrip logs in the repository: 24,332 indented lines no rule read, in
-185 distinct shapes, nearly all the tag echo (whose keys are whatever tags
-MusicBrainz or the person supplied, so no list can be complete) and the loudness
-filter's detail. Counting them would flag every rip, which is a detector that
-says nothing.
+module only keeps the tally.
+
+**And a row of a track's own block that is not on the list of what we skim**
+(:class:`TrackDetail`, 2026-12-29, TASKS R527). Until then no indented line counted:
+of 24,332 that no rule read, nearly all were the tag echo and the loudness filter's
+detail, and counting those would have flagged every rip. But `.43`'s first new row
+about the audio itself, ``Filled in:``, is indented, and an app older than it would
+have passed it over in silence. The tag echo is a section with a heading, and so is
+every other part whose rows are someone else's text; what is left of 895 real logs is
+some twenty labels, written down below.
 
 **Platterpus's own text is not cyanrip's.** A rip that the auto-fix re-read is
 parsed with its addendum appended (``rip_addendum.with_addendum``): a rule of
@@ -76,9 +79,87 @@ def _kept(line: str) -> str:
     ).text
 
 
+#: A row of cyanrip's in a track's block: two spaces, or four inside a section. A tab
+#: or any other depth is a library's message, never one of these.
+_TRACK_ROW: Final[re.Pattern[str]] = re.compile(
+    r"^(?P<indent> {2}| {4})(?P<label>[^\s:][^:]{0,60})(?P<colon>:?)(?P<rest>[^\n]*)$"
+)
+
+#: The sections whose rows are not cyanrip's words but a tag, a path, a picture's
+#: description or the disc's own text. Nothing in them can be told from a new row.
+_OTHERS_TEXT: Final[frozenset[str]] = frozenset(
+    {"Metadata", "File(s)", "Embedded cover art", "CD-TEXT"}
+)
+
+#: What a track's block holds that we skim on purpose: headings, and figures the log
+#: also gives in a form we do read.
+_SKIMMED: Final[frozenset[str]] = frozenset(
+    {
+        "Properties",
+        "Duration",
+        "Samples",
+        "Frames",
+        "HDCD detected",
+        # A data track's size, which its sector count gives.
+        "Data bytes",
+        # The loudness filter's detail (FFmpeg's `ebur128`), and cyanrip's own R128 rows.
+        "Integrated loudness",
+        "Loudness range",
+        "I",
+        "Threshold",
+        "LRA",
+        "LRA low",
+        "LRA high",
+        "Peak",
+        "True peak level",
+        "Integrated loudness (R128)",
+        "Loudness range (R128)",
+    }
+)
+
+
+#: `.35`'s ``Pregap LSN:`` where the search ended on two answers. Left unread on
+#: purpose: ``Pregap length:`` below it gives both, and is read.
+_PREGAP_UNDECIDED: Final[re.Pattern[str]] = re.compile(
+    r"^ {4}Pregap LSN: {1,4}\d{1,9} or \d{1,9} \(undecided\)\s{0,8}$"
+)
+
+
+@dataclass
+class TrackDetail:
+    """Which section of a track's block the parse is in, to know a new row by.
+
+    ``see`` is given every line before any rule reads it, because a row that a rule
+    reads can be the one that opens or ends a section.
+    """
+
+    #: The last two-space label seen, or "" outside a track's block.
+    section: str = ""
+
+    def see(self, line: str) -> None:
+        """Follow the block's headings. Never raises."""
+        if not line.strip():
+            return
+        if not line[0].isspace():
+            self.section = ""
+            return
+        row = _TRACK_ROW.match(line)
+        if row is not None and len(row["indent"]) == 2:
+            self.section = row["label"].rstrip()
+
+    def is_new_row(self, line: str) -> bool:
+        """Is ``line``, which no rule read, a row of the track's we do not know?"""
+        row = _TRACK_ROW.match(line)
+        if row is None or row["label"].rstrip() in _SKIMMED:
+            return False
+        if _PREGAP_UNDECIDED.match(line):
+            return False
+        return len(row["indent"]) == 2 or self.section not in _OTHERS_TEXT
+
+
 @dataclass
 class UnclaimedLines:
-    """One parse's tally of unclaimed column-0 lines. Owned by the parse loop."""
+    """One parse's tally of unclaimed lines. Owned by the parse loop."""
 
     #: Every unclaimed line counted, kept or not.
     total: int = 0
@@ -90,7 +171,7 @@ class UnclaimedLines:
     held_rule: str | None = None
 
     def note(self, line: str) -> None:
-        """Count one column-0 line the parser did not claim."""
+        """Count one line the parser did not claim."""
         if self.ours:
             return
         if line.strip() == ADDENDUM_MARKER:

@@ -9,9 +9,15 @@ two at a known indentation.
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
+import textwrap
 from pathlib import Path
 from typing import Final
+
+import pytest
 
 CI_YML: Final[Path] = (
     Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
@@ -196,3 +202,88 @@ def test_the_release_requires_every_test_leg_and_the_conformance_job() -> None:
         f"release.yml requires legs ci.yml no longer runs: {sorted(stale)}"
     )
     assert "ui-conformance" in required, required
+
+
+def _fetch_steps() -> list[str]:
+    """The `run:` text of every step of ci.yml that fetches from GitHub by itself."""
+    lines = _ci_lines()
+    scripts = []
+    for i, line in enumerate(lines):
+        if line.strip().startswith("- name:"):
+            block = _step_block(lines, i)
+            if any(re.search(r"\bgit fetch\b", ln.split("#")[0]) for ln in block):
+                at = next(k for k, ln in enumerate(block) if ln.strip() == "run: |")
+                scripts.append(textwrap.dedent("\n".join(block[at + 1 :])))
+    return scripts
+
+
+#: A `git` that refuses its first fetches as GitHub did, and refuses `--unshallow` on a
+#: whole clone as git does. `$REFUSED_AFTER_ALL=1`: a refused fetch still filled the clone.
+_GIT: Final[str] = """#!/usr/bin/env bash
+case "$1" in
+  rev-parse) [ -e whole ] && echo false || echo true ;;
+  tag) echo v0 ;;
+  fetch)
+    echo "$*" >> asked
+    if [ -e whole ] && [[ "$*" == *--unshallow* ]]; then echo "fatal: whole" >&2; exit 128; fi
+    if [ "$(wc -l < asked)" -le "$REFUSALS" ]; then
+      if [ "$REFUSED_AFTER_ALL" = 1 ]; then touch whole; fi
+      echo "The requested URL returned error: 403" >&2; exit 128
+    fi
+    touch whole ;;
+esac
+"""
+
+
+@pytest.mark.parametrize(
+    ("refusals", "filled", "code", "asked", "waited"),
+    [
+        (0, "0", 0, 1, []),
+        (1, "0", 0, 2, ["15"]),
+        (2, "0", 0, 3, ["15", "30"]),
+        # A try that got the history and failed after it: not `--unshallow` again.
+        (1, "1", 0, 2, ["15"]),
+        # Never a pass with nothing fetched.
+        (9, "0", 1, 3, ["15", "30"]),
+    ],
+)
+def test_one_refused_fetch_does_not_turn_main_red(
+    tmp_path: Path, refusals: int, filled: str, code: int, asked: int, waited: list[str]
+) -> None:
+    """2026-12-29: GitHub answered one job's fetch with a 403 on a merge to `main`, and
+    the release gate reads that result. Every step that fetches by itself asks three
+    times, and is run here with a `git` that refuses."""
+    bash = shutil.which("bash")
+    assert bash is not None
+    steps = _fetch_steps()
+    # NON-TRIVIALITY: changelog, media-guard, tests-touched, commit subjects and test.
+    assert len(steps) >= 5, len(steps)
+    for number, script in enumerate(steps):
+        work = tmp_path / str(number)
+        tools = work / "bin"
+        tools.mkdir(parents=True)
+        for name, text in (
+            ("git", _GIT),
+            ("sleep", '#!/usr/bin/env bash\necho "$1" >> waits\n'),
+        ):
+            (tools / name).write_text(text, encoding="utf-8")
+            (tools / name).chmod(0o755)
+        done = subprocess.run(
+            [bash, "-e", "-c", script],
+            cwd=work,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=30,
+            env={
+                "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}",
+                "REFUSALS": str(refusals),
+                "REFUSED_AFTER_ALL": filled,
+            },
+        )
+        said = done.stdout + done.stderr
+        assert done.returncode == code, said
+        assert len((work / "asked").read_text(encoding="utf-8").splitlines()) == asked
+        waits = work / "waits"
+        got = waits.read_text(encoding="utf-8").split() if waits.exists() else []
+        assert got == waited, said
+        assert ("Re-run the job" in done.stdout) is (code == 1), said

@@ -37,7 +37,8 @@ tracks the repair leaves untouched as agreeing, on top of the per-track CRCs.
 from __future__ import annotations
 
 import enum
-from collections.abc import Mapping, Sequence
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from platterpus.adapters.ctdb_client import CtdbEntry
@@ -72,6 +73,11 @@ class CtdbTrackResult:
     ``reason`` says why a track is not determined, and is empty otherwise.
     ``differences`` says where the track differs from each entry the parity
     located it against, strongest first (``ctdb/localise.py``); empty otherwise.
+    ``places`` is every agreement, strongest entry first: ``(entry index, offset)``.
+    Two tracks at one offset in one entry lie as far apart as they do in that
+    submission, which is how :func:`samples_from_the_others` tells a track that moved.
+    ``displaced`` is that answer, set only for a track whose place the ripper put in
+    doubt (:mod:`platterpus.track_place`): 0 is in its place, ``None`` not known.
     """
 
     track: int
@@ -83,6 +89,8 @@ class CtdbTrackResult:
     offset: int | None = None
     reason: str = ""
     differences: tuple[TrackDifference, ...] = ()
+    places: tuple[tuple[int, int], ...] = ()
+    displaced: int | None = None
 
     @property
     def outvoted(self) -> bool:
@@ -210,9 +218,9 @@ def match_tracks(
         inverted = _by_crc(crcs)
         compared = False  # did any entry say anything about this track?
         agreeing = 0
-        # (confidence, offset) of each agreeing entry; the strongest names the
-        # track's offset, the one nearest alignment among equals.
-        agreements: list[tuple[int, int]] = []
+        # (confidence, offset, entry) of each agreeing entry; the strongest names
+        # the track's offset, the one nearest alignment among equals.
+        agreements: list[tuple[int, int, int]] = []
         disagreeing = 0
         strongest_disagreeing = 0
         for index, entry in enumerate(entries):
@@ -231,12 +239,9 @@ def match_tracks(
                     continue
             compared = True
             agreeing += weight
-            agreements.append((weight, offset))
-        best = (
-            min(agreements, key=lambda a: (-a[0], abs(a[1]), a[1]))
-            if agreements
-            else None
-        )
+            agreements.append((weight, offset, index))
+        agreements.sort(key=lambda a: (-a[0], abs(a[1]), a[1]))
+        best = agreements[0] if agreements else None
         if best is not None:
             verdict = TrackVerdict.MATCH
         elif compared:
@@ -255,6 +260,40 @@ def match_tracks(
                 reason=NO_TRACK_CRCS_REASON
                 if verdict is TrackVerdict.NOT_DETERMINED
                 else "",
+                places=tuple((entry, offset) for _weight, offset, entry in agreements),
             )
         )
     return tuple(results)
+
+
+def samples_from_the_others(
+    row: CtdbTrackResult, others: Iterable[CtdbTrackResult]
+) -> int | None:
+    """How far ``row``'s track lies from where CTDB has the tracks in ``others``.
+
+    Read in the strongest entry both agree with: the difference between this track's
+    offset there and the one most of ``others`` share. 0 means it lies where that
+    submission has it. ``None`` where nothing says: no match, or as many of the others
+    at one offset as at another.
+
+    The offset alone does not say it: a track that moved by itself still matches, at
+    the distance it moved (:mod:`platterpus.track_place`). With no other track to
+    measure from, only an aligned match (offset 0) is taken for a place. Never raises.
+    """
+    if row.verdict is not TrackVerdict.MATCH or not row.places:
+        return None
+    known = list(others)
+    for entry, offset in row.places:
+        votes = Counter(
+            at
+            for other in known
+            if other.track != row.track and other.verdict is TrackVerdict.MATCH
+            for index, at in other.places
+            if index == entry
+        ).most_common(2)
+        if not votes:
+            continue
+        if len(votes) == 2 and votes[0][1] == votes[1][1]:
+            return None
+        return offset - votes[0][0]
+    return 0 if row.places[0][1] == 0 else None
