@@ -65,14 +65,17 @@ _ARTIFACTS: Final[Path] = (
 _TAG_38: Final[str] = "platterpus-fork-g6366c07"
 _TAG_39: Final[str] = "platterpus-fork-gb01dfff"
 _TAG_40: Final[str] = "platterpus-fork-g9559c6f"
-#: `.41`, round 48's build under review from 2026-12-27, not published.
+#: `.41`, round 48's build, approved by it, and `FORK_PIN` from its close.
 _TAG_41: Final[str] = "platterpus-fork-g178ed48"
+#: `.42`, round 49's build under review, released after round 48 closed.
+_TAG_42: Final[str] = "platterpus-fork-g132256a"
 _CONTRACTS: Final[dict[str, str]] = {
     "platterpus-fork-ga815ed3": "round-44-lap-05-provider-contract-g01fbb78.md",
     _TAG_38: "round-45-lap-09-provider-contract-g43349d5.md",
     _TAG_39: "round-46-lap-03-provider-contract-g8e710b4.md",
     _TAG_40: "round-47-lap-01-provider-contract-g4a7b8a6.md",
     _TAG_41: "round-48-lap-01-provider-contract-gb5be292.md",
+    _TAG_42: "round-48-lap-09-provider-contract-g153d790.md",
 }
 #: S5 and S7's lines, as the fork's lap 3 gives them.
 _DONE_STOPPED: Final[str] = (
@@ -99,7 +102,7 @@ def test_the_set_is_the_builds_whose_contract_lists_the_flag() -> None:
         for tag, name in _CONTRACTS.items()
         if STOP_TRACK_FILE_FLAG in contract_flags(_ARTIFACTS / name)
     }
-    assert listing == {_TAG_39, _TAG_40, _TAG_41}, (
+    assert listing == {_TAG_39, _TAG_40, _TAG_41, _TAG_42}, (
         "floor: .39 rebuilt's lists it, .38's not"
     )
     assert fork_source.BUILD_TAGS_ACCEPTING_STOP_TRACK_FILE == listing

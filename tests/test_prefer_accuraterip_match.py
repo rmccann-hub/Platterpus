@@ -111,9 +111,12 @@ _TAG_39 = "platterpus-fork-gb01dfff"
 #: `meson.build` line 21 at `9559c6fd` declares `0.9.4-rc3+platterpus.40`, and its
 #: contract (`round-47-lap-01-provider-contract-g4a7b8a6.md`) lists the option at P1 line 62.
 _TAG_40 = "platterpus-fork-g9559c6f"
-#: `.41`, round 48's build under review from 2026-12-27, not published;
+#: `.41`, round 48's build, approved by it, and `FORK_PIN` from its close;
 #: its contract (`round-48-lap-01-provider-contract-gb5be292.md`) lists the option at P1 line 62.
 _TAG_41 = "platterpus-fork-g178ed48"
+#: `.42`, round 49's build under review, released after round 48 closed;
+#: its contract (`round-48-lap-09-provider-contract-g153d790.md`) lists the option at P1 line 62.
+_TAG_42 = "platterpus-fork-g132256a"
 
 #: The fork's lap-7 build (`platterpus-fork-g709337a`), which carries the option and
 #: was never released. Unlisted: a build joins on its own filed contract, not on
@@ -150,6 +153,7 @@ def _argv(tag: str, **options: object) -> list[str]:
         _TAG_39,
         _TAG_40,
         _TAG_41,
+        _TAG_42,
     ],
     ids=[
         ".27",
@@ -167,6 +171,7 @@ def _argv(tag: str, **options: object) -> list[str]:
         ".39",
         ".40",
         ".41",
+        ".42",
     ],
 )
 def listed(request: pytest.FixtureRequest) -> str:
@@ -179,7 +184,7 @@ def listed(request: pytest.FixtureRequest) -> str:
 # --- today: `.27` to `.40` accept it --------------------------------------------------
 
 
-def test_only_27_to_41_are_listed() -> None:
+def test_only_27_to_42_are_listed() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_PREFER_ACCURATERIP_MATCH == frozenset(
         {
             _TAG_27,
@@ -197,6 +202,7 @@ def test_only_27_to_41_are_listed() -> None:
             _TAG_39,
             _TAG_40,
             _TAG_41,
+            _TAG_42,
         }
     )
     # Non-triviality: the production pin IS `.37` from round 44's close
@@ -211,7 +217,7 @@ def test_only_27_to_41_are_listed() -> None:
     # to 0.7.142 installed, `.38` on 0.7.137 to 0.7.139, and `.37` on 0.7.134 to
     # 0.7.136: all three keep the flag.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_41
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_41
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_42
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_35)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_36)
     assert fork_source.accepts_prefer_accuraterip_match(_TAG_34)

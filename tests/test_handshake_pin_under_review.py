@@ -55,6 +55,11 @@ _FIXTURES: Final[Path] = _REPO_ROOT / "tests" / "fixtures"
 #: Each filed fork manifest, by the sha256 of the bytes their tree held at the commit
 #: in its name. Filed byte-exact, so a hand edit to make a test pass is refused.
 _FILED_MANIFESTS: Final[dict[str, str]] = {
+    # `.42` on BETA (the other channel is `.41` at 60) (`release_seq` 61, `handshake_round` 49, `round_closed: false`),
+    # 2026-12-29: round 49's subject, published at `cyanrip@e7ee14cb`.
+    "fork_release_manifest_e7ee14c.json": (
+        "d13898e27ae359fd7873cbce82a24708b7fea2e57e27905d04a96b634a262aa8"
+    ),
     # `.41` on BOTH channels at `release_seq` 60, published inside round 48 while it is
     # open (`round_closed: false`), 2026-12-27, after our 0.7.143 read it. The first
     # build to reach stable before its round closed (TASKS R458).

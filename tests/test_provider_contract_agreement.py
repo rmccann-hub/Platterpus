@@ -527,28 +527,10 @@ _FORK_ONLY_WITHOUT_A_PUBLISHED_LITERAL: dict[str, str] = {
         "alone, so the word this test puts in place of `%s` is rightly refused; "
         "`tests/test_round48_dot41_lines.py` reads the line with each of them"
     ),
-    "speed_at_exit": (
-        "`.42`'s row, built on 2026-12-29 and not published, read from their source at "
-        "cyanrip@132256ae:src/cyanrip_log.c:2028 (TASKS R475). Leaves when `.42`'s own "
-        "contract is filed; the stale check below then requires it"
-    ),
-    "final_tags": (
-        "`.42`'s closing row, built on 2026-12-29 and not published, read from their "
-        "source at cyanrip@132256ae:src/cyanrip_log.c:593 and from logs of our own build "
-        "of it (TASKS R515, R525). Leaves when `.42`'s own contract is filed"
-    ),
-    "final_tags_not_written": (
-        "`.42`'s two lines of a file it could not write again, the same commit, "
-        "src/cyanrip_encode.c:1830 and :1833 (TASKS R515). Leaves with the row above"
-    ),
-    "final_tags_left": (
-        "`.42`'s line of a file it left as it was, since its owner moved or changed it: "
-        "the same commit, src/cyanrip_encode.c:1825 (TASKS R525). Leaves with it"
-    ),
-    "not_written_whole_at_once": (
-        "`.42`'s line of a file not written whole, printed as it happens: the same "
-        "commit, src/cyanrip_encode.c:1562 (TASKS R525). Leaves with it"
-    ),
+    # `.42`'s five rules (`speed_at_exit`, `final_tags`, `final_tags_not_written`,
+    # `final_tags_left`, `not_written_whole_at_once`; TASKS R475, R515, R525) sat here
+    # from 2026-12-28 until its own contract was filed on 2026-12-29
+    # (`round-48-lap-09-provider-contract-g153d790.md`), which publishes all five.
     # `.40`'s `Lock at exit:` and `Pregap re-reads:` sat here on 2026-12-23 until its
     # own contract was merged beside them the same day
     # (`round-47-lap-01-provider-contract-g4a7b8a6.md`), which publishes both.
