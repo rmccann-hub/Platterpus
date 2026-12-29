@@ -1166,9 +1166,10 @@ def test_the_provider_contract_resolver_is_lap_aware() -> None:
 
 #: `.37`'s contract, the first filed with its `.json` (our round 44 lap 2 S15).
 _DOT37_CONTRACT: Path = _ARTIFACTS / "round-44-lap-05-provider-contract-g01fbb78.md"
-#: The newest round's contract, with its `.json`: `.41`'s from 2026-12-27, round
+#: The newest round's contract, with its `.json`: `.42`'s from 2026-12-29, round
+#: 49's build under review; before it `.41`'s from 2026-12-27, round
 #: 48's build under review (the fork's round 48 lap 1), `.40`'s before.
-_NEWEST_CONTRACT: Path = _ARTIFACTS / "round-48-lap-01-provider-contract-gb5be292.md"
+_NEWEST_CONTRACT: Path = _ARTIFACTS / "round-48-lap-09-provider-contract-g153d790.md"
 
 
 def _dot37_json() -> dict[str, object]:
@@ -1194,7 +1195,8 @@ def _step(cursor: object, key: str | int) -> object:
 
 
 def test_the_newest_contract_is_read_from_its_json() -> None:
-    """The promise, as a test: the newest round's flags come from its JSON (`.41`'s
+    """The promise, as a test: the newest round's flags come from its JSON (`.42`'s
+    from 2026-12-29, `.41`'s
     from 2026-12-27, `.40`'s from 2026-12-23, `.39`'s from 2026-12-16, `.38`'s from 2026-12-09, `.37`'s before), which is clean under format 1, and an option
     only the JSON names reaches the set."""
     files = _newest_round_files()

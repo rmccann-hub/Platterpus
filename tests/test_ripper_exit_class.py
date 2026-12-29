@@ -211,11 +211,11 @@ def test_dot34s_invalid_toc_refusal_is_the_disc_class_with_its_own_sentence() ->
         formats.get(
             "Invalid TOC: track %i starts at LSN %i, not after track %i at LSN %i!"
         )
-        # The newest filed contract (`.41`'s, `round-48-lap-01-provider-
-        # contract-gb5be292.md` line 1235) places it at
-        # `cyanrip@178ed480:src/cyanrip_main.c:1339`; the row is the same message,
+        # The newest filed contract (`.42`'s, `round-48-lap-09-provider-
+        # contract-g153d790.md` line 1246) places it at
+        # `cyanrip@132256ae:src/cyanrip_main.c:1471`; the row is the same message,
         # and the site follows the source.
-        == "cyanrip_main.c:1339"
+        == "cyanrip_main.c:1471"
     )
     assert is_ripper_error_line(_INVALID_TOC)
     # Non-triviality: the matcher is not matching everything.
@@ -268,14 +268,14 @@ def test_dot35s_invalid_pregap_refusals_are_the_disc_class_with_their_own_senten
             "Invalid pregap: track %i's pregap starts at LSN %i, after the track itself "
             "at LSN %i!"
         )
-        == "cyanrip_main.c:1357"
+        == "cyanrip_main.c:1489"
     )
     assert (
         formats.get(
             "Invalid pregap: track %i's pregap starts at LSN %i, not after track %i at "
             "LSN %i!"
         )
-        == "cyanrip_main.c:1364"
+        == "cyanrip_main.c:1496"
     )
     assert is_ripper_error_line(line)
     # Non-triviality: the pregap row of a track block is not a diagnostic.

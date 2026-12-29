@@ -46,8 +46,10 @@ _TAG_38: Final[str] = "platterpus-fork-g6366c07"
 #: `.39` rebuilt, round 46's build under review from 2026-12-16, not published.
 _TAG_39: Final[str] = "platterpus-fork-gb01dfff"
 _TAG_40: Final[str] = "platterpus-fork-g9559c6f"
-#: `.41`, round 48's build under review from 2026-12-27, not published.
+#: `.41`, round 48's build, approved by it, and `FORK_PIN` from its close.
 _TAG_41: Final[str] = "platterpus-fork-g178ed48"
+#: `.42`, round 49's build under review, released after round 48 closed.
+_TAG_42: Final[str] = "platterpus-fork-g132256a"
 #: Each build's filed provider contract.
 _CONTRACTS: Final[dict[str, str]] = {
     _TAG_35: "round-42-lap-01-provider-contract-g11c2d91.md",
@@ -57,6 +59,7 @@ _CONTRACTS: Final[dict[str, str]] = {
     _TAG_39: "round-46-lap-03-provider-contract-g8e710b4.md",
     _TAG_40: "round-47-lap-01-provider-contract-g4a7b8a6.md",
     _TAG_41: "round-48-lap-01-provider-contract-gb5be292.md",
+    _TAG_42: "round-48-lap-09-provider-contract-g153d790.md",
 }
 #: Tags that must never be sent a gated option: stock cyanrip, nothing read, a
 #: fork commit we have not read, and an older numbered release.
@@ -93,6 +96,7 @@ def test_each_set_is_the_builds_whose_contract_lists_it(
     assert _TAG_39 in listing, flag
     assert _TAG_40 in listing, flag
     assert _TAG_41 in listing, flag
+    assert _TAG_42 in listing, flag
     assert members == frozenset(listing), (flag, sorted(members), sorted(listing))
 
 
@@ -105,8 +109,9 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
     app rip on the approved build sends `--lock-tray`. `.39` rebuilt, round 46's
     build under review from 2026-12-16 and FORK_PIN from its close (2026-12-23),
     keeps all three too, and so do `.40`, round 47's build under review from
-    2026-12-23 and FORK_PIN from its close (2026-12-26), and `.41`, round 48's build
-    under review from 2026-12-27."""
+    2026-12-23 and FORK_PIN from its close (2026-12-26), `.41`, round 48's build
+    under review from 2026-12-27 and FORK_PIN from its close (2026-12-29), and
+    `.42`, whose contract lists all three in its P1."""
     assert fork_source.BUILD_TAGS_ACCEPTING_OVERWRITE_EXISTING == {
         _TAG_36,
         _TAG_37,
@@ -114,6 +119,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
         _TAG_39,
         _TAG_40,
         _TAG_41,
+        _TAG_42,
     }
     assert fork_source.BUILD_TAGS_ACCEPTING_LOCK_TRAY == {
         _TAG_37,
@@ -121,6 +127,7 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
         _TAG_39,
         _TAG_40,
         _TAG_41,
+        _TAG_42,
     }
     assert fork_source.BUILD_TAGS_ACCEPTING_READ_C2 == {
         _TAG_37,
@@ -128,9 +135,10 @@ def test_the_sets_are_the_ones_the_fork_named() -> None:
         _TAG_39,
         _TAG_40,
         _TAG_41,
+        _TAG_42,
     }
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_41
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_41
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_42
 
 
 @pytest.mark.parametrize(

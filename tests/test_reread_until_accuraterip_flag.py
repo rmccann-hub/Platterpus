@@ -41,8 +41,10 @@ _TAG_38 = "platterpus-fork-g6366c07"
 #: `.39` rebuilt, round 46's build under review from 2026-12-16, not published.
 _TAG_39 = "platterpus-fork-gb01dfff"
 _TAG_40 = "platterpus-fork-g9559c6f"
-#: `.41`, round 48's build under review from 2026-12-27, not published.
+#: `.41`, round 48's build, approved by it, and `FORK_PIN` from its close.
 _TAG_41 = "platterpus-fork-g178ed48"
+#: `.42`, round 49's build under review, released after round 48 closed.
+_TAG_42 = "platterpus-fork-g132256a"
 _ARTIFACTS = Path(__file__).resolve().parent.parent / "docs/handshake/inbound/artifacts"
 
 
@@ -61,7 +63,7 @@ def _argv(tag: str, **options: object) -> list[str]:
 # --- the gate --------------------------------------------------------------------
 
 
-def test_only_31_to_41_are_listed_each_on_its_own_contracts_p1() -> None:
+def test_only_31_to_42_are_listed_each_on_its_own_contracts_p1() -> None:
     assert fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP == frozenset(
         {
             _TAG_31,
@@ -75,6 +77,7 @@ def test_only_31_to_41_are_listed_each_on_its_own_contracts_p1() -> None:
             _TAG_39,
             _TAG_40,
             _TAG_41,
+            _TAG_42,
         }
     )
     row = f"| none | `{REREAD_UNTIL_ACCURATERIP_FLAG}` |"
@@ -90,6 +93,7 @@ def test_only_31_to_41_are_listed_each_on_its_own_contracts_p1() -> None:
         "round-46-lap-03-provider-contract-g8e710b4.md",  # .39 rebuilt
         "round-47-lap-01-provider-contract-g4a7b8a6.md",  # .40
         "round-48-lap-01-provider-contract-gb5be292.md",  # .41
+        "round-48-lap-09-provider-contract-g153d790.md",  # .42
     ):
         path = _ARTIFACTS / name
         if contract_json_of(path) is not None:
@@ -113,7 +117,7 @@ def test_only_31_to_41_are_listed_each_on_its_own_contracts_p1() -> None:
     # to 0.7.142 installed, `.38` on 0.7.137 to 0.7.139, and `.37` on 0.7.134 to
     # 0.7.136: all three keep the flag.
     assert f"{fork_source.FORK_BRANCH}-g{fork_source.FORK_PIN}" == _TAG_41
-    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_41
+    assert f"{fork_source.FORK_BRANCH}-g{fork_source.PIN_UNDER_REVIEW}" == _TAG_42
     assert _TAG_35 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_36 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
     assert _TAG_34 in fork_source.BUILD_TAGS_ACCEPTING_REREAD_UNTIL_ACCURATERIP
