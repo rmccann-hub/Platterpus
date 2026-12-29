@@ -16,6 +16,7 @@ Chronological record of what each Claude Code session built, decided, and learne
 - **Asked.** *"yes, release 0.7.144 once .42 is out"*: the word for this one release, on two conditions, both checked before it was cut.
 - **Built before the build it waits for was out.** Naming `.42` could not be merged ahead of time: a test refuses a build in our lists that has no place in the fork's releases yet, and rightly, since it would be a promise about something unpublished. So the whole change was made and tested here against a stand-in for the fork's release list, and the real list was swapped in on the day. What the stand-in could not show, the published file's own form, is asserted by the script that reads it, which stops on a form it was not written for.
 - **What `.42` needed of us was already done, bar the lists.** Its lines were read from its source beforehand (R475, R515, R525). Held against its filed contract, five differences that had been written down as *not in a contract yet* could go, and one message of `.41`'s that `.42` dropped stays known while `.41` is what we install.
+- **Published** at 15:53 UTC from `main` at `4adb74a1`, green on all 14 required checks before the release was started. The six files were fetched again: each has the checksum GitHub states and a build attestation.
 - **Not shown on a drive:** anything of `.42` or of 0.7.144. The short test (R523) is for that, and it is the next thing asked of the owner.
 
 ## 2026-12-29 — round 48 closed on `.41`
