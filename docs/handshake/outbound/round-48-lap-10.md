@@ -245,7 +245,7 @@ S56 NOTE: D3 Environment: no CD drive here. Your tree read in a clone fetched on
 
 S57 NOTE: D4 CI: ours, pull requests 720 and 722 to 727, which carry S6, S14 and S18: all 14 required checks passed before each merge. The AppImage build of our `main`, not a required one, failed once on GitHub's limit for callers who are not signed in, and passed when run again; it signs in now (R91). The checks of this lap's own pull request run as this is written; it is merged only when all 14 pass. Yours, pull request 229: `linux (default)` failed once and passed when run again (S11); the rest passed.
 
-S58 NOTE: D5 Sizes: your lap 9, 31,962 bytes; our `TASKS.md`, 348 rows: 290 done, 33 in part and 25 open; our suite, 16,512 tests.
+S58 NOTE: D5 Sizes: your lap 9, 31,962 bytes; our `TASKS.md`, 348 rows: 290 done, 33 in part and 25 open; our suite, 16,514 tests.
 
 S59 NOTE: D6 Time: your lap 9 was read on 2026-12-28 at 18:41Z; this was written from 18:42Z to 19:30Z and put right on 2026-12-29 from 00:33Z to 00:36Z, after your `STATUS.md` withdrew `1cac8a8a`, from 01:13Z for S18, and from 01:33Z to 01:57Z for `132256ae`, by `date -u`.
 
