@@ -42,6 +42,15 @@ FILLED_IN_LINE: Final[re.Pattern[str]] = re.compile(
 #: The issue's code in the report.
 FILLED_IN_CODE: Final[str] = "frames_filled_in"
 
+#: What can confirm the sound of a whole track, and what is then said of the frames.
+CONFIRMED_BY: Final[dict[str, str]] = {
+    "accuraterip": "AccurateRip confirms the whole track, so its sound is right",
+    "ctdb": "CTDB confirms the whole track, so its sound is right",
+    "ctdb_repair": (
+        "The track was then repaired from CTDB, so the file holds CTDB's sound"
+    ),
+}
+
 
 @dataclass(frozen=True)
 class FilledIn:
@@ -93,13 +102,16 @@ def report_block(filled: FilledIn | None) -> FilledInBlock | None:
     }
 
 
-def finding(number: object, block: object, *, proven: bool) -> str | None:
+def finding(
+    number: object, block: object, *, confirmed_by: str | None = None
+) -> str | None:
     """The report's sentence about one track, or ``None`` where there is none to say.
 
     ``block`` is the track's ``filled_in`` as the report holds it, read as anything
-    from a file is: a shape we do not know gives ``None``. ``proven`` is whether
-    AccurateRip matched the whole track. That settles what was read only once, and
-    then the sentence says so in place of a doubt that is no longer there.
+    from a file is: a shape we do not know gives ``None``. ``confirmed_by`` names what
+    confirms the sound of the whole track (:data:`CONFIRMED_BY`), or is ``None``. That
+    settles what was read only once, and the sentence then says so in place of a doubt
+    that is no longer there.
     """
     if not isinstance(block, dict):
         return None
@@ -117,8 +129,8 @@ def finding(number: object, block: object, *, proven: bool) -> str | None:
         f"{'it' if total == 1 else 'each of them'} once more by itself. It used {used}"
     )
     said += f"; {left} could not be filled in and may hold silence." if left else "."
-    if proven:
-        return f"{said} AccurateRip confirms the whole track, so its sound is right"
+    if confirmed_by in CONFIRMED_BY:
+        return f"{said} {CONFIRMED_BY[confirmed_by]}"
     if used:
         return (
             f"{said} What it used was read only once, so only a database match of "

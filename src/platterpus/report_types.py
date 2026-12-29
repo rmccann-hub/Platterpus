@@ -1049,6 +1049,12 @@ class TrackBlock(TypedDict):
     #: v62: this cyanrip may have put the track out of place after a spot it could
     #: not read in an earlier one (`moved_track.py`). True is a doubt, no finding.
     place_in_doubt: bool
+    #: ... what proves its place all the same (`track_place.py`): "accuraterip", "ctdb",
+    #: "ctdb_repair", or None for nothing, and where there is no doubt.
+    place_settled_by: str | None
+    #: ... and how far, in samples, CTDB has such a track from the disc's other tracks:
+    #: 0 in its place, None not known or not asked.
+    place_ctdb_samples_away: int | None
     pregap_sectors: int | None
     pregap_start_lsn: int | None
     #: The pre-gap's *provenance and state*, not just its number. Tri-state by

@@ -220,8 +220,8 @@ def status_line(
     the reads that did not converge, the limit), and the verdict applies only
     to a track nothing verifies and no repair rewrote.
 
-    ``place_in_doubt`` (TASKS R528) is ``TrackResult.place_in_doubt`` for a track no
-    database proves: :data:`MOVED_VERDICT`. After the verdicts above it, whose causes
+    ``place_in_doubt`` (TASKS R528) is ``TrackResult.place_in_doubt`` for a track whose
+    place nothing settles (``track_place.settled_by``): :data:`MOVED_VERDICT`. After the verdicts above it, whose causes
     are said nowhere else, and before ``contradicted``, whose cause is the ``Proof:``
     row's: a track moved by the ripper is one AccurateRip contradicts, and this line
     is then the likely reason and the cure.

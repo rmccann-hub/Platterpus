@@ -142,6 +142,12 @@ def read_final_tags(value: object, before: FinalTags | None = None) -> FinalTags
     return replace(kept, given=given, files=files, cannot_hold=cannot, text=shown)
 
 
+def _file_name(printed: str) -> str:
+    """The file's own name behind the one printed, as ``tracks[].filename`` has it, so
+    that a reader of the report can find the file the line speaks of (TASKS R527)."""
+    return inbound_text.screen_line(inbound_text.ripper_name(printed)).text
+
+
 def read_final_tags_failure(line: object, before: FinalTags | None = None) -> FinalTags:
     """Add one failed file to ``before``; another line changes nothing. Never raises."""
     kept = before if before is not None else FinalTags()
@@ -154,7 +160,7 @@ def read_final_tags_failure(line: object, before: FinalTags | None = None) -> Fi
     if len(failures) < MAX_FINAL_TAG_FAILURES:
         failures += (
             FinalTagsFailure(
-                inbound_text.screen_line(match.group("path")).text,
+                _file_name(match.group("path")),
                 inbound_text.screen_line(match.group("reason")).text,
                 match.group("whole") == "it is whole without them",
             ),
@@ -174,7 +180,7 @@ def read_final_tags_left(line: object, before: FinalTags | None = None) -> Final
     if len(left) < MAX_FINAL_TAG_FAILURES:
         left += (
             FinalTagsLeft(
-                inbound_text.screen_line(match.group("path")).text,
+                _file_name(match.group("path")),
                 inbound_text.screen_line(match.group("reason")).text,
             ),
         )

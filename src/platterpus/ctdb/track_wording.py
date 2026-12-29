@@ -13,7 +13,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from platterpus.ctdb.differences import CtdbLocalisation, LocalisationStatus
-from platterpus.ctdb.matching import CtdbTrackResult, TrackVerdict
+from platterpus.ctdb.matching import (
+    CtdbTrackResult,
+    TrackVerdict,
+    samples_from_the_others,
+)
 
 
 def _track_list(numbers: Sequence[int]) -> str:
@@ -55,6 +59,15 @@ def per_track_sentence(
             f"track {track.track} agrees only with a minority "
             f"({track.confidence:,} of {total:,} submissions)"
         )
+    for track in agree:
+        # A match counts at any offset within CUETools' range, so a track that lies
+        # somewhere else than its neighbours matches too. Say where, whoever moved it.
+        away = samples_from_the_others(track, agree)
+        if away and len(agree) > 2:
+            parts.append(
+                f"track {track.track} agrees, but {abs(away):,} "
+                f"sample{'' if abs(away) == 1 else 's'} out of line with the others"
+            )
     if undetermined:
         parts.append(f"{_track_list(undetermined)} not determined")
     for track in tracks:

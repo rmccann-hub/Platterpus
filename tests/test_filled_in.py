@@ -16,7 +16,16 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from platterpus.filled_in import FILLED_IN_CODE, FilledIn, finding, read_filled_in
+from platterpus.ctdb.matching import CtdbTrackResult, TrackVerdict
+from platterpus.ctdb.repair_types import RepairedTrack, RepairRecord, RepairStatus
+from platterpus.ctdb.verify import CtdbVerifyResult, Verdict
+from platterpus.filled_in import (
+    CONFIRMED_BY,
+    FILLED_IN_CODE,
+    FilledIn,
+    finding,
+    read_filled_in,
+)
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
 from platterpus.rip_report import build_report
 
@@ -106,21 +115,52 @@ def test_the_reader_never_raises(text: str) -> None:
     )
 )
 def test_a_block_from_a_file_never_raises(block: object) -> None:
-    said = finding(1, block, proven=False)
+    said = finding(1, block)
     assert said is None or said.startswith("track 1: ")
 
 
 def test_a_proven_track_is_not_called_doubtful() -> None:
     block = {"frames": 3, "used": 3, "not_filled": 0}
-    proven, open_ = (finding(4, block, proven=p) for p in (True, False))
-    assert proven is not None and open_ is not None
-    assert "AccurateRip confirms the whole track" in proven
-    assert "proves it" not in proven
+    open_ = finding(4, block)
+    assert open_ is not None
     assert "read only once" in open_ and "confirms" not in open_
+    for name, words in CONFIRMED_BY.items():
+        proven = finding(4, block, confirmed_by=name)
+        assert proven is not None and proven.endswith(words), name
+        assert "proves it" not in proven, name
+
+
+def _answer(repaired: bool) -> CtdbVerifyResult:
+    """CTDB with the whole of track 2, or with a repair of it that a check confirmed."""
+    agrees = CtdbVerifyResult(
+        Verdict.MATCH,
+        confidence=9,
+        best_confidence=9,
+        tracks=(
+            CtdbTrackResult(1, TrackVerdict.NOT_DETERMINED),
+            CtdbTrackResult(2, TrackVerdict.MATCH, confidence=9, offset=0),
+        ),
+    )
+    if not repaired:
+        return agrees
+    row = RepairedTrack(2, "/m/2.flac", "/m/2.flac.bak", 6, 1, 2, 3, 3)
+    record = RepairRecord(RepairStatus.REPAIRED, confidence=9, tracks=(row,))
+    return CtdbVerifyResult(
+        Verdict.NO_MATCH, best_confidence=9, repair=record, after_repair=agrees
+    )
+
+
+@pytest.mark.parametrize(("repaired", "by"), [(False, "ctdb"), (True, "ctdb_repair")])
+def test_ctdbs_word_on_the_track_reaches_the_sentence(repaired: bool, by: str) -> None:
+    """Until 2026-12-29 only AccurateRip's did, so a track CTDB had confirmed, or whose
+    file held CTDB's own samples, was still said to be unproven."""
+    report = build_report(parse_cyanrip_log(_LOG), ctdb_result=_answer(repaired))
+    (issue,) = [i for i in report["issues"] if i["code"] == FILLED_IN_CODE]
+    assert issue["message"].endswith(CONFIRMED_BY[by])
 
 
 def test_one_frame_is_said_as_one() -> None:
-    one = finding(2, {"frames": 1, "used": 0, "not_filled": 1}, proven=False)
+    one = finding(2, {"frames": 1, "used": 0, "not_filled": 1})
     assert one == (
         "track 2: 1 frame (1/75 of a second) came back empty, so cyanrip read "
         "it once more by itself. It used 0; 1 could not be filled in and may hold "

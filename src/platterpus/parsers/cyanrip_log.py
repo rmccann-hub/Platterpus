@@ -5413,7 +5413,12 @@ def parse_cyanrip_log(text: str) -> RipLog:
     # Which tracks this cyanrip may have put out of place after a spot it could not
     # read (TASKS R528). HERE, because it is one track's counts judged against the
     # tracks before it in the same run, and one log is one run.
-    if moved := _moved_track.in_doubt(tracks, disc.log_creator):
+    if moved := _moved_track.in_doubt(
+        tracks,
+        disc.log_creator,
+        stopped=disc.tracks_not_read_whole,
+        disc_counts=disc.paranoia_counts,
+    ):
         tracks = [
             replace(tr, place_in_doubt=True) if place in moved else tr
             for place, tr in enumerate(tracks)

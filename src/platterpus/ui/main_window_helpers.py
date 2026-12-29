@@ -21,7 +21,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
-from platterpus import diagnostics, naming, written_whole
+from platterpus import diagnostics, moved_track, naming, written_whole
 from platterpus.adapters import cyanrip_backend
 from platterpus.adapters.rip_backend import RipMetadata
 from platterpus.data_tracks import audio_track_totals, is_data_track
@@ -32,6 +32,7 @@ from platterpus.rip_health import (
     error_lines_contradicting_summary,
     health_reads_clean,
 )
+from platterpus.track_place import unsettled_tracks
 from platterpus.track_proof import contradicted_tracks_sentence
 from platterpus.unreadable_words import status_clause as unreadable_clause
 from platterpus.verdict import (
@@ -411,8 +412,13 @@ def fidelity_summary(
     verdict_level: str | None = None,
     repaired: Collection[object] = (),
     unreadable: Collection[int] = (),
+    in_place: Collection[int] = (),
 ) -> str:
     """One-line rip-quality verdict for the status label.
+
+    A track the ripper may have moved (TASKS R528) is never counted clean, and is
+    named with what to do about it, unless ``in_place`` says CTDB has since answered
+    for it (:mod:`platterpus.track_place`).
 
     ``unreadable`` is the tracks ``unreadable_track.unreadable_tracks`` found
     unreadable on this drive (TASKS R49); they are named right after the tally,
@@ -546,11 +552,13 @@ def fidelity_summary(
         # did not confirm, is not "clean" whatever the ripper's error count says
         # (`track_has_unverified_skips`; track 18 of the 2026-10-04 rig run).
         skipped = [t for t in tracks if track_has_unverified_skips(t)]
+        moved = [n for n in unsettled_tracks(rip_log) if n not in in_place]
         clean = sum(
             1
             for t in tracks
             if getattr(t, "status", "") == "ripped successfully"
             and t not in skipped
+            and getattr(t, "number", None) not in moved
             and id(t) not in contradicted
         )
         # Health by the one function the report also asks (`rip_health`), so an
@@ -586,6 +594,10 @@ def fidelity_summary(
                 "ripper could not verify every read and AccurateRip did not confirm "
                 f"the audio. See the {LIVE_LOG_TAB} tab."
             )
+        elif moved and no_errors and clean + len(moved) == total:
+            # The ripper's own log calls such a track clean, so it is no place to send
+            # anyone; the clause below says what there is to say.
+            summary = f"{clean}/{total} {noun} ripped cleanly."
         else:
             summary = (
                 f"{clean}/{total} {noun} ripped cleanly; "
@@ -598,6 +610,7 @@ def fidelity_summary(
         if clause is None:  # no per-track AR data → legacy summary-string fallback
             ar = getattr(rip_log, "accuraterip_summary", "") or ""
             clause = f" AccurateRip: {ar}." if ar and not ar.startswith("0/") else ""
+        summary += moved_track.status_clause(moved)
         # Which files the ripper says are damaged (`.27`'s `not written whole:`),
         # named right after the tally: the one thing on this line the user must
         # act on, and the log is the only other place it is said.

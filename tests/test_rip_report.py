@@ -1484,7 +1484,9 @@ def test_schema_version_is_27() -> None:
     # drive under a rip (`tests/test_media_change.py`). Additions only; v59 shipped
     # in 0.7.142.
     # v62 (2026-12-29, TASKS R527) added `.43`'s per-track `filled_in`
-    # (`tests/test_filled_in.py`). An addition only; v61 shipped in 0.7.144.
+    # (`tests/test_filled_in.py`), and R528 `place_in_doubt`, `place_settled_by` and
+    # `place_ctdb_samples_away` (`tests/test_moved_track.py`, `test_track_place.py`).
+    # Additions only; v61 shipped in 0.7.144.
     assert REPORT_SCHEMA_VERSION == 62
 
 

@@ -38,11 +38,15 @@ file's *Earlier versions* says. (Design decisions live in
 - **A track the ripper may have moved out of place is now said to be in doubt** (TASKS R528). On every
   cyanrip before the fork's `.43`, one bad spot in the silence between two tracks can move the
   whole of a later track by a few milliseconds, and the ripper's log calls that track clean.
-  Its own counters give it away, so the track table, the EAC-style log and the report now say
-  it may be out of place, unless AccurateRip or CTDB proves it, and that ripping it again by
-  itself settles it. In our tests on made-up discs about one such track in five really had
-  moved; no log of a real disc we hold shows it. A disc AccurateRip does not know is read
-  twice unless that is switched off, and then the fault did not appear.
+  Its own counters give it away, so the track table, the finished line, the EAC-style log and
+  the report now say it may be out of place, unless AccurateRip or CTDB proves it, and that
+  ripping it again by itself settles it. CTDB matches a track's sound also where it lies a
+  little too early or too late, so its match counts only if it has the track in line with the
+  disc's other tracks; where it does not, the app says how far off the track is. A track you
+  stopped yourself counts as a possible bad spot too. In our tests on made-up discs about one
+  such track in five really had moved; no log of a real disc we hold shows it. The fork has
+  since found two rarer forms of the fault that leave no sign in the log at all; `.43` cures
+  them too, and until then only AccurateRip and CTDB can show them.
 - **A track read again no longer keeps a note about its first read** (TASKS R527, R528): how many
   frames came back empty is now the kept read's own.
 - **A run of blank lines can no longer hold a reader up** (TASKS R111). Five patterns read ffmpeg's,

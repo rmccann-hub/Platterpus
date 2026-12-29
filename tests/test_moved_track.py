@@ -76,9 +76,9 @@ def test_the_moved_track_of_a_real_log_is_the_one_in_doubt() -> None:
     (warning,) = _warnings(parse_cyanrip_log(_LOG))
     assert warning["severity"] == "warning"
     for words in (
-        "track 5: an earlier track has a spot the drive could not read",
+        "track 5: after a spot the drive cannot read",
         "a few milliseconds",
-        "no database confirms it",
+        "no database confirms its place",
         "Ripping it again by itself settles it",
     ):
         assert words in warning["message"], words
@@ -125,12 +125,8 @@ def test_a_database_match_or_a_repair_ends_the_doubt_on_every_surface() -> None:
     assert _warnings(rip_log) == []
     assert MOVED_VERDICT not in render_eac_style_log(rip_log)
     assert result_cells(rip_log)[5].status.text != STATUS_PLACE_IN_DOUBT
-    # CTDB's own per-track answer, where AccurateRip has no entry for the disc.
-    row = SimpleNamespace(
-        track=5, verdict=SimpleNamespace(value="match"), confidence=9, outvoted=False
-    )
-    cells = result_cells(parse_cyanrip_log(_LOG), [row])
-    assert cells[5].status.text != STATUS_PLACE_IN_DOUBT
+    # CTDB's per-track answer, which settles it on a condition, is
+    # `test_track_place.py`'s.
 
 
 @pytest.mark.parametrize("checked_again", [True, False])
@@ -180,7 +176,7 @@ def test_a_track_accuraterip_contradicts_is_told_the_likely_reason() -> None:
     )
     cell = result_cells(rip_log)[5].status
     assert cell.text == "⚠ Differs from AccurateRip"
-    assert "Possibly: track 5: an earlier track has a spot" in cell.tip
+    assert "Possibly: track 5: after a spot the drive cannot read" in cell.tip
     assert MOVED_VERDICT in render_eac_style_log(rip_log)
     assert len(_warnings(rip_log)) == 1
 
@@ -213,6 +209,52 @@ def test_the_rule_reads_an_earlier_skip_and_the_tracks_own_drift(
 ) -> None:
     tracks = [_track(number, **of_it) for number, of_it in counts.items()]
     assert moved_track.in_doubt(tracks, _DOT42) == set(places)
+
+
+#: Our build of `.42` on the same disc, told to stop track 4 while it read the bad
+#: spot. Track 5 came out with the same 191 frames out of place.
+_STOPPED: Final[str] = (
+    Path(__file__).parent / "fixtures" / "cyanrip_fork_dot42_stopped_then_moved.log"
+).read_text(encoding="utf-8")
+
+
+def test_a_track_you_stopped_counts_as_the_one_with_the_bad_spot() -> None:
+    """It has no counts of its own, and track 5 then read ``Copy OK``."""
+    rip_log = parse_cyanrip_log(_STOPPED)
+    assert rip_log.tracks_not_read_whole == (4,)
+    assert not any(t.paranoia_counts.get("SKIP") for t in rip_log.tracks)
+    assert _doubted(_STOPPED) == [5]
+    assert MOVED_VERDICT in "\n".join(eac_log_blocks(render_eac_style_log(rip_log))[5])
+
+
+@pytest.mark.parametrize(
+    ("stopped", "disc", "places"),
+    [
+        ((2,), {"SKIP": 3}, [2]),  # a skip no track holds: track 2's
+        ((2,), None, [2]),  # the log ends before the disc's counts
+        ((2,), {}, [2]),
+        ((2,), {"SKIP": 0, "DRIFT": 1}, []),  # the disc had no skip at all
+        ((2,), {"DRIFT": 1}, []),
+        ((4,), {"SKIP": 3}, []),  # stopped after the track with the drift
+        ((), {"SKIP": 3}, []),  # none stopped: a pass read again, say
+    ],
+)
+def test_a_stopped_track_is_judged_by_the_discs_total(
+    stopped: tuple[int, ...], disc: dict[str, int] | None, places: list[int]
+) -> None:
+    tracks = [_track(1), _track(3), _track(3, DRIFT=1)]
+    tracks[2] = dataclasses.replace(tracks[2], number=4 if stopped != (4,) else 3)
+    found = moved_track.in_doubt(tracks, _DOT42, stopped=stopped, disc_counts=disc)
+    assert found == set(places)
+
+
+def test_a_skip_that_is_another_tracks_own_is_not_the_stopped_ones() -> None:
+    """Track 2 stopped; the one skip is track 4's, after the drift of track 3."""
+    tracks = [_track(1), _track(3, DRIFT=1), _track(4, SKIP=1)]
+    found = moved_track.in_doubt(
+        tracks, _DOT42, stopped=(2,), disc_counts={"SKIP": 1, "DRIFT": 1}
+    )
+    assert found == set()
 
 
 def test_a_track_ripped_again_by_itself_answers_for_itself() -> None:
@@ -258,8 +300,6 @@ _NOT_OF_THE_READ: Final[frozenset[str]] = frozenset(
         "disc_isrc",
         "disc_isrc_state",
         "disc_isrc_reason",
-        "beyond_disc_frames_refused",
-        "beyond_disc_frames",
         "session_gap",
         # Facts of the re-reading itself, which the merge writes from its own record.
         "first_pass_reread",
@@ -317,18 +357,25 @@ _ANY: Final = st.one_of(
 )
 
 
-@given(st.lists(_ANY, max_size=6), st.text(max_size=40))
+@given(
+    st.lists(st.tuples(_ANY, _ANY), max_size=6),
+    st.text(max_size=40),
+    st.lists(st.integers(-1, 9), max_size=3),
+    _ANY,
+)
 def test_the_rule_never_raises_and_names_only_tracks_it_was_given(
-    counts: list[object], version: str
+    rows: list[tuple[object, object]], version: str, stopped: list[int], disc: object
 ) -> None:
-    tracks = [SimpleNamespace(paranoia_counts=c) for c in counts] + [object()]
-    found = moved_track.in_doubt(tracks, version)
-    assert found <= set(range(1, len(tracks)))
+    tracks = [SimpleNamespace(number=n, paranoia_counts=c) for n, c in rows]
+    found = moved_track.in_doubt(
+        [*tracks, object()], version, stopped=stopped, disc_counts=disc
+    )
+    assert found <= set(range(len(tracks)))
 
 
-@given(_ANY, _ANY, st.booleans())
+@given(_ANY, _ANY, st.booleans(), _ANY)
 def test_the_sentence_is_said_only_of_a_doubt_nothing_settles(
-    number: object, doubt: object, proven: bool
+    number: object, doubt: object, settled: bool, away: object
 ) -> None:
-    said = moved_track.finding(number, doubt, proven=proven)
-    assert (said is not None) == (doubt is True and not proven)
+    said = moved_track.finding(number, doubt, settled=settled, samples_away=away)
+    assert (said is not None) == (doubt is True and not settled)
