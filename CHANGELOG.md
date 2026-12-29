@@ -20,10 +20,12 @@ file's *Earlier versions* says. (Design decisions live in
 - **What the fork's next build, `.43`, prints is read before it is out** (TASKS R527). Where one
   unreadable spot used to put a run of good audio into silence, `.43` reads each of those
   frames once more by itself; the report now says how many came back, how many did not, and
-  whether AccurateRip settles it (`frames_filled_in`, report schema v62). Its refusal of two
-  tracks with one file name is shown with what to do about it. `AccurateRip 450` rows that say
-  *not looked up* give no confidence. And a file whose title holds one of the nine characters
-  that change the order text is shown in, which `.43`'s log writes as codes, is still found.
+  whether AccurateRip, CTDB or a CTDB repair settles it (`frames_filled_in`, report schema
+  v62). Its refusals of two tracks with one file name, or one file by a link, are shown with
+  what to do about it.
+  `AccurateRip 450` rows that say *not looked up* give no confidence. And a file whose title
+  holds one of the nine characters that change the order text is shown in, which `.43`'s log
+  writes as codes, is still found, also where its tags could not be written.
 - **A new line about a track is no longer passed over in silence** (TASKS R527). When the
   ripper prints a line we do not know, the report has counted it and kept it since 0.7.140, but
   only for lines about the whole disc. Lines inside a track's own block are now counted too, as

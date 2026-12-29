@@ -162,6 +162,13 @@ _SHARED_NAME_REFUSAL: Final[re.Pattern[str]] = re.compile(
     r"rip stops at this track)\. Put \{track\} in the naming scheme with -F, so that "
     r"each has a name of its own\.\s{0,8}$"
 )
+#: The same, where the name has the track's number and a link in the folder still makes
+#: the two one file (``cyanrip@0f99de9d:src/cyanrip_encode.c:2031``, round 49 lap 1 S19).
+_LINKED_NAME_REFUSAL: Final[re.Pattern[str]] = re.compile(
+    r"^\S[^\n]{0,4095}? is the file of a track ripped before this one, by a link; the "
+    r"rip stops at this track\. Remove the link, or choose another folder with "
+    r"-D\.\s{0,8}$"
+)
 #: The naming-scheme warning (S29): ``cyanrip@a815ed3:src/naming.c:347-348``.
 _NAMING_SCHEME: Final[re.Pattern[str]] = re.compile(
     r"^Naming scheme: \{(?P<tag>[^{}\n]{1,200})\} has no value in this rip\'s "
@@ -329,6 +336,7 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
     Wording("overwrite_refusal", KIND_DIAGNOSTIC, "new", _OVERWRITE_REFUSAL),
     # `.43`: two tracks whose files have one name; the rip has ended.
     Wording("shared_name_refusal", KIND_DIAGNOSTIC, "new", _SHARED_NAME_REFUSAL),
+    Wording("linked_name_refusal", KIND_DIAGNOSTIC, "new", _LINKED_NAME_REFUSAL),
     # --- S30: the second Ctrl-C quits at once (parity with `Force quitting`,
     # which the published inventory carries and so has always read as a fatal)
     Wording("force_quit", KIND_DIAGNOSTIC, "old", _line(FORCE_QUIT_NOTICES[0])),
@@ -434,6 +442,12 @@ def is_shared_name_refusal(line: object) -> bool:
     """True for ``.43``'s refusal of two tracks with one file name. Never raises."""
     wording = classify(line)
     return wording is not None and wording.name == "shared_name_refusal"
+
+
+def is_linked_name_refusal(line: object) -> bool:
+    """True for ``.43``'s refusal of a file that is another's by a link. Never raises."""
+    wording = classify(line)
+    return wording is not None and wording.name == "linked_name_refusal"
 
 
 def naming_scheme_tag(line: object) -> str | None:

@@ -4103,7 +4103,7 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(
             r"^(?:Tracks \d{1,3} and \d{1,3} would both be written to |.{1,4096}? is "
-            r"the file of a track ripped before this one; )"
+            r"the file of a track ripped before this one(?:, by a link)?; )"
         ),
         "shared-name refusal; ripper_line_wordings reads it and the exit is 64",
     ),

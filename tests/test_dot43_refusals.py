@@ -21,11 +21,16 @@ from test_rip_worker import _FakeBackend, _FakeHandle, _params
 
 from platterpus.parsers.cyanrip_log import is_ripper_error_line, parse_cyanrip_log
 from platterpus.ripper_exit_class import (
+    LINKED_NAME_REFUSED_SENTENCE,
     OVERWRITE_REFUSED_SENTENCE,
     SHARED_NAME_REFUSED_SENTENCE,
     explain_failed_exit,
 )
-from platterpus.ripper_line_wordings import is_shared_name_refusal, overwrite_refusal
+from platterpus.ripper_line_wordings import (
+    is_linked_name_refusal,
+    is_shared_name_refusal,
+    overwrite_refusal,
+)
 from platterpus.workers.rip_worker import RipWorker
 
 #: A placed build with classed exits: `.43` has no commit of its own to name yet.
@@ -40,6 +45,13 @@ _LATER: Final[str] = (
     "/tmp/discs/out/GBAYE0000001.flac is the file of a track ripped before this one; "
     "the rip stops at this track. Put {track} in the naming scheme with -F, so that "
     "each has a name of its own."
+)
+
+
+#: `cyanrip@0f99de9d:src/cyanrip_encode.c:2031`, the third form (round 49 lap 1 S19).
+_LINKED: Final[str] = (
+    "/tmp/discs/out/2.flac is the file of a track ripped before this one, by a link; "
+    "the rip stops at this track. Remove the link, or choose another folder with -D."
 )
 
 
@@ -68,6 +80,25 @@ def test_the_person_is_told_what_to_do_in_our_words(
     assert OVERWRITE_REFUSED_SENTENCE not in hint
 
 
+def test_a_file_that_is_anothers_by_a_link_has_its_own_advice(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """Changing a title, the other form's advice, would end nothing here."""
+    del qapp
+    assert is_linked_name_refusal(_LINKED + "\n")
+    assert is_ripper_error_line(_LINKED) is True
+    assert not is_shared_name_refusal(_LINKED)
+    assert not any(is_linked_name_refusal(x) for x in (_BEFORE, _LATER, " " + _LINKED))
+    handle = _FakeHandle(lines=[_LINKED], exit_code=64, build_tag=_BUILD)
+    worker = RipWorker(_FakeBackend(handle=handle), _params(tmp_path))
+    worker.start_rip()
+    assert worker.failure_hint.startswith(_LINKED)
+    assert LINKED_NAME_REFUSED_SENTENCE in worker.failure_hint
+    assert SHARED_NAME_REFUSED_SENTENCE not in worker.failure_hint
+    log = parse_cyanrip_log(_LOG.replace(_BEFORE, _LINKED))
+    assert not any("by a link" in str(u) for u in log.unrecognised_lines)
+
+
 def test_the_sentence_needs_both_the_class_and_the_line() -> None:
     def said(code: int, *, shared: bool) -> str:
         return explain_failed_exit(
@@ -88,4 +119,5 @@ def test_the_log_of_such_a_rip_has_no_track_and_nothing_unread() -> None:
 @given(st.text(max_size=300))
 def test_the_reader_never_raises(text: str) -> None:
     is_shared_name_refusal(text)
+    is_linked_name_refusal(f"{text} is the file of a track ripped before this one, by ")
     is_shared_name_refusal(f"Tracks 1 and 2 would both be written to {text}")

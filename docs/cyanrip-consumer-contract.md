@@ -282,7 +282,7 @@ dropped.
 | `^Disc has no audio tracks, skipping AccuRIP DB!` | AccurateRip guard; the AccurateRip ID: line is then absent and every per-track AccurateRip row (`Accurip:` before .37) says what was looked up |
 | `^(?:AccurateRip not looked up: \|AccurateRip has no entry for this disc\\.$\|AccurateRip lookup failed: \|Unable to (?:get\|read) AccuRIP DB data: \|AccuRIP DB data error, )` | the AccurateRip lookup's own line in either wording; the disc-level AccurateRip: row carries its answer |
 | `^.{1,4096}? already exists and this rip would overwrite it; ` | overwrite refusal; ripper_line_wordings reads it and the exit is 64 |
-| `^(?:Tracks \\d{1,3} and \\d{1,3} would both be written to \|.{1,4096}? is the file of a track ripped before this one; )` | shared-name refusal; ripper_line_wordings reads it and the exit is 64 |
+| `^(?:Tracks \\d{1,3} and \\d{1,3} would both be written to \|.{1,4096}? is the file of a track ripped before this one(?:, by a link)?; )` | shared-name refusal; ripper_line_wordings reads it and the exit is 64 |
 | `^Tracks:\\s*$` | section marker, no payload |
 | `^Summary:\\s*$` | section marker, no payload |
 | `^--- output before this log was opened ---\\s*$` | delimiter of the replayed pre-logfile buffer; no payload |
