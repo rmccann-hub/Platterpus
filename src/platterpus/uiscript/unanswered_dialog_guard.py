@@ -44,6 +44,13 @@ dialog's own 60 s self-close (`app.UNATTENDED_FATAL_DIALOG_TIMEOUT_S`), so
 that dialog keeps its own, better-worded exit. Short against runs that take
 hours.
 
+**The guard has a timer of its own** (TASKS R338, 2026-12-28), beside the look at the
+top of every tick. A step that presses a button does it INSIDE a tick, and a box
+that press opens with `exec()` runs until it is closed, so the tick never returns;
+Qt does not fire a timer again while its own slot is still running, so no further
+tick came, and nor did the look that was to close the box. Shown on the crash box
+(`app.py`), in a run started from the menu: it stood until somebody clicked it.
+
 A mixin of `ScriptRunner` rather than more of `runner.py`, which is past five
 thousand lines; it reads only the runner's `_report`, `_steps`, `_index`,
 `_deadline_step` and `_record`.
@@ -53,8 +60,9 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, cast
 
+from PySide6.QtCore import QObject, QTimer
 from PySide6.QtWidgets import QDialog, QMessageBox
 
 from platterpus.diagnostics import bounded_chars
@@ -74,6 +82,10 @@ log = logging.getLogger(__name__)
 #: How long a dialog of the app's may sit on top, unanswered, during a scripted
 #: run before the run closes it with Cancel. The module docstring says why 90.
 UNANSWERED_DIALOG_TIMEOUT_S: Final[float] = 90.0
+
+#: How often the guard's own timer looks. A second is nothing beside the 90 s
+#: above, and the look costs one walk over the open windows.
+GUARD_LOOK_MS: Final[int] = 1000
 
 #: How much of a dialog's text the FAIL row quotes. Enough for the sentence
 #: that says what it was; the full text goes to the log.
@@ -122,6 +134,8 @@ class UnansweredDialogGuardMixin:
     #: Whether windows were quiet before this run began, so the end of the run
     #: puts back what it found: a `--run-script` launch stays quiet after it.
     _quiet_before_run: bool = False
+    #: The guard's own timer: made for each run, stopped at its end.
+    _guard_timer: QTimer | None = None
 
     def _begin_quiet_run(self) -> None:
         """At the start of a run: windows quiet, guard reset."""
@@ -131,14 +145,29 @@ class UnansweredDialogGuardMixin:
         clear_front_events()
         self._unanswered_dialog = None
         self._unanswered_since = 0.0
+        # Its own timer, so a box that holds the run's tick is still seen (module
+        # docstring). A child of the runner, and connected to its own method, so a
+        # runner that goes away without ending its run takes the timer with it.
+        self._guard_timer = QTimer(cast(QObject, self))
+        self._guard_timer.setInterval(GUARD_LOOK_MS)
+        self._guard_timer.timeout.connect(self._guard_look)
+        self._guard_timer.start()
+
+    def _guard_look(self) -> None:
+        """The guard's own look, every :data:`GUARD_LOOK_MS` of a run."""
+        self._close_dialog_nobody_answered()
 
     def _end_quiet_run(self) -> None:
         """At the end of a run, however it ends: put the presentation back."""
+        if self._guard_timer is not None:
+            self._guard_timer.stop()
+            self._guard_timer.deleteLater()
+            self._guard_timer = None
         present_quietly(self._quiet_before_run)
         self._unanswered_dialog = None
 
     def _close_dialog_nobody_answered(self, now: float | None = None) -> None:
-        """Called every tick of a run. Never raises.
+        """Called every tick of a run, and by the guard's own timer. Never raises.
 
         Times the dialog on top; once the same one has been there for
         :data:`UNANSWERED_DIALOG_TIMEOUT_S`, closes it with Cancel and records

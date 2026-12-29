@@ -689,10 +689,13 @@ int err = av_dict_parse_string(&ctx->meta, copy, "=", ":", 0);
 >
 > *Status (2026-08-06, round 7 lap 31): that trigger fired.* `_escape_meta_value`
 > now sends a literal colon as `\:`, and nothing writes U+2236 any more;
-> `restore_substituted_colons` stays only as a safety net, armed when the
-> metadata holds a colon, until a hardware rip proves the real `:` reaches the
-> tag (its docstring in `adapters/cyanrip_backend.py`). The two paragraphs above
-> are the 2026-07-31 record.
+> `restore_substituted_colons` stayed as a safety net until a hardware rip proved
+> that the real `:` reaches the tag. *Status (2026-12-28, TASKS R338): proven, and
+> the net is gone.* Section F of the Full acceptance run rips an album with a colon
+> in its title, and `expect-tags` read the title back unchanged from all 14 files on
+> 0.6.66b1, 0.6.66, 0.7.103 and 0.7.104 (evidence, rounds 30 to 32), with no line in those runs' app
+> logs of the net changing a file. The two paragraphs above are the 2026-07-31
+> record.
 
 `append_missing_keys()` tokenises with `av_strtok(src, ":", ...)` — splitting on
 **every** `:`, ignoring both `=` and backslash escapes — and injects a key in
@@ -710,7 +713,7 @@ corrupted:
 chance: the damage is done by `av_strtok` (which does not) in the pre-pass. That
 is why Platterpus could not pass a literal `:` at all until 2026-08-06 and worked around it by
 substituting U+2236 (`∶`) and restoring the real colon post-rip via metaflac
-(`adapters/cyanrip_backend.py`: `_escape_meta_value` / `restore_substituted_colons`).
+(`adapters/cyanrip_backend.py`: `_escape_meta_value`; the restoring pass is gone since 2026-12-28).
 
 #### The fix (minimal, backward-compatible)
 
@@ -785,7 +788,7 @@ Do **not** change our side until the `ripping` container runs a cyanrip that has
 the fix (older cyanrip would corrupt `\:`). Then, behind a cyanrip-version guard:
 - `adapters/cyanrip_backend.py`: change `_escape_meta_value` to emit `\:` for a
   colon (instead of U+2236), keeping the existing `\`-escaping of `= ' \`.
-  *(Done 2026-08-06; the next bullet is not, see the status note above.)*
+  *(Done 2026-08-06; the next bullet 2026-12-28, see the status note above.)*
 - Delete `restore_substituted_colons` + its metaflac post-pass and the
   `_COLON_SUBSTITUTE` constant; drop the call site in the post-rip pipeline.
 - Update `docs/dependency-contracts.md` (the colon note) and add a regression

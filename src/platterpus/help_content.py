@@ -97,6 +97,9 @@ The disc's MusicBrainz and CDDB IDs, the last rip's AccurateRip summary and what
 was measured about the drive (its audio cache, and whether it reads slower when
 asked) are folded into **Disc details** above the album fields (Alt+A opens it);
 a **⚠** on it means one of those rows holds a warning.
+Some discs also carry a **catalogue number**, 13 digits stored on the disc itself
+and usually the barcode on its case. When yours has one, it is there too; most
+discs have none, and then there is no such row.
 
 **The front cover** shows at the right of that panel as soon as the release
 loads. The **Cover art** line says where it came from (the Cover Art Archive and
@@ -879,7 +882,8 @@ Three steps, in this order:
 
 ## Running the full acceptance test
 
-**Tools → Run tests…** is the whole thing in one click. Choose a test
+**Tools → Run tests…** is the whole thing in one click. If a newer Platterpus is
+out, the screen says so before you start (it asks GitHub when it opens). Choose a test
 and press **Run**: Platterpus makes a session folder, holds off sleep, idle and
 lid-suspend for the duration, runs the test, drops the sleep lock again, and
 packs everything into **one** `.tar.gz`, the **test bundle**. It goes to the one
@@ -895,7 +899,8 @@ to run afterwards; send that one file. **Where to send it:** open a new issue at
 https://github.com/rmccann-hub/Platterpus/issues/new, say what you ran, and
 attach the file. If GitHub says the file is too large to attach, put it on any
 file-sharing service and paste its link in the issue instead. The box at the end
-of the run says the same.
+of the run says the same. If steps failed, it names their sections in two
+groups: the ones a release must pass, and the ones that are only recorded.
 
 **If a test is cut short** by a closed window, a crash or a power cut, start
 Platterpus again: it packs what the test had, with the logs and every step up to

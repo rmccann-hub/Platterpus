@@ -327,36 +327,26 @@ def render_preview(template: str, sample: SampleTrack) -> str:
 #: A ``{key}`` in a cyanrip naming scheme. The schemes we build hold no other
 #: brace: `adapters.cyanrip_backend.scheme_from_template` writes a typed brace as a
 #: parenthesis, so every ``{`` it leaves opens a key it put there.
-_SCHEME_KEY_RE: Final[re.Pattern[str]] = re.compile(r"\{([^{}]*)\}")
+SCHEME_KEY: Final[re.Pattern[str]] = re.compile(r"\{([^{}]*)\}")
 
 
 def render_scheme(scheme: str, tags: Mapping[str, str]) -> str:
     """Render a cyanrip ``{key}`` scheme the way cyanrip does, as a prediction.
 
     Each ``{key}`` becomes its tag's value with path-illegal characters swapped
-    for cyanrip's look-alikes (the table above). A key with no value becomes the
-    key's own NAME, which is what cyanrip writes for one (the note on
-    `adapters.cyanrip_backend._path_schemes` cites where). Text outside the braces
-    is kept as typed.
+    for cyanrip's look-alikes (the table above); a key with no value becomes the
+    key's own NAME; text outside the braces is kept as typed; and spaces at the
+    ends of a value and of a name go. The work is
+    :func:`platterpus.ripper_path_names.path_names`, the one renderer, without the
+    name rules of cyanrip ``.28`` and later: what the overwrite guard checks is
+    that function's answer, not this one's.
 
-    Used for the overwrite guard's folder, on the ``-D`` the rip really sends
-    (`adapters.cyanrip_backend.predicted_album_folder`). The Settings preview
-    keeps :func:`render_preview`, which renders the template a person typed.
-    Pure; never raises.
+    The Settings preview keeps :func:`render_preview`, which renders the template a
+    person typed. Pure; never raises.
     """
+    from platterpus.ripper_path_names import path_names  # it reads the table above
 
-    def value(match: re.Match[str]) -> str:
-        key = match.group(1)
-        raw = tags.get(key, "")
-        return _sanitise_value(raw) if raw else key
-
-    # cyanrip then trims spaces and tabs from both edges of every path component
-    # (`crip_trim_path_components`, cyanrip@e0471f4:src/naming.c:416-450, called
-    # at :497, and the same at 221a1df). Without this, `%Y - %d` on a disc with no
-    # year would be predicted as " - Alb" while cyanrip writes "- Alb", and the
-    # overwrite guard would look in a folder the rip never writes.
-    rendered = _SCHEME_KEY_RE.sub(value, scheme)
-    return "/".join(part.strip(" \t") for part in rendered.split("/"))
+    return "/".join(item.name for item in path_names(scheme, tags, rules=False))
 
 
 #: The longest name ONE path component may have on Linux: ``NAME_MAX``, counted
@@ -417,7 +407,7 @@ def scheme_keys(scheme: str) -> tuple[str, ...]:
     """Every ``{key}`` name in ``scheme``, in order. Pure; never raises."""
     if not isinstance(scheme, str):
         return ()
-    return tuple(match.group(1) for match in _SCHEME_KEY_RE.finditer(scheme))
+    return tuple(match.group(1) for match in SCHEME_KEY.finditer(scheme))
 
 
 #: Why a naming template or a rendered cyanrip scheme would write outside the

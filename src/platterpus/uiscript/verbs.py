@@ -1472,7 +1472,10 @@ _VERB_LIST: tuple[Verb, ...] = (
         "cyanrip <args…> — run the host-exported ripper for real, IN THE RIPS "
         "FOLDER (the output directory; an acceptance session's own rips folder), "
         "so a relative -D lands beside the app's rips; capture its exit code, "
-        "exact argv, that folder and complete output. (offset) expands to the "
+        "exact argv, that folder and complete output. A file it is to read "
+        "(--verify-log, --cover) that is not there as typed is looked for by the same "
+        "name with other spaces, punctuation or case; with none, or more than one, "
+        "the ripper is not run. (offset) expands to the "
         "drive's read offset, (device) to the selected drive (as -d, refused when "
         "none is selected), (lasttrack) to the loaded disc's last track number; "
         "(consumer) and (diagnostics) to the --consumer and "
@@ -1535,7 +1538,9 @@ _VERB_LIST: tuple[Verb, ...] = (
         None,
         "rig-check [album-folder] — run the seam check the cyanrip fork asked "
         "for: compose a real rip's argv, read it back out of the ripper's own -j "
-        "record, classify the build, and parse the album's log. Read-only",
+        "record, classify the build, and parse the album's log. Read-only. With no "
+        "folder it grades the rip this script made, and FAILs when that rip left no "
+        "log; in a script that made none, the newest rip on the computer",
         takes_paths=True,
     ),
 )

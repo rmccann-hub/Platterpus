@@ -22,6 +22,7 @@ from platterpus.uiscript.disc_ledger import render_summary
 from platterpus.uiscript.folder_moves import FolderMove
 from platterpus.uiscript.run_sizes import counts_as_evidence
 from platterpus.uiscript.run_timing import Comparison, compare
+from platterpus.uiscript.section_results import SectionResults, section_results
 from platterpus.uiscript.step_label import without_label
 from platterpus.uiscript.tiers import is_sweep
 
@@ -431,6 +432,10 @@ class RunReport:
             [step.as_dict() for step in self.steps],
         )
 
+    def section_results(self) -> SectionResults:
+        """The run by section, and which a release must pass (R165). Never raises."""
+        return section_results([step.as_dict() for step in self.steps])
+
     @property
     def counts_as_evidence(self) -> bool:
         """Full size, and the Full test or no named test (`run_sizes`)."""
@@ -467,6 +472,8 @@ class RunReport:
             "folder_moves": [move.as_dict() for move in self.folder_moves] or None,
             # What each section took, set against the estimate (TASKS R263).
             "timing": self.timing().as_dict(),
+            # Pass or fail by section, with the severity fixed for it (TASKS R165).
+            "section_results": self.section_results().as_dict(),
             "counts": self.counts(),
             "ok": self.ok,
             # Beside `ok`, because `ok` forgives a step this equipment cannot run,
@@ -590,12 +597,16 @@ def render(report: RunReport) -> str:
     # Which disc filled which need, and what ran on each (TASKS R388): read
     # from the same ledger the report carries.
     discs = render_summary(report.discs) if report.discs else []
+    # Which sections failed, and which of them a release must pass (TASKS R165).
+    sections = report.section_results().table()
     tail = [
         "=" * 64,
         *discs,
         "=" * 64 if discs else "",
         *timing,
         "=" * 64 if timing else "",
+        *sections,
+        "=" * 64 if sections else "",
         "  ".join(f"{name}={count}" for name, count in tally.items()),
     ]
     tail = [line for line in tail if line]

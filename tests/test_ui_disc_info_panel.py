@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from PySide6.QtWidgets import QApplication
 
 from platterpus.adapters.musicbrainz_client import ReleaseSummary
@@ -235,6 +236,7 @@ def test_every_value_label_renders_plain_text(qapp: QApplication) -> None:
         panel._drive_value,
         panel._mb_id_value,
         panel._cddb_id_value,
+        panel._catalogue_value,
         panel._mb_match_value,
         panel._accuraterip_value,
         panel._offset_value,
@@ -496,6 +498,7 @@ def test_value_labels_are_tab_reachable(qapp: QApplication) -> None:
         panel._drive_value,
         panel._mb_id_value,
         panel._cddb_id_value,
+        panel._catalogue_value,
         panel._mb_match_value,
         panel._accuraterip_value,
         panel._offset_value,
@@ -598,6 +601,7 @@ def test_every_value_label_wraps(qapp: QApplication) -> None:
         panel._drive_value,
         panel._mb_id_value,
         panel._cddb_id_value,
+        panel._catalogue_value,
         panel._mb_match_value,
         panel._accuraterip_value,
         panel._offset_value,
@@ -840,3 +844,85 @@ def test_an_empty_album_menu_is_not_shown_and_not_left_behind(
         assert len(panel.findChildren(QMenu)) == before, "the empty menu leaked"
     finally:
         panel.close()
+
+
+# --- The disc's catalogue number (TASKS R176) ----------------------------------
+#
+# A row of Disc details that is there only while the disc in the drive has one.
+# Every case goes through the real `-I` reader, so a line the reader refuses can
+# not be turned into a number by a stand-in that skips it.
+
+
+def _info_with(mcn_line: str) -> DiscInfo:
+    """What the ripper's disc check says, with this ``Disc MCN:`` line in it."""
+    from platterpus.parsers.cyanrip_info import parse_cyanrip_info
+
+    return parse_cyanrip_info(
+        "cyanrip 0.9.4-rc1+platterpus.42 (platterpus-fork-g1cac8a8)\n"
+        "System device:  /dev/sr0\n"
+        "Disc tracks:    14\n"
+        "DiscID:         xA2hjkk0Jl0gKKtIdYuTje4JTXY-\n"
+        "CDDB ID:        c50a780f\n"
+        f"{mcn_line}"
+        "Total time:     58:06:33\n"
+    )
+
+
+def test_a_disc_with_a_catalogue_number_shows_it_in_plain_words(
+    qapp: QApplication,
+) -> None:
+    panel = DiscInfoPanel()
+    panel.set_disc_info(_info_with("Disc MCN:       0724352190201\n"))
+    assert panel._catalogue_value.text() == (
+        "0724352190201 (stored on the disc, usually the case's barcode)"
+    )
+    # Folded with the rest until Disc details is opened, and folded again.
+    assert panel._catalogue_value.isHidden()
+    panel.set_details_expanded(True)
+    assert not panel._catalogue_value.isHidden()
+    panel.set_details_expanded(False)
+    assert panel._catalogue_value.isHidden()
+
+
+@pytest.mark.parametrize(
+    "mcn_line",
+    [
+        "Disc MCN:       none (libcdio returned none)\n",
+        "Disc MCN:       unknown (the driver does not report reading MCN)\n",
+        "Disc MCN:       0000000000000\n",
+        "Disc MCN:       07243521902\n",
+        "",
+    ],
+)
+def test_a_disc_without_one_has_no_such_row(qapp: QApplication, mcn_line: str) -> None:
+    """Not a dash and not the ripper's reason: no row at all."""
+    panel = DiscInfoPanel()
+    panel.set_details_expanded(True)
+    panel.set_disc_info(_info_with(mcn_line))
+    assert not panel._cddb_id_value.isHidden(), "floor: Disc details is open"
+    assert panel._catalogue_value.isHidden()
+    assert panel._catalogue_value.text() == "—"
+    # Closing and opening the rows again must not bring the empty one back.
+    panel.set_details_expanded(False)
+    panel.set_details_expanded(True)
+    assert panel._catalogue_value.isHidden()
+
+
+def test_the_number_goes_with_the_disc_it_was_read_from(qapp: QApplication) -> None:
+    """Every way a disc's facts are cleared takes the number too: a number left
+    beside the next disc is a wrong fact about that disc."""
+    for clear in (
+        DiscInfoPanel.clear_disc_state,
+        DiscInfoPanel.set_disc_info_loading,
+        lambda p: p.set_disc_info_retrying("trying again"),
+        lambda p: p.set_disc_info_error("no disc"),
+        lambda p: p.set_drive("/dev/sr1"),
+        lambda p: p.set_disc_info(_info_with("")),
+    ):
+        panel = DiscInfoPanel()
+        panel.set_details_expanded(True)
+        panel.set_disc_info(_info_with("Disc MCN:       0724352190201\n"))
+        assert not panel._catalogue_value.isHidden(), "floor: the row was showing"
+        clear(panel)
+        assert panel._catalogue_value.isHidden()
+        assert panel._catalogue_value.text() == "—"

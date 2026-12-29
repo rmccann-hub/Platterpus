@@ -246,6 +246,19 @@ upload each time. It does not replace a `.txt` script: it runs `drivemode` and
 the track 9 reads, packing) a script verb cannot, because they happen outside a rip and
 between app launches.
 
+## Is Platterpus open? One rule for every script
+
+A script that needs the drive to itself has to know whether a window is open. Copy
+`platterpus_pids()` from `drivetest.sh` and ask that; it prints one number for each open
+copy, and nothing when there is none (TASKS R198). **Do not search for the AppImage's
+name.** The program does not carry it: an AppImage starts its own Python, so the window is
+`/tmp/.mount_platteXXXXXX/opt/python3.14/bin/python3.14 -m platterpus`, however it was
+opened. On 2026-11-24 the round 42 wrapper searched for `platterpus.*AppImage`, found
+nothing, and began a run of many hours beside a window left open since the evening before.
+`tests/test_rig_scripts_find_the_app.py` runs the rule over lists of processes read from
+an AppImage started from a terminal, by a script, after an update, without FUSE and under
+another name, and refuses a script here that asks in any other way.
+
 ## Which collector gathers what
 
 Four things can pack a session into a file, and **only the first two gather every

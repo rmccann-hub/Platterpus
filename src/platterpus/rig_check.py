@@ -886,8 +886,13 @@ def run_rig_check(
     album_dir: Path | None = None,
     device: str | None = None,
     sink: Callable[[str], None] = print,
+    subject: str = "",
 ) -> int:
     """Run every check; return 0 unless something FAILed.
+
+    ``subject`` says why it is this ``album_dir`` ("the rip this script made"). A
+    caller that gives one has decided: with no folder, the log checks SKIP and no
+    other rip is looked for (TASKS R165).
 
     ``sink`` receives each rendered manifest line as it is produced. It exists so
     the GUI script verb can collect the lines into its transcript while the
@@ -910,8 +915,11 @@ def run_rig_check(
     # session may deliberately point at an older rip. And it is announced in the
     # manifest either way — a check that silently chose its own subject would let
     # a reader attribute one rip's log to another.
-    if album_dir is None:
+    if album_dir is None and not subject:
         album_dir = _discover_album_dir(manifest)
+    else:
+        chosen = subject or "the folder it was given"
+        manifest.add(Result(INFO, "album/subject", f"{chosen}: {album_dir or 'none'}"))
 
     from platterpus import __version__
     from platterpus.build_info import build_fingerprint

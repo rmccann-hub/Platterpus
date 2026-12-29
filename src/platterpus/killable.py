@@ -47,12 +47,15 @@ so a hard kill costs nothing and is the only thing that reliably returns the dri
 A child that *does* have state to flush — the rip itself — deliberately does not
 use this module; it uses `RipHandle`, which escalates properly on a worker thread.
 
-The one writer routed through here is the CTDB repair (:class:`KillableJob`,
-2026-11-05), and a hard kill is safe for it by construction: every ``flac`` and
-``metaflac`` that writes, writes only to a hidden candidate file beside the
-original (``ctdb/repair_commit.candidate_path``), which the repair deletes on
-any failure. The original is touched only by the commit, a link and a rename in
-Python, with no child process to kill.
+Three kinds of job routed through here do write, each a :class:`KillableJob`, and a hard kill
+is safe for each because none writes to a file anybody keeps. The CTDB repair
+(2026-11-05) writes to a hidden candidate beside the original
+(``ctdb/repair_commit.candidate_path``) and commits by a link and a rename in Python.
+The programs that make an album's copies after a rip (``after_rip_programs``, TASKS
+R522) write to a ``.transcode.tmp`` or ``.replaygain.tmp`` of their own, which their
+caller removes, or the next rip into that folder does. The uninstaller's commands
+(``deps/uninstall_runner.py``) are the tools' own removals and write no file of ours.
+``metaflac`` writing tags into a finished FLAC is let finish on purpose.
 """
 
 from __future__ import annotations

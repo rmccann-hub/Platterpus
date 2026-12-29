@@ -91,13 +91,15 @@ SINGLE_TESTS: Final[dict[str, str]] = {
     # 2026-12-28 (TASKS R507): drivecap's G3, the button pressed while cyanrip
     # searches (was ecb4d6d1…), and drivespeed's `record-speed-at-exit` after the
     # first rip at each set speed (was 2f087e7b…).
+    # The same day (TASKS R165, R338): rigcancelandoverread's comments, on which rip
+    # `rig-check` grades and on the colon net that came down; no step. Was a2a794a5….
     "drivecap.txt": "06d7422dfb2d12af100da02c78fb27e2e26386457b3e09f5489668e0d9aafe62",
     "drivespeed.txt": "e45a573415437fd594dc8b098f910decd4fd063c9ef026d71374125f981531d4",
     "drivemode.txt": "3e51d3dc392488705c8f2da44963a44bc5d8c9bbbf2855f4d80c4baee5eeeeb4",
     "isrcdisc.txt": "9efb74e525aa69e7074b574bff0146dc0ec93b1bd9de885b3996621b84048219",
     "overreadprobe.txt": "4068ead4cbf583dcc7c3bb34a94cbccfb279b6aa06526730f8b527ee0f34de36",
     "rigcancelandoverread.txt": (
-        "a2a794a57837358205ac48073f407e9323b43a3195807ce3f25792a4ba8a7683"
+        "d545b304e470bc705d620d9dfd4b59384f660ea2dd0f27c13cbd52b8cfb6d75d"
     ),
     # TASKS R49 (2026-12-16): E2, Stop this track on track 18 (Z18 in Full).
     # Was 75ef706a….

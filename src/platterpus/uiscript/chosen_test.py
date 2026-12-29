@@ -20,13 +20,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from platterpus.uiscript import run_sizes
+from platterpus.uiscript import find_script, run_sizes
 from platterpus.uiscript.prebuilt import (
     PrebuiltTest,
     combination_test,
     evidence_sentence,
 )
 from platterpus.uiscript.script_files import ScriptFileCheck
+from platterpus.update_check import is_newer
 
 #: The name a script file's run carries in its report: never "" (which a hand
 #: run in the console has) and never "full", so a file is never evidence.
@@ -63,6 +64,8 @@ class ChosenTest:
     duration: str = ""
     #: Why it cannot run; ``""`` when it can.
     problem: str = ""
+    #: Something to know before running it; ``""`` for nothing.
+    note: str = ""
 
     @property
     def runnable(self) -> bool:
@@ -111,6 +114,38 @@ def from_file(check: ScriptFileCheck, *, yours: bool = False) -> ChosenTest:
         check.path,
         titles=(f"the script {label}, {check.steps} step(s)",),
         problem="\n".join(check.problems),
+        note=other_copy_note(check),
+    )
+
+
+def other_copy_note(check: ScriptFileCheck) -> str:
+    """Said when a file has a packaged script's name and is not that script.
+
+    TASKS R165: a test downloaded for an older Platterpus and kept is chosen by its
+    name, and runs that version's steps and time limits. Only ``--run-script`` said
+    which copy it had found; the screen people use did not.
+    """
+    shipped = find_script.packaged_script_it_differs_from(check.path, check.text)
+    if not shipped:
+        return ""
+    return (
+        f"⚠ This file is not the same as the {shipped} inside this Platterpus: it is "
+        "from another version, or it was changed."
+    )
+
+
+def newer_version_note(newest: str, current: str) -> str:
+    """Said above Run when ``newest`` is a later Platterpus than ``current``, or ``""``.
+
+    TASKS R165. The tests come inside the app, so an old app runs its own old tests
+    and nothing in them can say so. A test then takes hours and tells about a
+    version that has already been replaced.
+    """
+    if not is_newer(newest, current):
+        return ""
+    return (
+        f"⚠ Platterpus {newest} is out, and this is {current}. Update first, with "
+        "Help → Check for updates…: a test tells only about the version it runs on."
     )
 
 
@@ -133,10 +168,14 @@ def from_console(text: str, size: str = run_sizes.FULL) -> ChosenTest:
 
 
 def summary(choice: ChosenTest, estimate: str = "") -> str:
-    """The box under the choice: what runs, how long, and whether it is evidence."""
+    """The box under the choice: what runs, how long, and whether it is evidence.
+
+    The choice's own note comes first: it is to be read before pressing Run.
+    """
     if choice.problem:
         return f"⚠ {choice.title} cannot run:\n{choice.problem}"
-    lines = [f"Runs, in order: {', '.join(choice.titles)}."]
+    lines = [choice.note] if choice.note else []
+    lines.append(f"Runs, in order: {', '.join(choice.titles)}.")
     size = SIZE_WORDS.get(choice.size, choice.size)
     time = f"Size: {size}."
     # One figure, not two (TASKS R263): the window's own estimate when there is

@@ -547,6 +547,8 @@ it runs, and packs everything into one file to send, in `~/Downloads/output-plat
 These are the tests most people need; the screen lists every one, and the User Guide's
 *What each test is for* gives each one's purpose and when to run it (both read from
 `uiscript/prebuilt.py`). *Full acceptance* is the one selected when the screen opens.
+The screen asks GitHub as it opens whether a newer Platterpus is out, and says so above
+**Run**: the tests come with the app, so an old one runs its own old tests.
 
 | Test | What it does | When to run it |
 |---|---|---|

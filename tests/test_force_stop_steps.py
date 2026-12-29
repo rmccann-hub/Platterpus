@@ -83,18 +83,18 @@ def test_a_track_with_pre_emphasis_is_only_decoded(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("trouble", "state"),
     [
-        (RuntimeError("flac decode failed"), kept_tracks.BROKEN),
-        (DecoderUnavailable("no flac"), kept_tracks.NOT_READ),
-        (OSError("the share went away"), kept_tracks.NOT_READ),
+        (RuntimeError, kept_tracks.BROKEN),
+        (DecoderUnavailable, kept_tracks.NOT_READ),
+        (OSError, kept_tracks.NOT_READ),
     ],
 )
 def test_no_decoder_is_not_a_broken_file(
-    tmp_path: Path, trouble: Exception, state: str
+    tmp_path: Path, trouble: type[Exception], state: str
 ) -> None:
     (tmp_path / "1.flac").write_bytes(_SOUND)
 
     def decode(_path: Path) -> bytes:
-        raise trouble
+        raise trouble("why")
 
     kept = read_kept(RipLog(tracks=[_track(1)]), tmp_path, decode)
     assert [track.state for track in kept] == [state]
