@@ -14,6 +14,8 @@ Chronological record of what each Claude Code session built, decided, and learne
 ## 2026-12-29 — round 48 closed on `.41`
 
 - **Lap 10 sent, and round 48 closed `GO`/`GO` on `.41`** (`178ed48`), on the owner's word *"yes to both, send lap 10 and merge the newer Qt"*. The lap and the roll of `FORK_PIN` are one change, so the pin did not move while the round was open; the change was made and tested on a copy before the word came.
+- **Qt 6.12, of the one part we use, and Python 3.15** (R101, R516), on the same word, which covers the two numbers in `CLAUDE.md`'s rule 11 as well. It was held for that word alone: the rule's numbers are in the locked part of the file. The rule itself is unchanged, and so is the file's size.
+- **A test that failed once, on one Python, was a fault** (#729): the wide suite on 3.13 for this very change drew an example no other run had drawn, and a text kept in the settings came back shorter. It would have been easy to run again and call it chance. `docs/testing.md` says so already (TASKS R393): a property test that fails once and then passes is a finding, not a flake.
 
 ## 2026-12-28, evening — everything that can be built goes in before the one long run
 

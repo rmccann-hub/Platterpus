@@ -101,7 +101,7 @@ def _weekly_excludes(block: str) -> list[str]:
 def test_the_split_is_read_from_pyproject_and_is_not_empty() -> None:
     runtime, tools = _minor_pinned()
     # 3 runtime pins and 9 tools on 2026-10-27; fewer means the read broke.
-    assert {"PySide6", "sigstore"} <= runtime, runtime
+    assert {"PySide6_Essentials", "sigstore"} <= runtime, runtime
     assert len(tools) >= 8 and {"ruff", "mypy"} <= tools, tools
 
 
@@ -127,7 +127,11 @@ def test_no_runtime_pin_is_ignored() -> None:
 def test_every_minor_pin_is_kept_out_of_the_weekly_group() -> None:
     runtime, tools = _minor_pinned()
     excludes = set(_weekly_excludes(_ecosystem_block("pip")))
-    missing = sorted((runtime | tools) - excludes)
+    # Both spellings of a name PyPI's rules rewrite (`PySide6_Essentials`): Dependabot
+    # may match either, and a pattern that matches nothing says nothing (#303, #399).
+    pinned = runtime | tools
+    pinned |= {n.lower().replace("_", "-") for n in pinned if "_" in n}
+    missing = sorted(pinned - excludes)
     assert not missing, (
         "minor-pinned in pyproject.toml but inside dependabot's weekly group, so "
         f"one red widening would hold every other update back: {missing}"

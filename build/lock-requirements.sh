@@ -121,7 +121,7 @@ LOCK_FILES=(
 # and tests/test_dependency_locks.py holds the two defaults equal.
 APPIMAGE_PYTHON="3.14"
 # uv's spelling of the AppImage's platform. manylinux_2_34 is the glibc PySide6
-# 6.11's x86_64 wheels require, and the lowest that resolves (measured
+# 6.12's x86_64 wheels require, as 6.11's did, and the lowest that resolves (measured
 # 2026-10-27 with uv 0.11.32: manylinux_2_28 has no PySide6 6.11 wheel, and 2_35
 # and 2_39 resolve the same versions as 2_34). Resolving at the floor means the
 # lock can never pull in a wheel that raises the AppImage's glibc requirement.

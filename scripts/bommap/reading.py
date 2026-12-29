@@ -118,7 +118,7 @@ _REQUIREMENT: Final[re.Pattern[str]] = re.compile(
 
 
 def _requirement(text: str) -> tuple[str, str]:
-    """``"PySide6>=6.11.1,<6.12"`` → ``("PySide6", ">=6.11.1,<6.12")``."""
+    """``"numpy>=2.5.4,<2.6"`` → ``("numpy", ">=2.5.4,<2.6")``."""
     match = _REQUIREMENT.match(text)
     if match is None:
         raise GeneratorError(f"cannot read requirement {text!r}")
@@ -278,6 +278,11 @@ def _imports(roots: tuple[str, ...]) -> dict[str, tuple[str, ...]]:
     return {module: tuple(sorted(files)) for module, files in found.items()}
 
 
+#: A package whose import name is not its own name (normalised spelling → module).
+#: ``PySide6_Essentials`` installs the ``PySide6`` module (TASKS R516).
+_IMPORTED_AS: Final[dict[str, str]] = {"pyside6-essentials": "pyside6"}
+
+
 def _imported_by(distribution: str, roots: tuple[str, ...]) -> str:
     """Where a distribution is imported, summarised without losing anything.
 
@@ -292,7 +297,9 @@ def _imported_by(distribution: str, roots: tuple[str, ...]) -> str:
     reason is the check somebody deletes. A directory list moves only when a
     package starts being used somewhere new, which is worth a regeneration.
     """
-    files = _imports(roots).get(_normalise(distribution).replace("-", "_"), ())
+    norm = _normalise(distribution)
+    module = _IMPORTED_AS.get(norm, norm.replace("-", "_"))
+    files = _imports(roots).get(module, ())
     if not files:
         return "not imported directly"
     if len(files) <= 8:

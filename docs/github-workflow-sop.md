@@ -95,7 +95,7 @@ wherever the generic SOP differs.** What we actually do:
   to `main` on the commits the push brings in (every non-merge commit Dependabot's), never on the
   head commit's author, which a merge commit makes whoever merged
   (`tests/test_changelog_dependabot_exemption.py`). Merge only when CI is green — **all twelve gating
-  jobs**: the `pytest` 3.12–3.14 matrix (coverage floor on 3.14), **`ui-conformance`** (since
+  jobs**: the `pytest` 3.12–3.15 matrix (coverage floor on 3.14), **`ui-conformance`** (since
   2026-11-02), `ruff` lint/format, `mypy`
   typecheck, the changelog check, media-guard, `pip-audit`, **`gitleaks`**, **`sbom`**,
   **`lock-check`** and **`lock-install`** (both required since 2026-10-28), and

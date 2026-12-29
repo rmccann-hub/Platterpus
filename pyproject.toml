@@ -33,6 +33,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Multimedia :: Sound/Audio :: CD Audio :: CD Ripping",
 ]
 dependencies = [
@@ -48,12 +49,18 @@ dependencies = [
     # DEPENDENCIES.md, where a floating ceiling let pip-audit resolve a vulnerable
     # version and reddened CI with no code change either.
     #
-    # The bound is the minor, not the patch: 6.11.x patch releases still flow (they
-    # carry Qt's security fixes, and 6.11.2 is now handled correctly and proven
-    # green), while a MINOR bump becomes a deliberate commit that re-runs the gate.
+    # The bound is the minor, not the patch: 6.12.x patch releases still flow (they
+    # carry Qt's security fixes), while a MINOR bump becomes a deliberate commit that
+    # re-runs the gate, as 6.11 to 6.12 was on 2026-12-28 (TASKS R101).
     # `build/python-appimage/requirements.txt` must express the same range — it is
     # what actually ships — and a test asserts the two agree.
-    "PySide6>=6.11.1,<6.12",
+    #
+    # ESSENTIALS, and not the whole `PySide6` (TASKS R516, 2026-12-28). `PySide6` is an
+    # empty package that brings in four: this one, with all that we import (QtCore,
+    # QtGui, QtWidgets, QtSvg, QtDBus, QtTest) and every platform plugin, and Addons,
+    # Pdf and WebEngine, a web browser among them, which nothing here uses and which
+    # were half of the AppImage. The code still says `import PySide6`.
+    "PySide6_Essentials>=6.12.1,<6.13",
     "musicbrainzngs==0.7.1",
     "tomli-w>=1.0,<2",
     # The cryptography library `sigstore` verifies the update attestation with
