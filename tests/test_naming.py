@@ -13,6 +13,7 @@ from hypothesis import strategies as st
 
 from platterpus import naming
 from platterpus.adapters.cyanrip_backend import SANITISE_MODE
+from platterpus.ripper_path_names import path_names
 
 
 def test_default_preset_is_clean_artist_album_track_title() -> None:
@@ -211,9 +212,13 @@ def test_a_tag_value_never_adds_or_removes_a_folder_level(
     template = "/".join(tokens)
     out = naming.render_preview(template, sample)
     assert out.count("/") == template.count("/"), (template, out)
-    # And each segment is exactly that token's sanitised value, in order.
+    # And each segment is exactly that token's sanitised value, in order: a
+    # folder's from the disc, the file's from the track (TASKS R524). A value of
+    # nothing but spaces is no value, so the code itself is shown.
+    folders, name = tokens[:-1], tokens[-1]
     assert out.removesuffix(".flac").split("/") == [
-        sample.value_for(token[1]) for token in tokens
+        *(sample.folder_value_for(token[1]) or token for token in folders),
+        sample.value_for(name[1]) or name,
     ]
 
 
@@ -277,7 +282,9 @@ def test_the_preview_and_the_rip_AGREE_on_disc_codes_and_braces(
     if template.endswith("%") and not template.endswith("%%"):
         return  # a trailing bare % is kept by both, handled elsewhere
     scheme = scheme_from_template(template, disc=str(disc), discs=str(total))
-    assert preview == scheme + ".flac"
+    # Rendered as the ripper renders it: spaces at a name's ends go (R524).
+    names = path_names(scheme, {}, extension="flac")
+    assert preview == "/".join(name.name for name in names)
 
 
 # --- The value table against the contract it says it was read from -----------

@@ -32,11 +32,19 @@ snapshot goalsdone
 
 # --- M. NAMING TEMPLATES ----------------------------------------------------
 # The templates decide where every file lands, so a template that silently fails
-# to round-trip is a library-wide defect. Pure validation, no drive time — the
-# rip in section N runs on the restored default.
+# to round-trip is a library-wide defect. Pure validation, no drive time: section
+# H2 is where a rip uses one of its own.
+#
+# A pattern that DIFFERS from the one in force (TASKS R524): this set the shipped
+# one over itself until 2026-12-28, which passes with a `set` that does nothing.
+# Then one that climbs out of the rips folder, which must be refused.
 
 log --- M. naming templates round-trip through the validator ---
 run-size quick
+set track_template %A/%Y - %d/%t %n
+expect track_template %A/%Y - %d/%t %n
+expect-refused track_template %A/../../%t - %n
+expect track_template %A/%Y - %d/%t %n
 set track_template %A/%d/%t - %n
 expect track_template %A/%d/%t - %n
 snapshot templatesdone

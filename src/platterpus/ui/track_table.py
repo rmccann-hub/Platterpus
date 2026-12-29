@@ -53,6 +53,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from platterpus.adapters import cyanrip_shared_names
 from platterpus.adapters.cyanrip_name_lengths import (
     RipNaming,
     describe,
@@ -1173,4 +1174,9 @@ class TrackTable(QWidget):
             if overlong:
                 log_overlong(overlong, "cannot start the rip")
                 return False, describe(overlong)
+            # Two tracks in one file would lose one of them (TASKS R524).
+            shared = cyanrip_shared_names.shared_names_for(naming)
+            if shared:
+                cyanrip_shared_names.log_shared(shared, "cannot start the rip")
+                return False, cyanrip_shared_names.describe(shared)
         return True, ""

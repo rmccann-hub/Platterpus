@@ -687,6 +687,16 @@ _VERB_LIST: tuple[Verb, ...] = (
         "track number are exactly what the track table held when the rip started, "
         "read from the file",
     ),
+    # TASKS R524: no rip of a run used any but the shipped naming pattern.
+    Verb(
+        "expect-file-names",
+        0,
+        0,
+        "expect-file-names — every ripped FLAC is in the folders, and has the name, "
+        "that the preview in Settings promises for this rip's tags and the naming "
+        "pattern in force. Not for a rip to a new numbered folder, whose pattern "
+        "differs; blocked where a tag the pattern uses is empty",
+    ),
     Verb(
         "expect-cover-art",
         0,

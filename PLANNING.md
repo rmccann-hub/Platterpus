@@ -189,7 +189,7 @@ Platterpus/
 `user_settings.py`, `verdict.py`, `verification_gates.py`, `verified_read_chase.py`,
 `window_system.py`, `work_progress.py`, `written_whole.py`.
 
-**`src/platterpus/uiscript/`** (100):
+**`src/platterpus/uiscript/`** (101):
 `accuracy_grading.py`, `accuracy_verbs.py`, `accurate_stream_verbs.py`, `alongside_verbs.py`,
 `applog_verbs.py`, `artifact_grading.py`, `artifact_verbs.py`, `block_verbs.py`, `blocks.py`,
 `burst_verbs.py`, `callout.py`, `chosen_test.py`, `condition_grading.py`, `control_verbs.py`,
@@ -198,7 +198,7 @@ Platterpus/
 `derived_grading.py`, `disc_gates.py`, `disc_ledger.py`, `disc_loop_verbs.py`, `disc_need_verbs.py`,
 `disc_part_verbs.py`, `disc_put_back.py`, `disc_roles.py`, `disc_swap.py`, `disc_swap_verbs.py`,
 `drive_declared_verbs.py`, `drive_free_verbs.py`, `drive_gone_stop.py`, `drive_speed_verbs.py`, `drive_state_verbs.py`,
-`estimate_verbs.py`, `expected_warnings.py`, `find_script.py`, `folder_files_verbs.py`,
+`estimate_verbs.py`, `expected_warnings.py`, `file_name_verbs.py`, `find_script.py`, `folder_files_verbs.py`,
 `folder_logs.py`, `folder_moves.py`, `force_stop_verbs.py`, `gated_flags.py`, `health_verbs.py`, `install_verbs.py`,
 `kept_tracks.py`, `locked_eject.py`,
 `locked_eject_record.py`, `locked_eject_verbs.py`, `offset_grading.py`, `offset_verbs.py`,
@@ -213,11 +213,12 @@ Platterpus/
 `tiers.py`, `timing_grading.py`, `timing_verbs.py`, `track_record_grading.py`,
 `transcript_so_far.py`, `unanswered_dialog_guard.py`, `unknown_disc_verbs.py`, `verbs.py`, `walkthrough_verbs.py`.
 
-**`src/platterpus/adapters/`** (38):
+**`src/platterpus/adapters/`** (39):
 `accuraterip_db.py`, `accuraterip_offsets.py`, `accuraterip_offsets_data.py`, `at_once.py`, `cache_probe.py`,
 `cache_probe_folder.py`, `cover_ahead.py`, `cover_art.py`, `cover_list.py`, `cover_retry.py`,
 `ctdb_client.py`, `ctdb_metadata.py`,
-`ctdb_parity.py`, `ctdb_submit.py`, `cyanrip_backend.py`, `cyanrip_name_lengths.py`, `derived_verify.py`,
+`ctdb_parity.py`, `ctdb_submit.py`, `cyanrip_backend.py`, `cyanrip_name_lengths.py`,
+`cyanrip_shared_names.py`, `derived_verify.py`,
 `drive_declarations_probe.py`, `drive_flags_args.py`, `flac_rewrite.py`, `flac_verify.py`,
 `hdcd_detect.py`, `id3_lyrics.py`, `lrclib.py`, `lrclib_query.py`, `made_ahead.py`, `metaflac.py`,
 `mp3_replaygain.py`, `musicbrainz_client.py`, `reread_time_limit_args.py`,
@@ -409,6 +410,7 @@ One paragraph per module, no more. If a module's paragraph creeps beyond a few s
 - **`uiscript/offset_grading.py`** — its pure half: `drive_in_offset_list` (shared with `set-drive-offset`, so the two verbs read the list one way), `start_blocker` (the refusals `rip` makes before pressing Start) and the N/A record's sentence.
 - **`uiscript/unknown_disc_verbs.py`** — a fifth **mixin** on `ScriptRunner`, with its two pure graders beside it (one small file, not two): `expect-unidentified`, the mirror of `expect-identified` (no release id, placeholder rows, unknown-album mode on, Picard not set to launch, and the release picker not open), and `expect-unknown-record` (the settled report's `disc` block says `unknown: true` with no release id, no `tagging_failed` issue, and its files named after the titles in the track table (R430)). Added 2026-10-06 for the second acceptance script, `rig_scripts/unknowndiscacceptance.txt` (KDD-41 C4 (b)).
 - **`uiscript/drive_state_verbs.py`** — a **mixin** on `ScriptRunner`: `record-kernel-log <label>` (info; the lines in the step and the run folder) and `cycle-tray [times] [held-is-measured]` (info per cycle, FAIL when the tray will not move; with `held-is-measured`, a tray that will not open after a SIGKILLed `--lock-tray` rip is info, `tray_held_outcome`), each on a daemon thread, the step waiting on the runner's deadline. `drivecap.txt`, `drivespeed.txt`, the Disc census and the Full acceptance run's U2.
+- **`uiscript/file_name_verbs.py`** — `expect-file-names` (TASKS R524): each ripped file's folders and name against the preview in Settings, `naming.render_preview` over the tags the rip was handed and the pattern it was started with, which `PostRipRecord` keeps beside the one Settings had. `grade_file_names` is the rule, apart from asking whether a file is there; blocked where the preview promises nothing (an empty tag, a name over 255 bytes).
 - **`uiscript/force_stop_verbs.py`** — a **mixin** on `ScriptRunner` (TASKS R523): `force-stop-rip` (the window's own Cancel, then the *Force stop* button a cancel brings up; ends when the rip has) and `record-kept-tracks` (the tray closed and the files decoded on a daemon thread).
 - **`uiscript/gated_flags.py`** — a `cyanrip` step's `(lock-tray)` and `(read-c2)` placeholders (our round 44 lap 4 S10): each expands to `.37`'s flag only for a build whose contract lists it, through `adapters/drive_flags_args.py`'s gates, else to nothing with a note beside the step; `(read-c2)` only beside a `--diagnostics` record (exit 64 without one). Called by `uiscript/script.py`'s `expand_identity` after `(diagnostics)` expands; `drivecap.txt` and `drivespeed.txt` use them.
 - **`uiscript/disc_swap.py`** — `swap-disc`'s grammar and `SwapWatch`, pure (TASKS R260, the owner's choices of 2026-12-04): when a disc the window read counts as new (other than the one taken out, read after it left, and for a census not read before), and when a census ends (the tray closed empty, a disc already read put back).
@@ -671,6 +673,7 @@ Every call into an external tool goes through this layer. CLAUDE.md Critical Rul
 - **`reread_time_limit_args.py`** — cyanrip's `--reread-time-limit` (the fork's `.28`), sent on the securing pass from round 39 (TASKS R49): the flag's words, its range from the option's own table (1 to INT32_MAX, checked at the argv chokepoint; a bad value raises `RipError`, never dropped), the refusal without `-Z` that cyanrip also makes, and the build gate (`fork_source.accepts_reread_time_limit`). Kept out of `cyanrip_backend.py`, which calls it once.
 - **`reread_until_accuraterip_args.py`** — cyanrip's `--reread-until-accuraterip CONF` (the fork's `.31`, their round 39 lap 1 S4), sent as `2` on every pass that reads with `-Z`, the securing pass and an album pass with `-Z` (Archival Exact, the rig sheet's section N; the fork's round 39 lap 3 S15), and on no pass without it (`confidence_for_pass`; round 39, gate G1; our round 38 lap 17 S8 named the value). `--reread-time-limit` does not follow it onto the album pass, whose read time it needs and has not measured: the flag's words, its range from the option's own table (1 to INT32_MAX, `cyanrip@e531a33:src/cyanrip_main.c:3345`, checked at the argv chokepoint; a bad value raises `RipError`, never dropped), the refusal without `-Z` that cyanrip also makes (exit 64), and the build gate (`fork_source.accepts_reread_until_accuraterip`: `.31` only). Its log lines are read by `reread_ar_overrule.py`. TASKS R146.
 - **`drive_flags_args.py`** — cyanrip `.37`'s three new long-only options, each sent only to a build whose contract lists it in P1 (`fork_source.accepts_overwrite_existing`: `.36` and `.37`; `accepts_lock_tray` and `accepts_read_c2`: `.37`), our round 44 lap 4 S10. `--overwrite-existing` only on a rip the overwrite guard cleared (the person's or a script's Replace, `RipParameters.overwrite_existing`) and on our own re-read (a ladder retry into the folder its first pass wrote, `overwrite_on_album_pass`; the securing pass; the verified-read chase), so `.37`'s refusal (exit 64) stays the backstop everywhere else; `--lock-tray` on every app rip pass (R223, EAC parity); `--read-c2` never from an app rip (`assert_no_read_c2` at the argv chokepoint), only from the drive scripts' `(read-c2)` placeholder, and never without `--diagnostics` (`read_c2_problem`).
+- **`cyanrip_shared_names.py`** — the refusal of a rip that would put two tracks in one file (TASKS R524), as a pattern with no track number does with two tracks of one title. cyanrip warns, writes the second over the first and says the rip is complete. The names come from the same schemes, tags and renderer as `cyanrip_name_lengths.py`'s, and the two callers are the same.
 - **`cyanrip_name_lengths.py`** — which names stop a rip before Start (TASKS R88): every folder level, the `<album>.log`/`.cue` and each ticked track's file a rip needs, rendered from the `-D`/`-F` schemes and tags the argv sends and counted in bytes by `ripper_path_names.path_names`. A folder over `NAME_MAX` (255 bytes) is refused only for a ripper that does not cut it (before `.28`, stock, or not known), or when the scheme's own text is too long for any cut; a track or the log is held to 255 less the longest ending we add (`sibling_names`), whatever the ripper. One function, two callers: `TrackTable.validate` before Start and `_build_rip_argv` as the backstop.
 - **`accuraterip_offsets.py`** (+ **`accuraterip_offsets_data.py`**) — read-offset lookup by drive vendor/model the way EAC/dBpoweramp do it, against the full bundled AccurateRip `DriveOffsets.bin` list (~4,800 drives, stored in-code as gzip+base64; regenerated by `scripts/update_drive_offsets.py`, which refuses to write unless the BDR-209D=+667 sentinel passes). Layered: user CSV > curated overrides > bundled list. Only ever *suggests* — a human confirms before anything is saved.
 - **`accuraterip_offsets_data.py`** — **generated data, never hand-edited**: the bundled AccurateRip `DriveOffsets.bin` table (~4,800 drives) stored in-code as gzip+base64 so it survives AppImage packaging without package-data. Regenerated by `scripts/update_drive_offsets.py`, which refuses to write unless the BDR-209D=+667 sentinel still passes — a data refresh that silently changed our own rig's offset is the one failure a bundled table can hide.

@@ -1297,23 +1297,30 @@ expect-tags
 # the Cancel button itself rather than closing the box, which is a different
 # path (a closed box is also read as Cancel, and is tested in the unit suite).
 #
-# NOT SCRIPTED HERE, and why (the same review): Force stop during a rip ejects
-# the disc, and no verb ejects (the vocabulary's own boundary, `uiscript/
-# verbs.py`), so everything after it would run on an empty tray; ejecting and
-# re-inserting a disc needs a person, and the language has no step that waits
-# for one; an unwritable rips folder needs the session's own rips folder put
-# back afterwards, which no verb can name, so it would strand every later rip.
+# A NAMING PATTERN OF ITS OWN, WITH EVERY PART THERE IS (TASKS R524). Every other
+# rip of a run uses the shipped pattern, so none could show that another one puts
+# the files where Settings' preview says, or that this prompt finds an album named
+# by another one: until 2026-09-28 it did not look there, and a finished rip was
+# overwritten without a word. Both here, for no more reading. The folder still
+# BEGINS with the album's title, which is how the bundle finds it.
+#
+# NOT SCRIPTED HERE, and why (the same review): an unwritable rips folder needs
+# the session's own rips folder put back afterwards, which no verb can name, so
+# it would strand every later rip.
 # Cancelling DURING THE SECURING PASS is scripted in `unknowndiscacceptance.txt`,
 # where a disc AccurateRip does not know is read twice every time; this disc
 # verifies on its first read, so its securing pass runs only by chance.
 log --- H2. the overwrite prompt: Cancel starts nothing, Replace rips in place ---
 run-size standard
+set track_template %A/%d %Y %y CD %N of %M/%t. %a - %n 100%%
+expect track_template %A/%d %Y %y CD %N of %M/%t. %a - %n 100%%
 select-tracks 1
 album overwrite answers (run) (ripper)
 rip
 wait-for-rip 3600
 expect-rip-complete
 expect-verification
+expect-file-names
 log the same title again: Cancel must start nothing
 rip
 answer-dialog click=cancel 120 Album already ripped
@@ -1326,6 +1333,10 @@ expect-rip-complete
 expect-verification
 expect-album-audit
 expect-tags
+expect-file-names
+# And the shipped pattern back, before the next section rips.
+set track_template %A/%d/%t - %n
+expect track_template %A/%d/%t - %n
 
 # --- H3. CYANRIP'S OWN OVERWRITE REFUSAL, AND --overwrite-existing (the fork's O)
 # The fork's round 45 lap 1 S28 (O; our lap 2 S24). H and H2 test OUR prompt;
@@ -1925,11 +1936,19 @@ snapshot goalsdone
 
 # --- M. NAMING TEMPLATES ----------------------------------------------------
 # The templates decide where every file lands, so a template that silently fails
-# to round-trip is a library-wide defect. Pure validation, no drive time — the
-# rip in section N runs on the restored default.
+# to round-trip is a library-wide defect. Pure validation, no drive time: section
+# H2 is where a rip uses one of its own.
+#
+# A pattern that DIFFERS from the one in force (TASKS R524): this set the shipped
+# one over itself until 2026-12-28, which passes with a `set` that does nothing.
+# Then one that climbs out of the rips folder, which must be refused.
 
 log --- M. naming templates round-trip through the validator ---
 run-size quick
+set track_template %A/%Y - %d/%t %n
+expect track_template %A/%Y - %d/%t %n
+expect-refused track_template %A/../../%t - %n
+expect track_template %A/%Y - %d/%t %n
 set track_template %A/%d/%t - %n
 expect track_template %A/%d/%t - %n
 snapshot templatesdone
