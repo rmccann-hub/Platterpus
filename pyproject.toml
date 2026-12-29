@@ -59,7 +59,7 @@ dependencies = [
     # empty package that brings in four: this one, with all that we import (QtCore,
     # QtGui, QtWidgets, QtSvg, QtDBus, QtTest) and every platform plugin, and Addons,
     # Pdf and WebEngine, a web browser among them, which nothing here uses and which
-    # were two thirds of the AppImage. The code still says `import PySide6`.
+    # were half of the AppImage. The code still says `import PySide6`.
     "PySide6_Essentials>=6.12.1,<6.13",
     "musicbrainzngs==0.7.1",
     "tomli-w>=1.0,<2",
