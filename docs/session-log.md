@@ -11,6 +11,10 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-29 — round 48 closed on `.41`
+
+- **Lap 10 sent, and round 48 closed `GO`/`GO` on `.41`** (`178ed48`), on the owner's word *"yes to both, send lap 10 and merge the newer Qt"*. The lap and the roll of `FORK_PIN` are one change, so the pin did not move while the round was open; the change was made and tested on a copy before the word came.
+
 ## 2026-12-28, evening — everything that can be built goes in before the one long run
 
 - **The checks after a rip take about half the time** (R512; 17.5 s to 7.5 s on a self-made disc). An outside review had named what was slow, and its figures held in kind when measured here, but not one by one: the two threads it proposed for one step gave nothing. Measure each part before building it.
