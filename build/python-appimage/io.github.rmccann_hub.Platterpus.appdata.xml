@@ -76,6 +76,7 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.7.144" date="2026-12-29"/>
     <release version="0.7.143" date="2026-12-27"/>
     <release version="0.7.142" date="2026-12-26"/>
     <release version="0.7.141" date="2026-12-23"/>

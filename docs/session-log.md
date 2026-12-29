@@ -11,6 +11,13 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-29, later — 0.7.144 released, with the fork's `.42` named the build under test
+
+- **Asked.** *"yes, release 0.7.144 once .42 is out"*: the word for this one release, on two conditions, both checked before it was cut.
+- **Built before the build it waits for was out.** Naming `.42` could not be merged ahead of time: a test refuses a build in our lists that has no place in the fork's releases yet, and rightly, since it would be a promise about something unpublished. So the whole change was made and tested here against a stand-in for the fork's release list, and the real list was swapped in on the day. What the stand-in could not show, the published file's own form, is asserted by the script that reads it, which stops on a form it was not written for.
+- **What `.42` needed of us was already done, bar the lists.** Its lines were read from its source beforehand (R475, R515, R525). Held against its filed contract, five differences that had been written down as *not in a contract yet* could go, and one message of `.41`'s that `.42` dropped stays known while `.41` is what we install.
+- **Not shown on a drive:** anything of `.42` or of 0.7.144. The short test (R523) is for that, and it is the next thing asked of the owner.
+
 ## 2026-12-29 — round 48 closed on `.41`
 
 - **Lap 10 sent, and round 48 closed `GO`/`GO` on `.41`** (`178ed48`), on the owner's word *"yes to both, send lap 10 and merge the newer Qt"*. The lap and the roll of `FORK_PIN` are one change, so the pin did not move while the round was open; the change was made and tested on a copy before the word came.
@@ -1018,4 +1025,4 @@ Entries dated before 2026-10-16 are in [`archive/session-log-to-2026-10-15.md`](
 
 ---
 
-*Last updated for Platterpus v0.7.143.*
+*Last updated for Platterpus v0.7.144.*

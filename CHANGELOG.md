@@ -15,6 +15,8 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+## [0.7.144] — 2026-12-29
+
 ### Added
 
 - **A short test for the first minutes after an update** (TASKS R523): open **Tools → Run tests…** and choose *New release, short test*, with any audio CD of 4 tracks or more. It asks you to press the drive's eject button once, then runs alone for about a quarter of an hour: it stops a rip by force, checks that the finished tracks still hold their music, rips once more, and times whether the drive slows down when asked. It opens and closes the tray by itself.
@@ -2931,7 +2933,8 @@ for word and newest first with their compare links, moved there on
 That file is a record and is not maintained; a release adds its section
 here.
 
-[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.143...HEAD
+[Unreleased]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.144...HEAD
+[0.7.144]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.143...v0.7.144
 [0.7.143]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.142...v0.7.143
 [0.7.142]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.141...v0.7.142
 [0.7.141]: https://github.com/rmccann-hub/Platterpus/compare/v0.7.140...v0.7.141
@@ -2979,4 +2982,4 @@ here.
 
 ---
 
-*Last updated for Platterpus v0.7.143.*
+*Last updated for Platterpus v0.7.144.*
