@@ -33,6 +33,10 @@ file's *Earlier versions* says. (Design decisions live in
   killed, its log can stop halfway through a number: `End LSN:     1` of 1199 was read as sector
   1. Now only whole lines count. And a log that was cut off is still known as cut off when the
   note about re-read tracks is added after it; that note used to hide it.
+- **A run of blank lines can no longer hold a reader up** (TASKS R111). Five patterns read ffmpeg's,
+  Flatpak's and the desktop's own text a line at a time, and each took four times as long for
+  every doubling of blank lines: 60,000 of them cost 3.5 seconds each. A test now refuses the
+  shape in the app and in its tools.
 
 ## [0.7.144] — 2026-12-29
 

@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import ast
 import functools
+import itertools
 import re
 import re._parser as _sre_parser  # the stdlib's pattern parser: see `_lead_ins`
 import time
@@ -1091,6 +1092,61 @@ def _untimed_calls(paths: list[Path]) -> dict[str, int]:
         if not _is_literal_pattern(call):
             counts[rel] = counts.get(rel, 0) + 1
     return counts
+
+
+def _crosses_lines_at_every_line_start(pattern: str) -> bool:
+    """Whether a ``re.M`` pattern opens with a long repeat that can eat line breaks.
+
+    ``^\\s*Version:`` tries every line start of a run of blank lines, and from each
+    one reads to the end of the run: 6,000 of them cost 35 ms, 60,000 cost 3.5 s
+    (measured 2026-12-29). ``^[^\\S\\n]*`` finds the same lines without it.
+    """
+    for nodes in _flattenings(list(_sre_parser.parse(pattern, re.MULTILINE))):
+        for here, (op, arg) in itertools.pairwise(nodes):
+            if _op(here) != "AT" or _op((op, arg)) not in _REPEATS:
+                continue
+            assert isinstance(arg, tuple)
+            if int(arg[1]) > _MAX_BLANK_LINES and _accepts(list(arg[2]), "\n"):
+                return True
+    return False
+
+
+#: A repeat bounded under this may cross line breaks: it stops soon enough.
+_MAX_BLANK_LINES = 64
+#: Floors: the ``re.M`` patterns there are, so the walk cannot pass by finding none.
+_MIN_SRC_MULTILINE = 6
+_MIN_TOOLING_MULTILINE = 6
+
+
+def test_no_multi_line_pattern_opens_by_crossing_lines() -> None:
+    """The sweeps above compile a pattern without its flags, so they never saw these.
+
+    Under ``re.M`` a leading ``^\\s*`` is slow on blank lines alone. Five of the
+    app's were (the ffmpeg summary, the user's folder list, Flatpak's answer).
+    """
+    counts: list[int] = []
+    offenders: list[str] = []
+    for paths in (sorted(_SRC.rglob("*.py")), maintained_tooling_modules(_REPO_ROOT)):
+        found = 0
+        for where, call, _how in _re_calls(paths):
+            flags = " ".join(ast.unparse(a) for a in [*call.args[1:], *call.keywords])
+            if not _is_literal_pattern(call) or not re.search(
+                r"\bre\.(?:M|MULTILINE)\b", flags
+            ):
+                continue
+            found += 1
+            pattern = ast.literal_eval(call.args[0])
+            if _crosses_lines_at_every_line_start(pattern):
+                offenders.append(f"{where}:{call.lineno} {pattern}")
+        counts.append(found)
+    assert not offenders, "\n".join(offenders)
+    assert counts[0] >= _MIN_SRC_MULTILINE and counts[1] >= _MIN_TOOLING_MULTILINE, (
+        counts
+    )
+    # The detector: the shape that was there, and the one that replaced it.
+    assert _crosses_lines_at_every_line_start(r"^\s*Version:\s*")
+    assert _crosses_lines_at_every_line_start(r"^LRA:|^\s+Peak:")  # a later branch
+    assert not _crosses_lines_at_every_line_start(r"^[^\S\n]*Version:\s*")
 
 
 def test_every_pattern_the_sweep_cannot_read_is_ledgered() -> None:

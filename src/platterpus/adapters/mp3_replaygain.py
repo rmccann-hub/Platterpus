@@ -89,15 +89,16 @@ DROPPED_TAGS: Final[tuple[str, ...]] = (
 #     LRA:        20.0 LU
 #     Peak:      -21.1 dBFS      (or "-inf dBFS" for digital silence)
 # Named groups so a reordered or re-spaced summary still parses.
+# ``[^\S\n]*`` and not ``\s*`` at the start: see `tests/test_regex_bounded_time.py`.
 _SUMMARY: Final[re.Pattern[str]] = re.compile(r"Summary:")
 _INTEGRATED: Final[re.Pattern[str]] = re.compile(
-    r"^\s*I:\s+(?P<value>-?\d{1,3}(?:\.\d{1,3})?)\s+LUFS\s*$", re.M
+    r"^[^\S\n]*I:\s+(?P<value>-?\d{1,3}(?:\.\d{1,3})?)\s+LUFS\s*$", re.M
 )
 _RANGE: Final[re.Pattern[str]] = re.compile(
-    r"^\s*LRA:\s+(?P<value>\d{1,3}(?:\.\d{1,3})?)\s+LU\s*$", re.M
+    r"^[^\S\n]*LRA:\s+(?P<value>\d{1,3}(?:\.\d{1,3})?)\s+LU\s*$", re.M
 )
 _TRUE_PEAK: Final[re.Pattern[str]] = re.compile(
-    r"^\s*Peak:\s+(?P<value>-?(?:\d{1,3}(?:\.\d{1,3})?|inf))\s+dBFS\s*$", re.M
+    r"^[^\S\n]*Peak:\s+(?P<value>-?(?:\d{1,3}(?:\.\d{1,3})?|inf))\s+dBFS\s*$", re.M
 )
 
 # The measurement. ``peak=true`` adds the true peak cyanrip also measures;

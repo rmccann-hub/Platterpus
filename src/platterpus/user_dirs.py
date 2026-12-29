@@ -22,7 +22,7 @@ USER_DIRS_FILE: Final[str] = "user-dirs.dirs"
 
 #: One ``XDG_<NAME>_DIR="value"`` line of it.
 _FOLDER_LINE: Final[re.Pattern[str]] = re.compile(
-    r'^\s*XDG_(?P<name>[A-Z]+)_DIR\s*=\s*"(?P<value>[^"\n]*)"\s*$', re.MULTILINE
+    r'^[^\S\n]*XDG_(?P<name>[A-Z]+)_DIR\s*=\s*"(?P<value>[^"\n]*)"\s*$', re.MULTILINE
 )
 
 

@@ -524,7 +524,7 @@ FLATPAK_INSTALLATIONS: Final[tuple[str, ...]] = ("user", "system")
 #: app's summary above it is free text. Digits bounded as in
 #: ``version.DEFAULT_VERSION_PATTERN``, so a run of digits cannot overflow int().
 _FLATPAK_VERSION_LINE: Final[re.Pattern[str]] = re.compile(
-    r"^\s*Version:\s*v?(?P<major>\d{1,10})\.(?P<minor>\d{1,10})"
+    r"^[^\S\n]*Version:\s*v?(?P<major>\d{1,10})\.(?P<minor>\d{1,10})"
     r"(?:\.(?P<patch>\d{1,10}))?",
     re.MULTILINE,
 )

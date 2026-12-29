@@ -1511,7 +1511,8 @@ _OVERSIZE_MODULES: Final[dict[str, int]] = {
     # **345 -> 346** (2026-11-16, TASKS R88): the name of a file we write beside one cyanrip named is now built through `sibling_names`, the one place the before-Start name-length check reads its margin from: one import.
     # **346 -> 413** (2026-12-07, the owner's "Do all", TASKS R217: Opus and Vorbis copies measured too, the R128 gains for Opus, and the retag on the Ogg stream)
     # **413 -> 433** (2026-12-28, TASKS R469): the tracks and the album are measured side by side, and the copies tagged so, through `adapters/at_once.py`.
-    "adapters/mp3_replaygain.py": 433,
+    # 433 -> 434 (2026-12-29 (TASKS R111): blank lines)
+    "adapters/mp3_replaygain.py": 434,
     # **1349 -> 1356 on 2026-09-12** (+7): `--rig-session`'s default output
     # directory moved out of `$HOME` and under the one deletable parent, and the
     # growth is the paragraph saying why plus the import of the shared helper.
