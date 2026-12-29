@@ -1148,6 +1148,8 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `rebuild` says how many reads and mixes, where each disputed second came
 #      from, or why there is none; and a track's `record.kind` can be
 #      `rebuilt_from_reads`.
+#      Also v61, unreleased, an addition (TASKS R165): `ui_script.section_results`, a
+#      test run's results by section, each with the severity `docs/testing.md` fixed.
 REPORT_SCHEMA_VERSION: int = 61
 
 

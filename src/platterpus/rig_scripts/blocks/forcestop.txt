@@ -1,0 +1,54 @@
+# --- NR1. FORCE STOP IN THE THIRD TRACK (TASKS R513, R523) -------------------
+# What a person does when a rip hangs: Cancel, then Force stop, which kills the
+# reader and opens the tray. Up to the fork's .41 that could empty every file of
+# the rip, for cyanrip wrote them all at the end; from .42 each is written when
+# its track is done (its US-102, our round 48 lap 8 S11). The fork's own tests
+# show it on a disc image. This is the drive's turn.
+#
+# NOT AT A BOUNDARY: twenty seconds into the third track, so two are done and
+# one is being read. `force-stop-rip` ends when the rip has. `record-kept-tracks`
+# closes the tray, waits for the disc, and decodes both finished files: a file
+# is whole only when its sound has the checksum the log wrote down. On a build
+# before .42 it says what is left and passes no verdict.
+#
+# NOT EVERY DRIVE CAN CLOSE ITS TRAY (a laptop's cannot). The step says so, and
+# the disc then has to be pushed in by hand for the parts after it.
+log --- NR1. Force stop in the third track: are the first two still whole? ---
+run-size full
+select-tracks 1-4
+album force stop (run) (ripper)
+rip
+wait-for-status 3600 track 2 done
+wait 20
+force-stop-rip
+record-kept-tracks
+expect-drive-free 60
+
+# --- NR2. AN ORDINARY RIP STRAIGHT AFTER IT ----------------------------------
+# Force stop must leave a drive that still works, and this release's own rip has
+# to come out right: two tracks, on the shipped goal, with every check a rip of
+# the Full acceptance run gets.
+log --- NR2. an ordinary rip straight after the Force stop ---
+run-size full
+pick-release started 600
+expect-tracks 4+
+abort-if-failed the disc is not back in the drive, so there is nothing left to rip
+select-tracks 1-2
+album after force stop (run) (ripper)
+rip
+wait-for-rip 3600
+expect-rip-complete
+expect-log-well-formed
+expect-verification
+expect-album-audit
+expect-accuraterip
+expect-ctdb partial
+expect-tags
+rig-check
+
+# --- NR3. DOES THE DRIVE READ SLOWER WHEN ASKED (TASKS R457) -----------------
+# The check Set up drive makes, last, since a set speed may move the drive's cap.
+log --- NR3. does the drive read slower when asked? ---
+run-size full
+speed-check
+

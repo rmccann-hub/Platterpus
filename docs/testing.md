@@ -671,6 +671,12 @@ So, the obligations:
   class is made, so patching that name in the module reaches nothing: the uninstall
   test had been refreshing the real menu, seen only as a lock file left in the fake
   home. Patch what the default calls, or pass the stand-in in.
+* **Where the screen is the answer, read the screen's own pixels** (added 2026-12-28,
+  TASKS R514). A test of an Arabic time in a sentence laid the text out with a plain
+  `QLabel` and passed. The real label lets its text be selected, and Qt lays such a
+  label out with other code, which ignored the marks that keep the sentence in order.
+  Draw the widget the app makes, with the properties the app gives it, and compare
+  what it painted.
 * **A thing the harness has finished with must be as finished as production makes
   it** (added 2026-09-27). In production, closing the window ends the process, so
   nothing the window scheduled ever runs. In the suite the window lingers
@@ -2954,7 +2960,7 @@ at all**. The app log agreed from the other side: exactly one
 `Transcode: 2 file(s) written.` line in the whole run, for the WAV section. Two
 `verification.transcode: null` blocks agreed from a third.
 
-**The mechanism.** The post-rip daemon runs colon-restore → tagging → cover art →
+**The mechanism.** The post-rip daemon ran colon-restore (gone since) → tagging → cover art →
 re-compress → transcode on one thread, and each step ended with
 `if self._rip_generation != gen: return`. That is a *result* guard — the next
 album's report must not receive the previous album's verdicts — and it was written
@@ -4267,6 +4273,12 @@ shares a root cause with an `ARCHIVAL` one, it is archival. That keeps the
 2026-08-19 lesson instead of trading it away — the 2026-08-26 run is the worked
 example, where seven failures across four sections were **one** duplicate-picker
 defect, and two of those sections are archival.
+
+**A run says it of itself** (2026-12-28, TASKS R165): the end of its transcript, its
+report (`section_results`), the bundle's manifest and the closing box give the failed
+sections in the two groups, by this table. The program's copy of it is
+`uiscript/section_results.py`, held to the rows below in both directions by
+`tests/test_section_results.py`, so a new section is graded in both or the test fails.
 
 <!-- ACCEPTANCE-SEVERITY-TABLE: swept by tests/test_rig_scripts.py -->
 

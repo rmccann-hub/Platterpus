@@ -190,29 +190,39 @@ Settings/config boundary rejects every control character
 is always writable, and any genuinely-unwritable name fails the rip **loudly**
 (captured stderr + log), never silently.
 
-**A name over 255 BYTES is ours to refuse before Start** (TASKS R88, the owner's
-interim of 2026-10-26). Linux limits each path component to 255 bytes
-(`NAME_MAX`), and cyanrip did not shorten a name that is longer until `.28` (no `NAME_MAX`
-handling in `cyanrip@eca33dc:src/naming.c`). **Since `.28` it does** (`CRIP_NAME_MAX`, `cyanrip@6366c078:src/naming.c:663-665`, `:769-771`) and prints a `Names shortened:` block, which our parser reads (`parsers/cyanrip_log.py`); our refusal stays, for the reason R88 gives (corrected 2026-12-09 from the fork's round 45 lap 9 S19). Before `.28`: a track title of 90 Japanese
-characters (270 bytes) read the whole track and then failed at file creation.
-`adapters/cyanrip_name_lengths.py` renders every component the rip needs (each
-album-folder level, the `<album>.log`/`.cue` cyanrip writes beside the tracks per
-`cyanrip@eca33dc:src/cyanrip_main.c:2355-2356`, and each track's file with
-`.flac` and any derived extension), from the `-D`/`-F` schemes and tags the argv
-sends, through `naming.render_scheme`, and counts bytes as cyanrip writes them
-(`naming.name_bytes_on_disk`: each substituted character and each `"` is a
-3-byte glyph). The track table shows the first over-long name before Start
-(*"Track 7’s file name would be 280 bytes; the limit is 234 — shorten its
-title."*, the rest counted), and `_build_rip_argv` raises `RipError` on the same
-finding for any other route. **The limit is 255 less the longest ending we add**
-(2026-11-16): Platterpus writes files beside cyanrip's, named by adding an ending
-to its name (the securing pass's `….flac.platterpus-refix.tmp`, the
-` (EAC-compatible).log`, the `.platterpus.json` report, the securing-pass and
-verified-read logs), and a name that fit at 255 broke those (`ENAMETOOLONG`). Every
-such ending is defined in `sibling_names.py` and every writer builds its name
-there, so the check's margin is derived, not typed: 234 bytes for a track's FLAC
-and 230 for the rip log today; a folder keeps 255. This shortens the TAG along with the name; the fork
-shortening only the file name is the long-term fix, to be asked for in a lap.
+**A name over 255 BYTES** (TASKS R88). Linux limits each path component to 255 bytes
+(`NAME_MAX`). A build before `.28` does not shorten a longer one (no `NAME_MAX`
+handling in `cyanrip@eca33dc:src/naming.c`): a track title of 90 Japanese characters
+(270 bytes) read the whole track and then failed at file creation. **Since `.28` cyanrip
+cuts it** (`CRIP_NAME_MAX`, `cyanrip@9559c6fd:src/naming.c:663-828`, the same in every
+build to `.42`) and prints a `Names shortened:` block, which our parser reads. Its rules,
+which `ripper_path_names.py` follows and `tests/fixtures/ripper_path_names.json` holds to
+the C code's own answers:
+
+- bytes come off the end of the **longest tag** in the name, the later of two as long, and
+  never inside a character, so the name can end up to three bytes under 255;
+- the track number and the scheme's own text are never cut, so a name these alone keep
+  over 255 bytes is left whole and cannot be made;
+- the same step (their round 36 lap 12 S10) writes a name that is only `.` or `..` with
+  look-alike dots, and puts a `_` after a Windows device name: the album `CON` is the
+  folder `CON_`;
+- and every build reads a tag with the spaces at its ends taken off (`av_get_token`), so
+  `Alb ` in `%d (%Y)` is `Alb (1999)`.
+
+**What we do with it (2026-12-28).** The overwrite guard looks for the cut folder, and for
+the one an older build made (`main_window_helpers.known_album_folders`). A long FOLDER name
+is refused before Start only when the installed ripper does not cut (older, stock, or its
+version could not be read), or when no cut can help. **A track's file and the rip log are
+held to 255 bytes less the longest ending we add, whatever the ripper**: Platterpus writes
+files beside cyanrip's, named by adding an ending to its name (the securing pass's
+`….flac.platterpus-refix.tmp`, the ` (EAC-compatible).log`, the `.platterpus.json` report),
+and beside a name cut to exactly 255 bytes those fail (`ENAMETOOLONG`). Every such ending is
+defined in `sibling_names.py` and every writer builds its name there, so the margin is
+derived, not typed: 234 bytes for a track's FLAC and 230 for the rip log today.
+`adapters/cyanrip_name_lengths.py` decides; the track table says it before Start
+(*"Track 7’s file name would be 280 bytes; the limit is 234 — shorten its title."*, the
+rest counted), and `_build_rip_argv` raises `RipError` on the same finding for any other
+route. A refused track or log name still shortens the TAG with the name.
 
 **`.` and `..` are *ours* to reject, not cyanrip's to map** (audit, 2026-07-31).
 "Writable" was doing too much work in the paragraph above: the two segments POSIX

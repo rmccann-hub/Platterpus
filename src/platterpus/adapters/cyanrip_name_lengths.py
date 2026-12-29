@@ -2,17 +2,21 @@
 
 **The defect this closes (TASKS R88).** Linux allows at most 255 BYTES in one
 path component (``NAME_MAX``). cyanrip builds every folder and file name from our
-``-D``/``-F`` naming schemes and the tags we hand it, and it does not shorten a
-name that is too long (no ``NAME_MAX`` handling anywhere in
-``cyanrip@eca33dc:src/naming.c``). So an identified disc whose track title runs to
-90 Japanese characters (270 UTF-8 bytes) passed every check we had, read the
-whole track, and then failed to create the file: the read time was wasted and
-the track was lost.
+``-D``/``-F`` naming schemes and the tags we hand it. Builds before ``.28`` do not
+shorten one that is too long (``cyanrip@eca33dc:src/naming.c``), so a title of 90
+Japanese characters (270 UTF-8 bytes) passed every check we had, read the whole
+track, and then failed to create the file.
 
-**The owner's interim (2026-10-26): refuse before Start, naming the track and its
-byte count.** The long-term fix is the fork shortening the FILE NAME only, so the
-tag stays whole; that will be asked for in a handshake lap. Until then a person
-shortens the title in the track table, which shortens the tag with it.
+**A build from ``.28`` cuts such a name to 255 bytes, and then a long FOLDER name
+is no reason to refuse** (2026-12-28). The folder is the one name nothing of ours
+is added to, and the guard that asks before overwriting predicts the cut one
+(:mod:`platterpus.ripper_path_names`). Three cases are still refused:
+
+* the installed ripper is older, stock, or nobody could name it
+  (``ripper_path_names.cuts_long_names`` of its version banner);
+* the scheme's own text keeps the name over 255 bytes, which no cut can help;
+* a track's file, or the rip log. Cut to 255 bytes, it leaves no room for the
+  ending we add to it (below), so the rip would fail afterwards, in files of ours.
 
 **The limit is 255 bytes LESS the longest ending we add (closed 2026-11-16).**
 After cyanrip writes a name, Platterpus writes files of its own beside it named
@@ -25,17 +29,15 @@ siblings add, read from :mod:`platterpus.sibling_names`, where every one of thos
 endings is defined and from which every writer builds its name:
 ``MASTER_EXTRA_BYTES`` for a track's FLAC, ``DERIVED_EXTRA_BYTES`` for a derived
 file, ``LOG_EXTRA_BYTES`` for the log and cue. A folder has no sibling named from
-it and keeps 255. This also keeps cyanrip's own shortening (``.28`` on, which
-cuts a name to exactly 255 bytes) from ever running on a rip we started, so a
-name we predict is the name it writes.
+it and keeps 255. This also keeps cyanrip's own cut from ever running on a file's
+name in a rip we started.
 
 **How it predicts the names: it does not restate cyanrip's rules.** Every name is
-rendered by the one renderer the overwrite guard already uses
-(:func:`platterpus.naming.render_scheme`), from the very ``-D``/``-F`` schemes the
-argv sends (:func:`cyanrip_backend._path_schemes`) and the tags it sends, cleaned
-the way ``_metadata_args`` cleans them. Each name's byte count is
-:func:`platterpus.naming.name_bytes_on_disk`, which counts what cyanrip writes for
-a character, not the character we typed. Three things cyanrip adds that the
+rendered and counted by the one renderer the overwrite guard uses
+(:func:`platterpus.ripper_path_names.path_names`), from the very ``-D``/``-F``
+schemes the argv sends (:func:`cyanrip_backend._path_schemes`) and the tags it
+sends, cleaned the way ``_metadata_args`` cleans them. It counts what cyanrip
+writes for a character, not the character we typed. Three things cyanrip adds that the
 renderer does not hold are written here, each with the line it comes from:
 
 * a track's file gets ``.flac`` (and a derived format gets its own extension
@@ -68,6 +70,7 @@ from typing import Final
 from platterpus import naming, sibling_names, tag_hygiene
 from platterpus.adapters import cyanrip_backend
 from platterpus.adapters.rip_backend import RipError, RipMetadata, TrackTag
+from platterpus.ripper_path_names import path_names
 
 log = logging.getLogger(__name__)
 
@@ -164,6 +167,8 @@ class RipNaming:
     only_tracks: tuple[int, ...] = ()
     #: The extension a selected derived format adds beside each FLAC, or "".
     derived_extension: str = ""
+    #: Does the installed ripper cut a name over 255 bytes? False when not known.
+    ripper_cuts_names: bool = False
 
 
 def describe(found: Sequence[OverlongName]) -> str:
@@ -208,42 +213,64 @@ def _phrases(
     return tuple(found)
 
 
-def _measure(
+def _measure_folder(
+    segment: str, tags: dict[str, str], ripper_cuts_names: bool
+) -> OverlongName | None:
+    """One level of the album folder, reported when it cannot be created.
+
+    From a ripper that cuts, it is reported only when no cut can help, and then no
+    tag is named: the scheme's own text is what has to be shorter.
+    """
+    (item,) = path_names(segment, tags, rules=ripper_cuts_names)
+    if item.fits and item.rendered_bytes > _FOLDER_LIMIT:
+        log.info(
+            "the folder name would be %d bytes; the ripper cuts it to %d: %r",
+            item.rendered_bytes,
+            item.byte_count,
+            item.name,
+        )
+    if item.fits:
+        return None
+    fields = () if ripper_cuts_names else _phrases(segment, tags, _ALBUM_FIELD_PHRASES)
+    return OverlongName(
+        kind="folder",
+        track=None,
+        fields=fields,
+        byte_count=item.byte_count,
+        name=item.name,
+        limit=_FOLDER_LIMIT,
+    )
+
+
+def _measure_file(
     kind: str,
     track: int | None,
     scheme: str,
     tags: dict[str, str],
     extensions: Sequence[tuple[str, int]],
     phrases: dict[str, str],
-    limit: int = _FOLDER_LIMIT,
 ) -> OverlongName | None:
-    """Render one component of ``scheme`` and report it when it does not fit.
+    """Render one file name of ``scheme`` and report it when it is over its limit.
 
-    ``extensions`` pairs each extension with that file's own limit: with any,
-    the name is measured once per extension, because each one is a separate file
-    cyanrip or the transcoder creates and every one of them has to fit, and the
-    one furthest over its limit is reported. With none, the bare name is
-    measured against ``limit`` (a folder).
+    ``extensions`` pairs each extension with that file's own limit. The name is
+    measured once per extension, because each one is a separate file cyanrip or the
+    transcoder creates and every one of them has to fit, and the one furthest over
+    its limit is reported. Measured before any cut: see the module docstring.
     """
-    rendered = naming.render_scheme(scheme, tags)
-    candidates = (
-        [(f"{rendered}.{ext}", ext_limit) for ext, ext_limit in extensions]
-        if extensions
-        else [(rendered, limit)]
-    )
-    name, name_limit = max(
-        candidates, key=lambda pair: naming.name_bytes_on_disk(pair[0]) - pair[1]
-    )
-    size = naming.name_bytes_on_disk(name)
-    if size <= name_limit:
+    candidates = [
+        (path_names(scheme, tags, extension=ext, rules=False)[-1], ext_limit)
+        for ext, ext_limit in extensions
+    ]
+    item, limit = max(candidates, key=lambda pair: pair[0].byte_count - pair[1])
+    if item.byte_count <= limit:
         return None
     return OverlongName(
         kind=kind,
         track=track,
         fields=_phrases(scheme, tags, phrases),
-        byte_count=size,
-        name=name,
-        limit=name_limit,
+        byte_count=item.byte_count,
+        name=item.name,
+        limit=limit,
     )
 
 
@@ -295,11 +322,13 @@ def overlong_names(
     disc_track_total: int | None = None,
     only_tracks: Sequence[int] = (),
     derived_extension: str = "",
+    ripper_cuts_names: bool = False,
 ) -> tuple[OverlongName, ...]:
     """Every folder or file name this rip would need that is over its limit.
 
     The limit is 255 bytes for a folder, and 255 less the longest ending we add
-    for a file (the module docstring).
+    for a file (the module docstring). With ``ripper_cuts_names`` a folder counts
+    only when even the cut one is over.
 
     ``track_template``, ``metadata`` and ``disc_track_total`` are what the argv
     builder is handed, and the names are rendered from exactly what it sends.
@@ -324,14 +353,12 @@ def overlong_names(
     # default folder, which `predicted_album_folder` renders the same way.
     folder = folder_scheme or cyanrip_backend.DEFAULT_FOLDER_FOR_OUR_RIP
     for segment in folder.split("/"):
-        overlong = _measure(
-            "folder", None, segment, album_tags, (), _ALBUM_FIELD_PHRASES
-        )
+        overlong = _measure_folder(segment, album_tags, ripper_cuts_names)
         if overlong is not None:
             found.append(overlong)
 
     # The rip log and cue sheet, created at the start of the rip in that folder.
-    overlong = _measure(
+    overlong = _measure_file(
         "log",
         None,
         _log_scheme(position),
@@ -362,7 +389,7 @@ def overlong_names(
             continue
         if disc_track_total and track.number > disc_track_total:
             continue
-        overlong = _measure(
+        overlong = _measure_file(
             "track",
             track.number,
             track_scheme,
@@ -383,6 +410,7 @@ def overlong_names_for(naming: RipNaming) -> tuple[OverlongName, ...]:
         disc_track_total=naming.disc_track_total,
         only_tracks=naming.only_tracks,
         derived_extension=naming.derived_extension,
+        ripper_cuts_names=naming.ripper_cuts_names,
     )
 
 
@@ -404,6 +432,7 @@ def assert_names_fit(
     *,
     disc_track_total: int | None = None,
     only_tracks: Sequence[int] = (),
+    ripper_cuts_names: bool = False,
 ) -> None:
     """The argv chokepoint's half: raise :class:`RipError` when a name will not fit.
 
@@ -419,6 +448,7 @@ def assert_names_fit(
         metadata,
         disc_track_total=disc_track_total,
         only_tracks=only_tracks,
+        ripper_cuts_names=ripper_cuts_names,
     )
     if found:
         log_overlong(found, "refusing to start a rip")

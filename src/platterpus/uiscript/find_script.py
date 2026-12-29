@@ -16,7 +16,7 @@ either side picks, today or later.
 
 **What is deliberately NOT done here.** No fuzzy matching, no edit distance, no
 "did you mean". Two names match only if they are identical once ASCII
-non-alphanumerics are dropped and case is folded — so ``round08joint`` matches
+characters other than letters and digits are dropped and case is folded — so ``round08joint`` matches
 ``round-08-joint`` and ``Round_08_Joint``, and matches nothing else. And an
 ambiguous result is a refusal, never a guess: silently picking one of two
 candidates is how you get a confident transcript of the wrong file, which is the
@@ -36,6 +36,8 @@ same name exists and whether the two differ.
 from __future__ import annotations
 
 import os
+import re
+import unicodedata
 from pathlib import Path
 from typing import Final
 
@@ -77,21 +79,23 @@ def is_packaged_copy(path: Path) -> bool:
     """
     try:
         return path.resolve().parent == packaged_scripts_dir().resolve()
-    except (OSError, RuntimeError):  # RuntimeError: a symlink loop
+    except (OSError, RuntimeError, ValueError):  # a symlink loop; a NUL in the name
         return False
 
 
 def normalise(name: str) -> str:
     """A filename reduced to what both conventions agree on.
 
-    Lowercase, ASCII alphanumerics only. ``"Round-08_Joint.TXT"`` and
-    ``"round08joint.txt"`` both become ``"round08jointtxt"``.
+    Lowercase, with ASCII spaces and punctuation dropped. ``"Round-08_Joint.TXT"``
+    and ``"round08joint.txt"`` both become ``"round08jointtxt"``.
 
-    Non-ASCII characters are dropped rather than transliterated: this is a
-    comparison key, not a name, and a key that depends on a Unicode table would
-    make matching depend on the Python version.
+    Characters outside ASCII are KEPT (TASKS R338, 2026-12-28). They were dropped,
+    so ``日本.txt`` and ``中国.txt`` were both ``txt``: with one of them on disk,
+    typing the other's name ran it. They are put in one form first (NFC), because
+    an accented letter is one character here and two on a disk written by a Mac.
     """
-    return "".join(ch for ch in name.lower() if ch.isascii() and ch.isalnum())
+    whole = unicodedata.normalize("NFC", name).lower()
+    return "".join(ch for ch in whole if not ch.isascii() or ch.isalnum())
 
 
 def _resolved(directory: Path) -> Path:
@@ -180,6 +184,32 @@ def _which_copy(found: Path, keys: frozenset[str]) -> str:
         f"  (this is your copy, not the one packaged inside Platterpus at "
         f"{shipped[0]} — yours wins because it was found first; it is {verdict})"
     )
+
+
+#: What a browser adds to the name of a file downloaded twice: `full (1).txt`.
+_DOWNLOADED_AGAIN: Final[re.Pattern[str]] = re.compile(r" ?\(\d{1,4}\)$")
+
+
+def packaged_script_it_differs_from(path: Path, text: str) -> str:
+    """The packaged script that ``path`` has the name of and is not, else ``""``.
+
+    ``text`` is what ``path`` holds. A second download's name (`full (1).txt`) counts
+    as the first one's. ``""`` also when the packaged one cannot be read: this is
+    asked to WARN, and a warning needs a difference that was seen. Never raises.
+    """
+    if is_packaged_copy(path):
+        return ""
+    name = _DOWNLOADED_AGAIN.sub("", path.stem) + path.suffix
+    shipped = _candidates_in(
+        packaged_scripts_dir(), _keys_for(name, bare=not path.suffix)
+    )
+    if len(shipped) != 1:
+        return ""
+    try:
+        same = shipped[0].read_text(encoding="utf-8") == text.replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    return "" if same else shipped[0].name
 
 
 def resolve_script_path(raw: str) -> tuple[Path | None, str]:

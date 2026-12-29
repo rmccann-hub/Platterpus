@@ -286,13 +286,16 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # two Full files; in anydrive.txt also as the Drive setup check's last question.
     # Were ef4dd4cc…, 1264, 2733 expanded; f264c81b…, 1250;
     # anydrive.txt 7beceeff…, 109, 168 expanded.
+    # And again the same day (TASKS R165, R338): comments only, on which rip
+    # `rig-check` grades and on the colon net that came down; every step the same.
+    # Were 2a917047…; the one-disc file c4a3bcfb….
     "fullacceptance.txt": (
-        "2a917047c2885796255b27cb3f11379ad6db8b1fa250876deac2dba57b95040a",
+        "0531f2e5baa0a4550abf5230d2c62f070ddabfd5c15f1d0389dd25736900b2b0",
         1265,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "c4a3bcfbbfa1beb4a24fc91e9c9b4331a6d41fc9c2203733cb82aa7e2fd572b4",
+        "54d2e7acdee0aa5ee8e9ac51c8a44e868cd53e6a57e8701968c8f6a229eec003",
         1251,
     ),
     "quickcheck.txt": (
@@ -501,7 +504,7 @@ def _mtimes(folder: Path) -> dict[str, int]:
 
 def test_the_prebuilt_list_has_its_tests_in_order() -> None:
     names = [test.name for test in prebuilt.PREBUILT]
-    assert names[:11] == [
+    assert names[:12] == [
         "full",
         "fullonedisc",
         "standard",
@@ -510,11 +513,12 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
         "allcensus",
         "damageddisc",
         "shortchecks",
+        "newrelease",
         "quickcheck",
         "repeatrips",
         "drivesetup",
     ]
-    assert len(names) == len(set(names)) >= 18
+    assert len(names) == len(set(names)) >= 19
 
 
 @pytest.mark.parametrize(

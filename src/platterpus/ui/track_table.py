@@ -1124,12 +1124,12 @@ class TrackTable(QWidget):
         **Name length (TASKS R88).** With ``naming`` (the template, the tag
         snapshot and the disc the rip will be built from), every folder, log and
         track file name is rendered as cyanrip will write it and refused when it
-        is over 255 bytes, naming the track, the byte count and what to shorten.
-        cyanrip does not shorten such a name, so the rip used to read the track
-        in full and then fail to create its file. The rendering and the limit live
-        in ``adapters.cyanrip_name_lengths``, which the argv chokepoint also calls;
-        nothing about them is restated here. Without ``naming`` (a caller that has
-        no rip to describe) that one check is skipped and the rest still run.
+        cannot be made or leaves no room for our own endings, naming the track, the
+        byte count and what to shorten. Which name is refused, and for which build
+        of the ripper, is decided in ``adapters.cyanrip_name_lengths``, which the
+        argv chokepoint also calls; nothing about it is restated here. Without
+        ``naming`` (a caller that has no rip to describe) that one check is skipped
+        and the rest still run.
 
         **Blanks (TASKS R430).** ``blanks_are_filled`` is for an unknown disc: each
         blank field, and a table with no rows at all, stands as its placeholder

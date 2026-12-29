@@ -238,6 +238,13 @@ BLOCKS: Final[tuple[Block, ...]] = (
     Block("anydrivespeed", "Is a set speed honoured? (track 1)", KIND_PART, _ALL),
     Block("anydriverepeats", "Three whole-disc rips, compared", KIND_PART, _ALL),
     Block("anydriveend", "Any drive: back to the defaults", KIND_PART),
+    # The New release, short test's own parts (TASKS R523): its opening, X8 alone
+    # (cut from drivecap.txt), and the Force stop with an ordinary rip after it.
+    Block("newreleasestart", "New release, short test: what it is", KIND_PART),
+    Block("searchpress", "The eject button during a search, by hand", KIND_PART, _ALL),
+    Block(
+        "forcestop", "Force stop, a rip after it, the drive's speed", KIND_PART, _ALL
+    ),
 )
 
 #: Name → block.

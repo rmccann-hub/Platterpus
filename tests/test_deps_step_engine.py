@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pytest
 
+from platterpus.deps import step_engine
 from platterpus.deps.step_engine import (
     StepResult,
     StepStatus,
@@ -93,6 +94,33 @@ def test_run_timeout_is_124_not_an_exception(monkeypatch: pytest.MonkeyPatch) ->
     rc, out = SubprocessRunner().run(["sleep", "99999"])
     assert rc == 124
     assert "timed out" in out
+
+
+def test_a_timed_out_step_shows_a_short_command_and_keeps_what_it_said(
+    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REGRESSION (TASKS R336): the sentence that a timed-out step gives the setup
+    window and `--install-ripper` held the build step's whole script, 10,771
+    characters, and what the command had printed was thrown away.
+
+    A real child, because the fault is in how Python hands the output over: as
+    bytes, even in text mode, which a stand-in would not do.
+    """
+    monkeypatch.setattr(step_engine, "_STEP_TIMEOUT_S", 0.5)
+    script = "echo 'Receiving objects: 12%'\necho stuck >&2\nsleep 30\n" + "#\n" * 500
+    with caplog.at_level(logging.ERROR, logger="platterpus.deps.step_engine"):
+        rc, out = SubprocessRunner().run(["sh", "-c", script, "build-cyanrip-fork"])
+    assert rc == 124
+    *said, sentence = out.splitlines()
+    # The LAST line is the one the setup window's row shows, and the one
+    # `setup_failure_text` recognises.
+    assert sentence.startswith("timed out after "), sentence
+    assert "sleep 30" not in sentence and len(sentence) < 300, sentence
+    assert sentence.endswith("build-cyanrip-fork"), "which step it was is gone"
+    assert sorted(said) == ["Receiving objects: 12%", "stuck"]
+    # The log file still has the whole command, and what it said.
+    logged = caplog.records[-1].getMessage()
+    assert "sleep 30" in logged and "Receiving objects: 12%" in logged
 
 
 # --- Diagnostic capture: the output must reach the log ----------------------

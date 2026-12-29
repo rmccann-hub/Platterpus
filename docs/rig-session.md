@@ -33,6 +33,14 @@ our request did not say to keep that disc in, and now does (TASKS R470).
 - **It and the one-disc run of 2026-12-27 are the runs round 48 closes on**, both sides
   agreed (the fork's lap 7 S4, and our lap 8). No run of `.41` is left to do.
 
+**Next, as soon as the fork's `.42` and our 0.7.144 are both out: the short test** (TASKS
+R523). Put in any audio CD of 4 tracks or more that MusicBrainz knows, open **Tools →
+Run tests…**, choose **New release, short test** and press **Run**. Stay for the first five
+minutes: it asks you to press the drive's own eject button once. Then it runs alone, about a
+quarter of an hour in all, and opens and closes the tray by itself once. Send the one file
+it names. What it is for: whether the finished tracks of a rip outlive a *Force stop*, and
+whether the drive reads slower when asked. It counts toward no version.
+
 **The next whole Full acceptance run comes once, at the end** (the owner, 2026-12-28): when
 everything either side can build is in and released, the work on speed first, however many
 releases that takes. Its pair is the fork's build after `.42` and the release of ours that

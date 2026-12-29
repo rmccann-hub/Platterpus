@@ -29,12 +29,12 @@ nothing noticed either:
 2. **The album ``TITLE`` reads "Every Breath You Take∶ The Classics"** — U+2236
    RATIO, not a colon. That one is *ours*: cyanrip's ``-a``/``-t`` are
    colon-delimited with no escape syntax, so
-   :func:`~platterpus.adapters.cyanrip_backend._escape_meta_value` substitutes
-   the visually-identical U+2236 to get the value past the parser. We already
-   restore the real colon in **two** places — the FLAC tags (via metaflac) and
-   the EAC-layout log (via ``eac_log_export._real_colons``) — and never in the
-   cue. So the one artifact that describes the whole disc shows a character the
-   album title does not contain.
+   :func:`~platterpus.adapters.cyanrip_backend._escape_meta_value` substituted
+   the visually-identical U+2236 to get the value past the parser. We restored
+   the real colon in the FLAC tags and the EAC-layout log, and never in the cue,
+   so the one artifact that describes the whole disc showed a character the album
+   title does not contain. (Since 2026-08-06 the colon is sent as ``\\:`` and
+   comes back as itself; the check stays for the rips made before.)
 
 **This module is pure**: text in, findings out. No filesystem, no subprocess, no
 Qt — so it is fully testable, and so it can be called from a GUI slot without the
@@ -72,10 +72,9 @@ LEVEL_OK: str = "ok"
 LEVEL_NOTE: str = "note"
 LEVEL_WARN: str = "warn"
 
-#: The RATIO character cyanrip's tag parser forces us to substitute for ``:``.
-#: Kept as a named constant so the reason travels with the character — a bare
-#: ``"∶"`` in a comparison is indistinguishable from a typo. Pinned equal to
-#: ``cyanrip_backend._COLON_SUBSTITUTE`` by test, same reasoning as the levels.
+#: The RATIO character we sent cyanrip in place of ``:`` until 2026-08-06, still in
+#: the cue sheets of rips from before then. Kept as a named constant so the reason
+#: travels with the character: a bare ``"∶"`` in a comparison reads as a typo.
 COLON_SUBSTITUTE: str = "∶"
 
 #: How many free-text items (a mismatch description, a line reference) a single

@@ -34,7 +34,13 @@ YOUR_TURN: Final[str] = "your turn"
 
 #: The steps that move the tray by themselves while they run.
 TRAY_MOVING_VERBS: Final[frozenset[str]] = frozenset(
-    {"cycle-tray", "eject-while-ripping", "record-search-stopped"}
+    {
+        "cycle-tray",
+        "eject-while-ripping",
+        "record-search-stopped",
+        "force-stop-rip",
+        "record-kept-tracks",
+    }
 )
 
 DRIVE_MOVING_TITLE: Final[str] = "Drive test in progress: don't touch the tray"
@@ -60,6 +66,8 @@ def drive_moving(step: Step) -> Notice:
     what = {
         "cycle-tray": "opening and closing the tray with the disc in",
         "record-search-stopped": "closing the tray you opened",
+        "force-stop-rip": "stopping a rip by force, which opens the tray",
+        "record-kept-tracks": "closing the tray the Force stop opened",
     }.get(step.verb, "asking the tray to open while a rip holds it locked")
     return Notice(
         DRIVE_MOVING,

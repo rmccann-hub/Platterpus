@@ -1052,11 +1052,11 @@ record-drive-speed afterlockedeject
 # THE TITLE CARRIES A COLON AND A '<', BOTH DELIBERATE — this is §T2.
 #
 #   * The COLON is the only thing that exercises the tag escape.
-#     `_escape_meta_value` sends a literal ':' to cyanrip as '\:'. A safety net
-#     reverses any leftover '∶' (U+2236 RATIO) in the written tags, armed ONLY
-#     when the metadata actually contains a colon — so before 2026-08-20 that
-#     gate was False on every scripted rig rip and the escape had never once run
-#     on hardware.
+#     `_escape_meta_value` sends a literal ':' to cyanrip as '\:', and nothing
+#     repairs the tags after the rip (a net that did came down on 2026-12-28,
+#     TASKS R338, once this section had passed without needing it). So
+#     `expect-tags` below reads what cyanrip itself wrote. Before 2026-08-20 no
+#     scripted rig rip had a colon in its title.
 #     WHAT TO LOOK FOR: this album's tag must read with a REAL colon. A '∶'
 #     means the escape did not survive. The FOLDER name is expected to differ —
 #     we now pass `-T unicode` and the fork's measured table says the folder
@@ -1213,8 +1213,8 @@ expect-cover-art
 # --- G. POST-RIP VERIFICATION ----------------------------------------------
 # `rig-check` is the seam check the cyanrip fork asked for, reachable both as a
 # script verb and as `--rig-check` so both projects append to one manifest. With
-# no argument it DISCOVERS the album folder, which is why it can run here without
-# this file knowing a path.
+# no argument it grades the last rip this script asked for (section F's, here),
+# so this file need not know a path; that rip leaving no log is a FAIL.
 #
 # It composes a real rip's argv, runs it against a device that cannot open, reads
 # `invocation` back out of cyanrip's own `-j` record, parses the rip's log, reads
@@ -1364,7 +1364,7 @@ compare-folder-files owfirst owthird replaced
 # collision would add a dialog that has nothing to do with what is being tested.
 #
 # The `rig-check` after it is taken HERE and not later, because `rig-check` reads
-# the NEWEST rip and section J is about to make a newer one. `parser/interrupted`
+# the LAST rip made here and section J is about to make another. `parser/interrupted`
 # reports cyanrip's own `Interrupted at:` line — the field the fork added at our
 # round-12 ask, which we parsed for a round and never put in an artifact anyone
 # sends. It is an INFO row, not a pass/fail: a cancel that lands between tracks

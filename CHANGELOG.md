@@ -17,6 +17,10 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Added
 
+- **A short test for the first minutes after an update** (TASKS R523): open **Tools → Run tests…** and choose *New release, short test*, with any audio CD of 4 tracks or more. It asks you to press the drive's eject button once, then runs alone for about a quarter of an hour: it stops a rip by force, checks that the finished tracks still hold their music, rips once more, and times whether the drive slows down when asked. It opens and closes the tray by itself.
+- **Disc details shows the disc's own catalogue number**, usually the barcode on the case, when the disc carries one (TASKS R176). Most discs have none, and then there is no such row.
+- **Run tests says when a newer Platterpus is out, and when a test file you chose is not this version's own copy** (TASKS R165). It stops nothing.
+- **A test run ends with its results by section, in two groups**: what must pass for a release, and what is only noted (TASKS R165). The same table is in the report and in the file to send.
 - **Platterpus now finds out once whether your drive slows down when asked** (TASKS R457). Slower re-reads help with a scratched CD, but some drives take the request and read on as fast as before. *Set up drive* now times a few short reads of any full-length audio CD, about two minutes, and keeps the answer for that drive. It is in *Disc details* under **Slower when asked**. New drive firmware makes it check again, and **Check speed** does so whenever you like. If a disc cannot settle it, it says why.
 - **The Full acceptance run and the Drive setup check also time whether the drive slows down when asked** (TASKS R457). There is nothing to do for it; about two minutes more.
 - **A track that no single read gets right can now be put together from several** (TASKS R448). A scratch often spoils a different second in each read. Platterpus already reads such a track again and again until one read matches AccurateRip; now, after each try, it also looks for a mix of the reads' seconds that AccurateRip confirms by both of its checksums, and keeps that. So a track can be proven where every read alone was wrong, and sooner. The file keeps its tags and cover, and the log says how many reads it took and which seconds differed. On our own filed reads, 12 wrong reads of one track held one right copy among 16 mixes.
@@ -29,6 +33,12 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **"This album is already here" looks in the folder `cyanrip` really uses** for names it changes, such as an album called CON or one with two spaces (TASKS R88).
+- **The check for the wrong `cyanrip` at start is no longer skipped when a rip is running**; it waits for the rip to end (TASKS R336).
+- **A setup step that runs out of time says so in one short sentence** and keeps what the step had printed, instead of filling the window with its script (TASKS R336).
+- **A test script no longer stands still on a box that its own step opened** (TASKS R338), and one that names a file slightly wrong finds it or says so, instead of passing on a file nobody read.
+- **`rig-check` grades the rip its own script made and names it**, not the newest rip on the computer (TASKS R165).
+- **The drive test script finds a running Platterpus even when its file was renamed** (TASKS R198).
 - **Closing Platterpus while it makes the copies of an album leaves nothing running and nothing half-made** (TASKS R522). `ffmpeg` used to work on by itself, for a minute or more, and left files such as `01.mp3.transcode.tmp` beside your music. Now the close ends every program that checks or copies the album, and what they had half written goes with them. Those programs only read your FLAC files. What a crash or a power cut left is removed when a later rip into that folder makes its cover or its copies.
 - **One file with an impossible date no longer stops the list in *Clean up old files*** (TASKS R514). Its date is shown as "unknown".
 - **The note on a test that was cut short no longer gives 1970 when the day is not known** (TASKS R514).
@@ -67,6 +77,9 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **A long album name no longer stops a rip before it starts** (TASKS R88). `cyanrip` shortens a folder name that is too long, and Platterpus now knows the shortened name. A very long album or track title is still refused, because files of ours are named after it.
+- **Platterpus no longer rewrites colons in tags after a rip** (TASKS R338). `cyanrip` writes them correctly, as four Full acceptance runs on a real drive showed, so an album with a colon is done with one pass less over its files.
+- **Run tests opens a little wider, so its list has room to grow** (TASKS R523). With one more test it reached the bottom of a 1,100-pixel screen; every line now fits on one row.
 - **The check that a scroll cannot change a setting no longer takes a date for a field** (contributor-facing). `QDateTime` holds a date and is no widget; the check now lists the widgets by their full names, and a test holds both halves.
 - **The list of code that may start a program sees both ways of starting one** (contributor-facing, TASKS R522). It knew `subprocess` and one helper, not the class a cancel can end, so four files that use that class had no entry. Two of them ask the installed `cyanrip` for its version; those two questions now pass the same guard as every rip.
 - **The test of what a closing window refuses to start no longer needs `flac` on the machine** (contributor-facing, TASKS R522). It passed where the work is done and failed on GitHub's machines, which have none.

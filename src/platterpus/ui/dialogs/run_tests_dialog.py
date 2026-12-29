@@ -120,7 +120,7 @@ class RunTestsDialog(CenteredDialog):
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Run tests")
-        self.resize(760, 760)
+        self.resize(860, 760)
         self._start: Callable[[ChosenTest], bool] = start
         self._edit: Callable[[ChosenTest], None] = edit
         self._estimate: Callable[[ChosenTest], str] | None = estimate
@@ -190,6 +190,13 @@ class RunTestsDialog(CenteredDialog):
         self._scroll.setAccessibleName("Choose a test")
         self._scroll.setWidget(body)
         outer.addWidget(self._scroll, stretch=1)
+        # Outside the part that scrolls, so it is in view at any window height
+        # when Run is pressed (`show_version_note`). Takes no room until then.
+        self._version_label: QLabel = QLabel("", self)
+        self._version_label.setWordWrap(True)
+        self._version_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._version_label.hide()
+        outer.addWidget(self._version_label)
 
         buttons = QHBoxLayout()
         self._run_button: QPushButton = QPushButton("&Run", self)
@@ -367,6 +374,11 @@ class RunTestsDialog(CenteredDialog):
         self._file_edit.setText(str(path))
         self._tabs.setCurrentIndex(TAB_FILE)
         self._refresh()
+
+    def show_version_note(self, note: str) -> None:
+        """Say ``note`` (a newer Platterpus is out) above Run; ``""`` says nothing."""
+        self._version_label.setText(note)
+        self._version_label.setVisible(bool(note))
 
     def summary_text(self) -> str:
         return self._summary.text()

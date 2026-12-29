@@ -21,7 +21,7 @@ import pytest
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtCore import QCoreApplication, QEvent, QPoint, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QPoint, Qt, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
@@ -38,9 +38,10 @@ from platterpus.ui import message_boxes as _message_boxes
 from platterpus.ui.dialogs import front_events
 from platterpus.ui.dialogs import quiet_presentation as centering
 from platterpus.ui.dialogs.auto_center import DialogCenterFilter
+from platterpus.uiscript import unanswered_dialog_guard
 from platterpus.uiscript.report import Outcome
 from platterpus.uiscript.runner import ScriptRunner
-from platterpus.uiscript.script import parse
+from platterpus.uiscript.script import Step, parse
 from platterpus.uiscript.unanswered_dialog_guard import UNANSWERED_DIALOG_TIMEOUT_S
 
 _SRC: Final[Path] = Path(__file__).resolve().parents[1] / "src" / "platterpus"
@@ -239,6 +240,58 @@ def test_the_guard_runs_on_every_tick_whatever_step_is_waiting() -> None:
     guard_at = tick.index("self._close_dialog_nobody_answered()")
     for early in ("_service_cyanrip()", "_service_deadline()"):
         assert guard_at < tick.index(early), f"the guard runs after {early}"
+
+
+def test_a_box_a_step_opens_itself_is_closed_while_that_step_still_runs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """REGRESSION (TASKS R338). A step presses a button inside a tick, and the box
+    that press opens with `exec()` keeps that tick from returning. Qt does not fire
+    a timer again while its slot runs, so the look at the top of the tick never came
+    and the run stood on the box (the crash box, in a run started from the menu)
+    until a person clicked it. The guard's own timer closes it.
+
+    Through the real `start` and a real `exec()`: a box that was only shown would
+    leave the tick free, and pass without the timer.
+    """
+    monkeypatch.setattr(unanswered_dialog_guard, "UNANSWERED_DIALOG_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(unanswered_dialog_guard, "GUARD_LOOK_MS", 20)
+    window = _Window()
+    runner = ScriptRunner(window)
+    boxes: list[QMessageBox] = []
+    by_hand: list[str] = []
+
+    def press_that_breaks(step: Step) -> None:
+        box = QMessageBox(window)
+        box.setWindowTitle("Platterpus — error")
+        box.setText("a slot broke")
+        boxes.append(box)
+        box.exec()  # nested in the tick, as a pressed button's own box is
+        runner._record(step, Outcome.INFO, "pressed")
+
+    def give_up() -> None:
+        if boxes and boxes[-1].isVisible():
+            by_hand.append(boxes[-1].windowTitle())
+            boxes[-1].reject()
+
+    monkeypatch.setattr(runner, "_do_log", press_that_breaks)
+    # So a failure is a failure and not a hang: somebody "clicks" after 10 s.
+    QTimer.singleShot(10_000, window, give_up)
+    try:
+        runner.start(parse("log press"))
+        end = time.monotonic() + 15
+        while runner.running and time.monotonic() < end:
+            QApplication.processEvents()
+        assert not runner.running
+        assert not by_hand, "the run stood on the box until somebody clicked it"
+        rows = [(r.outcome, r.source) for r in runner._report.steps]
+        assert rows == [
+            (Outcome.FAIL, "(no step answered a dialog) log press"),
+            (Outcome.INFO, "log press"),
+        ]
+        assert runner._guard_timer is None, "the guard is still looking after the run"
+    finally:
+        window.deleteLater()
 
 
 # --- Quiet presentation ---------------------------------------------------------

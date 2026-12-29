@@ -458,6 +458,7 @@ Worker mechanics, all demonstrated in `workers/`:
 - **`worker.finished → thread.quit` is a QUEUED connection to the GUI thread.** Once `app.exec()` has returned it is never delivered, so a worker that finished *cleanly* still leaves its thread spinning. Never rely on it as the only stop mechanism.
 - **Shutdown order is: `cancel()` every worker, THEN `quit()`, THEN wait.**
 - **Bound the whole shutdown, not each worker.** A per-worker timeout long enough to cover a cold container exec (measured at 3.45 s) multiplies by the number of workers — six of them at 10 s each is a 60-second frozen window. Share one `ShutdownDeadline`; workers that run out of budget are abandoned, which is safe once exit bypasses teardown. Never hand `QThread.wait()` a negative number: Qt reads it as *wait forever*.
+- **Work that runs on a plain thread after a rip needs its programs ended too** (TASKS R522). The process takes its daemon threads with it, and not the `ffmpeg` one of them started: it worked on for a minute and left a half-made file beside the music. Every such program runs under the one job in `after_rip_programs.py`; the close ends that job (`MainWindow._end_after_rip_programs`) and gives the thread a moment to remove what was half written. `tests/test_ripper_spawn_sites_are_enumerated.py` lists every module that may start a program, by either of the two ways of starting one.
 - **Only the GUI thread touches widgets.** Workers communicate via signals.
 - **Every `QThread` slot the window declares must be stopped in `closeEvent`.** `tests/test_harness_fidelity.py` enforces this, and enforces that the *test harness* never cleans up a thread production leaves running — a fixture that tidies up for the product hides the bug (it hid one for five releases).
 - **That applies to EVERY class that creates a thread, not just the window** — and it is swept, not trusted: `tests/test_qthread_ownership.py` derives every `self.x = QThread(...)` owner from the source, resolves responsibility through the MRO (a mixin's thread is the concrete class's job), and requires the stop to be *reachable* from a teardown hook. It also forces a flag-only `cancel()` to be justified in an allowlist, and ratchets the workers that have no `cancel()` at all — **five when the rule was written (2026-07-29), three today** — and that list may shrink, never grow. Read the live count from `tests/test_qthread_ownership.py::_WORKERS_WITHOUT_CANCEL` rather than this sentence; a number written here decays one fix later. The rule existed and was enforced for one class out of nine; the dialog with no teardown at all was found by a person reading code (see `docs/testing.md` §5.o — enforce a rule across the codebase, not at the place it was learned).
@@ -1609,7 +1610,9 @@ run sat 3m29s on a *Dependency check complete* box raised by the script's own
 `open dependencies`, whose `cancel` had closed a release picker instead. So every
 scripted run carries two guarantees that do not depend on the caller: a dialog of
 the app's left unanswered for 90 s is closed with **Cancel** and recorded as a
-**FAIL** naming it (`uiscript/unanswered_dialog_guard.py`; Cancel because it is
+**FAIL** naming it (`uiscript/unanswered_dialog_guard.py`, which looks from the
+run's tick and from a timer of its own: a box that a step opens with `exec()` holds
+the tick, and Qt does not fire a timer again while its slot runs, TASKS R338; Cancel because it is
 the answer that changes nothing, FAIL because a silent click would hide the
 defect; a question the app asked in answer to a request from outside the run,
 such as a person closing the window, carries `message_boxes.IN_ANSWER_TO_PROPERTY`
@@ -1657,7 +1660,10 @@ Two corollaries, both cheap:
   scheduled.** A delay long enough to be useful is long enough for the world to
   change — the automatic check stands down if a rip started in the meantime,
   because the user came to rip a disc and the install it offers would replace the
-  binary doing the ripping.
+  binary doing the ripping. **Stand down is not the same as skip** (TASKS R336,
+  2026-12-28): the check now waits (`hold_until_free`) and runs once the rip has
+  ended. Skipped, it was not asked again before the next launch, so a person who
+  always starts a rip at once was never told that the wrong build is installed.
 
   **This paragraph was written before the code did it, which is the whole lesson.**
   The three conditions were checked in `_maybe_check_ripper_updates` — the *arming*
