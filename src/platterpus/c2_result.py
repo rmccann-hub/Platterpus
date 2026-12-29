@@ -73,9 +73,7 @@ class C2Result:
 
 def _text(value: object, limit: int = 120) -> str:
     """A string of the record's, screened for the page it is shown on."""
-    return (
-        inbound_text.screen_line(value[:limit]).text if isinstance(value, str) else ""
-    )
+    return inbound_text.stored_text(value, limit)
 
 
 def _utc(value: object) -> str:
@@ -120,7 +118,7 @@ def from_record(record: object) -> C2Result | None:
             tracks=len(asked),
             flagged_reads=min(flagged, _MAX_COUNT),
             refused_reads=min(refused, _MAX_COUNT),
-            ripper=" ".join(part for part in named if part),
+            ripper=_text(" ".join(part for part in named if part)),
             finished_at=_utc(record.get("finished_at")),
         )
     except (AttributeError, TypeError, ValueError):

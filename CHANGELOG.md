@@ -36,6 +36,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Fixed
 
+- **A drive answer kept in your settings reads back exactly as it was saved.** A name holding control characters lost its last letters each time it was read again. A random test found it; no real drive has been seen to do this.
 - **Two tracks with the same title no longer end up in one file** (TASKS R524). With a naming pattern of your own that has no track number, such as `%A/%d/%n`, `cyanrip` wrote the second track over the first, and the rip was still called complete. Platterpus now says which tracks share a name before it starts, and what to change. Settings says so too when a pattern has no `%t`.
 - **Track numbers have two digits on every disc** (TASKS R524). A disc of nine tracks or fewer got files such as `1 - Title.flac`, though Settings and the guide promise `01 - Title`. Albums you already have keep their names. If you rip one of them again with *Replace*, its old files stay beside the new ones.
 - **The example of a naming pattern shows the file's real name** (TASKS R524), also for signs a file name cannot hold, for spaces at the ends of a name, and for a track's number, title or artist in a folder's name. Settings says so when a pattern puts one there.
