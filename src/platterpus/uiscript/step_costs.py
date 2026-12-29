@@ -103,6 +103,11 @@ VERB_COST_S: Final[dict[str, float]] = {
     "ready-to-press": 60.0,
     "press-eject-in-search": 59.5,
     "record-search-stopped": 20.0,
+    # Not measured: no run has carried these two (TASKS R523). The kill and the wait for
+    # the log to settle, as after a cancel; then the tray as in the step above, and two
+    # tracks decoded. The first five filed runs replace them.
+    "force-stop-rip": 20.0,
+    "record-kept-tracks": 25.0,
 }
 
 #: A ``cyanrip`` probe that finds the drive's offset (``-f``), the same mean of the

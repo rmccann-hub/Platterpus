@@ -76,6 +76,8 @@ text is taken verbatim as one value.
 | `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first |
 | `wait-for-rip` | 1–2 | ready | wait-for-rip <seconds> [overnight] — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone (TASKS R356); no pre-built test asks for it since the damaged disc's re-read rips tracks 1 to 17 (TASKS R360) |
 | `cancel-rip` | 0 | ready | cancel-rip — cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too |
+| `force-stop-rip` | 0 | ready | force-stop-rip — on the rip this script's last `rip` step started: press Cancel, then the Force stop button that a cancel brings up. It kills the reader and opens the drive's tray; the step ends when the rip has, and fails if it has not within five minutes |
+| `record-kept-tracks` | 0 | ready | record-kept-tracks — after force-stop-rip: close the tray, wait for the disc, and say which of the tracks the log finished still hold the sound their log says, each file decoded and its checksum compared. Fails only where the installed build is the fork's `.42` or later, which promises to keep them, and one was lost; on an older build it is a measurement (info) |
 | `stop-track` | 0–1 | ready | stop-track [seconds] — press Stop this track for the rip this script's last `rip` step started, then wait up to <seconds> (600 by default, at most 1800) for cyanrip to say what the stop did: the read it kept, or the track not read whole. BLOCKED, with the rip cancelled, on a ripper build without --stop-track-file; FAIL, with the rip cancelled, if cyanrip does not say it stopped in time |
 | `expect-stopped-on-request` | 1 | ready | expect-stopped-on-request <track> — the finished rip's own log, read from disk, says a stop on request ended that track's reads: not read whole, or its -Z re-reads stopped with a read kept (cyanrip .39; TASKS R49) |
 | `expect-status` | 1+ (rest of line) | ready | expect-status <text> — assert the rip status line (the one under the Overall progress bar) contains text, case-insensitively |
@@ -681,6 +683,22 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "cancel-rip \u2014 cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too"
+    },
+    {
+      "name": "force-stop-rip",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "force-stop-rip \u2014 on the rip this script's last `rip` step started: press Cancel, then the Force stop button that a cancel brings up. It kills the reader and opens the drive's tray; the step ends when the rip has, and fails if it has not within five minutes"
+    },
+    {
+      "name": "record-kept-tracks",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "record-kept-tracks \u2014 after force-stop-rip: close the tray, wait for the disc, and say which of the tracks the log finished still hold the sound their log says, each file decoded and its checksum compared. Fails only where the installed build is the fork's `.42` or later, which promises to keep them, and one was lost; on an older build it is a measurement (info)"
     },
     {
       "name": "stop-track",

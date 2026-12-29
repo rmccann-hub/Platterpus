@@ -47,6 +47,8 @@ Neither fails, and a tray that opens is closed again once the rip ends
 (``uiscript/locked_eject_verbs.py``). ``press-eject-in-search`` asks for the same
 press while ``cyanrip -f`` reads and nothing locks the tray (TASKS R507,
 ``uiscript/search_eject.py``); what opens it is the person's hand, not a step.
+``force-stop-rip`` opens it too, as the window's own *Force stop* does, and
+``record-kept-tracks`` closes it again (TASKS R523, ``uiscript/force_stop_verbs.py``).
 
 **There is no escape hatch, on purpose.** ``eval`` and ``call`` (arbitrary Python
 against the window) were reserved here from the start, with a separate "allow the
@@ -342,6 +344,25 @@ _VERB_LIST: tuple[Verb, ...] = (
         "cancel-rip — cancel the rip this script's last `rip` step started. A run "
         "that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels "
         "that rip too",
+    ),
+    Verb(
+        "force-stop-rip",
+        0,
+        0,
+        "force-stop-rip — on the rip this script's last `rip` step started: press "
+        "Cancel, then the Force stop button that a cancel brings up. It kills the "
+        "reader and opens the drive's tray; the step ends when the rip has, and "
+        "fails if it has not within five minutes",
+    ),
+    Verb(
+        "record-kept-tracks",
+        0,
+        0,
+        "record-kept-tracks — after force-stop-rip: close the tray, wait for the "
+        "disc, and say which of the tracks the log finished still hold the sound "
+        "their log says, each file decoded and its checksum compared. Fails only "
+        "where the installed build is the fork's `.42` or later, which promises to "
+        "keep them, and one was lost; on an older build it is a measurement (info)",
     ),
     # TASKS R49 (2026-12-16): the window's Stop this track, pressed as a person
     # presses it; cyanrip `.39`'s `--stop-track-file` (the fork's round 46 lap 3

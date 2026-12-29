@@ -17,6 +17,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Added
 
+- **A short test for the first minutes after an update** (TASKS R523): open **Tools → Run tests…** and choose *New release, short test*, with any audio CD of 4 tracks or more. It asks you to press the drive's eject button once, then runs alone for about a quarter of an hour: it stops a rip by force, checks that the finished tracks still hold their music, rips once more, and times whether the drive slows down when asked. It opens and closes the tray by itself.
 - **Platterpus now finds out once whether your drive slows down when asked** (TASKS R457). Slower re-reads help with a scratched CD, but some drives take the request and read on as fast as before. *Set up drive* now times a few short reads of any full-length audio CD, about two minutes, and keeps the answer for that drive. It is in *Disc details* under **Slower when asked**. New drive firmware makes it check again, and **Check speed** does so whenever you like. If a disc cannot settle it, it says why.
 - **The Full acceptance run and the Drive setup check also time whether the drive slows down when asked** (TASKS R457). There is nothing to do for it; about two minutes more.
 - **A track that no single read gets right can now be put together from several** (TASKS R448). A scratch often spoils a different second in each read. Platterpus already reads such a track again and again until one read matches AccurateRip; now, after each try, it also looks for a mix of the reads' seconds that AccurateRip confirms by both of its checksums, and keeps that. So a track can be proven where every read alone was wrong, and sooner. The file keeps its tags and cover, and the log says how many reads it took and which seconds differed. On our own filed reads, 12 wrong reads of one track held one right copy among 16 mixes.
@@ -67,6 +68,7 @@ file's *Earlier versions* says. (Design decisions live in
 
 ### Changed
 
+- **Run tests opens a little wider, so its list has room to grow** (TASKS R523). With one more test it reached the bottom of a 1,100-pixel screen; every line now fits on one row.
 - **The check that a scroll cannot change a setting no longer takes a date for a field** (contributor-facing). `QDateTime` holds a date and is no widget; the check now lists the widgets by their full names, and a test holds both halves.
 - **The list of code that may start a program sees both ways of starting one** (contributor-facing, TASKS R522). It knew `subprocess` and one helper, not the class a cancel can end, so four files that use that class had no entry. Two of them ask the installed `cyanrip` for its version; those two questions now pass the same guard as every rip.
 - **Dates and times in the windows are written the way your system writes them** (TASKS R514): *Fri Jan 8, 2027* and *2:05 PM* on an American system, *08.01.27* and *14:05* on a German one. Logs, reports and file names keep the form that sorts.

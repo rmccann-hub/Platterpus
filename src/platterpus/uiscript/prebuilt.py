@@ -247,6 +247,19 @@ SHORT_CHECKS: Final[tuple[str, ...]] = (
     *blocks.QUICK_ORDER[-2:],
 )
 
+#: The New release, short test (TASKS R523): what only a drive can show of what a
+#: release changed, before anyone starts the Full acceptance run.
+NEW_RELEASE: Final[tuple[str, ...]] = (
+    "newreleasestart",
+    "fullbaseline",  # every setting at its shipped default, as the Full run starts
+    blocks.NEED_RIPPER,
+    blocks.NEED_OFFSET,
+    blocks.NEED_DISC,
+    "searchpress",
+    "forcestop",
+    *blocks.QUICK_ORDER[-1:],
+)
+
 #: Every pre-built test, in the order the screen lists them.
 PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
     PrebuiltTest(
@@ -325,6 +338,16 @@ PREBUILT: Final[tuple[PrebuiltTest, ...]] = (
         run_sizes.FULL,
         SHORT_CHECKS,
         when="Before a long run, to catch a setup problem in minutes.",
+    ),
+    PrebuiltTest(
+        "newrelease",
+        "New release, short test",
+        "What only a drive can show of what changed: the eject button during a "
+        "search, a Force stop, a rip after it, and the drive's speed. Stay for the "
+        "first five minutes.",
+        run_sizes.FULL,
+        NEW_RELEASE,
+        when="After updating Platterpus or cyanrip, before a Full acceptance run.",
     ),
     # --- The single tests, each as it was ------------------------------------
     PrebuiltTest(

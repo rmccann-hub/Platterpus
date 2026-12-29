@@ -501,7 +501,7 @@ def _mtimes(folder: Path) -> dict[str, int]:
 
 def test_the_prebuilt_list_has_its_tests_in_order() -> None:
     names = [test.name for test in prebuilt.PREBUILT]
-    assert names[:11] == [
+    assert names[:12] == [
         "full",
         "fullonedisc",
         "standard",
@@ -510,11 +510,12 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
         "allcensus",
         "damageddisc",
         "shortchecks",
+        "newrelease",
         "quickcheck",
         "repeatrips",
         "drivesetup",
     ]
-    assert len(names) == len(set(names)) >= 18
+    assert len(names) == len(set(names)) >= 19
 
 
 @pytest.mark.parametrize(

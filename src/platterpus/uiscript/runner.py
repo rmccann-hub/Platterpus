@@ -87,6 +87,7 @@ from platterpus.uiscript.estimate_verbs import (
 )
 from platterpus.uiscript.folder_files_verbs import FolderFilesVerbsMixin
 from platterpus.uiscript.folder_moves import EVIDENCE, moved_places
+from platterpus.uiscript.force_stop_verbs import ForceStopVerbsMixin
 from platterpus.uiscript.health_verbs import HealthVerbsMixin
 from platterpus.uiscript.install_verbs import InstallVerbsMixin
 from platterpus.uiscript.locked_eject_verbs import LockedEjectVerbsMixin
@@ -528,6 +529,7 @@ class ScriptRunner(
     FolderFilesVerbsMixin,
     LockedEjectVerbsMixin,
     SearchEjectVerbsMixin,
+    ForceStopVerbsMixin,
     EstimateVerbsMixin,
     WalkthroughVerbsMixin,
     BurstVerbsMixin,

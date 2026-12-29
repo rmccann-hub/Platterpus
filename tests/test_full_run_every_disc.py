@@ -232,6 +232,9 @@ NOT_FULLS: Final[frozenset[str]] = frozenset(
         "allcensus",
         "damageddisc",
         "shortchecks",
+        # TASKS R523: X8 and the speed check are Full's; its Force stop is not, since
+        # it opens the tray under a rip and a laptop's drive cannot close its own.
+        "newrelease",
         "walkthrough",  # pictures for the guide; not evidence
         # TASKS R362: Read-speed cap's J (Z9), the Full run's last step until
         # 2026-12-16. Closing the console ends a run, and the Full run now ends

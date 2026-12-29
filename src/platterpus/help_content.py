@@ -957,7 +957,10 @@ that moment, and a line at the bottom of the window says when the file is there.
   rips one track before a Full acceptance run; **Repeat
   rips ×5** rips the whole disc five times and checks every track verified in
   every run with the same CRC each time; the **Drive setup check** reads the
-  drive's offset, cache and speed once. The other tests, the **Over-read probe** among
+  drive's offset, cache and speed once; the **New release, short test** is for
+  the first minutes after an update: it asks for one press of the drive's eject
+  button, stops a rip by force, checks that the finished tracks still hold their
+  music, and rips once more. It opens and closes the tray by itself. The other tests, the **Over-read probe** among
   them, are the ones we may ask you to run.
 - **Combination** runs the built-in tests you tick, in a fixed order, and adds
   the setup they need (the ripper, the drive's offset, an identified disc) once.

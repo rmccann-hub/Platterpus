@@ -551,6 +551,7 @@ These are the tests most people need; the screen lists every one, and the User G
 | Test | What it does | When to run it |
 |---|---|---|
 | **Full acceptance** (selected first) | First, for an hour or two, it asks for your other discs in any order and says what it still wants; then every test runs on the disc you started with | Before a release or a handshake close, when you can stay for its first hour or two |
+| **New release, short test** | What only a drive can show of what changed: the eject button during a search, a *Force stop*, a rip after it, and the drive's speed | After updating Platterpus or cyanrip, before a Full acceptance run; stay for the first five minutes |
 | **Quick check** | One track, graded like the Full acceptance run's rips | Just before a Full acceptance run |
 | **Quick acceptance** | The Full acceptance run's quickest sections: does it still work? | After an update, in under ten minutes |
 | **Standard acceptance** | The Full acceptance run's sections that say whether a normal rip is right | After a change to how a rip is made, with an hour or two to spare |

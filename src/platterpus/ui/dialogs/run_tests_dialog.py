@@ -120,7 +120,7 @@ class RunTestsDialog(CenteredDialog):
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Run tests")
-        self.resize(760, 760)
+        self.resize(860, 760)
         self._start: Callable[[ChosenTest], bool] = start
         self._edit: Callable[[ChosenTest], None] = edit
         self._estimate: Callable[[ChosenTest], str] | None = estimate
