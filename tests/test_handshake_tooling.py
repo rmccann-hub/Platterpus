@@ -2102,25 +2102,8 @@ _LANDED_AFTER_THE_LAP: dict[tuple[str, str], str] = {
     # the round closed, byte for byte from the fork's draft
     # (`cyanrip@830bb24e:docs/handshake/draft-shared-v15/`), accepted by hash in our
     # lap 8 S14. Round 49's lap 1 declares them, which retired the three entries of
-    # their lap 9 when it was filed on 2026-12-29; its lap 2, ours, retires the rest.
-    **{
-        (lap, name): landed
-        for lap in ("round-48-lap-10.md",)
-        for name, landed in (
-            (
-                "protocol(v14)",
-                "abcbc105e745ceba428f4d44e7aa55ae0891708edc914614398a0ba5959d91ed",
-            ),
-            (
-                "seam-rules",
-                "79fe6003994a72e611fe091a7571a779d3b3841ca75e3d0e50da31987f0216d2",
-            ),
-            (
-                "seam-commands",
-                "f102897557c5c1db89a55f2cabc6764b9cb822a475404d625df49e6d0f7984da",
-            ),
-        )
-    },
+    # their lap 9 when it was filed on 2026-12-29, and its lap 2, ours, the rest.
+    # EMPTY from that day: each side's newest lap is compared normally.
 }
 
 
