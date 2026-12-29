@@ -920,6 +920,7 @@ def _validate_template(field: str, value: object, label: str) -> list[Validation
                 SEVERITY_WARNING,
             )
         )
+    issues += _track_code_warnings(field, text, label)
     # Cross-filesystem portability (warning only — everything here is legal on
     # the Linux target): a template whose LITERAL text bakes in a Windows-unsafe
     # character/name would make every rip's folder un-copyable to Windows/NTFS.
@@ -951,6 +952,45 @@ def _validate_template(field: str, value: object, label: str) -> list[Validation
             )
     except Exception:  # noqa: BLE001 — preview is best-effort; don't block on it
         log.debug("template render probe failed for %s", field, exc_info=True)
+    return issues
+
+
+def _track_code_warnings(field: str, text: str, label: str) -> list[ValidationIssue]:
+    """What a pattern's track codes, or the lack of one, will do (TASKS R524).
+
+    Both are warnings. A pattern with no track number rips most discs correctly, and
+    the one it cannot is refused before it starts, naming the tracks
+    (``adapters.cyanrip_shared_names``). A track code in a folder makes a folder with
+    a word for a name, which the example beside the box shows.
+    """
+    from platterpus import naming
+
+    folders, _, file_name = text.rpartition("/")
+    issues: list[ValidationIssue] = []
+    if "t" not in naming.template_tokens(file_name):
+        issues.append(
+            ValidationIssue(
+                field,
+                f"{label} has no track number (%t) in the file name, so a disc with "
+                "two tracks of the same name can’t be ripped with it.",
+                SEVERITY_WARNING,
+            )
+        )
+    used = [t for t in dict.fromkeys(naming.template_tokens(folders)) if t in "tn"]
+    if used:
+        codes = " and ".join(f"%{t}" for t in used)
+        words = " and ".join(
+            f"“{naming.FOLDER_TRACK if t == 't' else naming.FOLDER_TITLE}”"
+            for t in used
+        )
+        issues.append(
+            ValidationIssue(
+                field,
+                f"{label} has {codes} in a folder’s name. A folder holds the whole "
+                f"disc, so the ripper writes {words} there.",
+                SEVERITY_WARNING,
+            )
+        )
     return issues
 
 
@@ -1378,19 +1418,7 @@ def _unknown_tokens(template: str) -> list[str]:
 
     ``%%`` is a literal percent (skipped); a trailing bare ``%`` isn't a token.
     """
-    unknown: list[str] = []
-    seen: set[str] = set()
-    i = 0
-    n = len(template)
-    while i < n:
-        if template[i] != "%":
-            i += 1
-            continue
-        if i + 1 >= n:
-            break  # trailing bare % — render_preview keeps it literally
-        token = template[i + 1]
-        if token != "%" and token not in _KNOWN_TEMPLATE_TOKENS and token not in seen:
-            seen.add(token)
-            unknown.append(token)
-        i += 2
-    return unknown
+    from platterpus import naming
+
+    tokens = naming.template_tokens(template)
+    return [t for t in dict.fromkeys(tokens) if t not in _KNOWN_TEMPLATE_TOKENS]

@@ -27,7 +27,11 @@ from diagramgen.shapes import (
     column,
     heading,
 )
-from platterpus.adapters import cyanrip_backend, cyanrip_name_lengths
+from platterpus.adapters import (
+    cyanrip_backend,
+    cyanrip_name_lengths,
+    cyanrip_shared_names,
+)
 from platterpus.svg_picture import Picture
 
 REPO: Final[Path] = Path(__file__).resolve().parents[2]
@@ -81,9 +85,9 @@ def rip_argv_checks(alt: str) -> Picture:
     chained = [name for name in _calls(chokepoint) if name != chokepoint.__name__]
     if not chained or not after:
         raise ValueError(f"{chokepoint.__name__} or the builder's tail calls no guard")
-    # A guard is the backend's own, or the name-length module's, which the builder
-    # imports inside itself because that module imports the backend.
-    homes = (cyanrip_backend, cyanrip_name_lengths)
+    # A guard is the backend's own, or one about the files' names, whose two modules
+    # the builder imports inside itself because they import the backend.
+    homes = (cyanrip_backend, cyanrip_name_lengths, cyanrip_shared_names)
     for name in (*before, *after):
         if not any(callable(getattr(home, name, None)) for home in homes):
             raise ValueError(f"_build_rip_argv calls {name}, which no module defines")

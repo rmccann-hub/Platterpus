@@ -1,0 +1,289 @@
+cyanrip 0.9.4-rc3+platterpus.42 (platterpus-fork-gbd23ae1)
+Invoked as:     /usr/local/bin/cyanrip -d /images/touched_moved.cue -N -A -U -s 0 -P 0 -o flac,alac_mp4 -D /rips/disc/{format} -F {track} -L log
+Handshake:      round 48 lap 9 OPEN, verdict GO -- NOT a released build
+                (not declared at build time; whether this commit was published is not checked by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     none (disc image, read by libcdio's CDRWIN driver, revision 2.1.)
+System device:  /images/touched_moved.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    unknown (image)
+C2 errors:      unknown (image)
+Accurate stream: unknown (image)
+Recordable:     unknown (image)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: none
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    not in use (paranoia disabled)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac, alac_mp4
+Disc tracks:    3
+Tracks to rip:  all
+DiscID:         N0bfAwfC2UXDw8qJBi31GxKHEJ4-
+CDDB ID:        0C001803
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (N0BF)
+AccurateRip ID: 00000e10-00002ee1-0c001803
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:24.00
+
+--- output before this log was opened ---
+Checking /images/touched_moved.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+    pregap of track 3 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 599 undecided
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 601 to 1199 undecided
+
+Tracks:
+Track 1 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -8.1 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         2.4 LU
+    Threshold: -28.1 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     unknown (the driver does not report reading ISRC)
+
+  Properties:
+    Duration:    00:08.00
+    Samples:     352800
+    Frames:      600
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -8.1 LUFS
+    Loudness range (R128):      2.4 LU (-9.4 to -7.0 LUFS)
+    Extraction speed:  4.8x
+    Elapsed:            1.65 s
+    Kept read began:    2026-12-29T01:23:24Z
+    Pregap LSN:  0 (duration: 00:02.00)
+    Pregap length: 150 frames
+    Pregap source: lead-in
+    Start LSN:   0
+    End LSN:     599
+
+  EAC CRC32:     9439CBE5
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  F2FBE7F6
+    AccurateRip v2:  3BD44C9A
+    AccurateRip 450: 5FDE73A0
+
+  Metadata:
+    TRACK:                         1
+    TRACKTOTAL:                    3
+    MUSICBRAINZ_DISCID:            N0bfAwfC2UXDw8qJBi31GxKHEJ4-
+    CDDB:                          0C001803
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (N0BF)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T01:23:24+00:00
+    REPLAYGAIN_TRACK_GAIN:         -9.87 dB
+    R128_TRACK_GAIN:               -1248
+    REPLAYGAIN_TRACK_RANGE:        2.42 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          38
+
+  File(s):
+    /rips/disc/FLAC/1.flac
+    /rips/disc/ALAC/1.mp4
+
+Track 2 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -8.1 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         2.4 LU
+    Threshold: -28.1 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     unknown (the driver does not report reading ISRC)
+
+  Properties:
+    Duration:    00:08.00
+    Samples:     352800
+    Frames:      600
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -8.1 LUFS
+    Loudness range (R128):      2.4 LU (-9.4 to -7.0 LUFS)
+    Extraction speed:  4.9x
+    Elapsed:            1.65 s
+    Kept read began:    2026-12-29T01:23:26Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 599 undecided
+    Start LSN:   600
+    End LSN:     1199
+
+  EAC CRC32:     9439CBE5
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  AF45D4D2
+    AccurateRip v2:  F84118D3
+    AccurateRip 450: 5FDE73A0
+
+  Metadata:
+    TRACK:                         2
+    TRACKTOTAL:                    3
+    MUSICBRAINZ_DISCID:            N0bfAwfC2UXDw8qJBi31GxKHEJ4-
+    CDDB:                          0C001803
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (N0BF)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T01:23:26+00:00
+    REPLAYGAIN_TRACK_GAIN:         -9.87 dB
+    R128_TRACK_GAIN:               -1248
+    REPLAYGAIN_TRACK_RANGE:        2.42 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          38
+
+  File(s):
+    /rips/disc/FLAC/2.flac
+    /rips/disc/ALAC/2.mp4
+
+Track 3 read with no error reported.
+Summary:
+
+  Integrated loudness:
+    I:          -8.1 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         2.4 LU
+    Threshold: -28.1 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     unknown (the driver does not report reading ISRC)
+
+  Properties:
+    Duration:    00:08.00
+    Samples:     352800
+    Frames:      600
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -8.1 LUFS
+    Loudness range (R128):      2.4 LU (-9.4 to -7.0 LUFS)
+    Extraction speed:  4.9x
+    Elapsed:            1.63 s
+    Kept read began:    2026-12-29T01:23:27Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 601 to 1199 undecided
+    Start LSN:   1200
+    End LSN:     1799
+
+  EAC CRC32:     9439CBE5
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  3A1C1399
+    AccurateRip v2:  64589A47
+    AccurateRip 450: 5FDE73A0
+
+  Metadata:
+    TRACK:                         3
+    TRACKTOTAL:                    3
+    MUSICBRAINZ_DISCID:            N0bfAwfC2UXDw8qJBi31GxKHEJ4-
+    CDDB:                          0C001803
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.42
+    ALBUM:                         Unknown disc (N0BF)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T01:23:27+00:00
+    REPLAYGAIN_TRACK_GAIN:         -9.87 dB
+    R128_TRACK_GAIN:               -1248
+    REPLAYGAIN_TRACK_RANGE:        2.42 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          38
+
+  File(s):
+    /rips/disc/FLAC/3.flac
+    /rips/disc/ALAC/3.mp4
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:          -8.2 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         5.1 LU
+    Threshold: -28.8 LUFS
+    LRA low:   -12.2 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+Album integrated loudness (R128): -8.2 LUFS
+Album loudness range (R128):      5.1 LU (-12.2 to -7.0 LUFS)
+Album sample peak level:          0.0 dBFS
+Album true peak level:            0.3 dBFS
+Not written again with its final tags: /rips/disc/FLAC/2.flac (no longer there)
+Paranoia status counts:
+  READ:          114
+
+Ripping errors: 0
+Encoder errors: none; 3 tracks encoded
+Final tags:     given to 2 of 3 files (3 more cannot hold them)
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (3 of 3 tracks)
+Output folder:  /rips/disc/FLAC
+Output folder:  /rips/disc/ALAC
+Ripping finished at 2026-12-29T01:23:29+00:00
+Log FUN512: 0Y0AMeNxMFE69tbAQvlUZMlxj0ZKCzyqknPX2YDzMUUWxkdt1iYr.7EmkZi8qPRlJmo4jtX_OcLwwBlH9Hyhpw

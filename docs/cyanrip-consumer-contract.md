@@ -44,7 +44,7 @@ the git history is the chronology.
 
 ---
 
-## 1. Log lines we parse (114)
+## 1. Log lines we parse (116)
 
 Changing the text, indentation, or field order of any of these changes what
 Platterpus records about a rip. `scope` is where in the log the line is read:
@@ -101,6 +101,8 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `speed_at_exit` **(fork-only)** | disc | `^Speed at exit:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `final_tags` **(fork-only)** | disc | `^Final tags:[ \\t]+(?P<value>\\S[^\\n]{0,500})$` |
 | `final_tags_not_written` **(fork-only)** | disc | `^Unable to write (?P<path>[^\\n]{1,4096}) again with its final tags: (?P<reason>[^\\n;]{1,300}); (?P<whole>it is whole without them\|it may not be whole)\\s*$` |
+| `final_tags_left` **(fork-only)** | disc | `^Not written again with its final tags: (?P<path>[^\\n]{1,4096}) \\((?P<reason>[^()\\n]{1,300})\\)$` |
+| `not_written_whole_at_once` **(fork-only)** | disc | `^Not written whole: (?P<path>\\S[^\\n]{0,8190})$` |
 | `media_changed` | disc | `^Drive media changed, stopping!\\s{0,8}$` |
 | `media_no_disc` **(fork-only)** | disc | `^Drive answered a read with no disc present \\(sense key 2h, ASC 3Ah, ASCQ (?P<ascq>[0-9A-F]{2})h(?:, tray (?P<tray>open\|closed))?\\), stopping!\\s{0,8}$` |
 | `media_query_failed` **(fork-only)** | disc | `^Drive media change query failed \\(libcdio error (?P<code>-?[0-9]{1,6})\\): the drive stopped answering, so nothing more is read; stopping!\\s{0,8}$` |
@@ -168,7 +170,7 @@ Platterpus records about a rip. `scope` is where in the log the line is read:
 | `track_accurip_status` | indented | `^\\s+(?:Accurip\|AccurateRip):\\s+(?P<status>\\S(?:.*\\S)?)\\s*$` |
 | `track_echo_header` | indented | `^\\s{1,8}(?:Metadata\|CD-TEXT):\\s*$` |
 
-Of these, **57 exist only in the fork** and match nothing in
+Of these, **59 exist only in the fork** and match nothing in
 stock cyanrip 0.9.3. They are the fork's specific obligation:
 
 - `invoked_as`
@@ -197,6 +199,8 @@ stock cyanrip 0.9.3. They are the fork's specific obligation:
 - `speed_at_exit`
 - `final_tags`
 - `final_tags_not_written`
+- `final_tags_left`
+- `not_written_whole_at_once`
 - `media_no_disc`
 - `media_query_failed`
 - `output_folder`

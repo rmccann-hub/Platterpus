@@ -85,6 +85,7 @@ from platterpus.uiscript.estimate_verbs import (
     EstimateVerbsMixin,
     estimate_and_figure_for_window,
 )
+from platterpus.uiscript.file_name_verbs import FileNameVerbsMixin
 from platterpus.uiscript.folder_files_verbs import FolderFilesVerbsMixin
 from platterpus.uiscript.folder_moves import EVIDENCE, moved_places
 from platterpus.uiscript.force_stop_verbs import ForceStopVerbsMixin
@@ -512,6 +513,7 @@ def _preflight(steps: list[Step]) -> list[str]:
 
 class ScriptRunner(
     ArtifactVerbsMixin,
+    FileNameVerbsMixin,
     BlockVerbsMixin,
     ProbeVerbsMixin,
     PermutationVerbsMixin,

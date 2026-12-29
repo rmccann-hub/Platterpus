@@ -274,7 +274,7 @@ def _measure_file(
     )
 
 
-def _default_track_scheme(position: tuple[int, int] | None) -> str:
+def default_track_scheme(position: tuple[int, int] | None) -> str:
     """cyanrip's own ``-F`` default, for a template with no file part.
 
     ``{if #totaldiscs# > #1#|disc|.}{track} - {title}``
@@ -315,6 +315,27 @@ def _track_tags(
     return tags
 
 
+def tags_of_ripped_tracks(
+    meta: RipMetadata, disc_track_total: int | None, only_tracks: Sequence[int]
+) -> list[tuple[int, dict[str, str]]]:
+    """Each track this rip makes a file for, with the tags its name is made from.
+
+    ``only_tracks`` empty is every track, as it is for ``-l``. A track the disc does
+    not have is skipped, as ``_metadata_args`` skips its ``-t``.
+    """
+    album_tags = cyanrip_backend._album_level_tags(meta)
+    numbers = [t.number for t in meta.tracks if isinstance(t.number, int)]
+    width_basis = disc_track_total or max(numbers, default=0)
+    wanted = set(only_tracks)
+    return [
+        (track.number, _track_tags(album_tags, track, width_basis))
+        for track in meta.tracks
+        if isinstance(track.number, int)
+        and (not wanted or track.number in wanted)
+        and not (disc_track_total and track.number > disc_track_total)
+    ]
+
+
 def overlong_names(
     track_template: str,
     metadata: RipMetadata | None,
@@ -343,7 +364,10 @@ def overlong_names(
     meta = tag_hygiene.clean_tag_only_fields(metadata or RipMetadata()).metadata
     position = cyanrip_backend._disc_position(meta)
     folder_scheme, file_scheme = cyanrip_backend._path_schemes(
-        track_template if isinstance(track_template, str) else "", meta, position
+        track_template if isinstance(track_template, str) else "",
+        meta,
+        position,
+        disc_track_total,
     )
     album_tags = cyanrip_backend._album_level_tags(meta)
     found: list[OverlongName] = []
@@ -378,22 +402,13 @@ def overlong_names(
         if derived_extension
         else ((_MASTER_EXTENSION, _MASTER_LIMIT),)
     )
-    track_scheme = file_scheme or _default_track_scheme(position)
-    numbers = [t.number for t in meta.tracks if isinstance(t.number, int)]
-    width_basis = disc_track_total or max(numbers, default=0)
-    wanted = set(only_tracks)
-    for track in meta.tracks:
-        if not isinstance(track.number, int):
-            continue
-        if wanted and track.number not in wanted:
-            continue
-        if disc_track_total and track.number > disc_track_total:
-            continue
+    track_scheme = file_scheme or default_track_scheme(position)
+    for number, tags in tags_of_ripped_tracks(meta, disc_track_total, only_tracks):
         overlong = _measure_file(
             "track",
-            track.number,
+            number,
             track_scheme,
-            _track_tags(album_tags, track, width_basis),
+            tags,
             extensions,
             _TRACK_FIELD_PHRASES,
         )

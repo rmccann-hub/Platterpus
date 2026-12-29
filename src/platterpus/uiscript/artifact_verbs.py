@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QWidget
 
     from platterpus.parsers.rip_log import RipLog
+    from platterpus.ui.post_rip_record import PostRipRecord
     from platterpus.uiscript.script import Step
 
 log = logging.getLogger(__name__)
@@ -194,24 +195,31 @@ class ArtifactVerbsMixin:
             step, folder, lambda _path, report: record_grading.grade_ctdb(report, scope)
         )
 
-    def _expected_tags(self, folder: Path) -> tag_grading.ExpectedTags | None:
-        """The album, artist and titles the rip in ``folder`` was HANDED.
+    def _record_of(self, folder: Path) -> PostRipRecord | None:
+        """What the rip in ``folder`` was HANDED, or ``None`` with no record of it.
 
-        Read from that rip's own record (``PostRipRecord.metadata``, frozen when
-        its worker started), matched by the folder its log was written to. Never
+        That rip's own record (``PostRipRecord``, its tags and naming pattern frozen
+        when its worker started), matched by the folder its log was written to. Never
         from the track table: the table describes the disc in the drive NOW, and
         run A on 0.7.112 cleared it (a drive flicker) before section F graded,
         so correct files failed against an empty table.
         """
-        records = getattr(self._window, "_post_rip_records", None) or {}
+        records: dict[int, PostRipRecord] = (
+            getattr(self._window, "_post_rip_records", None) or {}
+        )
         for generation in sorted(records, reverse=True):
             record = records[generation]
-            log_file = getattr(record, "log_file", None)
-            metadata = getattr(record, "metadata", None)
-            if log_file is not None and metadata is not None:
-                if Path(log_file).parent == folder:
-                    return tag_grading.expected_tags_from(metadata)
+            if record.log_file is not None and record.metadata is not None:
+                if Path(record.log_file).parent == folder:
+                    return record
         return None
+
+    def _expected_tags(self, folder: Path) -> tag_grading.ExpectedTags | None:
+        """The album, artist and titles the rip in ``folder`` was handed."""
+        record = self._record_of(folder)
+        if record is None or record.metadata is None:
+            return None
+        return tag_grading.expected_tags_from(record.metadata)
 
     def _do_expect_tags(self, step: Step) -> None:
         """Every ripped FLAC carries exactly the album, artist and titles chosen."""

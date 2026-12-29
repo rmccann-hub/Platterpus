@@ -879,11 +879,13 @@ class RipLog:
     # The files the fork's `.27` footer says a failed encoder did not write
     # whole (`    not written whole: <path>`, below `Encoder errors:`;
     # `written_whole.py`). Verbatim paths, each bounded, head and tail kept, with
-    # `not_written_whole_total` counting every line so an elision is never
+    # `not_written_whole_total` counting every file so an elision is never
     # silent. Empty on a build that prints no such line: "not stated", never
     # "every file written whole".
     not_written_whole: tuple[str, ...] = ()
     not_written_whole_total: int = 0
+    # Those of them `.42` says it emptied because the disk was full (TASKS R525).
+    emptied_for_room: tuple[str, ...] = ()
     # `.29`'s proposed `Secure re-reads:` footer line (`secure_rereads_footer`);
     # None when not printed, never "every track converged". Not a read error.
     secure_rereads: SecureRereads | None = None

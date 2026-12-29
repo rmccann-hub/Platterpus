@@ -171,6 +171,10 @@ class PostRipRecord:
     #: the files with THIS, not with the window: run A on 0.7.112 cleared the
     #: table 41 s after its rip and graded correct files as wrong.
     metadata: RipMetadata | None = None
+    #: The naming pattern this rip was started with, and the one Settings had for its
+    #: disc then: one for a listed disc, one for a disc nobody has listed (R524).
+    track_template: str = ""
+    chosen_template: str = ""
     #: Whether this unknown rip's track list was filled from the disc's CD-TEXT
     #: at the user's choice (R206), read at Start; None when never set.
     tags_from_cd_text: bool | None = None

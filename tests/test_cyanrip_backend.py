@@ -2550,12 +2550,12 @@ def test_the_overwrite_guards_folder_scheme_IS_the_argvs_dash_D() -> None:
         # A tag value's `:` is cyanrip's look-alike on disk.
         ("%A/%d/%t - %n", {"album_title": "Best: Hits"}, "Art/Best∶ Hits"),
         # The folder is rendered from the ALBUM's tags: cyanrip fills `artist`
-        # from `album_artist` (`cyanrip@f8ebf48:src/cyanrip_main.c:1724`), and a
-        # track's own `title` has no value there, so it renders as its name
-        # (`cyanrip@f8ebf48:src/naming.c:331`, the same fallback
-        # `_path_schemes` cites at the pins).
+        # from `album_artist` (`cyanrip@f8ebf48:src/cyanrip_main.c:1724`). Its
+        # `title` is always cyanrip's own placeholder (`:1649` there, `:5526` at
+        # `9559c6fd`), seen on disk 2026-12-29. This row said `Alb - title` until
+        # then: read from the fallback for a key with no value, never ripped.
         ("%a/%d/%t - %n", {}, "Art/Alb"),
-        ("%A/%d - %n/%t", {}, "Art/Alb - title"),
+        ("%A/%d - %n/%t", {}, "Art/Alb - Unknown track"),
         # No folder part: no `-D` is sent, and cyanrip writes its own default,
         # which for our rip is `<album> [FLAC]`.
         ("%t - %n", {}, "Alb [FLAC]"),

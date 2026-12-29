@@ -1,0 +1,59 @@
+cyanrip 0.9.4-rc3+platterpus.42 (platterpus-fork-gbd23ae1)
+Invoked as:     /usr/local/bin/cyanrip -d /images/basic.cue -N -A -U -s 0 -P 0 -o flac -D /rips/disc -F {track} -L log
+Handshake:      round 48 lap 9 OPEN, verdict GO -- NOT a released build
+                (not declared at build time; whether this commit was published is not checked by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     none (disc image, read by libcdio's CDRWIN driver, revision 2.1.)
+System device:  /images/basic.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    unknown (image)
+C2 errors:      unknown (image)
+Accurate stream: unknown (image)
+Recordable:     unknown (image)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: none
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    not in use (paranoia disabled)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc tracks:    2
+Tracks to rip:  all
+DiscID:         OnpX1oVWL7CypwcIA.ZsRybkaBw-
+CDDB ID:        08000802
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (ONPX)
+AccurateRip ID: 00000384-00000961-08000802
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:08.00
+
+--- output before this log was opened ---
+Checking /images/basic.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 299 undecided
+
+Tracks:
+Error configuring filter graph: Cannot allocate memory!
+Unable to start the loudness measurement: Cannot allocate memory; no track was read
+Paranoia status counts:
+  none
+
+Ripping errors: 0
+Encoder errors: not applicable; no track was encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  no (aborted, 0 of 2 tracks)
+Output folder:  /rips/disc
+Ripping finished at 2026-12-29T01:23:26+00:00
+Log FUN512: MmP6tcoblDzNN1juvD2VcZhGtdkI3jFheQgrwR3_8QtEW2BXgAygN2p_3rPcxbfk2uIToJbd_rNqa5WSuPdf6g

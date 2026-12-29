@@ -96,6 +96,7 @@ text is taken verbatim as one value.
 | `expect-track-records` | 0 | ready | expect-track-records — every track of the last rip says how it was verified, in the report and the EAC-layout log; fails on Accurately ripped for a track repaired from CTDB, or any OK over reads that disagree; and each repaired track must be verified by AccurateRip v2 (not determined is blocked) |
 | `expect-derived-files` | 1–2 | ready | expect-derived-files <mp3|wavpack|wav> [quality] — open each derived file: its master's length, its tags and cover (MP3, WavPack), and the encoder and MP3 -q:a that ran, from the report; MP3 names the quality the script set |
 | `expect-tags` | 0 | ready | expect-tags — every ripped FLAC's album, album artist, title, artist and track number are exactly what the track table held when the rip started, read from the file |
+| `expect-file-names` | 0 | ready | expect-file-names — every ripped FLAC is in the folders, and has the name, that the preview in Settings promises for this rip's tags and the naming pattern in force. Not for a rip to a new numbered folder, whose pattern differs; blocked where a tag the pattern uses is empty |
 | `expect-cover-art` | 0 | ready | expect-cover-art — the FLACs hold the cover art the cover_art setting asks for (embedded in every one, or none), matching the report's count |
 | `track-title` | 2+ (rest of line) | ready | track-title <n> <title…> — set track n's title as a typed edit would (refused while a rip runs) |
 | `set-library-scratch` | 0 | ready | set-library-scratch — point library_dir at a scratch folder inside the rips folder (the output directory), so a finished rip is filed there and never in your library; `set library_dir ""` turns the move off again |
@@ -843,6 +844,14 @@ found nothing wrong*.
       "takes_paths": false,
       "implemented": true,
       "help": "expect-tags \u2014 every ripped FLAC's album, album artist, title, artist and track number are exactly what the track table held when the rip started, read from the file"
+    },
+    {
+      "name": "expect-file-names",
+      "min_args": 0,
+      "max_args": 0,
+      "takes_paths": false,
+      "implemented": true,
+      "help": "expect-file-names \u2014 every ripped FLAC is in the folders, and has the name, that the preview in Settings promises for this rip's tags and the naming pattern in force. Not for a rip to a new numbered folder, whose pattern differs; blocked where a tag the pattern uses is empty"
     },
     {
       "name": "expect-cover-art",

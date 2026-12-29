@@ -289,14 +289,18 @@ PINNED: Final[dict[str, tuple[str, int]]] = {
     # And again the same day (TASKS R165, R338): comments only, on which rip
     # `rig-check` grades and on the colon net that came down; every step the same.
     # Were 2a917047…; the one-disc file c4a3bcfb….
+    # Re-pinned 2026-12-29 (TASKS R524): H2's rips use a naming pattern with every
+    # code and `expect-file-names` reads where they landed (6 steps), and M sets a
+    # pattern that differs and is refused one that climbs out (4). Were 0531f2e5…,
+    # 1265, 2734 expanded; the one-disc file 54d2e7ac…, 1251.
     "fullacceptance.txt": (
-        "0531f2e5baa0a4550abf5230d2c62f070ddabfd5c15f1d0389dd25736900b2b0",
-        1265,
+        "41f928db49a7b672e3a15317e4fe196400450be7fc819cbc41ad3b6f8cb2774a",
+        1275,
     ),
     # The owner, 2026-12-09: the Full run less its disc swaps, from the same blocks.
     "fullacceptanceonedisc.txt": (
-        "54d2e7acdee0aa5ee8e9ac51c8a44e868cd53e6a57e8701968c8f6a229eec003",
-        1251,
+        "2fcceb655394908f5c06b44b54a55909fd1efe87f1d01fc5ecd674178d021c92",
+        1261,
     ),
     "quickcheck.txt": (
         "2c9d61e4ee67dfb1d2a022d53c49935720f55d413504b50a87980863fdd9a528",
@@ -524,7 +528,7 @@ def test_the_prebuilt_list_has_its_tests_in_order() -> None:
 @pytest.mark.parametrize(
     ("name", "file", "steps"),
     [
-        ("full", "fullacceptance.txt", 2734),
+        ("full", "fullacceptance.txt", 2744),
         ("quickcheck", "quickcheck.txt", 81),
         ("closeconsole", "closeconsole.txt", 49),
         ("anydrive", "anydrive.txt", 171),
