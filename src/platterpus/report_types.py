@@ -1046,6 +1046,9 @@ class TrackBlock(TypedDict):
     #: v62: `.43`'s `Filled in:` line: frames read once more, alone, and how many of
     #: them are in the file (`filled_in.py`); None when not printed.
     filled_in: FilledInBlock | None
+    #: v62: this cyanrip may have put the track out of place after a spot it could
+    #: not read in an earlier one (`moved_track.py`). True is a doubt, no finding.
+    place_in_doubt: bool
     pregap_sectors: int | None
     pregap_start_lsn: int | None
     #: The pre-gap's *provenance and state*, not just its number. Tri-state by

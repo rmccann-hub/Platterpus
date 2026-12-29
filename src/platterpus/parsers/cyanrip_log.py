@@ -88,6 +88,7 @@ from platterpus import (
     secure_rereads_footer,
 )
 from platterpus import filled_in as _filled_in
+from platterpus import moved_track as _moved_track
 from platterpus import other_reads as _other
 from platterpus import reread_ar_overrule as _ar_overrule
 from platterpus import ripper_track_notes as _notes
@@ -5408,6 +5409,14 @@ def parse_cyanrip_log(text: str) -> RipLog:
         tracks = [
             replace(tr, copy_crc=disc.shipped_crcs.get(tr.number, tr.copy_crc))
             for tr in tracks
+        ]
+    # Which tracks this cyanrip may have put out of place after a spot it could not
+    # read (TASKS R528). HERE, because it is one track's counts judged against the
+    # tracks before it in the same run, and one log is one run.
+    if moved := _moved_track.in_doubt(tracks, disc.log_creator):
+        tracks = [
+            replace(tr, place_in_doubt=True) if place in moved else tr
+            for place, tr in enumerate(tracks)
         ]
     # The offset-variant tally is rendered HERE, not where the line was parsed,
     # because describing it truthfully needs the finished track list — see

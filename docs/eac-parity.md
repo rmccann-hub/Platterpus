@@ -538,6 +538,20 @@ surfaces cannot disagree about which tracks it names. A skipped track with an ex
 AccurateRip match keeps `Copy OK`: the match proves the audio however it was read.
 A one-frame match does not.
 
+##### The moved-track verdict (2026-12-29)
+
+On every cyanrip before the fork's `.43`, a sector no read gives, in the silence between
+two tracks, can move the whole of a later track by a few milliseconds while the ripper
+says of it `read with no error reported` (the fork's US-113,
+`cyanrip@2b8fdf2f:docs/KNOWN-ISSUES.md`). Where the counts of the two tracks show it may
+have happened (`moved_track.in_doubt`, TASKS R528) and no database or CTDB repair proves
+the track, its verdict line reads
+
+> `Copy NOT confirmed — the track may be a few milliseconds out of place after an unreadable spot in an earlier one; rip it again by itself`
+
+where it read `Copy OK`. The words are ours, new in 0.7.145, and go to the fork with
+round 49.
+
 **When a track was skipped on and also hit the repeat limit, the skip takes the
 verdict line.** The re-read shortfall stays on the `Copy CRC` line in its own words,
 and the `Read stability` line names the track, so both facts stay in the block. The

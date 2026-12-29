@@ -31,6 +31,7 @@ from platterpus import (
     filled_in,
     kept_tracks,
     media_change,
+    moved_track,
     secure_rereads_footer,
     sibling_names,
     unrecognised_output,
@@ -117,13 +118,19 @@ from platterpus.ripper_identity import RipperIdentity, identify_ripper
 from platterpus.securing_exit import exits_block
 from platterpus.session_gap import report_block as session_gap_block
 from platterpus.track_proof import (
+    PROVEN_BY_A_DATABASE,
     TrackProof,
     ctdb_tracks_by_number,
     track_proof,
     track_proof_among,
     verified_reread_numbers,
 )
-from platterpus.track_record import record_block, track_record, track_record_among
+from platterpus.track_record import (
+    RECORD_REPAIRED,
+    record_block,
+    track_record,
+    track_record_among,
+)
 from platterpus.track_record_sources import (
     chase_attempts_by_track,
     keeps_finished_tracks,
@@ -1162,6 +1169,10 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      whose whole read was found: one of its wordings ends `at confidence 0`.
 #      `log_parse.unrecognised_lines` counts a row of a track's own block that
 #      nobody read, too (`parsers/cyanrip_unclaimed.TrackDetail`).
+#      Also v62, unreleased, an addition (TASKS R528): per track `place_in_doubt`, true
+#      where a cyanrip before `.43` may have moved the track by a few milliseconds after
+#      a spot it could not read in an earlier one, and the warning `track_place_in_doubt`
+#      for each such track that no database proves.
 REPORT_SCHEMA_VERSION: int = 62
 
 
@@ -3131,6 +3142,8 @@ def _track(
         "session_gap": session_gap_block(getattr(track, "session_gap", None)),
         # v62: `.43`'s `Filled in:` line, None when not printed (`filled_in.py`).
         "filled_in": filled_in.report_block(getattr(track, "filled_in", None)),
+        # v62: whether this cyanrip may have moved the track (`moved_track.py`).
+        "place_in_doubt": getattr(track, "place_in_doubt", False) is True,
         # The pre-gap's LENGTH (0 = the ripper measured none; None = it reported
         # nothing usable) and, separately, the absolute position its INDEX 00
         # begins at. Both, because they are different quantities and v10 shipped
@@ -3963,6 +3976,20 @@ def _issues(
         )
         if said is not None:
             add("info", filled_in.FILLED_IN_CODE, said)
+
+    # A TRACK THAT MAY BE OUT OF PLACE (v62, the fork's US-113, TASKS R528). A
+    # warning, because the ripper's own log calls such a track clean, so nothing
+    # else would say it. A database match of the whole track settles it, and so does
+    # a CTDB repair, which put a database's own samples in the file.
+    for row in tracks or ():
+        said = moved_track.finding(
+            row.get("number"),
+            row.get("place_in_doubt"),
+            proven=(row.get("proof") or {}).get("kind") in PROVEN_BY_A_DATABASE
+            or (row.get("record") or {}).get("kind") == RECORD_REPAIRED,
+        )
+        if said is not None:
+            add("warning", moved_track.MOVED_CODE, said)
 
     # A RECORDABLE DISC (v39, the fork's `.26`, round 36 lap 1 S5). The drive's
     # current profile says CD-R or CD-RW: a burned disc, not a pressing, so it

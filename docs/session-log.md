@@ -11,6 +11,13 @@ Chronological record of what each Claude Code session built, decided, and learne
 
 ---
 
+## 2026-12-29, after the release — the fork's `.43` read ahead, and a track that may have moved
+
+- **What the fork's next build prints is read before it is out** (R527), from its source and from our own build of it. Reading it again after our release showed no wording changed.
+- **The fork found that one bad spot in a silence can move the next track while the log calls it clean** (its US-113), in every cyanrip so far. `.43` cures it, but we install an older build until a round closes on `.43`, so the app has to say it itself (R528). It was measured here before anything was written: the moved track's own counters give it away every time, and four times in five they do so for a track that is right. So the words are *may be*, and what settles it.
+- **Asked of the same measurement: does the second read catch it?** With every track read until its reads agree, none of the eight rips that had moved a track moved one. The first try of that ran into its own time limit, and the second ripped only two tracks of each disc and counted the four it had not ripped as moved; the third, whole, is the one that counts.
+- **A field added for one thing had missed the place where a read is replaced** (R527, found by R528): `filled_in` stayed with the read that was thrown away. The merge names every field by hand, on purpose, and nothing said when a new one was left out. A test does now, for every field of a track.
+
 ## 2026-12-29, later — 0.7.144 released, with the fork's `.42` named the build under test
 
 - **Asked.** *"yes, release 0.7.144 once .42 is out"*: the word for this one release, on two conditions, both checked before it was cut.

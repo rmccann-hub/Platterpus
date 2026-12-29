@@ -134,8 +134,10 @@ track a CTDB repair replaced and a fresh CTDB check confirmed, and a note where
 CTDB questions a track AccurateRip found nothing wrong with.
 
 Each track's result is in the track list: **Status** (✓ Done, ⚠ Wrong
-(AccurateRip) for a track AccurateRip contradicts, or ⚠ Unreadable on this drive
-for a track no re-read could secure, where the drive kept failing to read it) and
+(AccurateRip) for a track AccurateRip contradicts, ⚠ Unreadable on this drive
+for a track no re-read could secure, where the drive kept failing to read it, or
+⚠ May be out of place for a track the ripper may have shifted slightly after a bad
+spot earlier on the disc: rip that track again by itself to settle it) and
 **Verified** (✓ 200 matching rips, ⚠ Mismatch, ⓘ Not in database, or ✓ CTDB
 where only CTDB has an answer). Point at a cell for the detail: an unreadable
 track's lists every read, its checksum and time, and the skips cdparanoia

@@ -33,6 +33,16 @@ file's *Earlier versions* says. (Design decisions live in
   killed, its log can stop halfway through a number: `End LSN:     1` of 1199 was read as sector
   1. Now only whole lines count. And a log that was cut off is still known as cut off when the
   note about re-read tracks is added after it; that note used to hide it.
+- **A track the ripper may have moved out of place is now said to be in doubt** (TASKS R528). On every
+  cyanrip before the fork's `.43`, one bad spot in the silence between two tracks can move the
+  whole of a later track by a few milliseconds, and the ripper's log calls that track clean.
+  Its own counters give it away, so the track table, the EAC-style log and the report now say
+  it may be out of place, unless AccurateRip or CTDB proves it, and that ripping it again by
+  itself settles it. In our tests on made-up discs about one such track in five really had
+  moved; no log of a real disc we hold shows it. A disc AccurateRip does not know is read
+  twice unless that is switched off, and then the fault did not appear.
+- **A track read again no longer keeps a note about its first read** (TASKS R527, R528): how many
+  frames came back empty is now the kept read's own.
 - **A run of blank lines can no longer hold a reader up** (TASKS R111). Five patterns read ffmpeg's,
   Flatpak's and the desktop's own text a line at a time, and each took four times as long for
   every doubling of blank lines: 60,000 of them cost 3.5 seconds each. A test now refuses the

@@ -104,6 +104,7 @@ from platterpus.submit_url_toc import DiscToc
 from platterpus.track_proof import (
     PROOF_ACCURATERIP,
     PROOF_VERIFIED_REREAD,
+    PROVEN_BY_A_DATABASE,
     ctdb_tracks_by_number,
     track_proof,
     verified_reread_numbers,
@@ -1897,6 +1898,8 @@ def _track_block(
             in (PROOF_ACCURATERIP, PROOF_VERIFIED_REREAD),
             unreadable=unreadable is not None,
             rebuilt=rebuilt_of(track) is not None,
+            place_in_doubt=track.place_in_doubt
+            and proof.kind not in PROVEN_BY_A_DATABASE,
         )
         out.append(f"     {verdict}")
     out.append("")

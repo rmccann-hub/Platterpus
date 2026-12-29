@@ -68,6 +68,12 @@ PROOF_KINDS: Final[frozenset[str]] = frozenset(
     }
 )
 
+#: The kinds where a shared database confirmed every sample of the track, so its
+#: audio is right and in its place whatever the reads went through.
+PROVEN_BY_A_DATABASE: Final[frozenset[str]] = frozenset(
+    {PROOF_ACCURATERIP, PROOF_VERIFIED_REREAD, PROOF_CTDB}
+)
+
 
 @dataclass(frozen=True)
 class TrackProof:

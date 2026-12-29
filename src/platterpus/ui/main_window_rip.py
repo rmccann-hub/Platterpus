@@ -499,6 +499,11 @@ def _merge_shipped_track(
             other_reads_not_kept=shipped.other_reads_not_kept,
             # And whether it is one read at all (TASKS R448).
             rebuilt=shipped.rebuilt,
+            # Frames of THIS read that came back empty (R527), and whether its run
+            # may have moved it (R528): both are of a read, and the first read,
+            # which they would otherwise still describe, is no longer in the file.
+            filled_in=shipped.filled_in,
+            place_in_doubt=shipped.place_in_doubt,
         )
     if single_read and shipped is not None:
         return replace(

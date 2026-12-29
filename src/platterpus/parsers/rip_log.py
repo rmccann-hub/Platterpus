@@ -657,6 +657,9 @@ class TrackResult:
     # them are in the file unchecked. None when the line is absent: an earlier
     # build, or a track where nothing was filled in.
     filled_in: FilledIn | None = None
+    # Every track may be out of place by a few milliseconds here, by its own counts
+    # and an earlier track's in the same run (`moved_track.in_doubt`, TASKS R528).
+    place_in_doubt: bool = False
 
 
 @dataclass(frozen=True)
