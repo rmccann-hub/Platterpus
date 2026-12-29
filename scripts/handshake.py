@@ -1970,7 +1970,14 @@ def _fenced_lines(lines: list[str]) -> list[bool]:
 #: (``tests/test_every_row_changes_the_gates_answer.py``), which found that C29 was
 #: asked by ``--check`` and never where a round closes. Our round 48 lap 2 says ours
 #: implements 14; :data:`DECLARED_PROTOCOL` stays 13 in it (v14 §22).
-PROTOCOL_VERSION: int = 14
+#:
+#: **15 from 2026-12-29** (v15 §23, TASKS R463). Its one new row, C54, was asked of
+#: every lap declaring 15 before the number moved (:func:`_unplaced_source`). Its
+#: precondition holds: ``docs/handshake-protocol.md`` here and
+#: ``docs/handshake/PROTOCOL.md`` at the fork's ``df5318a2`` are byte for byte the same
+#: (sha256 ``abcbc105…``), and ``tools/release-gate.py`` there implements it.
+#: Declaring 15 waits, as every step has, on a lap of each side saying so.
+PROTOCOL_VERSION: int = 15
 
 #: The protocol version OUR laps declare, which may trail :data:`PROTOCOL_VERSION`.
 #:
@@ -4646,6 +4653,8 @@ def _grade_round(
                 and peer_gate_needs_enumeration(_safe_read(back[-1]))
             ):
                 closes_early_on = (back[-1], resolution.source)
+    # Each side's resolution reads both closing laps, so one fault is found by both.
+    v5_notes = list(dict.fromkeys(v5_notes))
     # ROW C15 ON THE GATE PATH — see `refused_round_files`.
     refused = refused_round_files([*sent, *back, *done])
     our_lap = _lap_of(ours[-1]) if ours else None
