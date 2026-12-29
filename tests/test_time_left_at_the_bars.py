@@ -307,15 +307,16 @@ def test_each_drive_setup_step_says_its_honest_range_in_the_one_form(
     """The offset search said "this can take a minute" with a 600 s limit, and
     the cache and declarations probes gave no figure. Each now gives the range
     from what the rig measured to its own time limit."""
-    from platterpus.adapters import cache_probe, cyanrip_backend, speed_check_probe
+    from platterpus.adapters import cache_probe, speed_check_probe
+    from platterpus.still_moving import OFFSET_SEARCH, SETUP_LOOK
     from platterpus.workers import drive_setup_worker as dsw
 
     ranges = dsw.STEP_RANGES_S
-    assert ranges["offset"][1] == cyanrip_backend._OFFSET_SEARCH_TIMEOUT_S
-    assert ranges["declarations"][1] == cyanrip_backend._INFO_TIMEOUT_S
+    assert ranges["offset"][1] == OFFSET_SEARCH.whole_run_s
+    assert ranges["declarations"][1] == SETUP_LOOK.whole_run_s
     assert ranges["cache"][1] == cache_probe._PROBE_TIMEOUT_S
     assert ranges["speed"][1] == speed_check_probe.CHECK_TIMEOUT_S
     monkeypatch.setattr("platterpus.time_left.system_clock_is_24h", lambda: False)
     text = dsw.step_status("Detecting read offset", "offset")
-    assert text.startswith("Detecting read offset · About 30 s–10 min left"), text
+    assert text.startswith("Detecting read offset · About 30 s–20 min left"), text
     assert "(finishes about " in text

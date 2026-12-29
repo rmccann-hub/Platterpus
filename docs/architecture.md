@@ -495,13 +495,18 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   disc scan and as a *missing*-ripper verdict at launch (real-user report,
   2026-06-27, against the ripper Platterpus used before cyanrip).
   The info/probe timeouts are deliberately long for this reason: 300 s for the disc
-  read (`_INFO_TIMEOUT_S`; 120 s until 2026-11-06) and 60 s for the version probe
-  (`_PROBE_TIMEOUT_S`); they're a wedged-process backstop, **not** a latency
+  read's first line (`still_moving.DISC_SCAN`; 120 s until 2026-11-06) and 60 s for the
+  version probe (`_PROBE_TIMEOUT_S`); they're a wedged-process backstop, **not** a latency
   target (the warm case returns in a second or two regardless), and they run off
   the GUI thread so the window stays responsive while they wait. A useful side
   effect: a launch probe that waits for the container *warms* it, so the disc
   scan that follows is fast. Pin the values with a regression test so a future
   contributor doesn't "optimize" them back down.
+  **And where the child's length depends on somebody's hardware, do not stop it at one
+  length at all: stop it when it no longer moves.** A disc scan had 300 s in all; a slow,
+  healthy USB drive needed longer, so every try was cut off and that disc could not be
+  ripped (issue #738, TASKS R532). `run_capture(moving=StillMoving(…))` hears the child's
+  own lines, tells the person how it is going, and names the limit it met.
 - **Capture output, then `log` it** — don't stream to a console the user can't
   see. Surface the *last* error line; keep the full output in the log file.
 - **Catch specific exceptions:** `FileNotFoundError`,

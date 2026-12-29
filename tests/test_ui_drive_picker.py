@@ -39,7 +39,7 @@ class _FakeBackend(RipBackend):
             raise self._raise
         return self._drives
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
         raise NotImplementedError
 
     def rip(

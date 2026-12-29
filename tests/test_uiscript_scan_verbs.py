@@ -185,16 +185,19 @@ def test_rip_with_no_scan_in_flight_decides_at_once(qapp, process_until) -> None
 
 
 def test_a_script_scan_wait_outlasts_one_probe_and_its_retry() -> None:
-    """The relation, not either number: a script waiting on a scan must outlast
-    one disc read at the probe limit, the app's retry delay, and the retry.
+    """The relation, not either number: a script waiting on a scan must outlast the
+    longest the app lets one go on, and three that a stuck drive ended (TASKS R532).
 
     At 120 s against a 120 s probe, ``rescan`` failed the owner's Run A
     (2026-11-05 22:24 UTC) while the app's automatic re-read was still coming.
     """
-    from platterpus.adapters import cyanrip_backend
+    from platterpus.disc_probe_retry import AUTO_RETRY_LIMIT
+    from platterpus.still_moving import DISC_SCAN
 
-    probe = cyanrip_backend._INFO_TIMEOUT_S
-    retry_delay_s = 4.0
-    assert scan_verbs.RESCAN_WAIT_S > probe + retry_delay_s + probe * 0.5
+    between_s = 64.0  # the retry's delay, and the wait for the drive to be freed
+    assert scan_verbs.RESCAN_WAIT_S > DISC_SCAN.whole_run_s + between_s
+    assert scan_verbs.RESCAN_WAIT_S > (1 + AUTO_RETRY_LIMIT) * (
+        DISC_SCAN.one_request_s + between_s
+    )
     assert scan_verbs.RIP_SCAN_WAIT_S >= scan_verbs.RESCAN_WAIT_S
-    assert probe > 120.0, "the 2026-11-06 single read passed 120 s"
+    assert DISC_SCAN.first_line_s > 120.0, "the 2026-11-06 single read passed 120 s"

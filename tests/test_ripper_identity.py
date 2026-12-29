@@ -406,6 +406,36 @@ def test_the_timing_guard_would_have_caught_the_original() -> None:
 # --- banner_line: the readers name the line they mean (2026-10-06) --------------
 
 
+#: What a version call prints when the ripping container was stopped: podman says the
+#: container's name as it starts it (issue #738, `.41` on another person's machine).
+_COLD_CONTAINER = (
+    "ripping\ncyanrip 0.9.4-rc2+platterpus.41 (platterpus-fork-g178ed48)\nlibav 62\n"
+)
+
+
+def test_the_containers_name_is_not_the_banner() -> None:
+    """TASKS R533: every reader of the version text, each from its own capture."""
+    from types import SimpleNamespace
+
+    from platterpus.adapters.cyanrip_backend import CyanripImpl
+    from platterpus.deps import build_notes
+    from platterpus.deps.manager import DependencyReport
+    from platterpus.ripper_identity import banner_line, fork_commit_from_banner
+
+    banner = "cyanrip 0.9.4-rc2+platterpus.41 (platterpus-fork-g178ed48)"
+    assert banner_line(_COLD_CONTAINER) == banner
+    assert fork_commit_from_banner(banner_line(_COLD_CONTAINER)) == "178ed48"
+
+    probe = SimpleNamespace(raw_output=_COLD_CONTAINER)
+    report = DependencyReport(ok_probes={build_notes.RIPPER_DEP_ID: probe})  # type: ignore[dict-item]  # duck-typed
+    assert build_notes.ripper_banner(report) == banner
+    assert "178ed48" in str(build_notes.cyanrip_build_note(probe))  # type: ignore[arg-type]  # duck-typed
+
+    backend = CyanripImpl(binary_path="cyanrip")
+    backend.version = lambda: _COLD_CONTAINER.strip()  # type: ignore[method-assign]  # a stand-in
+    assert backend._observed_build_tag() == "platterpus-fork-g178ed48"
+
+
 def test_banner_line_is_the_first_non_empty_line() -> None:
     from platterpus.ripper_identity import banner_line
 

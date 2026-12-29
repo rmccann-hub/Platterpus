@@ -220,7 +220,7 @@ def idle_window(qapp: QApplication) -> Any:
         def list_drives(self) -> list[object]:  # type: ignore[override]  # a stand-in
             return []
 
-        def disc_info(self, drive: str) -> object:  # type: ignore[override]  # as above
+        def disc_info(self, drive: str, **_asked: object) -> object:  # type: ignore[override]  # as above
             raise NotImplementedError
 
         def rip(self, *args: object, **kwargs: object) -> object:  # type: ignore[override]  # as above

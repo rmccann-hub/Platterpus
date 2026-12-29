@@ -562,7 +562,7 @@ class TestTargetSize:
             def list_drives(self):  # type: ignore[no-untyped-def,override]
                 return []
 
-            def disc_info(self, drive):  # type: ignore[no-untyped-def,override]
+            def disc_info(self, drive, **_asked: object):  # type: ignore[no-untyped-def,override]
                 raise NotImplementedError
 
             def rip(self, *a, **kw):  # type: ignore[no-untyped-def,override]

@@ -208,17 +208,17 @@ def identify_ripper(log_creator: str, build_tag: str) -> RipperIdentity:
 
 
 def banner_line(text: str) -> str:
-    """The banner line of a ``cyanrip -V`` capture: its first non-empty line.
+    """A ``cyanrip -V`` capture's banner: its line shaped like one, else its first line.
 
-    **Why the readers ask for it rather than taking the whole capture**
-    (2026-10-06). :func:`identify_from_banner` partitions at the first ``(`` and
-    :func:`fork_commit_from_banner` reads to the last ``)``. Both describe ONE
-    line. The version probe used to keep only the first 200 characters of its
-    capture, which happened to keep these readers on the banner. Once the capture
-    keeps its tail too (so a failing probe's own last words survive), any
-    parenthesis in a later line could be read as a build tag. So the readers say
-    which line they mean, and the capture is free to be complete.
+    **Shaped like one first (TASKS R533, issue #738).** Starting the stopped container
+    prints its name (``ripping``) first, and that was read as the banner.
+
+    **Why the readers ask for it** (2026-10-06): :func:`identify_from_banner` and
+    :func:`fork_commit_from_banner` describe ONE line, and the capture keeps its tail
+    too, so a parenthesis in a later line could be read as a build tag.
     """
+    if shaped := version_banner_in(text):
+        return shaped
     for line in (text or "").splitlines():
         if line.strip():
             return line.strip()

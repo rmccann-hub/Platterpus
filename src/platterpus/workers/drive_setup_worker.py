@@ -38,11 +38,11 @@ log = logging.getLogger(__name__)
 #: which it is stopped. Held to those limits by `tests/test_time_left_at_the_bars.py`.
 STEP_RANGES_S: Final[dict[str, tuple[float, float]]] = {
     # `cyanrip -f`: 32 s on the reference drive (the owner's Full acceptance run
-    # of 2026-11-25), 34 s on 2026-10-13; `cyanrip_backend._OFFSET_SEARCH_TIMEOUT_S`.
-    "offset": (30.0, 600.0),
+    # of 2026-11-25), 34 s on 2026-10-13; `still_moving.OFFSET_SEARCH`.
+    "offset": (30.0, 1200.0),
     # `cyanrip -I` with the vendor settings: 4 to 9 s on the filed runs;
-    # `cyanrip_backend._INFO_TIMEOUT_S`.
-    "declarations": (5.0, 300.0),
+    # `still_moving.SETUP_LOOK`.
+    "declarations": (5.0, 900.0),
     # The cache probe: 71.5 s on 2026-10-13; `cache_probe._PROBE_TIMEOUT_S`.
     "cache": (60.0, 600.0),
     # The speed check (R457): two reads of 20 s with the drive's start before each, up

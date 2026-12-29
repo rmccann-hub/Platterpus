@@ -255,7 +255,7 @@ def test_the_backend_default_is_not_determined_and_says_why() -> None:
         def list_drives(self) -> list:  # type: ignore[type-arg]  # ABC signature
             return []
 
-        def disc_info(self, drive: str) -> object:  # type: ignore[override]  # stub
+        def disc_info(self, drive: str, **_asked: object) -> object:  # type: ignore[override]  # stub
             return object()
 
         def rip(self, *a: object, **kw: object) -> object:  # type: ignore[override]  # stub

@@ -32,6 +32,7 @@ from platterpus.cache_check_plan import MEASURED, START, decide_auto_check
 from platterpus.drive_declarations import DeclarationsReading, DriveDeclarations
 from platterpus.drive_profile_store import DriveProfileStore
 from platterpus.drive_profiles import DriveProfile
+from platterpus.still_moving import SETUP_LOOK
 from platterpus.ui.drive_setup_dialog import DriveSetupDialog
 from platterpus.workers.drive_setup_worker import DriveSetupResult, DriveSetupWorker
 
@@ -206,9 +207,10 @@ def test_the_probe_sends_the_fork_its_argv_through_the_chokepoint_and_reads_the_
 
     args = calls[0]["args"]
     assert calls[0]["binary"] == "/home/u/.local/bin/cyanrip"
-    assert args[:4] == ["-N", "-I", "-d", "/dev/sr0"]
+    assert args[:6] == ["-I", "-N", "-l", "1", "-d", "/dev/sr0"]
     assert "--read-vendor-settings" in args and "--diagnostics" in args
     assert calls[0]["slot"] == "declarations"
+    assert calls[0]["moving"].limits is SETUP_LOOK  # not one length for every drive
     assert calls[0]["cwd"] is not None and not calls[0]["cwd"].exists(), (
         "the record's temporary folder was left behind"
     )
@@ -220,13 +222,32 @@ def test_the_probe_sends_the_fork_its_argv_through_the_chokepoint_and_reads_the_
     assert reading.error == ""
 
 
+def test_a_disc_with_no_track_1_is_asked_for_every_track(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """cyanrip refuses `-l 1` there, before it reads anything (TASKS R532)."""
+    calls: list[dict[str, Any]] = []
+    answer = _fake_capture(calls, record=_record(0x03))
+
+    def run(name: str, binary: str, args: Any, **kw: Any) -> tuple[int, str]:
+        if "-l" in args:
+            calls.append({"args": list(args)})
+            return 64, "Invalid rip index 1, list has 2 tracks!\n"
+        return answer(name, binary, args, **kw)
+
+    monkeypatch.setattr(drive_declarations_probe, "run_capture", run)
+    reading = drive_declarations_probe.probe("cyanrip", "/dev/sr0", _FORK_TAG)
+    assert ["-l" in call["args"] for call in calls] == [True, False]
+    assert reading.error == "" and reading.declarations is not None
+
+
 def test_a_stock_build_gets_no_vendor_read_and_only_the_two_lines(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr(drive_declarations_probe, "run_capture", _fake_capture(calls))
     reading = drive_declarations_probe.probe("cyanrip", "/dev/sr0", "release")
-    assert calls[0]["args"] == ["-N", "-I", "-d", "/dev/sr0"]
+    assert calls[0]["args"] == ["-I", "-N", "-l", "1", "-d", "/dev/sr0"]
     assert reading.declarations is not None
     assert reading.declarations.probe == drive_declarations.PROBE_WORDS_PLAIN
     assert reading.declarations.c2 == "not_declared"

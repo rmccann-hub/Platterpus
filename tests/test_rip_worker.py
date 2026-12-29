@@ -160,7 +160,7 @@ class _FakeBackend(RipBackend):
     def list_drives(self) -> list:  # type: ignore[type-arg]
         return []
 
-    def disc_info(self, drive: str):  # type: ignore[no-untyped-def]
+    def disc_info(self, drive: str, **_asked: object):  # type: ignore[no-untyped-def]
         raise NotImplementedError
 
     def rip(

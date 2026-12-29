@@ -90,7 +90,7 @@ class _ArtifactWritingBackend(RipBackend):
             DriveDescriptor(device="/dev/sr0", vendor="ACME", model="CD", release="1")
         ]
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
         return DiscInfo(num_tracks=2)
 
     def version(self) -> str:

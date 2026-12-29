@@ -1536,7 +1536,9 @@ class MainWindow(
         self._disc_info_panel.set_disc_info_loading()
         self._start_disc_info(device)
 
-    def _start_disc_info(self, device: str, *, automatic_retry: bool = False) -> None:
+    def _start_disc_info(
+        self, device: str, *, automatic_retry: bool = False, every_track: bool = False
+    ) -> None:
         """Probe the disc on a worker thread. Replaces any in-flight probe
         (a previous probe's result would be stale). Every call but the automatic
         retry's is a new request, with a fresh retry budget (DriveMixin)."""
@@ -1597,6 +1599,7 @@ class MainWindow(
                 try:
                     self._disc_info_worker.finished.disconnect(self._on_disc_info_ready)
                     self._disc_info_worker.failed.disconnect(self._on_disc_info_failed)
+                    self._disc_info_worker.words.disconnect(self._on_disc_info_words)
                 except (RuntimeError, TypeError):
                     pass  # already disconnected / never connected
             stop_thread(
@@ -1611,11 +1614,12 @@ class MainWindow(
         self._scan_force_stopped = False
         self._rip_controls.set_scan_active(True)
         self._disc_info_worker = DiscInfoWorker(
-            self._backend, device, free_first=free_first
+            self._backend, device, free_first=free_first, every_track=every_track
         )
         self._disc_info_thread = QThread(self)
         self._disc_info_worker.finished.connect(self._on_disc_info_ready)
         self._disc_info_worker.failed.connect(self._on_disc_info_failed)
+        self._disc_info_worker.words.connect(self._on_disc_info_words)
         start_worker_thread(
             self._disc_info_worker,
             self._disc_info_thread,
@@ -1964,6 +1968,8 @@ class MainWindow(
         """
         if self._current_num_tracks > 0:
             self._track_table.set_placeholder_tracks(self._current_num_tracks)
+        if self._read_all_disc_text_first():
+            return
         self._refresh_cover_preview()  # says why there is no cover (R350)
         self._hold_unknown_album_offer()
 

@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 from platterpus import naming
+from platterpus.adapters.disc_look import first_track_is_not_one, look_args
 from platterpus.adapters.drive_flags_args import (
     assert_no_measure_accurate_stream,
     assert_no_read_c2,
@@ -60,6 +61,7 @@ from platterpus.adapters.rip_backend import (
     RipError,
     RipHandle,
     RipMetadata,
+    first_own_line,
     ripper_failure_words,
     run_capture,
 )
@@ -76,8 +78,13 @@ from platterpus.diagnostics_record import DIAGNOSTICS_FLAG
 from platterpus.parsers.cd_info import DiscInfo
 from platterpus.parsers.cyanrip_info import parse_cyanrip_info
 from platterpus.parsers.drive_list import DriveDescriptor
-from platterpus.ripper_identity import RipperIdentity, identify_from_banner
+from platterpus.ripper_identity import (
+    RipperIdentity,
+    banner_line,
+    identify_from_banner,
+)
 from platterpus.ripper_path_names import cuts_long_names
+from platterpus.still_moving import DISC_SCAN, OFFSET_SEARCH, StillMoving
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -87,11 +94,10 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
+#: For a call that reads no disc. One that does is judged by whether the drive still
+#: answers (`still_moving.py`): a disc scan, and `cyanrip -f` (TASKS R150), which took
+#: 32 s on the reference drive on 2026-11-25 and longer on a slow one.
 _INFO_TIMEOUT_S: float = 300.0  # was 120 s (2026-11-06; see CHANGELOG)
-#: `cyanrip -f`'s ceiling (TASKS R150). The owner's Full acceptance run of 2026-11-25 measured
-#: 32 s on the reference drive, 14 of 14 tracks agreeing; a slow drive, or the
-#: search retrying at a wider radius, reads longer, and Skip check stops it sooner.
-_OFFSET_SEARCH_TIMEOUT_S: float = 600.0
 
 #: The filename-sanitation mode we pin with `-T` on every rip. cyanrip offers
 #: `simple`, `os_simple`, `unicode` and `os_unicode`. Public so the naming preview
@@ -159,7 +165,13 @@ class CyanripImpl(RipBackend):
 
     # --- Disc info ---
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(
+        self,
+        drive: str,
+        *,
+        every_track: bool = False,
+        on_words: Callable[[str], None] | None = None,
+    ) -> DiscInfo:
         """Identify the inserted disc via `cyanrip -I` (info-only mode).
 
         `-N` disables cyanrip's own MusicBrainz lookup: the DiscID and CDDB
@@ -167,6 +179,10 @@ class CyanripImpl(RipBackend):
         identification needs no network — the GUI then does its own
         host-side MusicBrainz lookup with the returned disc ID (Critical
         Rule #5).
+
+        One track's block is asked for unless ``every_track`` (``disc_look.py`` says
+        why), and the scan ends when the drive stops answering, not at a fixed length
+        (``still_moving.py``; TASKS R532, issue #738).
 
         A failed run (no disc, bad device, dead container) now **raises**
         :class:`RipError` rather than degrading to an empty ``DiscInfo``. It used to
@@ -184,16 +200,30 @@ class CyanripImpl(RipBackend):
         output only — not to go back to swallowing the code. See the hardware round
         in TASKS.md.
         """
-        args = ["-I", "-N"]
-        if drive:
-            args += ["-d", drive]
+
         # strict=True: a failed probe must NOT degrade to an empty DiscInfo. That
         # path is indistinguishable from "a real disc that MusicBrainz doesn't know",
         # so the GUI told the user the disc wasn't in MusicBrainz when the actual
         # problem was e.g. their account not being in the `cdrom` group. Raising
         # routes it to `_on_disc_info_failed`, which already has specific, actionable
         # messaging for exactly this.
-        out = self._run(args, strict=True)
+        def look(every: bool) -> str:
+            return self._run(
+                look_args(drive, every_track=every),
+                DISC_SCAN.whole_run_s,
+                strict=True,
+                moving=StillMoving(DISC_SCAN, on_words=on_words),
+            )
+
+        try:
+            out = look(every_track)
+        except ProbeCancelled:
+            raise
+        except RipError as exc:
+            if every_track or not first_track_is_not_one(str(exc)):
+                raise
+            log.info("this disc's first track is not number 1; reading every track")
+            out = look(True)
         return parse_cyanrip_info(out)
 
     # --- Rip ---
@@ -713,7 +743,7 @@ class CyanripImpl(RipBackend):
             banner = self.version()
         except Exception:  # noqa: BLE001 — a probe must not break a rip's report
             banner = ""
-        return identify_from_banner(banner.split("\n", 1)[0])
+        return identify_from_banner(banner_line(banner))
 
     def _observed_build_tag(self) -> str:
         """The parenthetical build tag from this binary's version banner, or ``""``."""
@@ -766,9 +796,10 @@ class CyanripImpl(RipBackend):
             "cyanrip",
             self._binary,
             args,
-            timeout=_OFFSET_SEARCH_TIMEOUT_S,
+            timeout=OFFSET_SEARCH.whole_run_s,
             stdin_devnull=True,
             slot="offset",
+            moving=StillMoving(OFFSET_SEARCH),
         )
         found = cyanrip_offset_search.parse_found_offset(combined)
         decision = cyanrip_offset_search.accept(found)
@@ -886,6 +917,7 @@ class CyanripImpl(RipBackend):
         *,
         strict: bool = False,
         slot: ProbeSlot = "info",
+        moving: StillMoving | None = None,
     ) -> str:
         """Run a cyanrip info/version probe and return its combined output.
 
@@ -915,6 +947,7 @@ class CyanripImpl(RipBackend):
 
         ``slot`` is the killable slot the child runs in (``run_capture``): the
         disc probe takes the default, the version probe passes ``"version"``.
+        ``moving`` judges the run by whether the drive answers (``run_capture``).
         """
         rc, combined = run_capture(
             "cyanrip",
@@ -923,6 +956,7 @@ class CyanripImpl(RipBackend):
             timeout=timeout,
             stdin_devnull=True,
             slot=slot,
+            moving=moving,
         )
         if rc != 0:
             # Bounded: cyanrip can dump a lot on a bad disc, and the log is a
@@ -941,7 +975,9 @@ class CyanripImpl(RipBackend):
             if strict:
                 # Its own failure sentence with the next step it gave, when it gave
                 # one we recognise; else its first line, as always.
-                said = ripper_failure_words(combined) or detail.splitlines()[0]
+                said = (
+                    ripper_failure_words(combined) or first_own_line(detail) or detail
+                )
                 raise RipError(
                     f"cyanrip failed (exit {rc}). It said: {said}"
                     if detail != "(no output)"

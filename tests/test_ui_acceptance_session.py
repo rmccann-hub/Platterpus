@@ -76,7 +76,7 @@ class _Backend(RipBackend):
     def list_drives(self) -> list[DriveDescriptor]:
         return []
 
-    def disc_info(self, drive: str) -> DiscInfo:
+    def disc_info(self, drive: str, **_asked: object) -> DiscInfo:
         return DiscInfo()
 
     def rip(

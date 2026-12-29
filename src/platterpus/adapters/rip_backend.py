@@ -20,6 +20,7 @@ import logging
 import os
 import signal
 import subprocess
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -32,9 +33,11 @@ from typing import TYPE_CHECKING, Final, Literal
 from platterpus import diagnostics
 from platterpus.adapters.ripper_log_verify import LogVerification
 from platterpus.classical_tags import ClassicalTags
+from platterpus.deps.container_identity import DEFAULT_CONTAINER_NAME
 from platterpus.killable import KillableCommand, was_cancelled
 from platterpus.parsers.cd_info import DiscInfo as DiscInfo
 from platterpus.parsers.drive_list import DriveDescriptor
+from platterpus.still_moving import STILL_WORKING, StillMoving
 
 if TYPE_CHECKING:  # only the return types of optional methods
     from platterpus.adapters.speed_check_probe import SpeedCheckReading
@@ -225,6 +228,7 @@ def run_capture(
     slot: ProbeSlot = "info",
     kill_is_planned: bool = False,
     on_line: Callable[[str], None] | None = None,
+    moving: StillMoving | None = None,
 ) -> tuple[int, str]:
     """Run a one-shot ripper subprocess; return (returncode, combined output).
 
@@ -270,16 +274,22 @@ def run_capture(
 
     ``on_line`` hears each line as the ripper writes it, on a reading thread
     (:meth:`platterpus.killable.KillableCommand.run`); the result is the same.
+
+    ``moving`` (in place of ``on_line``) judges the run by whether the drive still
+    answers, not by its length, and ``timeout`` is then only the last bound
+    (:mod:`platterpus.still_moving`, TASKS R532). The error says which limit it met.
     """
     argv: list[str] = [binary, *args]
     log.debug("%s: %s (cwd=%s)", tool_name, " ".join(argv), cwd or "inherited")
+    began = time.monotonic()
     try:
         proc = _slot(slot).run(
             argv,
             timeout=timeout,
             stdin_devnull=stdin_devnull,
             cwd=cwd,
-            on_line=on_line,
+            on_line=moving.hear if moving is not None else on_line,
+            stop_early=moving.check if moving is not None else None,
         )
     except (NotADirectoryError, PermissionError) as exc:
         # Only a folder we were asked to enter is ours to explain; anything else
@@ -326,6 +336,12 @@ def run_capture(
         captured = _text(getattr(exc, "stdout", None)) + _text(
             getattr(exc, "stderr", None)
         )
+        gave_up = f"{tool_name} timed out after {timeout:.0f}s"
+        if moving is not None:
+            gave_up = (
+                f"{tool_name} timed out after {time.monotonic() - began:.0f}s: "
+                f"{moving.why or STILL_WORKING}"
+            )
         if kill_is_planned:
             diagnostics.info(
                 "deps.command_killed_as_planned",
@@ -340,7 +356,7 @@ def run_capture(
             raise RipError(f"{tool_name} timed out after {timeout:.0f}s") from exc
         diagnostics.error(
             "deps.command_failed",
-            f"{tool_name} timed out after {timeout:.0f}s and was killed — it never "
+            f"{gave_up}{' and' if moving is None else '; it'} was killed — it never "
             f"reported an exit status"
             + (
                 ""
@@ -354,7 +370,7 @@ def run_capture(
             detail=diagnostics.bounded_output(captured),
             where="adapters.rip_backend.run_capture",
         )
-        raise RipError(f"{tool_name} timed out after {timeout:.0f}s") from exc
+        raise RipError(gave_up) from exc
     output = (proc.stdout or "") + (proc.stderr or "")
     if was_cancelled(proc):
         # The -9 is the SIGKILL we sent, so it is recorded as ours: an `info`, never
@@ -414,6 +430,19 @@ def ripper_sentence(output: str) -> str:
 #: At most this many of the ripper's next-step lines go beside its sentence: `.40`
 #: prints two (the step, and how to report it), and an error is not a transcript.
 _MAX_NEXT_STEPS: Final[int] = 3
+
+
+def first_own_line(output: str) -> str:
+    """The first line of ``output`` that is not the container's name alone, or "".
+
+    Starting the stopped container prints its name (``ripping``) before the ripper has
+    said a word, so "It said: ripping" is what a failure read as (TASKS R533). Never
+    raises.
+    """
+    for line in output.splitlines():
+        if (said := line.strip()) and said != DEFAULT_CONTAINER_NAME:
+            return said
+    return ""
 
 
 def ripper_failure_words(output: str) -> str:
@@ -663,8 +692,18 @@ class RipBackend(ABC):
         """Return all drives the backend can see, parsed."""
 
     @abstractmethod
-    def disc_info(self, drive: str) -> DiscInfo:
-        """Return TOC/MB-disc-ID info for the disc currently in `drive`."""
+    def disc_info(
+        self,
+        drive: str,
+        *,
+        every_track: bool = False,
+        on_words: Callable[[str], None] | None = None,
+    ) -> DiscInfo:
+        """Return TOC/MB-disc-ID info for the disc currently in `drive`.
+
+        ``every_track`` asks for each track's own text too, which on a slow drive takes
+        minutes. ``on_words`` hears a sentence to show while a read takes long.
+        """
 
     @abstractmethod
     def rip(
