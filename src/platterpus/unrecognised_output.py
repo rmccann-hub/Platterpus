@@ -42,7 +42,8 @@ CODE: Final[str] = "ripper.parse_degraded"
 class UnrecognisedFields(TypedDict):
     """The two keys :func:`report_fields` adds to the report's ``log_parse``."""
 
-    #: Column-0 lines of the ripper's log no rule read; None when not counted.
+    #: Lines of the ripper's log no rule read: at column 0, and from schema v62 the
+    #: rows of a track's block we do not know. None when not counted.
     unrecognised_lines: int | None
     #: Those lines, head and tail kept, each bounded and screened, with a
     #: counted elision mark between the two halves when lines were left out.

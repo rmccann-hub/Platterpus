@@ -26,6 +26,9 @@ on ripper output was a count of lines, in ``workers/rip_worker.py``.
 **Display and storage only.** Parsers read the raw line, so what they match is
 exactly what the ripper wrote. This module decides what a person sees, not what
 the program concludes. Pure, and never raises.
+
+The one exception is :func:`ripper_name`, for the parsers: it undoes the ripper's own
+escapes in a file's name, because the file on the disk has none.
 """
 
 from __future__ import annotations
@@ -95,6 +98,26 @@ def screen_line(line: str) -> Screened:
         undecodable=text.count(_REPLACEMENT),
         elided_chars=elided,
     )
+
+
+#: The nine characters that change the order text is shown in, as cyanrip's log writes
+#: them from `.43` (``cyanrip@af55cdef:src/log_escape.c``): U+202A to U+202E and U+2066
+#: to U+2069. A Hebrew or Arabic title can carry them, and so can its file's name.
+_ORDER_CODE: Final[re.Pattern[str]] = re.compile("<U\\+(20(?:2[A-E]|6[6-9]))>")
+
+
+def ripper_name(printed: str) -> str:
+    """The file or folder name behind the one cyanrip's log prints. Never raises.
+
+    The file on the disk has the character; the log has its code. Without this a
+    track with such a title is a file nobody can find, and one written back (a track
+    rebuilt from several reads) would be a second file beside it.
+
+    **Only these nine**, though the log writes every control character so. No name
+    cyanrip makes holds one of those, and one put back here could start a new line in
+    a record of ours. A title that spells such a code out in letters is misread.
+    """
+    return _ORDER_CODE.sub(lambda code: chr(int(code.group(1), 16)), printed)
 
 
 def stored_text(value: object, limit: int) -> str:

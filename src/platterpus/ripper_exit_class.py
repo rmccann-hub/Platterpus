@@ -184,6 +184,17 @@ OVERWRITE_REFUSED_SENTENCE: Final[str] = (
     "choose another output folder, then start the rip again."
 )
 
+#: The ``refused`` sentence when two tracks would have had one file name (`.43`,
+#: ``ripper_line_wordings.is_shared_name_refusal``). Platterpus refuses such a rip
+#: before Start (``cyanrip_shared_names``); this is for a name only the disc gives.
+#: The ripper's own sentence leads, and speaks of a ``-F`` nobody here types.
+SHARED_NAME_REFUSED_SENTENCE: Final[str] = (
+    "cyanrip stopped because two tracks would have been saved under one name (exit "
+    "64, its code for a refusal), so the disc and the drive are not the cause. "
+    "Change one of the titles, or put the track number (%t) in the file name in "
+    "Settings, then start the rip again."
+)
+
 
 def explain_failed_exit(
     exit_code: int | None,
@@ -193,6 +204,7 @@ def explain_failed_exit(
     said_quit_notice: bool = False,
     quit_notice: str = QUIT_NOTICE,
     overwrite_refused: bool = False,
+    shared_name_refused: bool = False,
 ) -> str:
     """The sentence the rip worker appends to a failed pass's hint, or ``""``.
 
@@ -203,7 +215,8 @@ def explain_failed_exit(
     the class cannot); the class sentence answers only when it has nothing to say.
     ``overwrite_refused`` is whether the ripper printed ``.37``'s overwrite
     refusal (``ripper_line_wordings.overwrite_refusal``); a ``refused`` exit then
-    gets :data:`OVERWRITE_REFUSED_SENTENCE`. ``quit_notice`` is the stop notice in
+    gets :data:`OVERWRITE_REFUSED_SENTENCE`, and ``shared_name_refused`` is the same
+    for `.43`'s refusal of two tracks with one name. ``quit_notice`` is the stop notice in
     the form the ripper printed it.
     """
     unrequested = describe_unrequested_exit(
@@ -221,6 +234,8 @@ def explain_failed_exit(
     exit_class = classify_exit(exit_code, build_tag)
     if exit_class == "refused" and overwrite_refused:
         return OVERWRITE_REFUSED_SENTENCE
+    if exit_class == "refused" and shared_name_refused:
+        return SHARED_NAME_REFUSED_SENTENCE
     return describe_exit_class(exit_class, exit_code)
 
 

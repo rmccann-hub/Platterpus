@@ -1483,7 +1483,9 @@ def test_schema_version_is_27() -> None:
     # v60 (2026-12-26, TASKS R439) added `rip.media_change`, the disc that leaves the
     # drive under a rip (`tests/test_media_change.py`). Additions only; v59 shipped
     # in 0.7.142.
-    assert REPORT_SCHEMA_VERSION == 61
+    # v62 (2026-12-29, TASKS R527) added `.43`'s per-track `filled_in`
+    # (`tests/test_filled_in.py`). An addition only; v61 shipped in 0.7.144.
+    assert REPORT_SCHEMA_VERSION == 62
 
 
 def _issue_codes(report: dict) -> set[str]:

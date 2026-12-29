@@ -1,0 +1,57 @@
+cyanrip 0.9.4-rc3+platterpus.43 (platterpus-fork-gaf55cde)
+Invoked as:     cyanrip -d /tmp/discs/basic.cue -N -A -U -s 0 -P 0 -o flac -D /tmp/discs/out_name_same -L log -M sheet -F {title} -t 1=title=Intro -t 2=title=Intro
+Handshake:      round 48 lap 9 closed, verdict GO -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     none (disc image, read by libcdio's CDRWIN driver, revision 2.1.)
+System device:  /tmp/discs/basic.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    unknown (image)
+C2 errors:      unknown (image)
+Accurate stream: unknown (image)
+Recordable:     unknown (image)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: none
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    not in use (paranoia disabled)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        flac
+Disc tracks:    2
+Tracks to rip:  all
+DiscID:         OnpX1oVWL7CypwcIA.ZsRybkaBw-
+CDDB ID:        08000802
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (ONPX)
+AccurateRip ID: 00000384-00000961-08000802
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:08.00
+
+--- output before this log was opened ---
+Checking /tmp/discs/basic.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 299 undecided
+
+Tracks 1 and 2 would both be written to /tmp/discs/out_name_same/Intro.flac; no track was read. Put {track} in the naming scheme with -F, so that each has a name of its own.
+Paranoia status counts:
+  none
+
+Ripping errors: 0
+Encoder errors: not applicable; no track was encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  no (aborted, 0 of 2 tracks)
+Output folder:  /tmp/discs/out_name_same
+Ripping finished at 2026-12-29T07:09:00+00:00
+Log FUN512: m47KTF7r5otltvQabjfeL4fy0rg9Zb_P4lWk.O.LzT1t4R7tfAD3Nxsvo1s4bzvRRtB.fhxdElNC69JJ1R7dMA

@@ -1,0 +1,172 @@
+cyanrip 0.9.4-rc3+platterpus.43 (platterpus-fork-gaf55cde)
+Invoked as:     cyanrip -d /tmp/discs/places.cue -N -A -U -s 0 -l 2 -o pcm -D /tmp/discs/out_places_168 -F {track} -L log
+Handshake:      round 48 lap 9 closed, verdict GO -- released build
+                (declared at build time, not verified by cyanrip)
+Consumer:       not identified (no --consumer given)
+Drive used:     libcdio CDRWIN (revision 2.1.)
+System device:  /tmp/discs/places.cue
+Offset:         +0 samples
+Overread:       +0 frames
+Overread mode:  fill with silence in lead-in/lead-out
+Speed:          default (drive not asked whether it can change speed)
+Drive speed:    not declared (GET PERFORMANCE not answered)
+C2 errors:      not declared by drive (capabilities page, not measured)
+Accurate stream: unknown (capabilities page not readable)
+Recordable:     unknown (profile not readable)
+CD-TEXT:        none reported by libcdio (absent, or unreadable by this driver)
+Encoder:        libavformat 60.16.100, libavcodec 60.31.102 (6.1.1-3ubuntu5)
+Read libraries: libcdio 2.1.0 x86_64-pc-linux-gnu; libcdio-paranoia 10.2+2.0.0 x86_64-pc-linux-gnu
+Paranoia level: max
+Retry limit:    10 (per frame, and per whole-track re-read)
+Cache model:    1200 sectors (drive cache size not probed)
+HDCD decoding:  disabled
+Album Art:      none
+Outputs:        pcm
+Disc tracks:    3
+Tracks to rip:  2
+DiscID:         N0bfAwfC2UXDw8qJBi31GxKHEJ4-
+CDDB ID:        0C001803
+Disc MCN:       none (libcdio returned none)
+Album:          Unknown disc (N0BF)
+AccurateRip ID: 00000e10-00002ee1-0c001803
+AccurateRip:    disabled
+AcoustID:       unsupported (built without libchromaprint)
+Total time:     00:24.00
+
+--- output before this log was opened ---
+Checking /tmp/discs/places.bin for cdrom...
+
+Opening drive...
+--- end of pre-log output ---
+Gaps:
+    pregap of track 2 unknown (sub-channel unreadable)
+    pregap of track 3 unknown (sub-channel unreadable)
+
+Pregap searches:
+    track 2: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 599 undecided
+    track 3: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 601 to 1199 undecided
+
+Tracks:
+Unable to read track 2 subchannel info!
+
+cdio error: 007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+
+
+cdio error: 007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+007: Unknown, unrecoverable error reading data
+
+Track 2 read with errors.
+Summary:
+
+  Integrated loudness:
+    I:          -8.1 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         2.4 LU
+    Threshold: -28.1 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+  Preemphasis:   none detected (TOC; subcode not read)
+  Disc ISRC:     none (libcdio returned none, also after the drive refused to read the track's Q frames)
+
+  Properties:
+    Duration:    00:08.00
+    Samples:     352800
+    Frames:      600
+    Sample peak level: 100.0% (0.0 dBFS)
+    True peak level:   0.3 dBFS
+    Integrated loudness (R128): -8.1 LUFS
+    Loudness range (R128):      2.4 LU (-9.4 to -7.0 LUFS)
+    Extraction speed:  17.1x
+    Elapsed:            0.47 s
+    Kept read began:    2026-12-29T07:08:48Z
+    Pregap LSN:  unknown (sub-channel unreadable)
+    Pregap search: 1 sectors asked; 0 reads failed the CRC; 0 sectors gave no frame passing it; 0 frames were another sector's; 0 had no address; frames answer +0 sectors off; LSN 1 to 599 undecided
+    Start LSN:   600
+    End LSN:     1199
+    Filled in:   10 frames read without paranoia: 9 used, unverified; 1 not filled
+
+  EAC CRC32:     A1D5AC0A
+  Secure re-read:  not attempted
+  AccurateRip:   disabled
+    AccurateRip v1:  8669AA41
+    AccurateRip v2:  CC599AEE
+    AccurateRip 450: 5FDE73A0
+
+  Metadata:
+    TRACK:                         2
+    TRACKTOTAL:                    3
+    MUSICBRAINZ_DISCID:            N0bfAwfC2UXDw8qJBi31GxKHEJ4-
+    CDDB:                          0C001803
+    MEDIA:                         CD
+    COMMENT:                       cyanrip 0.9.4-rc3+platterpus.43
+    ALBUM:                         Unknown disc (N0BF)
+    TITLE:                         Unknown track
+    CREATION_TIME:                 2026-12-29T07:08:48+00:00
+    REPLAYGAIN_TRACK_GAIN:         -9.86 dB
+    R128_TRACK_GAIN:               -1245
+    REPLAYGAIN_TRACK_RANGE:        2.40 dB
+    REPLAYGAIN_TRACK_PEAK:         1.033086
+    REPLAYGAIN_REFERENCE_LOUDNESS: -18.00 LUFS
+
+  Paranoia status counts:
+    READ:          655
+    VERIFY:        149
+    FIXUP_ATOM:    48
+    SKIP:          1
+    OVERLAP:       23
+    READERR:       17
+    CACHEERR:      17
+
+  File(s):
+    /tmp/discs/out_places_168/2.pcm
+
+Album Loudness Summary:
+
+  Integrated loudness:
+    I:          -8.1 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         2.4 LU
+    Threshold: -28.1 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -7.0 LUFS
+
+  Sample peak:
+    Peak:        0.0 dBFS
+
+  True peak:
+    Peak:        0.3 dBFS
+
+Album integrated loudness (R128): -8.1 LUFS
+Album loudness range (R128):      2.4 LU (-9.4 to -7.0 LUFS)
+Album sample peak level:          0.0 dBFS
+Album true peak level:            0.3 dBFS
+Paranoia status counts:
+  READ:          655
+  VERIFY:        149
+  FIXUP_ATOM:    48
+  SKIP:          1
+  OVERLAP:       23
+  READERR:       17
+  CACHEERR:      17
+
+Ripping errors: 3 (2 frame reads with errors, 1 paranoia skip)
+Encoder errors: none; 1 track encoded
+Read stalls:    none (no read exceeded 10s)
+Rip completed:  yes (1 of 3 tracks)
+Output folder:  /tmp/discs/out_places_168
+Ripping finished at 2026-12-29T07:08:49+00:00
+Log FUN512: IuOgEEDbP0LK5pp3y.m7XjN2OWGA4io8wm48kYpxppL4dafeWXuSmo7zsR6Q7p51K.vwQIoJVRyaVWx64AkIQg

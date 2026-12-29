@@ -28,6 +28,7 @@ from platterpus import (
     build_info,
     diagnostics,
     disc_mcn,
+    filled_in,
     kept_tracks,
     media_change,
     secure_rereads_footer,
@@ -1152,7 +1153,16 @@ def _atomic_write_text(target: Path, text: str) -> None:
 #      `rebuilt_from_reads`.
 #      Also v61, unreleased, an addition (TASKS R165): `ui_script.section_results`, a
 #      test run's results by section, each with the severity `docs/testing.md` fixed.
-REPORT_SCHEMA_VERSION: int = 61
+# v62 (2026-12-29, after 0.7.144 shipped v61; TASKS R527): per track `filled_in`,
+#      `.43`'s `Filled in:` line: `frames` the library gave no audio for, how many
+#      came back when read once more alone (`used`, in the file and unchecked), and
+#      how many did not (`not_filled`); null where the line is not printed. The info
+#      issue `frames_filled_in` says it. And `accuraterip.offset_450.confidence` is
+#      null where that line says `not looked up`, which `.43` prints for a track
+#      whose whole read was found: one of its wordings ends `at confidence 0`.
+#      `log_parse.unrecognised_lines` counts a row of a track's own block that
+#      nobody read, too (`parsers/cyanrip_unclaimed.TrackDetail`).
+REPORT_SCHEMA_VERSION: int = 62
 
 
 def _limit_stop_block(stop: object) -> LimitStopBlock | None:
@@ -3119,6 +3129,8 @@ def _track(
         # drive), with the frames cut and the sentence every surface prints; null
         # when the log printed no such line (`session_gap.py`).
         "session_gap": session_gap_block(getattr(track, "session_gap", None)),
+        # v62: `.43`'s `Filled in:` line, None when not printed (`filled_in.py`).
+        "filled_in": filled_in.report_block(getattr(track, "filled_in", None)),
         # The pre-gap's LENGTH (0 = the ripper measured none; None = it reported
         # nothing usable) and, separately, the absolute position its INDEX 00
         # begins at. Both, because they are different quantities and v10 shipped
@@ -3940,6 +3952,17 @@ def _issues(
                 "disc, and the ripper wrote them as silence: the track's edge "
                 "holds silence that is not disc audio",
             )
+
+    # FRAMES READ ONCE MORE, ALONE (v62, the fork's `.43`, its US-97). Information:
+    # the read errors behind it are counted, and warned of, on their own.
+    for row in tracks or ():
+        said = filled_in.finding(
+            row.get("number"),
+            row.get("filled_in"),
+            proven=row.get("accuraterip_verified") is True,
+        )
+        if said is not None:
+            add("info", filled_in.FILLED_IN_CODE, said)
 
     # A RECORDABLE DISC (v39, the fork's `.26`, round 36 lap 1 S5). The drive's
     # current profile says CD-R or CD-RW: a burned disc, not a pressing, so it

@@ -150,6 +150,18 @@ _OVERWRITE_REFUSAL: Final[re.Pattern[str]] = re.compile(
     r"|the rip stops here)\. Pass --overwrite-existing to replace it, or choose "
     r"another folder with -D\.\s*$"
 )
+#: Two tracks whose files have one name (`.43`, the fork's US-114, our round 48 lap 10
+#: S18): refused before anything is read (``cyanrip@af55cdef:src/cyanrip_main.c:709``),
+#: or at the second file where only the track's own read gives the name its ISRC
+#: (``src/cyanrip_encode.c:2027``). Exit 64. Up to `.42` it was a warning, and the
+#: second track was written over the first.
+_SHARED_NAME_REFUSAL: Final[re.Pattern[str]] = re.compile(
+    r"^(?:Tracks (?P<first>\d{1,3}) and (?P<second>\d{1,3}) would both be written to "
+    r"(?P<path>[^\n]{1,4096}?); no track was read"
+    r"|(?P<later>\S[^\n]{0,4095}?) is the file of a track ripped before this one; the "
+    r"rip stops at this track)\. Put \{track\} in the naming scheme with -F, so that "
+    r"each has a name of its own\.\s{0,8}$"
+)
 #: The naming-scheme warning (S29): ``cyanrip@a815ed3:src/naming.c:347-348``.
 _NAMING_SCHEME: Final[re.Pattern[str]] = re.compile(
     r"^Naming scheme: \{(?P<tag>[^{}\n]{1,200})\} has no value in this rip\'s "
@@ -315,6 +327,8 @@ _WORDINGS: Final[tuple[Wording, ...]] = (
     Wording("report_with_record", KIND_DIAGNOSTIC, "new", _line(REPORT_WITH_RECORD)),
     # --- S33 / lap 5 S6: the overwrite refusal, a refusal at exit 64
     Wording("overwrite_refusal", KIND_DIAGNOSTIC, "new", _OVERWRITE_REFUSAL),
+    # `.43`: two tracks whose files have one name; the rip has ended.
+    Wording("shared_name_refusal", KIND_DIAGNOSTIC, "new", _SHARED_NAME_REFUSAL),
     # --- S30: the second Ctrl-C quits at once (parity with `Force quitting`,
     # which the published inventory carries and so has always read as a fatal)
     Wording("force_quit", KIND_DIAGNOSTIC, "old", _line(FORCE_QUIT_NOTICES[0])),
@@ -414,6 +428,12 @@ def overwrite_refusal(line: object) -> OverwriteRefusal | None:
     if match is None:
         return None
     return OverwriteRefusal(match.group("path"), match.group("stage"), text.strip())
+
+
+def is_shared_name_refusal(line: object) -> bool:
+    """True for ``.43``'s refusal of two tracks with one file name. Never raises."""
+    wording = classify(line)
+    return wording is not None and wording.name == "shared_name_refusal"
 
 
 def naming_scheme_tag(line: object) -> str | None:

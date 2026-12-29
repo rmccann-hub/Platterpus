@@ -84,6 +84,7 @@ from typing import Final
 
 from platterpus.accurate_stream_measured import AccurateStreamMeasured
 from platterpus.disc_mcn import DiscMcn
+from platterpus.filled_in import FilledIn
 from platterpus.first_pass_reread import FirstPassReread, did_not_converge
 from platterpus.media_change import MediaChange
 from platterpus.other_reads import OtherRead
@@ -651,6 +652,11 @@ class TrackResult:
     # is not a measured session layout. None when the line is absent: an earlier
     # build, a one-session disc, or a drive that answered the query.
     session_gap: SessionGap | None = None
+    # The `Filled in:` line (`.43`, the fork's US-97; `filled_in.read_filled_in`):
+    # frames the library gave no audio for, read once more alone, and how many of
+    # them are in the file unchecked. None when the line is absent: an earlier
+    # build, or a track where nothing was filled in.
+    filled_in: FilledIn | None = None
 
 
 @dataclass(frozen=True)
@@ -889,7 +895,7 @@ class RipLog:
     # `.29`'s proposed `Secure re-reads:` footer line (`secure_rereads_footer`);
     # None when not printed, never "every track converged". Not a read error.
     secure_rereads: SecureRereads | None = None
-    # Column-0 lines of cyanrip's log that no rule read, counted and sampled (head
+    # Lines of cyanrip's log that no rule read, counted and sampled (head
     # and tail, bounded, screened; `parsers/cyanrip_unclaimed.py`, TASKS R405).
     # Total None = not counted (another parser), never "every line was read".
     unrecognised_lines: tuple[str, ...] = ()

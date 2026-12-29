@@ -3030,6 +3030,7 @@ class RipWorker(QObject):
                 said_quit_notice=bool(notice := self._said_quit_notice()),
                 quit_notice=notice or ripper_exit.QUIT_NOTICE,
                 overwrite_refused=self._said_overwrite_refusal(),
+                shared_name_refused=self._said_shared_name_refusal(),
             )
             if explained:
                 self._failure_hint = (
@@ -3134,6 +3135,13 @@ class RipWorker(QObject):
         """Whether the retained output carries ``.37``'s overwrite refusal (S33)."""
         return any(
             ripper_line_wordings.overwrite_refusal(line) is not None
+            for line in (*self._stdout_lines, *self._stdout_tail)
+        )
+
+    def _said_shared_name_refusal(self) -> bool:
+        """Whether it carries ``.43``'s refusal of two tracks with one file name."""
+        return any(
+            ripper_line_wordings.is_shared_name_refusal(line)
             for line in (*self._stdout_lines, *self._stdout_tail)
         )
 

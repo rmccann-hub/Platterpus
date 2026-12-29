@@ -509,7 +509,7 @@ def test_the_disc_mcn_reader_never_raises(value: str) -> None:
     _assert_disc_mcn_well_formed(read_disc_mcn(value))
     line = f"Disc MCN:       {value}"
     from_info = parse_cyanrip_info(line).disc_mcn
-    from_log = parse_cyanrip_log(line).disc_mcn
+    from_log = parse_cyanrip_log(line + "\n").disc_mcn  # a line is read once whole
     _assert_disc_mcn_well_formed(from_info)
     _assert_disc_mcn_well_formed(from_log)
     # One line, read alike by both, and never left `not_present` once the pattern

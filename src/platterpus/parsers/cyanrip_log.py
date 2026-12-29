@@ -87,6 +87,7 @@ from platterpus import (
     ripping_error_parts,
     secure_rereads_footer,
 )
+from platterpus import filled_in as _filled_in
 from platterpus import other_reads as _other
 from platterpus import reread_ar_overrule as _ar_overrule
 from platterpus import ripper_track_notes as _notes
@@ -100,7 +101,7 @@ from platterpus.parsers import cyanrip_final_tags as _final_tags
 from platterpus.parsers import cyanrip_run_notes as _run_notes
 from platterpus.parsers import pregap_peak as _pregap_peak
 from platterpus.parsers.cyanrip_preemphasis import PREEMPHASIS_LABEL, preemphasis_text
-from platterpus.parsers.cyanrip_unclaimed import UnclaimedLines
+from platterpus.parsers.cyanrip_unclaimed import TrackDetail, UnclaimedLines
 from platterpus.parsers.rip_log import (
     ACCURATE_STREAM_DECLARED_SUPPORTED,
     ACCURATE_STREAM_DECLARED_UNSUPPORTED,
@@ -2487,6 +2488,8 @@ class _TrackAcc:
     beyond_disc_frames: int | None = None
     # `Session gap:` (`.35`): the CD-Extra cut made by assumption. None if absent.
     session_gap: _session_gap.SessionGap | None = None
+    # `Filled in:` (`.43`+): frames read once more, alone (`filled_in.py`).
+    filled_in: _filled_in.FilledIn | None = None
     # True once this block's `Metadata:` or `CD-TEXT:` header has been read: from
     # there on a verdict-shaped row is an echoed value, never cyanrip's own
     # (see `_TRACK_ECHO_HEADER`).
@@ -2879,7 +2882,7 @@ def _take_media_line(disc: _Disc, match: re.Match[str]) -> bool:
 
 def _take_output_folder(disc: _Disc, match: re.Match[str]) -> bool:
     """`.37`'s `Output folder:` rows after `Rip completed:`, each kept in order."""
-    disc.output_folders.append(match.group("path").rstrip())
+    disc.output_folders.append(inbound_text.ripper_name(match.group("path").rstrip()))
     return True
 
 
@@ -3421,13 +3424,13 @@ def _take_not_written_whole(disc: _Disc, match: re.Match[str]) -> bool:
     """
     if not disc.encoder_errors:
         return False
-    disc.not_written_whole.add(match.group("path"))
+    disc.not_written_whole.add(inbound_text.ripper_name(match.group("path")))
     return True
 
 
 def _take_not_written_whole_at_once(disc: _Disc, match: re.Match[str]) -> bool:
     """`.42`'s column-0 line of the same file, printed as it happens (`written_whole`)."""
-    disc.not_written_whole.add_at_once(match.group("path"))
+    disc.not_written_whole.add_at_once(inbound_text.ripper_name(match.group("path")))
     return True
 
 
@@ -3855,6 +3858,8 @@ _INDENTED_LINE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("track_beyond_disc", _BEYOND_DISC),
     # `.35`: the CD-Extra cut made by assumption (`session_gap.py`).
     ("track_session_gap", _session_gap.SESSION_GAP_LINE),
+    # `.43`: frames the library gave no audio for, read once more (`filled_in.py`).
+    ("track_filled_in", _filled_in.FILLED_IN_LINE),
     # FORK-ONLY (see the pattern block). Listed so the enumeration stays complete;
     # they match nothing in the committed 0.9.3 logs, which is exactly the point.
     ("track_peak_kind_header", _PEAK_KIND_HEADER),
@@ -4092,6 +4097,15 @@ _IGNORED_DISC_LINES: tuple[tuple[re.Pattern[str], str], ...] = (
         re.compile(r"^.{1,4096}? already exists and this rip would overwrite it; "),
         "overwrite refusal; ripper_line_wordings reads it and the exit is 64",
     ),
+    # `.43`'s refusal of two tracks with one file name, exit 64: read and surfaced
+    # as the one above (`ripper_line_wordings.is_shared_name_refusal`).
+    (
+        re.compile(
+            r"^(?:Tracks \d{1,3} and \d{1,3} would both be written to |.{1,4096}? is "
+            r"the file of a track ripped before this one; )"
+        ),
+        "shared-name refusal; ripper_line_wordings reads it and the exit is 64",
+    ),
     # Pure structure: a section marker with no value of its own.
     (re.compile(r"^Tracks:\s*$"), "section marker, no payload"),
     (re.compile(r"^Summary:\s*$"), "section marker, no payload"),
@@ -4267,6 +4281,18 @@ def _detect_truncation(text: str, tracks: list[TrackResult]) -> tuple[bool, bool
     return (mid_write or last_incomplete), last_incomplete
 
 
+def _whole_lines(text: str) -> str:
+    """``text`` without a last line that was cut off in the middle.
+
+    Every line cyanrip writes ends in a newline, so a last one without it stops where
+    the writer did: ``End LSN:     1`` of 1199, ``READERR:       1`` of 17. Read, each
+    is a number the disc never had (measured 2026-12-29 by cutting two real logs at
+    every character: 21 kinds of value). That the log stops there is said on its own
+    (:func:`_detect_truncation`).
+    """
+    return text if text.endswith("\n") else text[: text.rfind("\n") + 1]
+
+
 def parse_cyanrip_log(text: str) -> RipLog:
     """Parse a cyanrip log into the backend-neutral RipLog.
 
@@ -4316,6 +4342,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
     # Top-level rows nothing claimed: a full count and a bounded head-and-tail
     # sample, carried on the RipLog to the report and a diagnostic (TASKS R405).
     unclaimed = UnclaimedLines()
+    detail = TrackDetail()
     # The ripper's own diagnostic lines (`is_ripper_error_line`), for `rip_health`
     # to compare with the `Ripping errors:` summary. Head and tail, bounded, with
     # the full count beside them so an elision is visible (CLAUDE.md: a silent
@@ -4482,11 +4509,12 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 beyond_disc_frames_refused=current.beyond_disc_frames_refused,
                 beyond_disc_frames=current.beyond_disc_frames,
                 session_gap=current.session_gap,
+                filled_in=current.filled_in,
             )
         )
         current = None
 
-    for line in _fold_continuations(text):
+    for line in _fold_continuations(_whole_lines(text)):
         # Offered to the diagnostic matcher BEFORE any rule, and never consumed:
         # a line can be both a fact a rule reads and a diagnostic, and recording
         # it here changes nothing about how the rest of the loop parses it.
@@ -4507,6 +4535,7 @@ def parse_cyanrip_log(text: str) -> RipLog:
         # single snapshot is honest.
         in_track = current is not None
         disc.echo_guard.note_line(line, in_track=in_track)  # before any rule
+        detail.see(line)
 
         # Disc-level rows the old if-chain tested BEFORE the "Gaps:" block.
         if _apply_line_rules(_RULES_BEFORE_GAPS, line, disc, in_track=in_track):
@@ -4806,7 +4835,8 @@ def parse_cyanrip_log(text: str) -> RipLog:
             # line — capture it so the per-track `filename` isn't null.
             if expect_filename:
                 if line.strip():
-                    current.filename = line.strip()
+                    # The file has the character; from `.43` the log can have its code.
+                    current.filename = inbound_text.ripper_name(line.strip())
                     expect_filename = False
                 continue
             if _FILES_HEADER.match(line):
@@ -5011,6 +5041,19 @@ def parse_cyanrip_log(text: str) -> RipLog:
                 else:
                     log.warning(
                         "cyanrip log: track %s's Beyond disc line does not hold "
+                        "together (%r); left unstated",
+                        current.number,
+                        diagnostics.bounded_chars(line, head=100, tail=100),
+                    )
+                continue
+
+            # "Filled in:   10 frames read without paranoia: ..." — `.43`, the last
+            # row of the same block. Kept whole or not at all, as the pair above.
+            if _filled_in.FILLED_IN_LINE.match(line):
+                current.filled_in = _filled_in.read_filled_in(line)
+                if current.filled_in is None:
+                    log.warning(
+                        "cyanrip log: track %s's Filled in line does not hold "
                         "together (%r); left unstated",
                         current.number,
                         diagnostics.bounded_chars(line, head=100, tail=100),
@@ -5269,7 +5312,15 @@ def parse_cyanrip_log(text: str) -> RipLog:
             match = _ACCURIP_OFFSET.match(line)
             if match:
                 result_text = match.group("result") or ""
-                conf_match = _ACCURIP_CONFIDENCE.search(result_text)
+                # From `.43` the line is there for every track, and says `not looked
+                # up: ...` where the whole track was found. One of its two reasons
+                # ends `at confidence 0`: the whole track's, and no answer about this
+                # frame, so nothing is read from it.
+                conf_match = (
+                    None
+                    if result_text.startswith("not looked up")
+                    else _ACCURIP_CONFIDENCE.search(result_text)
+                )
                 # version=450 is a sentinel for "the frame-450 checksum" — it
                 # isn't a real AccurateRip protocol version, just how cyanrip
                 # labels this one-frame match (see `one_frame_match`).
@@ -5298,7 +5349,11 @@ def parse_cyanrip_log(text: str) -> RipLog:
         # That is the exact failure mode every bug in this file had, so it is
         # counted onto the RipLog, which the report and an info diagnostic carry
         # (`unrecognised_output.py`, R405): a measurement, not a rip failure.
-        if line and not line[0].isspace() and not _is_ignored_disc_line(line):
+        # In a track's block a row we do not know is counted too: `TrackDetail`.
+        if line and not line[0].isspace():
+            if not _is_ignored_disc_line(line):
+                unclaimed.note(line)
+        elif in_track and detail.is_new_row(line):
             unclaimed.note(line)
 
     if expect_gaps and gap_lines:

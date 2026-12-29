@@ -14,6 +14,7 @@ from platterpus.derived_extras_blocks import DerivedExtrasBlock
 from platterpus.disc_identity import DiscIdentityBlock
 from platterpus.disc_mcn import DiscMcnBlock
 from platterpus.failed_reads_report import TrackDriveReadsFields
+from platterpus.filled_in import FilledInBlock
 from platterpus.kept_tracks import KeptTracksBlock
 from platterpus.media_change import MediaChangeBlock
 from platterpus.other_reads import OtherReadsBlock
@@ -1042,6 +1043,9 @@ class TrackBlock(TypedDict):
     #: v49: `.35`'s `Session gap:` line, saying `end_sector` is cyanrip's
     #: assumption (`session_gap.py`, TASKS R192); None when not printed.
     session_gap: SessionGapBlock | None
+    #: v62: `.43`'s `Filled in:` line: frames read once more, alone, and how many of
+    #: them are in the file (`filled_in.py`); None when not printed.
+    filled_in: FilledInBlock | None
     pregap_sectors: int | None
     pregap_start_lsn: int | None
     #: The pre-gap's *provenance and state*, not just its number. Tri-state by

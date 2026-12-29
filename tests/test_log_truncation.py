@@ -33,10 +33,14 @@ evidence.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterator
+from dataclasses import fields, is_dataclass
 from pathlib import Path
 
 from platterpus.eac_log_export import render_eac_style_log
 from platterpus.parsers.cyanrip_log import parse_cyanrip_log
+from platterpus.rip_addendum import with_addendum
 from platterpus.rip_report import build_report
 
 _FIXTURES = Path(__file__).parent / "fixtures"
@@ -113,6 +117,65 @@ def test_a_cleanly_stopped_rip_is_not_flagged() -> None:
 
 def test_an_empty_log_is_not_flagged() -> None:
     assert parse_cyanrip_log("").log_truncated is False
+
+
+def _values(value: object, name: str = "") -> Iterator[tuple[str, object]]:
+    """Every single value a parsed log holds, each under a name of its own."""
+    if is_dataclass(value) and not isinstance(value, type):
+        for field in fields(value):
+            yield from _values(getattr(value, field.name), f"{name}.{field.name}")
+    elif isinstance(value, tuple | list):
+        for index, item in enumerate(value):
+            yield from _values(item, f"{name}[{index}]")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _values(item, f"{name}<{key}>")
+    else:
+        yield name, value
+
+
+def test_a_line_cut_in_the_middle_gives_no_value_of_its_own() -> None:
+    """Half a number is another number: ``End LSN:     1`` of 1199 was read as sector 1.
+
+    The log is cut inside one line of every wording it has, at each place a value could
+    look whole; nothing may be read that the lines before it did not already give.
+    """
+    text = (_FIXTURES / "cyanrip_fork_golden_reference_r44_dot37.log").read_text(
+        encoding="utf-8"
+    )
+    seen: set[str] = set()
+    cuts = 0
+    start = 0
+    for line in text.splitlines(keepends=True):
+        before, start = text[:start], start + len(line)
+        wording = re.sub(r"[0-9A-F]{8}|\d+", "0", line)
+        if wording in seen or not re.search(r"\d", line):
+            continue
+        seen.add(wording)
+        expected = dict(_values(parse_cyanrip_log(before)))
+        marks = [m.end() for m in re.finditer(r"\d(?=\d)|\w\b", line.rstrip("\n"))]
+        for at in sorted({marks[0], marks[len(marks) // 2], marks[-1]}):
+            cut = parse_cyanrip_log(before + line[:at])
+            cuts += 1
+            assert cut.log_truncated, line[:at]
+            got = {**dict(_values(cut)), ".log_truncated": False}
+            assert got == {**expected, ".log_truncated": False}, line[:at]
+    assert cuts >= 150, cuts  # floor: a log with nothing to cut would prove nothing
+
+
+def test_a_cut_log_is_still_known_as_cut_with_its_addendum_after_it() -> None:
+    """The addendum used to end the half line for it, and the log then read as whole."""
+    extra = "Platterpus addendum\n"
+    whole = _COMPLETE.read_text(encoding="utf-8")
+    # Cut in a line after a finished track, so the half line is the only sign of it.
+    cut = whole[: whole.index("Track 3 ripped") + len("Track 3")]
+    joined = with_addendum(cut, "x.log", extra=extra)
+    assert extra in joined
+    parsed = parse_cyanrip_log(joined)
+    assert parsed.log_truncated is True and parsed.last_track_incomplete is False
+    joined = with_addendum(whole, "x.log", extra=extra)
+    assert joined == f"{whole}\n{extra}"
+    assert parse_cyanrip_log(joined).log_truncated is False
 
 
 # --- the surfaces that made the false claim ---------------------------------

@@ -15,6 +15,25 @@ file's *Earlier versions* says. (Design decisions live in
 
 ## [Unreleased]
 
+### Added
+
+- **What the fork's next build, `.43`, prints is read before it is out** (TASKS R527). Where one
+  unreadable spot used to put a run of good audio into silence, `.43` reads each of those
+  frames once more by itself; the report now says how many came back, how many did not, and
+  whether AccurateRip settles it (`frames_filled_in`, report schema v62). Its refusal of two
+  tracks with one file name is shown with what to do about it. `AccurateRip 450` rows that say
+  *not looked up* give no confidence. And a file whose title holds one of the nine characters
+  that change the order text is shown in, which `.43`'s log writes as codes, is still found.
+- **A new line about a track is no longer passed over in silence** (TASKS R527). When the
+  ripper prints a line we do not know, the report has counted it and kept it since 0.7.140, but
+  only for lines about the whole disc. Lines inside a track's own block are now counted too, as
+  long as they are the ripper's words and not a tag or a path. No log of the 675 we have is
+  flagged by it.
+- **A line the ripper was cut off in the middle of is no longer read** (TASKS R527). When a rip is
+  killed, its log can stop halfway through a number: `End LSN:     1` of 1199 was read as sector
+  1. Now only whole lines count. And a log that was cut off is still known as cut off when the
+  note about re-read tracks is added after it; that note used to hide it.
+
 ## [0.7.144] — 2026-12-29
 
 ### Added
