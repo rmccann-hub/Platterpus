@@ -23,7 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from platterpus import inbound_text
@@ -393,3 +393,19 @@ def test_the_inbound_screen_and_the_outbound_rule_differ_only_in_tab() -> None:
         ch = chr(code)
         flagged_in = bool(inbound_text._FLAGGED.match(ch))
         assert flagged_in == (is_control_char(ch) and ch != "\t"), hex(code)
+
+
+@given(value=st.text(max_size=80), limit=st.integers(1, 40))
+@example(value="0" * 21 + "\x1f" * 5, limit=40)
+def test_a_stored_text_reads_back_as_itself(value: str, limit: int) -> None:
+    """Saved and read again it is the same text, however often. The example is the one
+    that failed: 26 characters, 41 once its five control characters are escapes."""
+    once = inbound_text.stored_text(value, limit)
+    assert len(once) <= limit
+    assert inbound_text.stored_text(once, limit) == once
+    assert inbound_text._FLAGGED.search(once) is None
+
+
+def test_a_stored_value_that_is_no_text_is_empty() -> None:
+    values: tuple[object, ...] = (None, 7, True, ["a"], {"a": 1})
+    assert [inbound_text.stored_text(v, 9) for v in values] == [""] * 5

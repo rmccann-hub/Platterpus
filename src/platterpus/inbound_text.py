@@ -97,6 +97,20 @@ def screen_line(line: str) -> Screened:
     )
 
 
+def stored_text(value: object, limit: int) -> str:
+    """A text a saved file holds, screened and at most ``limit`` long; ``""`` for
+    anything that is not one. Never raises.
+
+    Cut twice on purpose. Before screening, so a long text is not expanded first;
+    and after it, because an escape is four characters or more for one, so a text cut
+    only before came out longer than ``limit``, and lost its end each time it was
+    saved and read again.
+    """
+    if not isinstance(value, str):
+        return ""
+    return screen_line(value[:limit]).text[:limit]
+
+
 def screen_text(text: str) -> Screened:
     """Screen a block of output line by line, keeping its line structure."""
     screened = [screen_line(line) for line in text.split("\n")]

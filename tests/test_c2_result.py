@@ -130,6 +130,12 @@ def test_the_answer_survives_the_profile_file_and_a_bad_one_is_dropped(
     loaded = DriveProfileStore.load(path).get("fp")
     assert loaded is not None and loaded.c2_result == result
 
+    noisy = c2.from_record(
+        {**_record(_asked(1)), "cyanrip": {"version": "\x1f" * 60, "vcs": "c" * 99}}
+    )
+    assert noisy is not None and noisy.ripper
+    assert c2.from_dict(c2.to_dict(noisy)) == noisy, "it loses its end on each read"
+
     saved = c2.to_dict(result)
     assert saved is not None
     for bad in (
