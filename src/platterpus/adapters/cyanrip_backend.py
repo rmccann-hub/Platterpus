@@ -61,9 +61,11 @@ from platterpus.adapters.rip_backend import (
     RipError,
     RipHandle,
     RipMetadata,
+    cancels_of,
     first_own_line,
     ripper_failure_words,
     run_capture,
+    stop_if_cancelled_since,
 )
 from platterpus.adapters.ripper_log_verify import LogVerification, verify_rip_log
 from platterpus.adapters.stop_track_file_args import stop_track_file_args_for_build
@@ -213,8 +215,10 @@ class CyanripImpl(RipBackend):
                 DISC_SCAN.whole_run_s,
                 strict=True,
                 moving=StillMoving(DISC_SCAN, on_words=on_words),
+                foreseen=None if every else first_track_is_not_one,
             )
 
+        cancels = cancels_of("info")
         try:
             out = look(every_track)
         except ProbeCancelled:
@@ -222,6 +226,7 @@ class CyanripImpl(RipBackend):
         except RipError as exc:
             if every_track or not first_track_is_not_one(str(exc)):
                 raise
+            stop_if_cancelled_since("info", cancels)
             log.info("this disc's first track is not number 1; reading every track")
             out = look(True)
         return parse_cyanrip_info(out)
@@ -918,6 +923,7 @@ class CyanripImpl(RipBackend):
         strict: bool = False,
         slot: ProbeSlot = "info",
         moving: StillMoving | None = None,
+        foreseen: Callable[[str], bool] | None = None,
     ) -> str:
         """Run a cyanrip info/version probe and return its combined output.
 
@@ -947,7 +953,8 @@ class CyanripImpl(RipBackend):
 
         ``slot`` is the killable slot the child runs in (``run_capture``): the
         disc probe takes the default, the version probe passes ``"version"``.
-        ``moving`` judges the run by whether the drive answers (``run_capture``).
+        ``moving`` judges the run by whether the drive answers, and ``foreseen`` knows
+        a refusal the caller has an answer to (both ``run_capture``).
         """
         rc, combined = run_capture(
             "cyanrip",
@@ -957,6 +964,7 @@ class CyanripImpl(RipBackend):
             stdin_devnull=True,
             slot=slot,
             moving=moving,
+            foreseen=foreseen,
         )
         if rc != 0:
             # Bounded: cyanrip can dump a lot on a bad disc, and the log is a

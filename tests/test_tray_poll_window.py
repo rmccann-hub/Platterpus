@@ -19,7 +19,7 @@ from test_ui_main_window import _make_window
 
 from platterpus import drive_control
 from platterpus.disc_probe_retry import RetryConditions
-from platterpus.drive_media import DISC, EMPTY, UNAVAILABLE
+from platterpus.drive_media import DISC, EMPTY, OPEN, UNAVAILABLE
 from platterpus.ui.main_window import MainWindow
 
 _DEVICE = "/dev/sr0"
@@ -288,3 +288,24 @@ def test_a_closed_window_asks_nothing_and_acts_on_nothing(rig: _Rig) -> None:
     poll_the_tray(rig.window)
     assert rig.rescans == []
     assert rig.drive.asked == [_DEVICE]
+
+
+def test_a_disc_taken_out_closes_the_questions_about_it(
+    rig: _Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An offer left open after the tray opened could still be accepted, and filled an
+    empty list with the titles of a disc that was gone."""
+    closed: list[str] = []
+    window = rig.window
+    monkeypatch.setattr(
+        window, "_close_superseded_unknown_offer", lambda: closed.append("offer")
+    )
+    monkeypatch.setattr(
+        window, "_close_superseded_picker", lambda: closed.append("picker")
+    )
+    monkeypatch.setattr(window._media_watcher, "_removal_confirm_s", 0.0)
+    window._media_watcher.note_disc_present()
+    rig.drive.status = OPEN
+    window._poll_disc_media()
+    rig.answers()
+    assert sorted(closed) == ["offer", "picker"]

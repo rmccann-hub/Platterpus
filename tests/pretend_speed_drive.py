@@ -115,6 +115,7 @@ class PretendDrive:
         cwd: Path | None = None,
         slot: str = "info",
         on_line: Callable[[str], None] | None = None,
+        foreseen: Callable[[str], bool] | None = None,
     ) -> tuple[int, str]:
         run = len(self.argvs)
         self.argvs.append(list(args))
@@ -144,6 +145,9 @@ class PretendDrive:
             if self.failure == "missing":
                 raise RipError("cyanrip binary not found at /x/cyanrip")
         if "-I" in args:
+            if self.start_s > timeout:
+                self.now += timeout
+                raise RipError(f"cyanrip timed out after {timeout:.0f}s")
             self.now += self.start_s
             if run == self.fails_on:
                 return 1, "Unable to open /dev/sr0: No medium found\n"

@@ -144,7 +144,8 @@ class UnknownAlbumDialog(CenteredDialog):
             root.addWidget(disc_text)
             self._cd_text_check = QCheckBox(
                 "Fill the track list from the disc's CD-TEXT instead of placeholders "
-                "(you can still edit every tag before ripping)",
+                "(what you typed stays, and every tag can still be edited before "
+                "ripping)",
                 self,
             )
             self._cd_text_check.setChecked(True)

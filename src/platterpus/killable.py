@@ -175,10 +175,22 @@ class KillableCommand:
         # scoping explicit rather than temporal.
         self._issued: int = 0
         self._cancel_through: int = 0
+        #: How many times :meth:`cancel` was called (:meth:`cancels`).
+        self._cancels: int = 0
 
     @property
     def name(self) -> str:
         return self._name
+
+    def cancels(self) -> int:
+        """How many cancels this slot has had: for a job of two runs in a row.
+
+        A cancel covers the runs issued before it, so one that lands between a job's
+        first run and its second covers neither. The job compares this number from
+        before the first with the one before the second (``cyanrip_backend.disc_info``).
+        """
+        with self._lock:
+            return self._cancels
 
     def is_running(self) -> bool:
         """Whether any child is currently registered. For diagnostics and tests."""
@@ -214,6 +226,7 @@ class KillableCommand:
         beside the replacement's, and the older one is the one holding the drive.
         """
         with self._lock:
+            self._cancels += 1
             self._cancel_through = self._issued
             # Snapshot under the lock, signal outside it: `_kill_group` makes
             # system calls, and a run registering or deregistering on another
@@ -475,12 +488,13 @@ class KillableCommand:
                 late_stdout, late_stderr = proc.communicate(timeout=REAP_TIMEOUT_S)
                 timed_out.stdout = late_stdout
                 timed_out.stderr = late_stderr
-            except subprocess.TimeoutExpired:
-                log.error(
-                    "%s: child unreapable after SIGKILL — leaked; no output could "
-                    "be recovered",
-                    self._name,
-                )
+            except subprocess.TimeoutExpired as still_open:
+                timed_out.stdout = still_open.stdout or timed_out.stdout
+                timed_out.stderr = still_open.stderr or timed_out.stderr
+                log.error("%s: child unreapable after SIGKILL — leaked", self._name)
+            raise
+        except BaseException:  # noqa: BLE001 — re-raised; ends the child first
+            self._kill_group(proc)
             raise
         finally:
             ended_by_our_cancel = self._deregister(proc, seq)
@@ -563,16 +577,26 @@ class KillableCommand:
                         round(time.monotonic() - began),
                         len(late_stdout or "") + len(late_stderr or ""),
                     )
-            except subprocess.TimeoutExpired:
-                # Unreapable: the child never died, so there is nothing to drain
-                # and `timed_out.stdout` stays as CPython left it. Absence here is
-                # a real answer and must not be dressed up as an empty capture.
+            except subprocess.TimeoutExpired as still_open:
+                # Unreapable, or something it started holds its pipe: the read never
+                # ends, but what was read before is kept, in the exception (both
+                # readers put it there). It was lost here until 2026-12-29, and the
+                # record said "it had written nothing" of a drive that had wedged
+                # after a page of output.
+                timed_out.stdout = still_open.stdout or timed_out.stdout
+                timed_out.stderr = still_open.stderr or timed_out.stderr
                 log.error(
                     "%s: child unreapable after SIGKILL — leaked, probably stuck "
-                    "in an uninterruptible drive ioctl; no output could be "
-                    "recovered",
+                    "in an uninterruptible drive ioctl; %d character(s) of its "
+                    "output were read before that",
                     self._name,
+                    len(timed_out.stdout or "") + len(timed_out.stderr or ""),
                 )
+            raise
+        except BaseException:  # noqa: BLE001 — re-raised; ends the child first
+            # A question of the caller's that failed (`stop_early`) or an interrupt:
+            # end the child as `subprocess.run` does, or it reads the drive unwatched.
+            self._kill_group(proc)
             raise
         finally:
             # Remove ONLY this run's own child, and decide whether our cancel

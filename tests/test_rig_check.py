@@ -1448,3 +1448,19 @@ def test_a_securing_pass_over_its_own_bound_fails_the_row(tmp_path: Path) -> Non
     assert len(rows) == 1, rows
     assert rows[0].status == rig_check.FAIL, rows[0].detail  # type: ignore[attr-defined]
     assert "securing pass READ" in rows[0].detail, rows[0].detail  # type: ignore[attr-defined]
+
+
+def test_the_containers_name_is_not_the_rippers_version(tmp_path: Path) -> None:
+    """Issue #738's family: starting the stopped container prints ``ripping`` before
+    the banner, and the check called the build unknown and stock."""
+    tool = tmp_path / "cyanrip"
+    tool.write_text(
+        "#!/bin/sh\necho ripping\necho 'cyanrip 0.9.4 (platterpus-fork-gabc1234)'\n",
+        encoding="utf-8",
+    )
+    tool.chmod(0o755)
+    manifest = rig_check.Manifest(tmp_path / "out", sink=lambda _line: None)
+    tag = rig_check.check_ripper_identity(manifest, str(tool))
+    assert tag == "platterpus-fork-gabc1234"
+    said = {row.name: row.detail for row in manifest.results}
+    assert "cyanrip 0.9.4" in said["ripper/version"], said

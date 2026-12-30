@@ -17,6 +17,7 @@ finds by class name.
 from __future__ import annotations
 
 import dataclasses
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -33,6 +34,7 @@ from test_disc_swap import (
 
 from platterpus import drive_media, drive_tray
 from platterpus.adapters.musicbrainz_client import ReleaseDetail, ReleaseSummary
+from platterpus.still_moving import DISC_SCAN
 from platterpus.uiscript import disc_roles, disc_swap_verbs
 from platterpus.uiscript.disc_swap import SETTLE_S
 from platterpus.uiscript.report import Outcome
@@ -332,3 +334,115 @@ def test_every_shipped_swap_that_takes_a_disc_is_followed_by_pick_release() -> N
                 "opens is left for the run's 90 s guard"
             )
     assert checked >= 4, f"only {checked} such swaps found: the sweep found nothing"
+
+
+# --- A disc whose own titles take minutes to read (issue #738) -----------------
+
+
+@pytest.mark.parametrize(
+    ("script", "says"),
+    [
+        ("next-disc 30", "'Rip as unknown album' was accepted"),
+        ("swap-disc 30 until-none the next disc to count", "closed with Cancel"),
+    ],
+)
+@pytest.mark.parametrize("put_back", [False, True], ids=["new disc", "put back"])
+def test_the_wait_for_musicbrainz_starts_when_the_disc_has_been_read(
+    qapp: Any, clock: _Clock, script: str, says: str, put_back: bool
+) -> None:
+    """MusicBrainz does not know the disc, so its own titles are read before the offer.
+    On a slow drive that outlasts the two minutes a step waits for an answer: the step
+    ended without one, and the offer it had caused was left for the next step.
+
+    The disc is known 30 s in, its lookup takes 10 s, and only then does the second read
+    begin: a step that saw one read from the start would never have begun to wait."""
+    win = _swap_window(START, 14)
+    runner, _said = _runner(win)
+    runner._reset_disc_needs()
+    runner._swap_seen = [START, OTHER] if put_back else [START]
+    offer = UnknownAlbumDialog()
+    person = _person_puts_back(win, clock, OTHER, 12, None)
+    start = clock.now
+    reads_until = start + 40 + 10 * SETTLE_S
+
+    def slowly(now: float) -> None:
+        person(now)
+        reading = start + 40 <= now < reads_until
+        win._disc_info_thread = SimpleNamespace(isRunning=lambda: reading)
+        if now >= reads_until + 5 and offer.result() == 0 and not offer.isVisible():
+            offer.show()
+
+    _run_steps(runner, _block(script, "disc2"), clock, slowly)
+
+    row = runner._report.steps[0]
+    assert "had not answered" not in row.detail, row.detail
+    if put_back and script.startswith("next-disc"):
+        says = "Cancel"  # a disc put back is not taken for this run's next one
+    assert says.lower() in row.detail.lower(), row.detail
+    assert _left_open() == [], "the offer was left for the next step"
+
+
+def test_a_disc_still_being_read_at_the_swaps_limit_is_taken_when_it_is_read(
+    qapp: Any, clock: _Clock
+) -> None:
+    """Put in ten seconds before the limit, in a drive that takes the longest a read is
+    let go on: the person was in time, so the step waits for the read to end."""
+    win = _swap_window(START, 14)
+    runner, _said = _runner(win)
+    start = clock.now
+    read_at = start + 50 + DISC_SCAN.whole_run_s
+
+    def in_at_the_last_moment(now: float) -> None:
+        _wait_for_threads()
+        put_in = now - start >= 50
+        win._media_watcher.last_status = (
+            drive_media.DISC if put_in else drive_media.OPEN
+        )
+        win._disc_info_thread = SimpleNamespace(
+            isRunning=lambda: put_in and now < read_at
+        )
+        known = now >= read_at
+        win._current_disc_id = OTHER if known else ""
+        win._current_num_tracks = 12 if known else 0
+
+    script = _block("swap-disc 1 the other disc (12 tracks)", "disc2")
+    _run_steps(runner, script, clock, in_at_the_last_moment)
+
+    row = runner._report.steps[0]
+    assert row.outcome is Outcome.PASS and OTHER in row.detail, row.detail
+    assert clock.now >= read_at
+
+
+def test_the_runners_own_limit_leaves_room_for_that_read(
+    qapp: Any, clock: _Clock
+) -> None:
+    """The runner's limit is behind the step's own, on the real clock: it ended the step
+    three minutes after the swap's limit, with the disc still being read."""
+    runner, _said = _runner(_swap_window(START, 14))
+    before = time.monotonic()
+    runner._execute(_block("swap-disc 1 the other disc (12 tracks)", "disc2")[0])
+    _wait_for_threads()
+    assert runner._deadline is not None
+    room_s = runner._deadline - before
+    assert room_s > 60 + DISC_SCAN.whole_run_s + SETTLE_S
+
+
+def test_a_drive_left_empty_is_not_waited_for_past_the_limit(
+    qapp: Any, clock: _Clock
+) -> None:
+    """The other side of it: with no disc being read, the limit is the limit."""
+    win = _swap_window(START, 14)
+    runner, _said = _runner(win)
+    start = clock.now
+
+    def takes_it_out(_now: float) -> None:
+        _wait_for_threads()
+        win._media_watcher.last_status = drive_media.OPEN
+        win._current_disc_id, win._current_num_tracks = "", 0
+
+    script = _block("swap-disc 1 the other disc (12 tracks)", "disc2")
+    _run_steps(runner, script, clock, takes_it_out)
+
+    row = runner._report.steps[0]
+    assert row.outcome is Outcome.FAIL and "no new disc" in row.detail, row.detail
+    assert clock.now - start <= 70

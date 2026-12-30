@@ -174,9 +174,9 @@ class CtdbMetadataMixin(DiscFactsMixin):
     def _apply_ctdb_album(self, choice: CtdbAlbumChoice) -> None:
         """Fill the track list from CTDB's ``choice``, keeping the ticks.
 
-        Through ``restore_edits``, the table's one write of album fields and rows,
-        which a running rip refuses like any other rewrite. The album's year is
-        used when it has one; otherwise the year typed stays.
+        Through ``fill_keeping_typed``, which keeps what the person typed and which a
+        running rip refuses like any other rewrite. The album's year is used when it
+        has one; otherwise the year shown stays.
         """
         table = self._track_table
         album = AlbumMetadata(
@@ -184,7 +184,7 @@ class CtdbMetadataMixin(DiscFactsMixin):
             title=choice.album_title,
             year=choice.year or table.album_metadata().year,
         )
-        table.restore_edits(album, choice.tracks, table.selected_track_numbers())
+        table.fill_keeping_typed(album, choice.tracks)
         self._ctdb_applied = (self._disc_retries.request, choice.album)
         log.info(
             "filled the track list from CTDB at the user's choice: %s, %d of %d "

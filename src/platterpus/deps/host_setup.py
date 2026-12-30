@@ -40,7 +40,7 @@ from platterpus.paths import (
     CYANRIP_BINARY_DEFAULT,
     FLAC_BINARY_DEFAULT,
 )
-from platterpus.ripper_identity import identify_from_banner
+from platterpus.ripper_identity import banner_line, identify_from_banner
 
 log = logging.getLogger(__name__)
 
@@ -317,7 +317,7 @@ class HostSetup:
             # usually means the container is down. Report "not done"; the step
             # then runs and either fixes it or fails with the real output.
             return False
-        identity = identify_from_banner(out)
+        identity = identify_from_banner(banner_line(out))
         # Against the WIZARD's target, not the production pin. This decides whether
         # the fork step is already satisfied, so it has to ask about the build the
         # step would install — comparing to `FORK_PIN` while the step builds the test

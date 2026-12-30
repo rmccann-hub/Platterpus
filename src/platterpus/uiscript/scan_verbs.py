@@ -46,10 +46,12 @@ if TYPE_CHECKING:
 #: (08:02:41.761 to 08:02:57.043), but a slow drive takes minutes and may
 #: (``still_moving.DISC_SCAN``, TASKS R532). The app ends a scan itself: after 300 s
 #: when the drive stops answering, three times at most with its two retries, and
-#: after an hour whatever it does. This waits longer than either, so a script never
-#: acts on a scan in flight, as it did at 120 s (the owner's Run A, 2026-11-05 22:24
-#: UTC). ``tests/test_uiscript_scan_verbs.py`` holds the relation.
-RESCAN_WAIT_S: Final[float] = 3900.0
+#: after an hour whatever it does; and a disc MusicBrainz does not know may be read
+#: once more for its own titles, with the same hour (``ui/main_window_disc_text.py``).
+#: This waits longer than any of them, so a script never acts on a read in flight, as
+#: it did at 120 s (the owner's Run A, 2026-11-05 22:24 UTC).
+#: ``tests/test_uiscript_scan_verbs.py`` holds the relation.
+RESCAN_WAIT_S: Final[float] = 7500.0
 #: How long ``rip`` waits for a scan in flight before pressing Start anyway.
 RIP_SCAN_WAIT_S: Final[float] = RESCAN_WAIT_S
 #: After the disc read ends, how long the MusicBrainz lookup (and a single

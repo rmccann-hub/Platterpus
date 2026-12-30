@@ -24,7 +24,8 @@ code libcdio misreads), so it never competes with a release MusicBrainz has.
   compilation's per-track performers are kept;
 * with no disc-level performer, an album artist is taken from the tracks only when
   every track that names one names the same one: a single artist printed per track
-  is common, and guessing among several is not ours to do;
+  is common, and guessing among several is not ours to do. Nor when some tracks' text
+  was left unread (``adapters/disc_look.py``): one track's guest is not the album's;
 * tracks beyond the disc's own count (``Disc tracks:``) are ignored and logged: a
   CD-TEXT block cannot add a track the TOC does not have;
 * nothing to offer (no title, no artist, on the disc or any track) is ``None``:
@@ -39,6 +40,7 @@ import logging
 from dataclasses import dataclass
 from typing import Final
 
+from platterpus.adapters.disc_look import text_was_left_out
 from platterpus.adapters.musicbrainz_client import TrackSummary
 from platterpus.parsers.cyanrip_cd_text import CD_TEXT_PRESENT, CdText
 
@@ -61,7 +63,8 @@ class CdTextOffer:
     ``album_artist`` and ``album_title`` are what the table's album fields would
     hold (a placeholder where the disc gives none); ``tracks`` is one row per track
     on the disc, numbered from 1. ``titled`` counts the tracks whose title came
-    from the disc, ``from_disc_album`` whether the album title did.
+    from the disc, ``from_disc_album`` whether the album title did, and
+    ``more_unread`` says the disc has text for tracks that were not read.
     """
 
     album_artist: str
@@ -69,6 +72,7 @@ class CdTextOffer:
     tracks: tuple[TrackSummary, ...]
     titled: int
     from_disc_album: bool
+    more_unread: bool = False
 
     def summary(self) -> str:
         """One plain sentence for the dialog: what the disc carries, in its words.
@@ -81,22 +85,30 @@ class CdTextOffer:
         if self.album_artist != UNKNOWN_ARTIST:
             parts.append(f"by {self.album_artist}")
         album = " ".join(parts) if parts else "no album title"
-        return (
-            f"This disc carries its own text (CD-TEXT): {album}, with titles for "
-            f"{self.titled} of {len(self.tracks)} tracks."
-        )
+        carries = f"This disc carries its own text (CD-TEXT): {album}"
+        if self.more_unread:
+            return (
+                f"{carries}. It names more tracks than were read ({self.titled} of "
+                f"{len(self.tracks)}); “Rescan disc” reads the others."
+            )
+        return f"{carries}, with titles for {self.titled} of {len(self.tracks)} tracks."
 
 
-def _album_artist(cd_text: CdText, numbers: range) -> str:
+def _album_artist(cd_text: CdText, numbers: range, *, unread: bool) -> str:
     """The disc's performer, else the one performer every naming track shares."""
-    if cd_text.disc.performer:
+    if cd_text.disc.performer or unread:
         return cd_text.disc.performer
     named = {cd_text.track(n).performer for n in numbers if cd_text.track(n).performer}
     return named.pop() if len(named) == 1 else ""
 
 
-def offer_from_cd_text(cd_text: object, num_tracks: object) -> CdTextOffer | None:
+def offer_from_cd_text(
+    cd_text: object, num_tracks: object, *, every_track_read: bool = False
+) -> CdTextOffer | None:
     """The offer ``cd_text`` makes for a disc of ``num_tracks`` tracks, or None.
+
+    ``every_track_read`` says the whole disc was asked for its text, so a header that
+    still counts more is a miscount and not something left to read.
 
     None when CD-TEXT is not ``present``, the track count is not 1 to 99, or the
     disc gives nothing a placeholder would not (see the module docstring). Never
@@ -118,7 +130,8 @@ def offer_from_cd_text(cd_text: object, num_tracks: object) -> CdTextOffer | Non
             beyond,
             num_tracks,
         )
-    album_artist = _album_artist(cd_text, numbers)
+    unread = not every_track_read and text_was_left_out(cd_text)
+    album_artist = _album_artist(cd_text, numbers, unread=unread)
     rows: list[TrackSummary] = []
     titled = 0
     for n in numbers:
@@ -145,4 +158,5 @@ def offer_from_cd_text(cd_text: object, num_tracks: object) -> CdTextOffer | Non
         tracks=tuple(rows),
         titled=titled,
         from_disc_album=bool(cd_text.disc.title),
+        more_unread=unread,
     )

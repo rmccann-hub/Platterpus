@@ -53,7 +53,7 @@ def answer_put_back(
 ) -> str | None:
     """What MusicBrainz opened for the disc put back, answered; None to wait on.
 
-    ``state["put_back_from"]`` is when the disc's ID was read. Returns the
+    ``state["put_back_from"]`` is when the disc was last being read. Returns the
     sentence the step's row carries: what was answered, ``""`` when MusicBrainz
     asked nothing (a release was held at once), or that it had not answered
     within ``SETTLE_S``. A picker an older scan left (``superseded_picker``) is
@@ -65,7 +65,7 @@ def answer_put_back(
         _release_picker,
         _unknown_album_dialog,
     )
-    from platterpus.uiscript.scan_verbs import superseded_picker
+    from platterpus.uiscript.scan_verbs import scan_running, superseded_picker
 
     picker = _release_picker()
     if picker is not None and not superseded_picker(window, picker):
@@ -80,6 +80,8 @@ def answer_put_back(
     tracks = int(getattr(window, "_current_num_tracks", 0) or 0)
     if _held_release_id(window) and tracks:
         return ""
+    if scan_running(window):
+        state["put_back_from"] = now  # its own titles are being read: not waiting yet
     since = state.get("put_back_from", now)
     if isinstance(since, float) and now - since >= SETTLE_S:
         return (

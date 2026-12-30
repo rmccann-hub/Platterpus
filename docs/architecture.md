@@ -506,7 +506,10 @@ The GUI shells out constantly (cyanrip, flatpak, eject, pkill):
   length at all: stop it when it no longer moves.** A disc scan had 300 s in all; a slow,
   healthy USB drive needed longer, so every try was cut off and that disc could not be
   ripped (issue #738, TASKS R532). `run_capture(moving=StillMoving(…))` hears the child's
-  own lines, tells the person how it is going, and names the limit it met.
+  own lines, tells the person how it is going, and names the limit it met. **Know what
+  each line it prints is about before a limit rests on it:** the ripper names a search of
+  hundreds of answered requests in the words it uses for one unanswered request, so the
+  two have limits of their own.
 - **Capture output, then `log` it** — don't stream to a console the user can't
   see. Surface the *last* error line; keep the full output in the log file.
 - **Catch specific exceptions:** `FileNotFoundError`,
@@ -634,6 +637,7 @@ canonical ownership map** — KDD-19 records the *decision* and links here.
 | A drive that goes away and comes back: a tray poll that cannot read the drive asks the kernel, on a daemon thread, whether it is still listed (never by opening it, so a busy drive is not a gone one); after ten seconds the Drive row and the list say it is not answering, and it is taken back under its old name or a new one, matched on its drive-profile key (the question is `drive_presence.py`, the decision `drive_watch.py`; TASKS R418) | `main_window_drive_gone.py` (`DriveGoneMixin`) |
 | The release picker: hold it until the main window is in use (`hold_for_user.py`), open it, act on the answer, close one a newer scan supersedes; the no-match offer and its dialog, which a newer scan closes the same way (R400) | `main_window_picker.py` (`ReleasePickerMixin`) |
 | The last disc probe's facts, kept per scan: when the disc's CD-TEXT may be offered as tags (MusicBrainz asked first, Critical rule 5; TASKS R206), and the MCN the release picker ranks by (R208). `ReleasePickerMixin` builds on it, so the class list has no line for it | `main_window_disc_facts.py` (`DiscFactsMixin`) |
+| One read of the disc on its thread, and the second read for every track's own text before a no-match offer. It belongs to the scan it follows: however it ends, the scan's facts stay and the offer is made (TASKS R532) | `main_window_disc_text.py` (`DiscTextMixin`) |
 | Rip → *Find the release by hand…*: the hand-picked release, loaded as a disc-ID match would be (TASKS R207) | `main_window_find_release.py` (`FindReleaseMixin`) |
 | CTDB's album and cover when MusicBrainz or the Cover Art Archive has none, offered, never applied unasked (TASKS R209). Both sit under `ReleasePickerMixin` (`CtdbCoverMixin` on `CtdbMetadataMixin` on `DiscFactsMixin`), so the class list has no line for them | `main_window_ctdb_metadata.py` (`CtdbMetadataMixin`), `main_window_ctdb_cover.py` (`CtdbCoverMixin`) |
 | *Stop this track* beside Cancel: the stop file a pass was handed, the request written off the GUI thread, cyanrip's own sentence about what it did (TASKS R49) | `main_window_stop_track.py` (`StopTrackMixin`) |

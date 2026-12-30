@@ -172,6 +172,9 @@ class TrayPollMixin(MainWindowShared):
                     device,
                 )
             self._begin_disc_request()
+            # Their questions are about the disc that left.
+            self._close_superseded_picker()
+            self._close_superseded_unknown_offer()
             # Kept, so the same disc put back keeps its release and edits.
             self._park_disc()
             self._reset_disc_view()

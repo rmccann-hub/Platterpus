@@ -121,6 +121,7 @@ if TYPE_CHECKING:
     from platterpus.drive_watch import DriveWatch
     from platterpus.install_health import DriveSetupFacts
     from platterpus.offset_config import DriveOffset
+    from platterpus.parsers.cd_info import DiscInfo
     from platterpus.parsers.rip_log import RereadAgreement, RipLog
     from platterpus.read_rate import ReadRate
     from platterpus.read_speed_ladder import SpeedAttempt
@@ -504,8 +505,13 @@ class MainWindowShared(_SeamBase):
             device: str,
             *,
             automatic_retry: bool = ...,
-            every_track: bool = ...,
         ) -> None: ...
+        def _on_disc_info_ready(self, device: str, info: DiscInfo) -> None: ...
+        def _on_disc_info_failed(self, device: str, message: str) -> None: ...
+        def _free_drive_for_scan(self, trigger: str) -> None: ...  # RipMixin
+        def _hold_unknown_album_offer(self) -> None: ...  # ReleasePickerMixin
+        def _close_superseded_picker(self) -> None: ...  # and these two
+        def _close_superseded_unknown_offer(self) -> None: ...
         def _is_stale_disc_result(self, device: str) -> bool: ...
         def _disc_retry_conditions(
             self, device: str, request: int, media_status: str

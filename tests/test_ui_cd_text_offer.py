@@ -13,6 +13,7 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -30,6 +31,8 @@ from platterpus.adapters.rip_backend import RipError
 from platterpus.cd_text_offer import offer_from_cd_text
 from platterpus.parsers.cyanrip_cd_text import parse_cd_text
 from platterpus.parsers.cyanrip_info import parse_cyanrip_info
+from platterpus.still_moving import READING_DISC
+from platterpus.ui.main_window_disc_text import READING_TITLES
 from platterpus.ui.unknown_album import UnknownAlbumDialog
 
 _INFO = parse_cyanrip_info(INFO_WITH_CD_TEXT)
@@ -313,25 +316,45 @@ def test_the_mark_is_frozen_at_start_and_reaches_the_reports_disc_block(
 
 #: The same disc as a scan prints it now: the header counts two tracks with text, and
 #: only track 1's block follows (measured with `.42` and `.43` on a disc image).
-_ONE_TRACK_OF_IT = parse_cyanrip_info(INFO_WITH_CD_TEXT.split("Track 2 info:")[0])
+_ONE_TRACK_OF_IT = replace(
+    parse_cyanrip_info(INFO_WITH_CD_TEXT.split("Track 2 info:")[0]),
+    musicbrainz_submit_url=(
+        "https://musicbrainz.org/cdtoc/attach?id=pNtImOkdBm9RMBIalzx0w9cfsYY-"
+        "&tracks=2&toc=1+2+40000+150+20000"
+    ),
+)
 
 
 class _TwoLooks(_FakeBackend):
     """Answers a scan with one track's text, and a whole look with every track's."""
 
-    def __init__(self, whole: Any = _INFO) -> None:
+    def __init__(self, whole: Any = _INFO, *, held: bool = False) -> None:
         super().__init__()
         self.whole: Any = whole
         self.asked_every_track: list[bool] = []
+        #: Set to let the whole look end; it ends at once unless ``held``.
+        self.let_go = threading.Event()
+        if not held:
+            self.let_go.set()
 
     def disc_info(self, drive: str, **asked: object) -> Any:
         every_track = bool(asked["every_track"])
         self.asked_every_track.append(every_track)
         if not every_track:
             return _ONE_TRACK_OF_IT
+        assert self.let_go.wait(8.0)
         if isinstance(self.whole, Exception):
             raise self.whole
         return self.whole
+
+
+@pytest.fixture
+def held_look(make_window: Callable[..., Any]) -> Iterator[_TwoLooks]:
+    """A drive whose whole look ends when the test says so, and at the test's own end
+    whatever happened: the window is closed after this, and its thread must be over."""
+    backend = _TwoLooks(held=True)
+    yield backend
+    backend.let_go.set()
 
 
 def _settle(qapp: QApplication, done: Callable[[], bool]) -> None:
@@ -371,29 +394,185 @@ def test_every_tracks_text_is_read_before_the_offer(
     ]
 
 
+def _scanned(
+    make_window: Callable[..., Any], backend: _TwoLooks
+) -> tuple[Any, _FakeMb]:
+    """A window with a drive chosen, its scan started."""
+    mb = _FakeMb()
+    window = make_window(backend=backend, mb_client=mb)
+    _activate(window)
+    window._drive_picker.current_device = lambda: "/dev/sr0"
+    window._on_drive_changed("/dev/sr0")
+    return window, mb
+
+
+def _until_the_whole_look(qapp: QApplication, backend: _TwoLooks) -> None:
+    _settle(qapp, lambda: backend.asked_every_track == [False, True])
+    assert backend.asked_every_track == [False, True]
+
+
+@pytest.mark.parametrize(
+    ("failure", "freed"),
+    [("cyanrip failed: exit 1", 0), ("cyanrip timed out after 3600s: working", 1)],
+)
 def test_a_whole_look_that_fails_still_ends_in_the_offer(
     qapp: QApplication,
     make_window: Callable[..., Any],
     monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+    freed: int,
 ) -> None:
-    """The text is a help, never a condition: the header's album name is offered,
-    and the whole look is not asked for a second time in the same scan."""
-    from platterpus.ui import main_window_drive
-
-    monkeypatch.setattr(main_window_drive, "AUTO_RETRY_DELAY_MS", 20)
+    """Issue #738's review: the look was a scan of its own, so when it failed the disc
+    ID, the submit link and the offer went with it. The text is a help, never a
+    condition; and nothing is read or looked up a second time."""
     opened = _answering(monkeypatch, accept=True, tick=None)
-    backend = _TwoLooks(whole=RipError("cyanrip failed: exit 1"))
-    window = make_window(backend=backend, mb_client=_FakeMb())
-    _activate(window)
-    window._drive_picker.current_device = lambda: "/dev/sr0"
-    window._on_drive_changed("/dev/sr0")
+    backend = _TwoLooks(whole=RipError(failure))
+    window, mb = _scanned(make_window, backend)
+    frees: list[str] = []
+    window._free_drive_for_scan = frees.append
     _settle(qapp, lambda: bool(opened))
-    assert backend.asked_every_track == [False, True, False]
-    assert len(opened) == 1
+    assert backend.asked_every_track == [False, True]
+    assert mb.disc_id_calls == [_INFO.musicbrainz_disc_id]
+    assert len(opened) == 1 and len(frees) == freed
+    assert window._current_disc_id == _INFO.musicbrainz_disc_id
+    assert window._mb_submit_url()
     assert window._track_table.album_metadata().title == "Probe Disc Title"
+    summary = opened[0].findChild(QLabel, "cdTextSummary")
+    assert "“Rescan disc” reads the others" in summary.text()
+    assert window._disc_info_panel._mb_match_value.text() == "not in MusicBrainz"
 
 
-def test_no_whole_look_is_started_while_a_rip_has_the_drive(
+def test_a_whole_look_that_is_force_stopped_still_ends_in_the_offer(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    held_look: _TwoLooks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The button ends the read, not what the scan had found out."""
+    opened = _answering(monkeypatch, accept=False, tick=None)
+    backend = held_look
+    backend.whole = RipError("cyanrip failed (exit 137)")
+    window, _mb = _scanned(make_window, backend)
+    frees: list[str] = []
+    window._free_drive_for_scan = frees.append
+    _until_the_whole_look(qapp, backend)
+    window._on_force_stop_button()
+    backend.let_go.set()
+    _settle(qapp, lambda: bool(opened))
+    assert len(opened) == 1 and frees == ["manual"]
+    assert window._current_disc_id == _INFO.musicbrainz_disc_id
+    assert window._scan_force_stopped is False
+    assert window._disc_info_panel._mb_match_value.text() == "not in MusicBrainz"
+
+
+def test_an_offer_after_every_track_was_read_sends_nobody_to_read_again(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """This disc's header counts two tracks with text, and it gives one: a second read
+    would find the same, so the offer does not send anybody to make it."""
+    opened = _answering(monkeypatch, accept=True, tick=None)
+    backend = _TwoLooks(whole=_ONE_TRACK_OF_IT)
+    _scanned(make_window, backend)
+    _settle(qapp, lambda: bool(opened))
+    assert backend.asked_every_track == [False, True]
+    said = opened[0].findChild(QLabel, "cdTextSummary").text()
+    assert "with titles for 1 of 2 tracks" in said and "Rescan" not in said
+
+
+def test_what_is_typed_while_the_titles_are_read_is_kept(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    held_look: _TwoLooks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The look takes minutes on a slow drive, and the list can be typed in meanwhile.
+    Both ways it was lost: new placeholder rows, and the offer written over it."""
+    opened = _answering(monkeypatch, accept=True, tick=None)
+    backend = held_look
+    window, _mb = _scanned(make_window, backend)
+    _until_the_whole_look(qapp, backend)
+    table = window._track_table
+    table._album_title_edit.setText("My own title")
+    table.edit_track_title(1, "My first track")
+    table.set_only_selected([2])
+    backend.let_go.set()
+    _settle(qapp, lambda: bool(opened))
+    assert table.album_metadata().title == "My own title"
+    assert [t.title for t in table.tracks()] == ["My first track", "Probe Track Two"]
+    assert table.album_metadata().artist == "Probe Disc Performer"
+    assert table.selected_track_numbers() == [2]
+
+
+def test_what_only_musicbrainz_holds_up_does_not_wait_for_the_titles(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    held_look: _TwoLooks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """While the look runs: CTDB is asked, the panel says what is going on, a second
+    answer from MusicBrainz opens nothing early, and Start stays shut."""
+    opened = _answering(monkeypatch, accept=False, tick=None)
+    backend = held_look
+    window, _mb = _scanned(make_window, backend)
+    asked: list[int] = []
+    window._ask_ctdb_for_album = lambda: asked.append(1)
+    _until_the_whole_look(qapp, backend)
+    assert asked == [1] and window._mb_submit_url()
+    label = window._disc_info_panel._mb_match_value
+    assert label.text() == READING_TITLES
+    window._on_disc_info_words("/dev/sr0", f"{READING_DISC} 2 min so far.")
+    assert label.text() == f"{READING_TITLES} 2 min so far."
+    window._handle_no_mb_match()
+    _settle(qapp, lambda: True)
+    assert opened == [] and window._rip_controls.can_start() is False
+    backend.let_go.set()
+    _settle(qapp, lambda: bool(opened))
+    assert len(opened) == 1 and backend.asked_every_track == [False, True]
+
+
+def test_a_release_found_by_hand_while_the_titles_are_read_is_left_alone(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    held_look: _TwoLooks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    opened = _answering(monkeypatch, accept=True, tick=None)
+    backend = held_look
+    window, _mb = _scanned(make_window, backend)
+    _until_the_whole_look(qapp, backend)
+    window._current_release_id = "11111111-1111-4111-8111-111111111111"
+    window._disc_info_panel.set_mb_applied("An Artist", "An Album")
+    window._on_disc_info_words("/dev/sr0", f"{READING_DISC} 2 min so far.")
+    backend.let_go.set()
+    _settle(qapp, lambda: window._disc_info_thread is None)
+    assert window._disc_info_thread is None and opened == []
+    text = window._disc_info_panel._mb_match_value.text()
+    assert text == "using: An Artist — An Album"
+
+
+def test_another_disc_that_answers_the_whole_look_is_scanned_from_the_start(
+    qapp: QApplication,
+    make_window: Callable[..., Any],
+    held_look: _TwoLooks,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The tray is not watched while the drive is read, so a swap shows up here."""
+    opened = _answering(monkeypatch, accept=True, tick=None)
+    other = replace(_INFO, musicbrainz_disc_id="AnotherDiscsOwnId1234567890-")
+    backend = held_look
+    backend.whole = other
+    window, _mb = _scanned(make_window, backend)
+    _until_the_whole_look(qapp, backend)
+    again: list[str] = []
+    window._on_drive_changed = again.append
+    backend.let_go.set()
+    _settle(qapp, lambda: bool(again))
+    assert again == ["/dev/sr0"] and opened == []
+
+
+def test_no_whole_look_is_started_while_something_else_has_the_drive(
     qapp: QApplication, make_window: Callable[..., Any]
 ) -> None:
     window = make_window(backend=_TwoLooks(), mb_client=_FakeMb())
@@ -401,15 +580,30 @@ def test_no_whole_look_is_started_while_a_rip_has_the_drive(
     window._current_num_tracks = 2
     window._remember_disc_facts(_ONE_TRACK_OF_IT)
     started: list[object] = []
-    window._start_disc_info = lambda *a, **k: started.append((a, k))
+    window._start_disc_worker = lambda *a, **k: started.append((a, k))
+
+    def refused() -> bool:
+        window._text_look_asked_for = None
+        return window._read_all_disc_text_first() is False and started == []
+
     window._rip_thread = _FakeThread()
-    assert window._read_all_disc_text_first() is False and started == []
+    assert refused()
     window._rip_thread = None
     # Asked once a scan: a refusal is not tried again behind the offer.
     assert window._read_all_disc_text_first() is False and started == []
-    window._all_disc_text_asked_for = None
+    window._drive_setup_dialog = SimpleNamespace(check_holds_drive=lambda: "/dev/sr0")
+    assert refused()
+    # Drive setup reads the disc again itself when its check lets go of the drive:
+    # a look that was only put off must not leave that waiting behind it.
+    assert not window._disc_waits_for_setup_check
+    window._drive_setup_dialog = None
+    window._rip_controls.set_unknown_mode(True)
+    assert refused(), "the offer it is for was accepted already"
+    window._rip_controls.set_unknown_mode(False)
+    window._text_look_asked_for = None
     assert window._read_all_disc_text_first() is True
-    assert started == [(("/dev/sr0",), {"automatic_retry": True, "every_track": True})]
+    assert started == [(("/dev/sr0",), {"every_track": True})]
+    window._text_look_for = None
 
 
 def test_a_long_read_says_how_it_is_going(

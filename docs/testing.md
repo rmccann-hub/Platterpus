@@ -4133,6 +4133,31 @@ by a fix and half were older and beside one. Four of the tests written with thos
 could not see the next fault, always for the same reason: the test met one state of
 several (one answer of two, one setting, two questions of three, the newest rip only).
 
+### §5.ca — Work added behind an answer has its own ways to end, and each needs its test
+
+**2026-12-29, TASKS R532.** To spare a slow drive, a disc scan was made to read less, and a
+second look was added for the case that needs the rest: MusicBrainz does not know the disc,
+and the disc has titles of its own. The commit said *"when it fails the offer is made with
+what the header gave"*, and one test showed that, for one failure. An independent reader
+tried the others, and in four of them the person ended worse off than before the change:
+the look stopped with Force stop, the look out of time, MusicBrainz not answering when it
+was asked again, and somebody typing while it ran. Each lost the offer, the disc ID or the
+typing, all of which were already in hand.
+
+The cause was one line: the second look was started as a new scan, because a scan was at
+hand, and a new scan begins by forgetting the last. **Extra work belongs to the job it
+helps.** Before it is called done:
+
+1. **List what is already in hand when the extra work starts.** None of it may depend on
+   how the extra work ends.
+2. **List its endings**: it succeeds, fails, runs out of time, is stopped by the person,
+   is overtaken by something newer, is refused at the start, is asked for twice. One test
+   each, and every one asserts what is on the screen afterwards, not what was called.
+3. **Ask what the person can do meanwhile.** What takes a second on the desk can take ten
+   minutes on their drive, and they will not sit still for it.
+4. **A sentence in a commit message about what happens on failure is a claim**, and each
+   word that covers more than one case (*"when it fails"*) needs a test for each case.
+
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 
 **Maintainer ruling, 2026-08-19.** *"I think your current gate to v1.0.0 is

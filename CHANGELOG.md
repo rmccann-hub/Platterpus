@@ -79,14 +79,24 @@ file's *Earlier versions* says. (Design decisions live in
   tried, and the message blamed the first start of the container. A scan now ends when the drive
   stops answering, not at a set time, and it says how long it has taken so far. It also asks the
   drive for much less: the disc's own list of tracks and not each track's hidden codes, which
-  nothing used. Where MusicBrainz does not know the disc, and the disc carries its own titles,
-  they are read then. When a scan does fail, the advice fits the reason: a drive that has stopped
-  answering, a container that did not start, or neither. Drive setup's look at the drive and its
-  search for the read offset follow the same rule. No drive as slow as that one has tried it yet.
+  nothing used. When a scan does fail, the advice fits the reason: a drive that has stopped
+  answering, a place on the disc it cannot get past, a container that did not start, or neither.
+  Drive setup's look at the drive and its search for the read offset follow the same rule, and
+  its speed check leaves out a drive that takes minutes for one look. No drive as slow as that
+  one has tried it yet.
+- **A disc's own titles are read when MusicBrainz does not know the disc** (TASKS R532), which on a
+  slow drive can take minutes. If you stop that, or the drive cannot do it, the disc can be
+  ripped as an unknown album all the same, with the titles that were read. What you type in the
+  track list meanwhile stays as you typed it, and so it does when you accept an album from CTDB.
+- **When a disc is taken out, the question about it closes** (TASKS R532). *Rip as unknown album* and
+  the list of releases stayed open, and an answer went to a list that had been emptied.
+- **What the ripper had said before it had to be stopped is kept in the report** (TASKS R532), also
+  when the drive holds on to it afterwards. The report then said that it had written nothing.
 - **The ripper's version is known when its container had to be started first** (TASKS R533, the same
   report). Starting the container prints its name ahead of the ripper's own words, and that name,
   `ripping`, was taken for the version: Setup & Updates and the report said the build "could not
-  be determined", and a rip started then went without the options that only our build has.
+  be determined", and a rip started then went without the options that only our build has. The
+  container setup and the long test's look at the ripper read it right as well now.
 
 ## [0.7.144] — 2026-12-29
 

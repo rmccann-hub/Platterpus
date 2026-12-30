@@ -603,14 +603,26 @@ enough to ship.
 A disc scan, the declarations and the offset search are not stopped at one length: a
 person's healthy but slow USB drive (issue #738) needed longer than the 300 s a scan had,
 and was cut off at track 10 to 14 of 19 every time. `still_moving.py` reads the run's own
-lines and stops it for one of four reasons, which the error names:
+lines and stops it for one of five reasons, which the error names. Its clock starts with
+the ripper, not with the wait for the container before it:
 
 | Limit | Seconds | Why that long |
 |---|---|---|
 | nothing printed at all | 300 | a cold container; 120 was too short (2026-11-06) |
-| one request to the drive unanswered | 300 | the fork says so every 10 s: `Still waiting: <what> has not returned after <N>s` and `Still reading track <n> - the read for LSN <l> has not returned after <N>s` (`cyanrip@178ed48:src/stall_watchdog.c`). A build that prints neither is held by the other three |
-| nothing more printed | 600 | before its header cyanrip searches for each track's pregap, up to twice a track, and prints nothing while each search takes under 10 s |
-| the whole run | 3600 | a last bound; no automatic second try after it |
+| one request to the drive unanswered | 300 | the fork says so every 10 s: `Still waiting: <what> has not returned after <N>s` and `Still reading track <n> - the read for LSN <l> has not returned after <N>s` (`cyanrip@178ed48:src/stall_watchdog.c`). A build that prints neither is held by the others |
+| one search unfinished | 900 | the ripper names a whole search in those same words (`the pregap search for track 3`, `cyanrip@178ed48:src/cyanrip_main.c:1308`), and it is hundreds of requests, each answered: a scratch or a slow drive, not a stuck one |
+| nothing more printed | 2100 | before its header cyanrip searches for each track's pregap, up to twice a track, and prints nothing while each search takes under 10 s: 1,980 s for a disc of 99 tracks |
+| the whole run | 3600 | a last bound |
+
+The last three are not tried again by themselves (`disc_probe_retry.py`). What a stopped
+run had printed is kept, also when something it started holds its output open.
+
+**When the scan left the disc's own titles unread** (the header counts more tracks with
+text than were printed) and MusicBrainz has no release, the disc is read once more with
+no `-l` (`ui/main_window_disc_text.py`), under the same limits. That read is a help and
+never a condition: stopped or failed, the no-match offer is made with what the header
+gave. An exit 64 for a disc with no track 1 is an answer Platterpus expects, so the
+session's problem list has it as information.
 
 ### Set up drive's probes: the declarations, the offset search and the speed check
 
@@ -643,7 +655,8 @@ its own killable slot that Set up drive's cancel stops (`CyanripImpl.cancel_setu
   read for 20 s each time: **`cyanrip -N -A -U -G -W -K -P 0 -d <dev> -s 0 -o flac -l
   <tracks> [-S 4] --consumer <tag> --stop-track-file <file>`**, at the drive's own speed
   (no `-S`), with `-S 4`, once more with `-S 4` when that was no slower, and with
-  `-S 72` when it was. `-S 72` asks for the drive's best, and is how the speed is put
+  `-S 72` when it was. A drive whose track list alone takes over 90 s is not read: each
+  read begins with the same look, and would be stopped before it had begun. `-S 72` asks for the drive's best, and is how the speed is put
   back: before `.42` a drive keeps the last speed it was given until its disc is
   changed. When a check ends with the drive told 4x and no such read, **`cyanrip -I -N
   -l 1 -d <dev> -S 72`** asks for it.

@@ -9,7 +9,9 @@ that fills one pipe while we wait on the other would stop for good.
 **It is not another way to run a program.** :meth:`~platterpus.killable.KillableCommand.run`
 starts the child, bounds it, kills it and reaps it, and uses this only in place of
 ``Popen.communicate``, whose contract :meth:`LiveRead.communicate` keeps: called again
-after a timeout, it returns all that the killed child had said.
+after a timeout, it returns all that the killed child had said. A timeout carries what
+was read so far, as ``Popen``'s own does: a child killed while something it started holds
+its pipe open never ends the read, and its lines were in :attr:`LiveRead._kept` all along.
 """
 
 from __future__ import annotations
@@ -67,6 +69,14 @@ class LiveRead:
         for thread in self._threads:
             thread.join(max(0.0, ends - time.monotonic()))
             if thread.is_alive():
-                raise subprocess.TimeoutExpired(self._proc.args, timeout)
-        self._proc.wait(max(0.0, ends - time.monotonic()))
+                raise self._timed_out(timeout)
+        try:
+            self._proc.wait(max(0.0, ends - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            raise self._timed_out(timeout) from None
         return "".join(self._kept[0]), "".join(self._kept[1])
+
+    def _timed_out(self, timeout: float) -> subprocess.TimeoutExpired:
+        """The timeout to raise, with every line read so far in it."""
+        out, err = ("".join(kept) for kept in self._kept)
+        return subprocess.TimeoutExpired(self._proc.args, timeout, out, err)
