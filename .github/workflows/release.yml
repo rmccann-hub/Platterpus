@@ -251,10 +251,15 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if ! git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"; then
-            echo "::error::Could not fetch main, so there is no evidence $SHA is on it. Re-run once GitHub is reachable."
-            exit 1
-          fi
+          # Three tries, as ci.yml's fetches have: GitHub refused one on 2026-12-29.
+          for try in 1 2 3; do
+            if git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"; then break; fi
+            if [ "$try" = 3 ]; then
+              echo "::error::Could not fetch main, so there is no evidence $SHA is on it. Re-run once GitHub is reachable."
+              exit 1
+            fi
+            sleep $((try * 15))
+          done
           rc=0
           git merge-base --is-ancestor "$SHA" refs/remotes/origin/main || rc=$?
           case "$rc" in

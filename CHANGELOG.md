@@ -69,7 +69,9 @@ file's *Earlier versions* says. (Design decisions live in
   would have gone unseen; the test that compares the two caught it.
 - **One refused request no longer fails a check on GitHub.** On 2026-12-29 GitHub refused one
   check's own copy of the code with an error 403, and `main` turned red with nothing checked. The
-  five steps that fetch by themselves now ask three times before they give up.
+  five steps that fetch by themselves now ask three times before they give up. So do the three
+  that a release and its copy on PyPI rest on, where a refusal could have left a published release
+  off PyPI.
 
 ### Fixed
 
