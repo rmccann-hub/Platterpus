@@ -124,8 +124,12 @@ class ReleasePickerMixin(DiscTextMixin):
         self._pending_picard_launch = dialog.auto_launch_picard()
         ctdb_choice = dialog.ctdb_choice() if offers_ctdb else None
         if offer is not None and dialog.use_cd_text():
-            self._apply_cd_text_offer(offer)
-        elif ctdb_choice is not None:
+            # Asked again: more titles can have been read while the question was open.
+            self._apply_cd_text_offer(self._cd_text_offer() or offer)
+            return True
+        if offer is not None:
+            self._cd_text_declined_for = self._disc_retries.request
+        if ctdb_choice is not None:
             self._apply_ctdb_album(ctdb_choice)
         elif offer is not None:
             log.info("the user declined the disc's CD-TEXT; placeholder tags stay")
@@ -180,7 +184,8 @@ class ReleasePickerMixin(DiscTextMixin):
             # Not once a release is loaded: one found by hand while the offer
             # waited behind that window answers the disc (TASKS R207).
             still_wanted=lambda: (
-                self._disc_retries.request == scan
+                not self._window_is_closing
+                and self._disc_retries.request == scan
                 and not self._rip_controls.is_unknown_mode()
                 and self._rip_worker is None
                 and not self._current_release_id
@@ -214,7 +219,8 @@ class ReleasePickerMixin(DiscTextMixin):
     def _release_picker_still_wanted(self, context: str) -> bool:
         """True while a held picker for ``context`` should still open."""
         return (
-            not self._is_stale_mb_result(context)
+            not self._window_is_closing
+            and not self._is_stale_mb_result(context)
             and self._mb_release_chosen_for != context
             and self._mb_picker_open_for != context
             and self._rip_worker is None

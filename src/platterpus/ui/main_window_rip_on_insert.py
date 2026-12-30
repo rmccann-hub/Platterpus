@@ -74,6 +74,7 @@ CANCEL_AUTOMATIC_RIP: Final[str] = "Cancel automatic rip"
 # What the count stands still for, as the line says it.
 AFTER_THE_REPAIR: Final[str] = "when the last disc's repair ends"
 AFTER_THE_QUESTION: Final[str] = "once the open question is answered"
+AFTER_THE_STOP: Final[str] = "once the drive has stopped"
 
 # Why an automatic rip does not start. Each is a phrase the log line and the
 # status line carry as written.
@@ -192,6 +193,11 @@ class RipOnInsertMixin(MainWindowShared):
         armed = self._rip_on_insert_armed
         if armed is None:
             return
+        if self._text_look_for is not None:
+            # The disc's titles are still being read, which holds the drive. Found by
+            # hand, the release ends that read, and its end asks again (`disc_text`).
+            log.info("rip on insert: waits for the disc read to end")
+            return
         self._rip_on_insert_armed = None
         refusal = self._rip_on_insert_refusal(armed)
         if refusal:
@@ -225,6 +231,9 @@ class RipOnInsertMixin(MainWindowShared):
             # The count stands still until the last album's repair is made: nobody
             # may be here to answer the question Start would ask (TASKS R477).
             self._show_rip_on_insert_line(announce_it=False, when=AFTER_THE_REPAIR)
+            return
+        if self._a_stop_could_reach_a_new_rip():
+            self._show_rip_on_insert_line(announce_it=False, when=AFTER_THE_STOP)
             return
         self._rip_on_insert_left -= 1
         if self._rip_on_insert_left > 0:

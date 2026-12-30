@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from platterpus.adapters.musicbrainz_client import (
@@ -49,6 +53,15 @@ def _detail() -> ReleaseDetail:
             _track(1, "Speak to Me", "Pink Floyd", 67_000),
             _track(2, "Breathe", "Pink Floyd", 165_000),
         ),
+    )
+
+
+def _compilation() -> ReleaseDetail:
+    return ReleaseDetail(
+        summary=ReleaseSummary(
+            mbid="c", title="Comp", artist_credit="Various Artists", date="2001"
+        ),
+        tracks=(_track(1, "One", "First Act"), _track(2, "Two", "Second Act")),
     )
 
 
@@ -920,6 +933,93 @@ def test_a_cleared_list_remembers_no_old_fill(qapp: QApplication) -> None:
     widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
     assert widget.album_metadata() == _OFFERED
     assert len(widget.tracks()) == 3
+
+
+def test_a_cell_emptied_to_make_room_takes_the_offer(qapp: QApplication) -> None:
+    widget = _placeholders(qapp)
+    widget._album_title_edit.setText("")
+    widget._album_artist_edit.setText("  ")
+    widget.edit_track_title(2, "")
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata() == _OFFERED
+    assert [t.title for t in widget.tracks()] == ["Offered 1", "Offered 2", "Offered 3"]
+
+
+def test_a_copied_album_artist_gives_way_to_a_tracks_own(qapp: QApplication) -> None:
+    """*Various Artists*, typed while a compilation was being read, was copied into
+    every row and then counted as typed there (2026-12-30). An artist typed for one
+    track is that track's, and stays."""
+    widget = _placeholders(qapp)
+    widget._album_artist_edit.setText("Various Artists")
+    widget._propagate_album_artist()
+    rows = widget.tracks()
+    rows[2] = replace(rows[2], artist_credit="Typed for three")
+    widget.restore_edits(widget.album_metadata(), rows, [1, 2, 3])
+    performers = ["Offered Artist", "Own Two", "Own Three"]
+    offer = [_track(n, f"Offered {n}", who) for n, who in enumerate(performers, 1)]
+    widget.fill_keeping_typed(_OFFERED, offer)
+    assert widget.album_metadata().artist == "Various Artists"
+    # Track 1's is only the album's own again, so what was typed for the album holds.
+    assert [t.artist_credit for t in widget.tracks()] == [
+        "Various Artists",
+        "Own Two",
+        "Typed for three",
+    ]
+
+
+def test_an_offer_with_no_year_never_takes_a_typed_one(qapp: QApplication) -> None:
+    """The disc's own text has no year. Its offer carried the one on screen, which was
+    then remembered as the app's own, and CTDB's offer after it wrote over it."""
+    widget = _placeholders(qapp)
+    widget._album_year_edit.setText("1987")
+    no_year = replace(_OFFERED, year="")
+    widget.fill_keeping_typed(no_year, _OFFERED_ROWS, offers_year=False)
+    assert widget.album_metadata().year == "1987"
+    widget.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    assert widget.album_metadata().year == "1987"
+    # And a year the app did fill in is replaced by the next offer's, as before.
+    other = _placeholders(qapp)
+    other.fill_keeping_typed(_OFFERED, _OFFERED_ROWS)
+    other.fill_keeping_typed(no_year, _OFFERED_ROWS, offers_year=False)
+    assert other.album_metadata().year == "1999"
+    other.fill_keeping_typed(replace(_OFFERED, year="2002"), _OFFERED_ROWS)
+    assert other.album_metadata().year == "2002"
+
+
+@pytest.mark.parametrize("leave", [Qt.Key.Key_Tab, Qt.Key.Key_Return])
+def test_passing_through_the_album_artist_changes_no_track(
+    qapp: QApplication, leave: Qt.Key
+) -> None:
+    """Qt says "editing finished" of a field nobody edited, too: one press of Tab
+    replaced every artist of a MusicBrainz compilation with the album's."""
+    widget = TrackTable()
+    widget.set_release(_compilation())
+    widget.show()
+    widget.activateWindow()
+    assert QTest.qWaitForWindowActive(widget), "only an active window moves the focus"
+    own = [track.artist_credit for track in widget.tracks()]
+    assert len(set(own)) == 2, "floor: the tracks have artists of their own"
+    field = widget._album_artist_edit
+    finished: list[bool] = []
+    field.editingFinished.connect(lambda: finished.append(True))
+    field.setFocus()
+    QTest.keyClick(field, leave)
+    assert finished, "floor: Qt did say so"
+    assert [track.artist_credit for track in widget.tracks()] == own
+    field.setFocus()
+    field.selectAll()
+    QTest.keyClicks(field, "Mine")
+    QTest.keyClick(field, leave)
+    assert {track.artist_credit for track in widget.tracks()} == {"Mine"}
+    # Once an edit: an artist typed for one track after it is not written over by the
+    # next pass through the field.
+    model = widget._model
+    assert model.setData(model.index(0, _COL_ARTIST), "Typed for one")
+    field.setFocus()
+    QTest.keyClick(field, leave)
+    kept = [track.artist_credit for track in widget.tracks()]
+    assert kept == ["Typed for one", "Mine"]
+    widget.hide()
 
 
 def test_an_offer_is_refused_while_a_rip_runs(qapp: QApplication) -> None:

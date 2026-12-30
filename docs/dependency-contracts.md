@@ -618,11 +618,14 @@ The last three are not tried again by themselves (`disc_probe_retry.py`). What a
 run had printed is kept, also when something it started holds its output open.
 
 **When the scan left the disc's own titles unread** (the header counts more tracks with
-text than were printed) and MusicBrainz has no release, the disc is read once more with
-no `-l` (`ui/main_window_disc_text.py`), under the same limits. That read is a help and
-never a condition: stopped or failed, the no-match offer is made with what the header
-gave. An exit 64 for a disc with no track 1 is an answer Platterpus expects, so the
-session's problem list has it as information.
+text than were printed) and MusicBrainz has no release, the disc is read once more with no
+`-l` (`ui/main_window_disc_text.py`), under the same limits. That read is a help and never
+a condition: stopped or failed, the no-match offer is made with what the header gave.
+After one that failed, the disc is read once more the short way (`-l 1`), because the tray
+is not watched while the drive is read: another disc is scanned from the start, and a disc
+that cannot be read any more is an ordinary failed scan. An exit 64 for a disc with no
+track 1 is an answer Platterpus expects, so the session's problem list has it as
+information.
 
 ### Set up drive's probes: the declarations, the offset search and the speed check
 

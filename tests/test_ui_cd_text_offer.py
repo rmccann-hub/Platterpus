@@ -413,27 +413,30 @@ def _until_the_whole_look(qapp: QApplication, backend: _TwoLooks) -> None:
 
 @pytest.mark.parametrize(
     ("failure", "freed"),
-    [("cyanrip failed: exit 1", 0), ("cyanrip timed out after 3600s: working", 1)],
+    [
+        ("cyanrip failed: exit 1", []),
+        ("cyanrip timed out after 3600s: working", [("probe", "/dev/sr0")]),
+    ],
 )
 def test_a_whole_look_that_fails_still_ends_in_the_offer(
     qapp: QApplication,
     make_window: Callable[..., Any],
     monkeypatch: pytest.MonkeyPatch,
+    drive_frees: list[tuple[str, str]],
     failure: str,
-    freed: int,
+    freed: list[tuple[str, str]],
 ) -> None:
     """Issue #738's review: the look was a scan of its own, so when it failed the disc
     ID, the submit link and the offer went with it. The text is a help, never a
-    condition; and nothing is read or looked up a second time."""
+    condition; and MusicBrainz is not asked again. The disc is, the short way: it may
+    have been changed meanwhile (``tests/test_second_look_neighbours.py``)."""
     opened = _answering(monkeypatch, accept=True, tick=None)
     backend = _TwoLooks(whole=RipError(failure))
     window, mb = _scanned(make_window, backend)
-    frees: list[str] = []
-    window._free_drive_for_scan = frees.append
     _settle(qapp, lambda: bool(opened))
-    assert backend.asked_every_track == [False, True]
+    assert backend.asked_every_track == [False, True, False]
     assert mb.disc_id_calls == [_INFO.musicbrainz_disc_id]
-    assert len(opened) == 1 and len(frees) == freed
+    assert len(opened) == 1 and drive_frees == freed
     assert window._current_disc_id == _INFO.musicbrainz_disc_id
     assert window._mb_submit_url()
     assert window._track_table.album_metadata().title == "Probe Disc Title"

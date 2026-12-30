@@ -428,6 +428,7 @@ def test_a_rescan_frees_the_superseded_probes_drive_before_the_new_probe(
     # disconnects what is there rather than warning about what is not.
     old_worker.finished.connect(window._on_disc_info_ready)
     old_worker.failed.connect(window._on_disc_info_failed)
+    old_worker.words.connect(window._on_disc_info_words)
     window._disc_info_worker = old_worker
     monkeypatch.setattr(workers, "stop_thread", lambda *a, **k: None)
     try:

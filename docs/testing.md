@@ -4158,6 +4158,27 @@ helps.** Before it is called done:
 4. **A sentence in a commit message about what happens on failure is a claim**, and each
    word that covers more than one case (*"when it fails"*) needs a test for each case.
 
+**2026-12-30: point 3 was the one that was not done.** The endings had their tests, and a
+second independent reader found ten faults in the same change, nearly all of them in what
+goes on beside the look. The way it was read is worth keeping:
+
+5. **Ask of every neighbour what it does with "the drive is busy".** Somebody was told
+   *"it starts by itself as soon as the drive has finished reading"*, and only the scan
+   told them; the new read did not. `git grep` for who is told when the old work ends, and
+   tell them when the new work ends too.
+6. **Every way in, not only the one that was changed.** The offer that opens by itself
+   waited for the look; the same offer from the menu did not know there was one.
+7. **What the app wrote and what the person typed look the same in a cell.** Say for each
+   writer which of the two it is: the album artist copied into every row, an emptied
+   cell and a year put back unchanged were each taken for the other.
+8. **A guard that asks "is anyone reading the drive" must also ask "is anyone still
+   stopping a reader".** A stop takes seconds, and some of its steps find their target by
+   name.
+
+`tests/test_second_look_neighbours.py` holds them, on the real window with the look held
+open. The reviewer's random-order script (rescan, drive change, Force stop, a swapped
+disc, late answers, typing, 160 orders) found nothing that these had not.
+
 ## 5B. What a version number is allowed to claim (the road to 0.9.0; to 1.0 until 2026-12-09)
 
 **Maintainer ruling, 2026-08-19.** *"I think your current gate to v1.0.0 is

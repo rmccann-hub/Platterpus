@@ -155,6 +155,18 @@ def test_an_offer_from_one_track_says_so_and_names_the_way_to_the_rest() -> None
     assert "more tracks than were read (1 of 12)" in said and "Rescan disc" in said
 
 
+def test_an_offer_made_while_the_rest_is_read_does_not_send_the_person_to_read_it() -> (
+    None
+):
+    """*Rip as unknown album…* from the menu, with the other titles being read (R532)."""
+    offer = offer_from_cd_text(_one_of(12, title="An Album"), 12, being_read=True)
+    assert offer is not None and offer.more_unread and offer.being_read
+    said = offer.summary()
+    assert "1 of 12" in said and "being read now" in said and "Rescan" not in said
+    whole = offer_from_cd_text(_one_of(1, title="An Album"), 1, being_read=True)
+    assert whole is not None and not whole.being_read, "nothing is left to read"
+
+
 def test_one_tracks_performer_is_not_the_albums() -> None:
     """The one track read may be the one with a guest."""
     offer = offer_from_cd_text(_one_of(12, title="An Album"), 12)

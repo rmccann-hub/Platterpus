@@ -323,8 +323,8 @@ _VERB_LIST: tuple[Verb, ...] = (
         "rip",
         0,
         0,
-        "rip — start the rip (needs an identified disc); a disc scan in flight is "
-        "waited for (up to 120 s) first",
+        "rip — start the rip (needs an identified disc); a disc scan, or an earlier "
+        "stop, that is still running is waited for first",
     ),
     Verb(
         "wait-for-rip",

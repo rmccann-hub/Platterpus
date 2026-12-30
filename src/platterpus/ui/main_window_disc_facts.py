@@ -68,6 +68,8 @@ class DiscFactsMixin(MainWindowShared):
     #: choice (:meth:`_apply_cd_text_offer`); None until then. Read by
     #: :meth:`_tags_came_from_cd_text` for the report (`disc.tags_from_cd_text`).
     _cd_text_applied_for: int | None = None
+    #: The scan whose offered CD-TEXT the user left out when accepting; None until then.
+    _cd_text_declined_for: int | None = None
     #: The scan whose every track's text was read (`main_window_disc_text.py`).
     _all_disc_text_read_for: int | None = None
 
@@ -109,7 +111,12 @@ class DiscFactsMixin(MainWindowShared):
         if info is None:
             return None
         every = self._all_disc_text_read_for == self._disc_retries.request
-        return offer_from_cd_text(info.cd_text, info.num_tracks, every_track_read=every)
+        return offer_from_cd_text(
+            info.cd_text,
+            info.num_tracks,
+            every_track_read=every,
+            being_read=self._titles_are_being_read(),
+        )
 
     def _mb_submit_url(self) -> str:
         """The disc's MusicBrainz submit address, when it may be offered (R211).
@@ -132,13 +139,8 @@ class DiscFactsMixin(MainWindowShared):
     def _apply_cd_text_offer(self, offer: CdTextOffer) -> None:
         """Fill the track list from the disc's CD-TEXT, keeping the ticks, the year and
         what the person typed (``TrackTable.fill_keeping_typed``)."""
-        table = self._track_table
-        album = AlbumMetadata(
-            artist=offer.album_artist,
-            title=offer.album_title,
-            year=table.album_metadata().year,
-        )
-        table.fill_keeping_typed(album, offer.tracks)
+        album = AlbumMetadata(artist=offer.album_artist, title=offer.album_title)
+        self._track_table.fill_keeping_typed(album, offer.tracks, offers_year=False)
         self._cd_text_applied_for = self._disc_retries.request
         log.info(
             "filled the track list from the disc's CD-TEXT at the user's choice: "
