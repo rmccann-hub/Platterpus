@@ -17,12 +17,14 @@ whole job is what git answers, and a fake would answer what the test expects.
 repository reached by a `file://` URL instead of github.com, and git's global and
 system configuration are switched off so a developer's settings (a signing key,
 a hook path) cannot change the answer. The shallow clone is made with
-`--depth 1`, as `actions/checkout` makes it.
+`--depth 1`, as `actions/checkout` makes it. `sleep` only writes down how long it
+was asked for, so a step that waits between its tries is not waited for here.
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -147,6 +149,86 @@ def _run_step(
 @pytest.fixture
 def origin(tmp_path: Path) -> _Origin:
     return _Origin(tmp_path)
+
+
+@pytest.fixture(autouse=True)
+def stand_ins(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The folder first on ``PATH``: a ``sleep`` that writes down what it was asked."""
+    folder = tmp_path / "stand-ins"
+    folder.mkdir()
+    sleep = folder / "sleep"
+    sleep.write_text(f'#!/bin/sh\necho "$1" >> "{folder}/slept"\n', encoding="utf-8")
+    sleep.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
+    return folder
+
+
+def _refuse_fetches(stand_ins: Path, how_many: int) -> None:
+    """A ``git`` whose first ``how_many`` fetches fail as GitHub's 403 did; every other
+    command, and every later fetch, is the real one's."""
+    real = shutil.which("git")
+    assert real is not None
+    git = stand_ins / "git"
+    git.write_text(
+        f"""#!/bin/sh
+if [ "$1" = fetch ]; then
+  echo x >> "{stand_ins}/fetched"
+  if [ "$(wc -l < "{stand_ins}/fetched")" -le {how_many} ]; then
+    echo "fatal: unable to access: The requested URL returned error: 403" >&2
+    exit 128
+  fi
+fi
+exec "{real}" "$@"
+""",
+        encoding="utf-8",
+    )
+    git.chmod(0o755)
+
+
+def _slept(stand_ins: Path) -> list[str]:
+    log = stand_ins / "slept"
+    return log.read_text(encoding="utf-8").split() if log.exists() else []
+
+
+# --- a fetch GitHub refuses once ----------------------------------------------
+
+
+@pytest.mark.parametrize("refused", [1, 2, 3])
+@pytest.mark.parametrize("step", ["branch gate", "ref gate", "tag gate"])
+def test_a_fetch_is_tried_three_times(
+    origin: _Origin, tmp_path: Path, stand_ins: Path, step: str, refused: int
+) -> None:
+    """GitHub refused one fetch of CI's with a 403 on 2026-12-29. Here it would stop a
+    release, or leave a published one off PyPI, over a moment's trouble."""
+    _push_tag(tmp_path, origin.b, (BOT, BOT_EMAIL))
+    clone = origin.shallow_clone(tmp_path, "rel")
+    _refuse_fetches(stand_ins, refused)
+    if step == "tag gate":
+        code, out = _tag_gate(clone, origin.b)
+    elif step == "ref gate":
+        env = {"SHA": origin.b, "REF_TYPE": "tag", "REF_NAME": TAG}
+        code, out = _run_step(REF_GATE, clone, PUBLISH_YML, **env)
+    else:
+        code, out = _run_step(BRANCH_GATE, clone, SHA=origin.b)
+    fetches = (stand_ins / "fetched").read_text(encoding="utf-8").count("x")
+    assert fetches == min(refused + 1, 3)
+    assert _slept(stand_ins) == ["15", "30"][: min(refused, 2)]
+    assert code == (1 if refused == 3 else 0), out
+    assert ("Could not fetch" in out) is (refused == 3)
+
+
+def test_no_workflow_gives_up_after_one_fetch() -> None:
+    """The sweep behind it: every ``git fetch`` a workflow runs is one of three tries."""
+    seen = 0
+    for workflow in sorted(RELEASE_YML.parent.glob("*.yml")):
+        lines = workflow.read_text(encoding="utf-8").splitlines()
+        for at, line in enumerate(lines):
+            if "git fetch " not in line or line.lstrip().startswith("#"):
+                continue
+            seen += 1
+            before = "\n".join(lines[max(0, at - 4) : at])
+            assert "for try in 1 2 3; do" in before, f"{workflow.name}:{at + 1}"
+    assert seen >= 8, "the sweep found fewer fetches than the workflows have"
 
 
 # --- the branch gate (item 1.5) ----------------------------------------------

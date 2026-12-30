@@ -851,6 +851,16 @@ class DriveMixin(DriveSpeedMixin):
         freeing = self._force_stop_thread
         return freeing is not None and freeing.is_alive()
 
+    def _a_stop_could_reach_a_new_rip(self) -> bool:
+        """Whether a rip started now could be stopped by a stop still running.
+
+        Force stop, and the free after a stuck disc read, end what holds the drive, and
+        some of their steps go by the ripper's name. Not the rescue after a Cancel: it
+        signals that rip's own reader only, and Start tells it to stop (R377).
+        """
+        rescue = self._rescue_thread
+        return self._drive_being_freed() and self._force_stop_thread is not rescue
+
     def _disc_retry_conditions(
         self, device: str, request: int, media_status: str
     ) -> RetryConditions:

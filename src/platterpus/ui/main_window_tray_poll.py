@@ -171,11 +171,12 @@ class TrayPollMixin(MainWindowShared):
                     "pending automatic re-read of %s dropped: the disc left",
                     device,
                 )
+            # Kept, so the same disc put back keeps its release and edits. Before the
+            # new request: part of what is kept is known by the scan that is over.
+            self._park_disc()
             self._begin_disc_request()
             # Their questions are about the disc that left.
             self._close_superseded_picker()
             self._close_superseded_unknown_offer()
-            # Kept, so the same disc put back keeps its release and edits.
-            self._park_disc()
             self._reset_disc_view()
             self._disc_info_panel.set_no_disc()

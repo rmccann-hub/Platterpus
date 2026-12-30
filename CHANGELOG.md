@@ -69,7 +69,9 @@ file's *Earlier versions* says. (Design decisions live in
   would have gone unseen; the test that compares the two caught it.
 - **One refused request no longer fails a check on GitHub.** On 2026-12-29 GitHub refused one
   check's own copy of the code with an error 403, and `main` turned red with nothing checked. The
-  five steps that fetch by themselves now ask three times before they give up.
+  five steps that fetch by themselves now ask three times before they give up. So do the three
+  that a release and its copy on PyPI rest on, where a refusal could have left a published release
+  off PyPI.
 
 ### Fixed
 
@@ -88,8 +90,22 @@ file's *Earlier versions* says. (Design decisions live in
   slow drive can take minutes. If you stop that, or the drive cannot do it, the disc can be
   ripped as an unknown album all the same, with the titles that were read. What you type in the
   track list meanwhile stays as you typed it, and so it does when you accept an album from CTDB.
+  The rest of the app waits for that read as it should: Set up drive's check starts when it
+  ends, *Rip as unknown album…* chosen meanwhile gets the titles read since, a release you find
+  yourself ends it at once and Start is ready, and a disc you changed meanwhile is the one that
+  is read, not ripped under the first one's titles.
 - **When a disc is taken out, the question about it closes** (TASKS R532). *Rip as unknown album* and
   the list of releases stayed open, and an answer went to a list that had been emptied.
+- **Titles you typed for a disc MusicBrainz does not know come back with the disc** (TASKS R532).
+  A drive that says "no disc" for a second or two, with nobody there, cost all of them; for a disc
+  with a release they were kept already. A second answer from MusicBrainz no longer clears them
+  either.
+- **Going past the *Album artist* box with Tab changes nothing** (TASKS R532). Every track of a
+  compilation got the album's artist in place of its own, though nothing had been typed. And
+  typing the album's artist no longer throws away the artists that the disc itself names.
+- **Start waits until an earlier stop has ended** (TASKS R532). Force stop, and the clean-up after a
+  read that ran out of time, could end a rip begun in those few seconds. A test script waits for it
+  by itself.
 - **What the ripper had said before it had to be stopped is kept in the report** (TASKS R532), also
   when the drive holds on to it afterwards. The report then said that it had written nothing.
 - **The ripper's version is known when its container had to be started first** (TASKS R533, the same

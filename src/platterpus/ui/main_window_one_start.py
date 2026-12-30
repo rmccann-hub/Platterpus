@@ -43,6 +43,11 @@ DISC_CHANGED: Final[str] = (
     "The disc was changed while the question was open, so the titles it was about may "
     "not be this disc's. Press Start again once the disc on screen is the right one."
 )
+#: A stop goes by the drive, and in part by the ripper's name, so it would end this rip.
+DRIVE_BEING_FREED: Final[str] = (
+    "The drive is still being stopped after the last read, and a rip started now could "
+    "be stopped with it. Press Start again in a few seconds."
+)
 #: Said to a second Start while the first still waits for its answer.
 START_IN_HAND: Final[str] = (
     "ⓘ Not started: Start was pressed before, and its question is still open. Answer "
@@ -58,6 +63,7 @@ def why_not_start_now(
     disc_asked: tuple[str, int],
     disc_now: tuple[str, int],
     disc_being_read: bool = False,
+    drive_being_freed: bool = False,
 ) -> str:
     """``""`` when a Start that has been answered may go on; otherwise what changed.
 
@@ -75,6 +81,8 @@ def why_not_start_now(
         return DISC_NOT_READ
     if disc_now != disc_asked:
         return DISC_CHANGED
+    if drive_being_freed:
+        return DRIVE_BEING_FREED
     return ""
 
 
@@ -132,6 +140,7 @@ class OneStartMixin(MainWindowShared):
             disc_asked=self._disc_at_start,
             disc_now=self._disc_on_screen(),
             disc_being_read=scan is not None and scan.isRunning(),
+            drive_being_freed=self._a_stop_could_reach_a_new_rip(),
         )
         if not why:
             return True
@@ -143,6 +152,7 @@ class OneStartMixin(MainWindowShared):
 __all__ = [
     "DISC_CHANGED",
     "DISC_NOT_READ",
+    "DRIVE_BEING_FREED",
     "DRIVE_CHANGED",
     "RIP_IS_RUNNING",
     "START_IN_HAND",

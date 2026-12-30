@@ -90,7 +90,7 @@ class DiscInfoWorker(QObject):
     def run(self) -> None:
         if self._free_first:
             exit_work.free_probe_drive_now(
-                self._free_first, why="a newer disc probe superseded the one reading it"
+                self._free_first, why="the read before this one may still hold it"
             )
         if self._cancelled:
             # Cancelled during the free: the probe has not started, and a cancel

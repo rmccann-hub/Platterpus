@@ -65,6 +65,7 @@ def test_the_real_window_exposes_what_the_scan_verbs_read() -> None:
     from platterpus.disc_probe_retry import DiscReadRetries
     from platterpus.ui.main_window import MainWindow
 
+    assert callable(MainWindow._a_stop_could_reach_a_new_rip)
     init = inspect.getsource(MainWindow.__init__)
     assert "self._disc_retries" in init and "self._disc_info_thread" in init
     assert isinstance(DiscReadRetries().request, int)
@@ -161,6 +162,20 @@ def test_rip_waits_for_a_scan_in_flight_then_presses_start(qapp, process_until) 
     assert "after waiting" in step.detail, step.detail
 
 
+def test_rip_waits_for_an_earlier_stop_to_end(qapp, process_until) -> None:
+    """TASKS R532: the window refuses a Start while a stop could still end the rip, and
+    a scripted rip straight after a Force stop would have failed on that refusal."""
+    controls = _RipControls(startable=True)
+    win = _scanning_window(rip_controls=controls)
+    stopping = [True]
+    win._a_stop_could_reach_a_new_rip = lambda: stopping[0]
+    QTimer.singleShot(300, lambda: stopping.__setitem__(0, False))
+    step = _step_outcome(ScriptRunner(win), qapp, process_until, "rip")
+    assert step.outcome is Outcome.PASS, step.detail
+    assert controls.started and step.elapsed_s >= 0.2, step
+    assert "earlier stop" in step.detail, step.detail
+
+
 def test_rip_after_a_scan_still_refuses_a_start_that_stays_disabled(
     qapp, process_until, monkeypatch
 ) -> None:
@@ -186,8 +201,8 @@ def test_rip_with_no_scan_in_flight_decides_at_once(qapp, process_until) -> None
 
 def test_a_script_scan_wait_outlasts_one_probe_and_its_retry() -> None:
     """The relation, not either number: a script waiting on a scan must outlast the
-    longest the app lets one go on with the look for every track's own text after it,
-    and three that a stuck drive ended (TASKS R532).
+    longest the app lets one go on with the look for every track's own text and the
+    check of the disc after it, and three that a stuck drive ended (TASKS R532).
 
     At 120 s against a 120 s probe, ``rescan`` failed the owner's Run A
     (2026-11-05 22:24 UTC) while the app's automatic re-read was still coming.
@@ -196,7 +211,7 @@ def test_a_script_scan_wait_outlasts_one_probe_and_its_retry() -> None:
     from platterpus.still_moving import DISC_SCAN
 
     between_s = 64.0  # the retry's delay, and the wait for the drive to be freed
-    assert scan_verbs.RESCAN_WAIT_S > 2 * DISC_SCAN.whole_run_s + between_s
+    assert scan_verbs.RESCAN_WAIT_S > 3 * DISC_SCAN.whole_run_s + between_s
     assert scan_verbs.RESCAN_WAIT_S > (1 + AUTO_RETRY_LIMIT) * (
         DISC_SCAN.one_request_s + between_s
     )

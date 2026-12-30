@@ -11,6 +11,10 @@ cleared the disc view (the chosen release with it), re-read the disc, asked
 MusicBrainz again and opened the release picker over the unattended script.
 Fifty-seven of that run's sixty failures descend from that one reading.
 
+A disc MusicBrainz does not know has no release to keep, and its titles are what the
+person typed or accepted: they come back with the disc too (2026-12-30). The lookup is
+made and the unknown album offered again, over rows that are kept.
+
 Two halves, in two places:
 
 * the media watcher no longer believes an empty tray until it has lasted
@@ -57,10 +61,15 @@ class ParkedDisc:
     album: AlbumMetadata
     tracks: tuple[TrackSummary, ...]
     selected: tuple[int, ...]
+    #: The rows were filled from the disc's own CD-TEXT, which the rip's report says.
+    from_cd_text: bool = False
 
 
 class DiscReturnMixin(MainWindowShared):
     """Park a disc's state when it may be leaving, restore it when it comes back."""
+
+    #: The disc whose numbered rows are in the list: its scan, disc ID and track count.
+    _numbered_rows_for: tuple[int, str, int] | None = None
 
     def _park_disc(self) -> None:
         """Remember the disc on screen before its view is cleared or re-read.
@@ -77,6 +86,7 @@ class DiscReturnMixin(MainWindowShared):
             album=table.album_metadata(),
             tracks=tuple(table.tracks()),
             selected=tuple(table.selected_track_numbers()),
+            from_cd_text=self._cd_text_applied_for == self._disc_retries.request,
         )
 
     def _on_disc_returned(self, device: str, status: str, gap_s: float) -> None:
@@ -127,6 +137,7 @@ class DiscReturnMixin(MainWindowShared):
                 self._reset_disc_view()
             return False
         if not parked.release_id or parked.release_detail is None:
+            self._keep_rows_with_no_release(parked, info)
             return False  # nothing was chosen for it; the lookup asks as before
         self._current_disc_id = parked.disc_id
         self._current_release_id = parked.release_id
@@ -151,3 +162,50 @@ class DiscReturnMixin(MainWindowShared):
             parked.release_id,
         )
         return True
+
+    # --- A disc with no release: its rows are the person's own work ------------
+
+    def _show_numbered_rows(self) -> None:
+        """Numbered blank rows for a disc with no release, written once for each scan.
+
+        MusicBrainz can answer one scan twice (a Rescan while the first lookup is out),
+        with "none" or with an error, and the second answer wiped what was typed since.
+        """
+        tracks = self._current_num_tracks
+        if tracks <= 0:
+            return
+        rows_for = (self._disc_retries.request, self._current_disc_id, tracks)
+        if self._numbered_rows_for == rows_for and self._track_table.tracks():
+            return
+        self._track_table.set_placeholder_tracks(tracks)
+        self._numbered_rows_for = rows_for
+
+    def _no_release_is_known(self, context: str, what: str) -> bool:
+        """True, and logged, when this scan was told "no release" already."""
+        if self._mb_found_no_release_for != self._disc_retries.request:
+            return False
+        log.info(
+            "a second MusicBrainz lookup for disc %r %s; the first found no release "
+            "for this scan, and that answer stands",
+            context,
+            what,
+        )
+        return True
+
+    def _keep_rows_with_no_release(self, parked: ParkedDisc, info: DiscInfo) -> None:
+        """The same disc is back, and MusicBrainz had no release: keep what was typed.
+
+        Marks the rows as this scan's, so its own "no release" does not write blank ones
+        over them (`_show_numbered_rows`). A release found this time still replaces them.
+        """
+        if not parked.tracks or len(parked.tracks) != info.num_tracks:
+            return  # it left before its rows were shown
+        table = self._track_table
+        if not table.tracks():  # its view was cleared; else what is on screen is newer
+            table.set_placeholder_tracks(info.num_tracks)
+            table.restore_edits(parked.album, parked.tracks, parked.selected)
+        scan = self._disc_retries.request
+        self._numbered_rows_for = (scan, parked.disc_id, info.num_tracks)
+        if parked.from_cd_text:
+            self._cd_text_applied_for = scan
+        log.info("the disc back in the drive (%r) keeps its rows", parked.disc_id)

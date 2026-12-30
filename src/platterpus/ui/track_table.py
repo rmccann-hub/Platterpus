@@ -664,7 +664,7 @@ class TrackTable(QWidget):
         # not textChanged — so it fires once on focus-out/Enter, not on
         # every keystroke, and programmatic setText() (set_release /
         # set_placeholder_tracks) does NOT trigger it.
-        self._album_artist_edit.editingFinished.connect(self._propagate_album_artist)
+        self._album_artist_edit.editingFinished.connect(self._on_album_artist_left)
 
         # Track table.
         self._model: TrackTableModel = TrackTableModel(self)
@@ -878,13 +878,23 @@ class TrackTable(QWidget):
         self._apply_column_widths()
 
     def fill_keeping_typed(
-        self, album: AlbumMetadata, tracks: Sequence[TrackSummary]
+        self,
+        album: AlbumMetadata,
+        tracks: Sequence[TrackSummary],
+        *,
+        offers_year: bool = True,
     ) -> None:
         """Fill the list from an offer the person accepted, but for what they typed.
 
         A cell counts as typed when it no longer holds what the last fill put in it. The
         disc's own titles can take minutes to read (issue #738), and what was typed
         meanwhile was overwritten by the offer that followed. The ticks are kept too.
+
+        Two things look typed and are not: a cell that was emptied (to make room), and
+        the album artist copied into every row (:meth:`_propagate_album_artist`), which
+        gives way to a performer the disc names for that one track. Without the second,
+        typing *Various Artists* threw away every artist of a compilation.
+        ``offers_year`` False: the offer has no year of its own, so the cell stays.
         """
         if self._refuses_rewrite("fill the track list from an offer"):
             return
@@ -892,7 +902,13 @@ class TrackTable(QWidget):
         here = {track.number: track for track in self.tracks()}
 
         def cell(offered: str, shown: str, filled: str) -> str:
-            return offered if shown == filled else shown
+            return offered if shown == filled or not shown.strip() else shown
+
+        def credit(row: TrackSummary, shown: str, filled: str) -> str:
+            its_own = row.artist_credit != album.artist
+            if its_own and shown == now.artist:
+                return row.artist_credit
+            return cell(row.artist_credit, shown, filled)
 
         rows = []
         for row in tracks:
@@ -901,18 +917,20 @@ class TrackTable(QWidget):
                 row = replace(
                     row,
                     title=cell(row.title, shown.title, filled[0]),
-                    artist_credit=cell(
-                        row.artist_credit, shown.artist_credit, filled[1]
-                    ),
+                    artist_credit=credit(row, shown.artist_credit, filled[1]),
                 )
             rows.append(row)
         kept = AlbumMetadata(
             artist=cell(album.artist, now.artist, was.artist),
             title=cell(album.title, now.title, was.title),
-            year=cell(album.year, now.year, was.year),
+            year=cell(album.year, now.year, was.year) if offers_year else now.year,
         )
         self.restore_edits(kept, rows, self.selected_track_numbers())
-        self._remember_fill(album, tracks)
+        # What was OFFERED, not what was kept: a typed year noted as the app's own was
+        # replaced by the next offer's.
+        self._remember_fill(
+            album if offers_year else replace(album, year=was.year), tracks
+        )
 
     def _remember_fill(
         self, album: AlbumMetadata, tracks: Sequence[TrackSummary]
@@ -1028,6 +1046,17 @@ class TrackTable(QWidget):
         self._album_year_edit.clear()
         self._model.set_tracks([])
         self._remember_fill(AlbumMetadata(), [])
+
+    def _on_album_artist_left(self) -> None:
+        """Enter, or the focus left the field: copy it to the rows if it was edited.
+
+        Qt says ``editingFinished`` of a field nobody touched, too. Tabbing past the
+        Album artist of a compilation then replaced every track's own artist with it.
+        """
+        if not self._album_artist_edit.isModified():
+            return
+        self._album_artist_edit.setModified(False)  # once an edit: rows may change next
+        self._propagate_album_artist()
 
     def _propagate_album_artist(self) -> None:
         """Push the album-artist field into every track row's Artist cell."""

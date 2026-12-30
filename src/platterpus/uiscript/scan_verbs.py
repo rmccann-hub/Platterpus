@@ -46,12 +46,13 @@ if TYPE_CHECKING:
 #: (08:02:41.761 to 08:02:57.043), but a slow drive takes minutes and may
 #: (``still_moving.DISC_SCAN``, TASKS R532). The app ends a scan itself: after 300 s
 #: when the drive stops answering, three times at most with its two retries, and
-#: after an hour whatever it does; and a disc MusicBrainz does not know may be read
-#: once more for its own titles, with the same hour (``ui/main_window_disc_text.py``).
+#: after an hour whatever it does. A disc MusicBrainz does not know may be read once
+#: more for its own titles, and when that fails once more to see that it is still the
+#: same disc, each with the same hour (``ui/main_window_disc_text.py``).
 #: This waits longer than any of them, so a script never acts on a read in flight, as
 #: it did at 120 s (the owner's Run A, 2026-11-05 22:24 UTC).
 #: ``tests/test_uiscript_scan_verbs.py`` holds the relation.
-RESCAN_WAIT_S: Final[float] = 7500.0
+RESCAN_WAIT_S: Final[float] = 11100.0
 #: How long ``rip`` waits for a scan in flight before pressing Start anyway.
 RIP_SCAN_WAIT_S: Final[float] = RESCAN_WAIT_S
 #: After the disc read ends, how long the MusicBrainz lookup (and a single
@@ -70,6 +71,15 @@ def scan_running(window: object) -> bool:
     """True while the window's disc read (``DiscInfoWorker``) is in flight."""
     is_running = getattr(getattr(window, "_disc_info_thread", None), "isRunning", None)
     return bool(callable(is_running) and is_running())
+
+
+def start_must_wait(window: object) -> bool:
+    """True while a disc read has the drive, or a stop that could end a new rip runs.
+
+    The window refuses Start for the second with a box a script has to answer (R532).
+    """
+    stopping = getattr(window, "_a_stop_could_reach_a_new_rip", None)
+    return scan_running(window) or (callable(stopping) and stopping() is True)
 
 
 def superseded_picker(window: object, dialog: object) -> str:
@@ -244,20 +254,20 @@ class ScanVerbsMixin:
     def _wait_for_scan_then(
         self, step: Step, decide: Callable[[], tuple[Outcome, str]]
     ) -> bool:
-        """For ``rip``: if a disc scan is in flight, wait for it (bounded), then
-        ``decide`` as the verb would have without one. False: no scan; decide now.
+        """For ``rip``: if a disc read or an earlier stop is running, wait for it
+        (bounded), then ``decide`` as the verb would have. False: none; decide now.
 
         After the read ends, Start stays disabled until the lookup lands, so the
         wait also allows :data:`LOOKUP_GRACE_S` for the controls to say they can
         start. ``decide`` re-checks everything where the press HAPPENS.
         """
-        if not scan_running(self._window):
+        if not start_must_wait(self._window):
             return False
         done_at: list[float] = []
         waited_from = time.monotonic()
 
         def ready() -> bool:
-            if scan_running(self._window):
+            if start_must_wait(self._window):
                 done_at.clear()
                 return False
             if not done_at:
@@ -277,13 +287,13 @@ class ScanVerbsMixin:
             self._deadline_outcome = outcome
             self._deadline_detail = (
                 f"{detail} (after waiting {time.monotonic() - waited_from:.1f}s "
-                "for the disc scan in flight)"
+                "for a disc read or an earlier stop to end)"
             )
             return True
 
         self._arm_deadline(step, RIP_SCAN_WAIT_S, ready)
         self._deadline_timeout_detail = (
-            f"a disc scan was still running after {RIP_SCAN_WAIT_S:.0f}s, so Start "
-            "was not pressed"
+            "a disc read, or the stop of one, was still running after "
+            f"{RIP_SCAN_WAIT_S:.0f}s, so Start was not pressed"
         )
         return True

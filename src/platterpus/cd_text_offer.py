@@ -64,7 +64,8 @@ class CdTextOffer:
     hold (a placeholder where the disc gives none); ``tracks`` is one row per track
     on the disc, numbered from 1. ``titled`` counts the tracks whose title came
     from the disc, ``from_disc_album`` whether the album title did, and
-    ``more_unread`` says the disc has text for tracks that were not read.
+    ``more_unread`` says the disc has text for tracks that were not read, which
+    ``being_read`` says are being read at this moment.
     """
 
     album_artist: str
@@ -73,6 +74,7 @@ class CdTextOffer:
     titled: int
     from_disc_album: bool
     more_unread: bool = False
+    being_read: bool = False
 
     def summary(self) -> str:
         """One plain sentence for the dialog: what the disc carries, in its words.
@@ -86,6 +88,12 @@ class CdTextOffer:
             parts.append(f"by {self.album_artist}")
         album = " ".join(parts) if parts else "no album title"
         carries = f"This disc carries its own text (CD-TEXT): {album}"
+        if self.more_unread and self.being_read:
+            return (
+                f"{carries}. Titles for {self.titled} of {len(self.tracks)} tracks are "
+                "read so far. The others are being read now, and go into the list "
+                "when that is done."
+            )
         if self.more_unread:
             return (
                 f"{carries}. It names more tracks than were read ({self.titled} of "
@@ -103,12 +111,17 @@ def _album_artist(cd_text: CdText, numbers: range, *, unread: bool) -> str:
 
 
 def offer_from_cd_text(
-    cd_text: object, num_tracks: object, *, every_track_read: bool = False
+    cd_text: object,
+    num_tracks: object,
+    *,
+    every_track_read: bool = False,
+    being_read: bool = False,
 ) -> CdTextOffer | None:
     """The offer ``cd_text`` makes for a disc of ``num_tracks`` tracks, or None.
 
     ``every_track_read`` says the whole disc was asked for its text, so a header that
-    still counts more is a miscount and not something left to read.
+    still counts more is a miscount and not something left to read. ``being_read`` says
+    a read of every track's text is running now.
 
     None when CD-TEXT is not ``present``, the track count is not 1 to 99, or the
     disc gives nothing a placeholder would not (see the module docstring). Never
@@ -159,4 +172,5 @@ def offer_from_cd_text(
         titled=titled,
         from_disc_album=bool(cd_text.disc.title),
         more_unread=unread,
+        being_read=unread and being_read,
     )

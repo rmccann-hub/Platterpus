@@ -37,6 +37,7 @@ from platterpus.ui import message_boxes
 from platterpus.ui.main_window_one_start import (
     DISC_CHANGED,
     DISC_NOT_READ,
+    DRIVE_BEING_FREED,
     DRIVE_CHANGED,
     RIP_IS_RUNNING,
     START_IN_HAND,
@@ -75,6 +76,9 @@ _SAME: dict[str, Any] = {
         # The tray flickered and the same disc is being read again (TASKS R494).
         ({"disc_now": ("", 9)}, DISC_NOT_READ),
         ({"disc_being_read": True}, DISC_NOT_READ),
+        # The stop of an earlier read could end the rip Start begins (R532).
+        ({"drive_being_freed": True}, DRIVE_BEING_FREED),
+        ({"rip_running": True, "drive_being_freed": True}, RIP_IS_RUNNING),
         # Two discs whose IDs could not be read are told apart by their tracks.
         ({"disc_asked": ("", 9), "disc_now": ("", 12)}, DISC_CHANGED),
         ({"disc_asked": ("", 9), "disc_now": ("", 9)}, ""),
@@ -283,6 +287,19 @@ def test_a_second_start_is_refused_while_the_first_waits(
     start.asked = 0
     start.press()
     assert start.rig.started
+
+
+def test_no_rip_starts_while_an_earlier_read_is_being_stopped(start: _Start) -> None:
+    """TASKS R532: Force stop kills by the ripper's name as well as by the drive, and
+    the rip Start began a moment later went with it."""
+    window = start.window
+    window._a_stop_could_reach_a_new_rip = lambda: True
+    start.press()
+    assert start.rig.started == []
+    assert [why for why in start.refused if DRIVE_BEING_FREED in why], start.refused
+    window._a_stop_could_reach_a_new_rip = lambda: False
+    start.press()
+    assert len(start.rig.started) == 1, "and the door is open again"
 
 
 def test_a_disc_that_goes_in_behind_the_question_waits_for_the_answer(

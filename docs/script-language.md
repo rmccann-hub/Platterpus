@@ -73,7 +73,7 @@ text is taken verbatim as one value.
 | `album` | 1+ (rest of line) | ready | album <title> — set the album title, so repeat rips land in separate folders |
 | `album-artist` | 1+ (rest of line) | ready | album-artist <name> — set the album artist for this rip |
 | `select-tracks` | 1 | ready | select-tracks <all|none|1,3,5-7> — choose which tracks the rip covers (this is cyanrip's -l) |
-| `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first |
+| `rip` | 0 | ready | rip — start the rip (needs an identified disc); a disc scan, or an earlier stop, that is still running is waited for first |
 | `wait-for-rip` | 1–2 | ready | wait-for-rip <seconds> [overnight] — wait for the rip to finish; <seconds> is what the script expects, and past it the wait goes on (the step says so) up to a 10-hour ceiling, which ends the run and cancels that rip. `overnight` raises that ceiling to 16 hours for this step alone (TASKS R356); no pre-built test asks for it since the damaged disc's re-read rips tracks 1 to 17 (TASKS R360) |
 | `cancel-rip` | 0 | ready | cancel-rip — cancel the rip this script's last `rip` step started. A run that ends early (`abort`, Stop, a `wait-for-rip` that runs out) cancels that rip too |
 | `force-stop-rip` | 0 | ready | force-stop-rip — on the rip this script's last `rip` step started: press Cancel, then the Force stop button that a cancel brings up. It kills the reader and opens the drive's tray; the step ends when the rip has, and fails if it has not within five minutes |
@@ -668,7 +668,7 @@ found nothing wrong*.
       "max_args": 0,
       "takes_paths": false,
       "implemented": true,
-      "help": "rip \u2014 start the rip (needs an identified disc); a disc scan in flight is waited for (up to 120 s) first"
+      "help": "rip \u2014 start the rip (needs an identified disc); a disc scan, or an earlier stop, that is still running is waited for first"
     },
     {
       "name": "wait-for-rip",

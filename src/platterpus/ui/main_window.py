@@ -1137,6 +1137,7 @@ class MainWindow(
             self._rip_worker is not None,
         )
 
+        self._window_is_closing = True  # no disc read starts, no offer opens
         # The overnight acceptance session, if one is armed. Disarmed and its
         # sleep lock released BEFORE the console is closed, and that order is
         # load-bearing on both counts:
@@ -1697,7 +1698,8 @@ class MainWindow(
         e.g. unit tests calling the handler directly — nothing is stale.)
         """
         current = self._drive_picker.current_device()
-        return current is not None and current != device
+        gone = current is not None and current != device
+        return gone or self._window_is_closing
 
     # --- Slots: MusicBrainz results ----------------------------------------
 
@@ -1747,6 +1749,8 @@ class MainWindow(
         # So: relax only while there is NO disc on screen. That is precisely the
         # rescan window the rig hit, and it cannot be a different disc, because a
         # different disc would have set `_current_disc_id` to a non-empty value.
+        if self._window_is_closing:
+            return True
         if context and not self._current_disc_id:
             return context != self._mb_release_chosen_for
         return context != self._current_disc_id
@@ -1828,6 +1832,8 @@ class MainWindow(
                 context,
             )
             return
+        if not releases and self._no_release_is_known(context, "found none"):
+            return
         self._last_mb_answer = (context, len(releases))
         self._disc_info_panel.set_mb_matches(releases)
 
@@ -1883,6 +1889,7 @@ class MainWindow(
             detail.summary.artist_credit, detail.summary.title
         )
         self._refresh_cover_preview()  # this release's front cover (R350)
+        self._stop_text_look("a release is loaded")
         self._maybe_start_rip_on_insert()  # a disc that went in, now known (R214)
 
     def _on_mb_error(self, context: str, message: str) -> None:
@@ -1901,6 +1908,8 @@ class MainWindow(
                 "was already chosen for it; keeping that release",
                 context,
             )
+            return
+        if self._no_release_is_known(context, "failed"):
             return
         self._show_mb_failure(context, message)
 
@@ -1940,8 +1949,7 @@ class MainWindow(
         # start an unknown-album rip. We don't auto-open the unknown dialog
         # here (unlike a definitive no-match): an error isn't proof the disc
         # is unknown, so we let the user choose via Rip → Rip as unknown album….
-        if self._current_num_tracks > 0:
-            self._track_table.set_placeholder_tracks(self._current_num_tracks)
+        self._show_numbered_rows()
 
     def _handle_no_mb_match(self) -> None:
         """No MusicBrainz match for the inserted disc.
@@ -1952,8 +1960,7 @@ class MainWindow(
         the one in use (`_hold_unknown_album_offer`, TASKS R96), never twice
         for one scan, nor once the user has accepted in this session.
         """
-        if self._current_num_tracks > 0:
-            self._track_table.set_placeholder_tracks(self._current_num_tracks)
+        self._show_numbered_rows()
         if self._read_all_disc_text_first():
             return
         self._refresh_cover_preview()  # says why there is no cover (R350)

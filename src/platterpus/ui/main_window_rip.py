@@ -638,6 +638,8 @@ class RipMixin(OneStartMixin):
     #: the cancelled rip's reader names, and the event a new rip's Start sets.
     _force_stop_record: str
     _rescue_stop: threading.Event | None
+    #: The rescue's own thread, told from a Force stop's by `_force_stop_thread` alone.
+    _rescue_thread: threading.Thread | None = None
     #: TASKS R403: the report a rip with no log wrote (for its bundle; reset at
     #: Start), and the last-signal time of the stall last recorded (once each).
     _rip_failure_report: Path | None
@@ -1574,7 +1576,7 @@ class RipMixin(OneStartMixin):
         thread = threading.Thread(
             target=once_closed(self._tray_reader.threads(), run), daemon=True
         )
-        self._force_stop_thread = thread
+        self._force_stop_thread = self._rescue_thread = thread
         thread.start()
 
     def _note_cancelled_rips_record(self) -> None:
